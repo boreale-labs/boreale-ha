@@ -17,7 +17,6 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_mqtt_message
 
 from custom_components.boreale.const import (
-    CONF_APP_CLOSED_HOURS,
     CONF_CONSOLE_ID,
     CONF_KEEP_VALUES,
     CONF_NOTIFY_REFUSED,
@@ -108,7 +107,7 @@ async def test_discovered(hass: HomeAssistant) -> None:
     assert result["data"] == {CONF_CONSOLE_ID: CONSOLE_ID, CONF_PREFIX: "playguard", CONF_TREE: 1}
     assert result["options"] == {CONF_TAKE_OVER: True}
     assert result["result"].unique_id == CONSOLE_ID
-    assert (result["result"].version, result["result"].minor_version) == (1, 4)  # nothing to migrate
+    assert (result["result"].version, result["result"].minor_version) == (1, 5)  # nothing to migrate
 
     # The retained state comes again at every start: already set up.
     result = await hass.config_entries.flow.async_init(
@@ -352,7 +351,7 @@ async def test_options(hass: HomeAssistant, setup) -> None:
     assert result["step_id"] == "init"
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
-        {CONF_TAKE_OVER: False, CONF_KEEP_VALUES: False, CONF_NOTIFY_REFUSED: False, CONF_APP_CLOSED_HOURS: 48},
+        {CONF_TAKE_OVER: False, CONF_KEEP_VALUES: False, CONF_NOTIFY_REFUSED: False},
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
@@ -360,7 +359,6 @@ async def test_options(hass: HomeAssistant, setup) -> None:
         CONF_TAKE_OVER: False,
         CONF_KEEP_VALUES: False,
         CONF_NOTIFY_REFUSED: False,
-        CONF_APP_CLOSED_HOURS: 48,
     }
 
 

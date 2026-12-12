@@ -164,7 +164,6 @@ one), and the bridge speaks a newer protocol than this integration reads.
 |---|---|---|
 | **Replace the console's own Home Assistant device** | on | Turns the console's MQTT discovery off, so its entities are not there twice. Off: the console publishes its own device again (next to this one). The entry reloads when it changes. |
 | **Keep the last values while the console sleeps** | on | While the console is offline (asleep, off, out of reach), its entities keep showing what it last said, controls included: a change made to one waits on the broker and is carried out when the console wakes up. Off: every entity but *Online* is unavailable then. |
-| **Alert when PlayGuard stays closed (hours)** | 24 | Raises a repair once PlayGuard has been closed this long on a console that is on, as the agent notes it. 0: never. |
 | **Notify an order refused later** | on | An order whose answer comes after its action returned (sent while the console slept, or waiting for PlayGuard's confirmation) and that the console refuses raises a notification, with the reason; the next order applied takes it away. A refusal that comes while the action still waits makes the action fail, whatever this option. |
 
 *⋮ › Reconfigure* changes the **Topic prefix**, when `topic_prefix` in the

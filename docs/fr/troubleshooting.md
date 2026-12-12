@@ -123,15 +123,6 @@ disparaît quand les deux versions sont les mêmes.
 </details>
 
 <details>
-<summary>Réparation : « PlayGuard est fermé sur … depuis N h »</summary>
-
-La console est allumée mais PlayGuard n'est pas ouvert depuis le délai réglé
-dans les options (*Alerter quand PlayGuard reste fermé*, 24 heures par défaut) :
-seul son agent travaille entre-temps. Ouvrez PlayGuard sur la console. La
-réparation disparaît dès qu'il est ouvert, ou si le délai est allongé ou mis à 0.
-</details>
-
-<details>
 <summary>Réparation : « … parle un protocole PlayGuard plus récent »</summary>
 
 Le PlayGuard de la console est plus récent que cette intégration : mettez-la à

@@ -134,7 +134,7 @@ async def test_the_marker_of_older_entries_is_dropped(hass: HomeAssistant, mqtt_
     )
     assert await hass.config_entries.async_setup(tree_entry.entry_id)
     await hass.async_block_till_done()
-    assert tree_entry.minor_version == 4
+    assert tree_entry.minor_version == 5
     assert tree_entry.data[CONF_UNPUBLISHED] == ["icons"]
     for platform, key in PLAYGUARD:
         if key != "now_playing_icon":
@@ -149,6 +149,18 @@ async def test_the_marker_alone_leaves_no_key(hass: HomeAssistant, mqtt_mock, tr
     assert await hass.config_entries.async_setup(tree_entry.entry_id)
     await hass.async_block_till_done()
     assert CONF_UNPUBLISHED not in tree_entry.data
+
+
+async def test_the_closed_alert_option_of_older_entries_is_dropped(hass: HomeAssistant, mqtt_mock, tree_entry) -> None:
+    """An entry below 1.5 that set the delay of the retired alert: the key goes, the others stay."""
+    tree_entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(
+        tree_entry, options={"take_over_discovery": False, "app_closed_hours": 48}, minor_version=4
+    )
+    assert await hass.config_entries.async_setup(tree_entry.entry_id)
+    await hass.async_block_till_done()
+    assert tree_entry.minor_version == 5
+    assert tree_entry.options == {"take_over_discovery": False}
 
 
 async def test_the_agent_says_how_it_is_doing(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict) -> None:
