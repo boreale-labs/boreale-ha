@@ -27,7 +27,7 @@ import probatio
 import pytest
 from pytest_homeassistant_custom_component.components.diagnostics import get_diagnostics_for_config_entry
 
-from custom_components.boreale.const import CONF_APP_CLOSED_HOURS, CONF_KEEP_VALUES, CONF_TAKE_OVER, DOMAIN
+from custom_components.boreale.const import CONF_KEEP_VALUES, CONF_TAKE_OVER, DOMAIN
 from custom_components.boreale.entities import ENTITIES
 
 from .conftest import BASE, CONSOLE_ID, fixture, publish, stamped
@@ -518,46 +518,14 @@ async def test_app_last_launch_and_close(hass: HomeAssistant, setup, state) -> N
     assert hass.states.get(launched).state == hass.states.get(closed).state == STATE_UNKNOWN
 
 
-async def test_app_closed_for_hours(hass: HomeAssistant, setup, state) -> None:
-    """PlayGuard closed for a day on a console that is on: a repair issue, gone once it is open."""
-    issue_id = f"app_closed_{CONSOLE_ID}"
+async def test_app_closed_for_hours_raises_nothing(hass: HomeAssistant, setup, state) -> None:
+    """PlayGuard closed for days on a console that is on is normal use: no repair, the sensors say when."""
     now = int(dt_util.utcnow().timestamp())
-    state["console"].update(app_launched=now - 30 * 3600, app_closed=now - 26 * 3600)
+    state["console"].update(app_launched=now - 80 * 3600, app_closed=now - 60 * 3600)
     publish(hass, "state", state)
     await hass.async_block_till_done()
-    issue = ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
-    assert issue and issue.translation_placeholders == {"name": "Salon", "hours": "26"}
-    assert not issue.is_fixable
-    # Closed less than the delay: nothing. Opened since: nothing. Unknown: nothing.
-    for launched, closed in ((now - 5 * 3600, now - 2 * 3600), (now, now - 26 * 3600), (None, None), (None, 0)):
-        state["console"].update(app_launched=now - 30 * 3600, app_closed=now - 26 * 3600)
-        publish(hass, "state", state)
-        await hass.async_block_till_done()
-        assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
-        state["console"].update(app_launched=launched, app_closed=closed)
-        publish(hass, "state", state)
-        await hass.async_block_till_done()
-        assert not ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
-
-
-async def test_app_closed_off_the_broker_or_off(hass: HomeAssistant, setup, state) -> None:
-    """A console off the broker keeps its last state: no new alert; the option 0 turns it off."""
-    issue_id = f"app_closed_{CONSOLE_ID}"
-    now = int(dt_util.utcnow().timestamp())
-    publish(hass, "availability", "offline")
-    await hass.async_block_till_done()
-    state["console"].update(app_launched=None, app_closed=now - 60 * 3600)
-    publish(hass, "state", state)
-    await hass.async_block_till_done()
-    assert not ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
-    publish(hass, "availability", "online")
-    await hass.async_block_till_done()
-    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
-    hass.config_entries.async_update_entry(setup, options={**setup.options, CONF_APP_CLOSED_HOURS: 0})
-    await hass.async_block_till_done()
-    publish(hass, "state", state)
-    await hass.async_block_till_done()
-    assert not ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
+    assert not [i for i in ir.async_get(hass).issues.values() if i.domain == DOMAIN and "app_closed" in i.issue_id]
+    assert hass.states.get(_id("sensor", "app_last_close", hass)).state != STATE_UNKNOWN
 
 
 async def test_agent_asleep(hass: HomeAssistant, setup, state) -> None:

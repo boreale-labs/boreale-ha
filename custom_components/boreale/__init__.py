@@ -88,6 +88,9 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     return True
 
 
+_APP_CLOSED_OPTION = "app_closed_hours"  # dropped by the 1.4 to 1.5 step
+
+
 async def async_migrate_entry(hass: HomeAssistant, entry: PlayGuardConfigEntry) -> bool:
     """1.1 to 1.2: no sensor per game any more, nor its option. Each game stays
     on Games installed (its games attribute) and in the statistics.
@@ -98,7 +101,10 @@ async def async_migrate_entry(hass: HomeAssistant, entry: PlayGuardConfigEntry) 
     1.3 to 1.4: PlayGuard closed no longer takes its entities out of the
     registry (they stay, unavailable): the marker the entry kept for it is
     dropped. Remove this step, and the constant, once no entry below 1.4 is
-    expected (after the release that brings it has been out for a few months)."""
+    expected (after the release that brings it has been out for a few months).
+    1.4 to 1.5: no alert for PlayGuard closed for hours, nor its option
+    (`app_closed_hours`): the key is dropped. Remove this step, and the key,
+    once no entry below 1.5 is expected (a few months after the release)."""
     if not is_bridge(entry):
         _retire(hass, entry, entry.minor_version)
         if entry.minor_version < 4:
@@ -106,9 +112,9 @@ async def async_migrate_entry(hass: HomeAssistant, entry: PlayGuardConfigEntry) 
             data = {k: v for k, v in entry.data.items() if k != CONF_UNPUBLISHED}
             if unpublished:
                 data[CONF_UNPUBLISHED] = unpublished
-            hass.config_entries.async_update_entry(entry, data=data, minor_version=4)
-            return True
-    hass.config_entries.async_update_entry(entry, minor_version=4)
+            hass.config_entries.async_update_entry(entry, data=data)
+    options = {k: v for k, v in entry.options.items() if k != _APP_CLOSED_OPTION}
+    hass.config_entries.async_update_entry(entry, options=options, minor_version=5)
     return True
 
 

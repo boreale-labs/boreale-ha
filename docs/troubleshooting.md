@@ -113,15 +113,6 @@ Optional modules › Link agent*. The repair goes once both versions match.
 </details>
 
 <details>
-<summary>Repair: "PlayGuard has been closed on … for N h"</summary>
-
-The console is on but PlayGuard has not been open for the delay set in the
-options (*Alert when PlayGuard stays closed*, 24 hours by default): only its
-agent works meanwhile. Open PlayGuard on the console. The repair goes once it
-is open, or when the delay is raised or set to 0.
-</details>
-
-<details>
 <summary>Repair: "… speaks a newer PlayGuard protocol"</summary>
 
 The console's PlayGuard is newer than this integration: update it
