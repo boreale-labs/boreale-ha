@@ -181,10 +181,11 @@ qu'écouter. (Le pont Lantern fait exception : il est lu toutes les 60 secondes 
 HTTP.)
 Un document trop gros (plus de 256 Kio, 1 Mio pour la liste des jeux) ou trop imbriqué est ignoré, le dernier bon reste ; voir [Securing the broker](https://github.com/boreale-labs/boreale-ha/blob/main/docs/broker-security.md).
 
-- La console publie son **état** quand il change, et toutes les `poll_s`
-  secondes pour un horodatage frais (30 par défaut, de 10 à 300, dans son
-  `sync.conf`). Quand PlayGuard est fermé, l'agent lit la console toutes les
-  `poll_s` secondes.
+- La console lit son état toutes les `poll_s` secondes (30 par défaut, de 10
+  à 300, dans son `sync.conf`) et le publie quand il change (horodatage mis à
+  part), sinon toutes les 5 minutes pour un horodatage frais. Un silence de
+  quelques minutes ne veut donc pas dire que la console est partie : c'est sa
+  disponibilité qui le dit.
 - Tout sauf les événements est **retenu** sur le broker : après un redémarrage
   de Home Assistant, les derniers documents arrivent aussitôt, même d'une
   console en veille.
@@ -200,8 +201,8 @@ Un document trop gros (plus de 256 Kio, 1 Mio pour la liste des jeux) ou trop im
   journées terminées (le temps de chaque compte aussi, avec un agent qui le
   lit).
 - **Vu pour la dernière fois** est l'heure du dernier document publié par la
-  console pendant que Home Assistant écoutait (son état arrive toutes les
-  `poll_s` secondes tant qu'elle est réveillée), sinon, après un redémarrage,
+  console pendant que Home Assistant écoutait (un état arrive dès que quelque
+  chose change, et au moins toutes les 5 minutes tant qu'elle est réveillée), sinon, après un redémarrage,
   l'heure de son dernier état.
 - **Ce qui est publié** (le `link.publishes` de l'état) : les entités de ce que
   PlayGuard cesse de publier partent aussitôt ; celles de ce qu'il publie de

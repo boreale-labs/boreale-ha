@@ -174,10 +174,11 @@ listens. (A Lantern bridge pushes its state the same way, every 30 seconds.)
 A document that is too big (over 256 KiB, 1 MiB for the games list) or nested
 too deep is ignored, the last good one stays; see [Securing the broker](https://github.com/boreale-labs/boreale-ha/blob/main/docs/broker-security.md).
 
-- The console publishes its **state** when it changes, and every `poll_s`
-  seconds for a fresh time stamp (30 by default, 10 to 300, in its
-  `sync.conf`). While PlayGuard is closed, the agent reads the console every
-  `poll_s` seconds.
+- The console reads its state every `poll_s` seconds (30 by default, 10 to
+  300, in its `sync.conf`) and publishes it when it changes (its time stamp
+  aside), else every 5 minutes for a fresh time stamp. A silence of a few
+  minutes is therefore not a sign that the console is gone: its availability
+  says so.
 - Everything but the events is **retained** on the broker: after a restart of
   Home Assistant, the last documents arrive at once, even from a sleeping
   console.
@@ -191,8 +192,8 @@ too deep is ignored, the last good one stays; see [Securing the broker](https://
   by day, from the play log and the finished days (each account's time too,
   from an agent that reads it).
 - **Last seen** is the time of the last document the console published while
-  Home Assistant listened (its state comes every `poll_s` seconds while it is
-  awake), else, after a restart, the time of its last state.
+  Home Assistant listened (a state comes when something changes, and at least
+  every 5 minutes while the console is awake), else, after a restart, the time of its last state.
 - **What is published** (the state's `link.publishes`): the entities of what
   PlayGuard stops publishing go at once; those of what it publishes again come
   back with a reload of the entry.

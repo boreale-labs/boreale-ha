@@ -588,7 +588,7 @@ ENTITIES: tuple[EntityDef, ...] = (
     # PlayGuard's version against its latest release (update.py).
     EntityDef(key="playguard_update", platform=Platform.UPDATE, category="config", extra=True),
     # When the console last said something (any of its documents): it
-    # publishes its state every poll_s seconds while awake.
+    # publishes its state when it changes and every 5 minutes while awake.
     EntityDef(
         key="last_seen",
         platform=Platform.SENSOR,
