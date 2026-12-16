@@ -5,7 +5,7 @@ entities 0.4 had that the lock replaced."""
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from unittest.mock import patch
 
@@ -14,7 +14,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
 from custom_components.boreale.const import CONF_UNPUBLISHED, DOMAIN
 
@@ -129,6 +129,21 @@ async def test_last_seen(
     publish(hass, "event", {"schema": 1, "event_type": "command_applied", "entity": "sync_now"})
     await hass.async_block_till_done()
     assert _state(hass, "sensor", "last_seen").state == "2026-10-26T09:00:00+00:00"
+
+
+async def test_silence_is_not_offline(
+    hass: HomeAssistant, setup: MockConfigEntry, freezer: FrozenDateTimeFactory
+) -> None:
+    """An unchanged state is only resent every 5 minutes: a silence longer
+    than poll_s leaves the console online; only its last will says it is gone."""
+    assert _state(hass, "binary_sensor", "online").state == STATE_ON
+    freezer.tick(timedelta(minutes=6))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert _state(hass, "binary_sensor", "online").state == STATE_ON
+    publish(hass, "availability", "offline")
+    await hass.async_block_till_done()
+    assert _state(hass, "binary_sensor", "online").state == STATE_OFF
 
 
 async def test_last_seen_before_any_state(hass: HomeAssistant, mqtt_mock: Any, entry: MockConfigEntry) -> None:
