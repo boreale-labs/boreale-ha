@@ -706,6 +706,12 @@
     "reason_expired": {
       "message": "a ordem esperou demasiado tempo e foi descartada, envie-a de novo"
     },
+    "reason_clock_unknown": {
+      "message": "a consola ainda não sabe as horas e não consegue dizer se a ordem é recente; tente de novo quando o relógio estiver acertado"
+    },
+    "reason_clock_behind": {
+      "message": "o relógio da consola está atrasado em relação à hora de envio da ordem; verifique a data e a hora e envie-a de novo"
+    },
     "reason_other": {
       "message": "{reason}"
     },

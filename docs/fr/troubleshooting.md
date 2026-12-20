@@ -163,6 +163,14 @@ appareil et ses entités (identifiants d'entité, noms, pièces, historique,
 tableaux de bord) passent au nouvel identifiant, sans doublon, et ses
 statistiques à long terme (temps de jeu, jeux, comptes) sont copiées sous le
 nouvel identifiant : aucune n'est perdue.
+
+Avec un agent récent (identifiant dérivé de la NAND), la console indique aussi
+l'identifiant qu'elle avait avant, et Home Assistant la rattache seul à cette
+console, avec le même déplacement des entités, de l'appareil et des
+statistiques : rien à choisir. Il ne le fait que si l'ancienne console est
+hors du broker (hors ligne). Si elle est encore en ligne, le nouvel
+identifiant peut être une seconde console (carte SD copiée) : le parcours
+demande, comme ci-dessus.
 </details>
 
 Pour tout le reste, téléchargez les diagnostics (*Paramètres › Appareils et

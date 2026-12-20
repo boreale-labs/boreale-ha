@@ -706,6 +706,12 @@
     "reason_expired": {
       "message": "命令の待機時間が長すぎたため破棄されました。もう一度送信してください"
     },
+    "reason_clock_unknown": {
+      "message": "本体がまだ時刻を把握しておらず、命令が新しいか判断できません。時計が設定されてからもう一度お試しください"
+    },
+    "reason_clock_behind": {
+      "message": "本体の時計が命令の送信時刻より遅れています。日付と時刻を確認して、もう一度送信してください"
+    },
     "reason_other": {
       "message": "{reason}"
     },

@@ -706,6 +706,12 @@
     "reason_expired": {
       "message": "命令等待时间过长已被丢弃，请重新发送"
     },
+    "reason_clock_unknown": {
+      "message": "主机还不知道当前时间，无法判断指令是否过时；请在时钟设置好后重试"
+    },
+    "reason_clock_behind": {
+      "message": "主机的时钟比指令发送的时间慢；请检查日期和时间，然后重新发送"
+    },
     "reason_other": {
       "message": "{reason}"
     },

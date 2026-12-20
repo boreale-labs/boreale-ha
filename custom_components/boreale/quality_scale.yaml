@@ -65,6 +65,11 @@ rules:
       (its address on the broker) has its entry updated and reloaded, when the
       state found is newer than the last one its loaded entry read: a state
       left retained under the former prefix does not move it back.
+      A console that came back under a new id (reset, reinstall) and says in
+      its system document which id it had before (identity.former_id, id from
+      its NAND) is attached by itself to the entry of that id when that console
+      is off the broker, entities, device and statistics moved; online, or
+      without such an id, the flow asks.
   docs-data-update: done
   docs-examples: done
   docs-known-limitations: done

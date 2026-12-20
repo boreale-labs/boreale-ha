@@ -153,6 +153,8 @@ REFUSAL_REASONS: Final = (
     "pctl_error",
     "busy",
     "expired",
+    "clock_unknown",
+    "clock_behind",
 )
 
 # Each of the console's events, also on Home Assistant's event bus (with the

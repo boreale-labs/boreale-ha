@@ -180,6 +180,25 @@ async def test_expired_order_fails_the_waiting_action(hass: HomeAssistant, setup
 
 
 @pytest.mark.parametrize(
+    ("reason", "text"),
+    [
+        ("clock_unknown", "the console does not know the time yet"),
+        ("clock_behind", "the console's clock is behind the time the order was sent"),
+    ],
+)
+async def test_clock_doubt_is_told_in_words(hass: HomeAssistant, setup, wait, reason: str, text: str) -> None:
+    """An order the console cannot date (its clock unset, or behind the
+    order's) is refused with a reason that says what to check."""
+    call = hass.services.async_call("button", "press", {"entity_id": _id(hass, "button", "stop_today")}, blocking=True)
+    await _answered(hass, call, _event("command_waiting", "stop_today", "PRESS", "waiting_for_confirmation"))
+    publish(hass, "event", _event("command_rejected", "stop_today", "PRESS", reason))
+    await hass.async_block_till_done()
+    notification = _notification(hass)
+    assert notification is not None
+    assert text in notification["message"]
+
+
+@pytest.mark.parametrize(
     ("key", "payload", "stamped_on_wire"),
     [
         ("add_bonus_time", "20", True),

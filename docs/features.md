@@ -33,7 +33,9 @@ publishes Home Assistant's MQTT discovery itself. The integration adds:
   sync now, export a report) says when it was sent: if it waited longer than
   the agent's delay (30 minutes by default, `order_ttl_min` in its
   `sync.conf`), the agent drops it and the integration says so (*the order
-  waited too long and was dropped*). Settings (limits, bedtime, switches,
+  waited too long and was dropped*; or, when the console's clock is unset or
+  behind the time the order was sent, *the console does not know the time yet* or
+  *its clock is behind*: check its date and time). Settings (limits, bedtime, switches,
   profile) and unlocking stay retained as long as they stand.
 - **Actions**: `set_limits`, `update_daily_restrictions`, `add_bonus_time`, `apply_profile`, `stop_today`,
   `lock_now`, `sync_now`, `request_report`, `get_play_time`.
