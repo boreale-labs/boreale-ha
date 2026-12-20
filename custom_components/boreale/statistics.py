@@ -136,7 +136,6 @@ async def async_move_statistics(hass: HomeAssistant, old_id: str, new_id: str) -
     statistic. Returns how many series moved."""
     if "recorder" not in hass.config.components:
         return 0
-    from homeassistant.components.recorder import get_instance  # noqa: PLC0415
     from homeassistant.components.recorder.models import (  # noqa: PLC0415
         StatisticData,
         StatisticMeanType,
@@ -147,6 +146,7 @@ async def async_move_statistics(hass: HomeAssistant, old_id: str, new_id: str) -
         async_list_statistic_ids,
         statistics_during_period,
     )
+    from homeassistant.helpers.recorder import get_instance  # noqa: PLC0415
 
     prefix = f"{STATISTICS_SOURCE}:{old_id}_"
     listed = [s for s in await async_list_statistic_ids(hass) if s["statistic_id"].startswith(prefix)]
@@ -166,8 +166,11 @@ async def async_move_statistics(hass: HomeAssistant, old_id: str, new_id: str) -
         old = series["statistic_id"]
         new = f"{STATISTICS_SOURCE}:{new_id}_{old.removeprefix(prefix)}"
         points = [
-            StatisticData(start=dt_util.utc_from_timestamp(r["start"]), mean=r["mean"], min=r["min"], max=r["max"])
+            StatisticData(start=dt_util.utc_from_timestamp(r["start"]), mean=mean, min=low, max=high)
             for r in rows.get(old, [])
+            if (mean := r.get("mean")) is not None
+            and (low := r.get("min")) is not None
+            and (high := r.get("max")) is not None
         ]
         meta = StatisticMetaData(
             mean_type=StatisticMeanType.ARITHMETIC,
