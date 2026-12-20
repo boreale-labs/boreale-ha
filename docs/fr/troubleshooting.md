@@ -153,7 +153,7 @@ console passé minuit. Choisissez la statistique `playguard:<console id>_play_ti
 
 Pour tout le reste, téléchargez les diagnostics (*Paramètres › Appareils et
 services › Boréale › ⋮ › Télécharger les diagnostics* : les derniers documents
-et le dernier rapport de la console, sans les noms) et ouvrez un
+et le dernier rapport de la console, sans les noms, y compris dans les réparations ouvertes à partir de Home Assistant 2027.1) et ouvrez un
 [ticket](https://github.com/boreale-labs/boreale-ha/issues).
 
 ## 🧹 Désinstallation

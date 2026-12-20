@@ -143,7 +143,7 @@ account's) in a
 
 For anything else, download the diagnostics (*Settings › Devices & services
 › PlayGuard › ⋮ › Download diagnostics*: the console's last documents and
-report, names left out) and open an
+report, names left out, the open repairs' included from Home Assistant 2027.1) and open an
 [issue](https://github.com/boreale-labs/boreale-ha/issues).
 
 ## 🧹 Removal

@@ -17,6 +17,13 @@ from .bridge import BridgeHub
 # stay), PlayShelf's last installed game with them.
 TO_REDACT = {"name", "nickname", "profiles", "uid", "serial", "ssid", "ip", "last_installed"}
 
+# The open repairs travel with the diagnostics (Home Assistant 2025.8), with
+# their placeholders: the console's name (often a child's), the entities'
+# names, the profile's name, the agent and the reason it gave. Home Assistant
+# reads this set from 2027.1 on and masks those keys in the issues; before,
+# it is unused and harmless.
+ISSUE_KEYS_TO_REDACT = {"name", "entities", "profile", "agent", "reason"}
+
 
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: PlayGuardConfigEntry) -> dict[str, Any]:
     """The documents as received, less what may name or locate someone.
