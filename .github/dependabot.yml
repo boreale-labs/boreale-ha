@@ -30,7 +30,7 @@ updates:
       include: scope
 
   # The test harness (requirements_test.txt): each release of
-  # pytest-homeassistant-custom-component is a Home Assistant release, so its PR
+  # pytest-homeassistant is a Home Assistant release, so its PR
   # runs the tests against the new Home Assistant before users get it. The
   # minimum in hacs.json and the README moves by hand, when it has to.
   - package-ecosystem: pip

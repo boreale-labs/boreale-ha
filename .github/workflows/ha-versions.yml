@@ -1,0 +1,55 @@
+name: ha-versions
+
+# The suite against the Home Assistant releases the pull-request run (validate.yml,
+# the release in requirements_test.txt) does not play, so a PR pays for one run and
+# the night pays for the others:
+#   minimum  the release hacs.json asks for: what we promise users is what we test;
+#   dev      Home Assistant's development branch (the next release, 2027.x): its
+#            deprecations (tests/deprecations.py fails on one) and breaking changes
+#            show up months before they reach a user.
+# A failure here is a to-do, not a block: it opens no PR check. Run by hand with
+# workflow_dispatch to replay one.
+
+on:
+  schedule:
+    - cron: "43 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ha-versions-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    name: tests (${{ matrix.ha }})
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        ha: [ minimum, dev ]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Install the tests' other requirements
+        run: |
+          grep -v '^pytest-homeassistant' requirements_test.txt > /tmp/requirements_other.txt
+          pip install -r /tmp/requirements_other.txt
+      - name: Home Assistant ${{ matrix.ha }}
+        run: |
+          if [ "${{ matrix.ha }}" = minimum ]; then
+            # hacs.json's "homeassistant": the harness of that release is its pytest-homeassistant.
+            minimum="$(python -c "import json; print(json.load(open('hacs.json'))['homeassistant'])")"
+            pip install "pytest-homeassistant==$minimum"
+          else
+            pip install "homeassistant @ git+https://github.com/home-assistant/core@dev"
+            pip install "pytest-homeassistant @ git+https://github.com/home-assistant/core@dev#subdirectory=packages/pytest-homeassistant"
+          fi
+          python -c "import homeassistant.const as c; print('Home Assistant', c.__version__)"
+      - run: sudo apt-get install -y --no-install-recommends mosquitto
+      - run: python -m pytest -q -rs
