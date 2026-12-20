@@ -30,6 +30,7 @@ from pytest_homeassistant_custom_component.components.diagnostics import get_dia
 from custom_components.boreale.const import CONF_KEEP_VALUES, CONF_TAKE_OVER, DOMAIN
 from custom_components.boreale.entities import ENTITIES
 
+from . import ha_compat
 from .conftest import BASE, CONSOLE_ID, fixture, publish, stamped
 
 
@@ -663,12 +664,25 @@ async def test_native_discovery_repair(hass: HomeAssistant, setup, mqtt_mock, st
     assert not ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
 
 
-async def test_issues_go_with_the_entry(hass: HomeAssistant, setup, state) -> None:
+async def test_issues_belong_to_the_entry(hass: HomeAssistant, setup, state) -> None:
+    issue_id = f"newer_schema_{CONSOLE_ID}"
     state["schema"] = 2
     publish(hass, "state", state)
     await hass.async_block_till_done()
-    assert ir.async_get(hass).async_get_issue(DOMAIN, f"newer_schema_{CONSOLE_ID}")
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
+    assert ha_compat.owner(DOMAIN, issue_id) == setup.entry_id
+    # An unload (a reload, an update) leaves it: Home Assistant hides it while the entry is disabled.
     assert await hass.config_entries.async_unload(setup.entry_id)
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
+
+
+@pytest.mark.skipif(not ha_compat.HAS_ENTRY_LINK, reason="the test bench's Home Assistant is older than 2026.11")
+async def test_issues_go_with_a_removed_entry(hass: HomeAssistant, setup, state) -> None:
+    state["schema"] = 2
+    publish(hass, "state", state)
+    await hass.async_block_till_done()
+    assert await hass.config_entries.async_remove(setup.entry_id)
+    await hass.async_block_till_done()
     assert not ir.async_get(hass).async_get_issue(DOMAIN, f"newer_schema_{CONSOLE_ID}")
 
 

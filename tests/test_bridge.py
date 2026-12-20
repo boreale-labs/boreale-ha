@@ -43,6 +43,7 @@ from custom_components.boreale.const import (
 from custom_components.boreale.coordinator import MAX_DEPTH, MAX_DOCUMENT
 from custom_components.boreale.diagnostics import async_get_config_entry_diagnostics
 
+from . import ha_compat
 from .conftest import start_console_flow  # noqa: F401  (the console path is tested in test_config_flow)
 
 UID = "0c9c2a8e-5d3a-4c7e-8b0a-6f1d2e3c4b5a"
@@ -435,13 +436,42 @@ async def test_a_newer_schema_is_a_repair_until_a_state_is_read(hass: HomeAssist
     assert f"bridge_schema_{UID}" not in _issues(hass)
 
 
-async def test_nothing_is_left_to_repair_once_the_entry_is_unloaded(hass: HomeAssistant, mqtt_mock) -> None:
+async def test_an_unload_does_not_close_the_repairs_of_the_entry(hass: HomeAssistant, mqtt_mock) -> None:
     entry = await _set_up(hass, mqtt_mock)
     _publish(hass, "availability", "offline")
     await hass.async_block_till_done()
-    assert _issues(hass)
+    issues = _issues(hass)
+    assert issues
+    assert all(ha_compat.owner(DOMAIN, issue_id) == entry.entry_id for issue_id in issues)
+    ir.async_ignore_issue(hass, DOMAIN, f"bridge_source_{UID}_shop", True)
     assert await hass.config_entries.async_unload(entry.entry_id)
-    assert _issues(hass) == {}
+    assert set(_issues(hass)) == set(
+        issues
+    )  # Home Assistant hides them with a disabled entry, deletes them with a removed one
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    _publish(hass, "state", STATE, retain=True)
+    await hass.async_block_till_done()
+    assert _issues(hass)[f"bridge_source_{UID}_shop"].dismissed_version is not None  # still ignored
+
+
+async def test_a_source_repair_left_from_before_a_restart_goes_with_the_next_state(
+    hass: HomeAssistant, mqtt_mock
+) -> None:
+    entry = await _set_up(hass, mqtt_mock)
+    ir.async_create_issue(  # a source the bridge no longer has: nothing in memory remembers it
+        hass,
+        DOMAIN,
+        f"bridge_source_{UID}_old",
+        config_entry_id=entry.entry_id,
+        is_fixable=False,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key="bridge_source_down",
+    )
+    assert f"bridge_source_{UID}_old" in _issues(hass)
+    _publish(hass, "state", STATE)
+    await hass.async_block_till_done()
+    assert list(_issues(hass)) == [f"bridge_source_{UID}_shop"]
 
 
 async def test_the_problems_are_counted_and_each_journal_line_is_an_event(hass: HomeAssistant, mqtt_mock) -> None:

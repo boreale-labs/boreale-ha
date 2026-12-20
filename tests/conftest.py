@@ -15,6 +15,8 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry, async_
 from custom_components.boreale.const import CONF_CONSOLE_ID, CONF_PREFIX, CONF_TAKE_OVER, DOMAIN
 from custom_components.boreale.entities import ENTITIES
 
+from . import ha_compat
+
 pytest_plugins = "pytest_homeassistant_custom_component"
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -37,6 +39,12 @@ async def start_console_flow(hass: HomeAssistant) -> Any:
 @pytest.fixture(autouse=True)
 def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
     """Loads custom_components/."""
+
+
+@pytest.fixture(autouse=True)
+def repairs_linked_to_their_entry(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The repairs' link to their entry on a bench older than hacs.json's Home Assistant."""
+    ha_compat.install(monkeypatch)
 
 
 @pytest.fixture(autouse=True)
