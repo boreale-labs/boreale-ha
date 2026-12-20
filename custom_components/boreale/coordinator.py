@@ -52,6 +52,7 @@ from .const import (
     ONE_SHOT_ORDERS,
     ORDER_BURST,
     ORDER_DUPLICATE_WINDOW,
+    ORDER_EXPIRY_S,
     ORDER_SCHEMA,
     ORDER_TIMEOUT,
     ORDER_WINDOW,
@@ -1028,9 +1029,17 @@ class PlayGuardConsole:
     async def async_send(self, key: str, payload: str) -> None:
         """Publishes an order, retained: it waits on the broker if the console sleeps."""
         wire = self.wire_payload(key, payload, order_time())
-        _LOGGER.debug("%s: order %s sent, retained%s", self.base, key, ", stamped" if wire != payload else "")
+        one_shot = wire != payload
+        _LOGGER.debug("%s: order %s sent, retained%s", self.base, key, ", stamped, expiring" if one_shot else "")
         _LOGGER.debug("%s: order %s payload %s", self.base, key, wire)
-        await mqtt.async_publish(self.hass, self.topic(f"{key}/set"), wire, qos=1, retain=True)
+        await mqtt.async_publish(
+            self.hass,
+            self.topic(f"{key}/set"),
+            wire,
+            qos=1,
+            retain=True,
+            message_expiry_interval=ORDER_EXPIRY_S if one_shot else None,
+        )
 
     async def async_order(self, key: str, write: str, payload: str) -> None:
         """Checks, then sends an order. While the console is on the broker, waits

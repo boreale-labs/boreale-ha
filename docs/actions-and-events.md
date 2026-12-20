@@ -12,7 +12,8 @@ refused. A console that refuses does not keep the others from being reached,
 and `apply_profile` checks the profile on all of them before changing any. Each
 action sends a retained
 order: when the console is asleep, it waits on the broker and is carried out
-when the console wakes up. An order the console would refuse is refused at
+when the console wakes up; a one-shot order (extra time, a press, a lock) is
+dropped by the broker after a day if no console collected it. An order the console would refuse is refused at
 once, with the reason (read-only mode, orders refused, timer writes off, an
 unknown profile, a device that is not a loaded PlayGuard console).
 
