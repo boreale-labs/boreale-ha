@@ -50,7 +50,13 @@ rules:
 
   # Gold
   devices: done
-  diagnostics: done
+  diagnostics:
+    status: done
+    comment: >-
+      The console's last documents and report, with what may name someone
+      (console, profiles, accounts, serial, network) redacted, and the keys
+      of the open repairs that carry a name (`ISSUE_KEYS_TO_REDACT`, applied
+      by Home Assistant from 2027.1).
   discovery: done
   discovery-update-info:
     status: done

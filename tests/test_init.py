@@ -730,3 +730,29 @@ async def test_remove_without_mqtt(hass: HomeAssistant, setup, caplog: pytest.Lo
         await hass.async_block_till_done()
     assert hass.config_entries.async_get_entry(setup.entry_id) is None
     assert "could not be turned back on" in caplog.text
+
+
+def test_issue_placeholders_that_name_someone_are_redacted() -> None:
+    """Every placeholder that may carry a name is in `ISSUE_KEYS_TO_REDACT`
+    (read by Home Assistant from 2027.1); the schema numbers stay readable."""
+    from custom_components.boreale.diagnostics import ISSUE_KEYS_TO_REDACT
+
+    assert {"name", "entities", "profile", "agent", "reason"} <= ISSUE_KEYS_TO_REDACT
+    assert not {"schema", "known", "legacy", "app"} & ISSUE_KEYS_TO_REDACT
+
+
+async def test_diagnostics_issues_do_not_name_the_console(hass: HomeAssistant, setup, state, hass_client) -> None:
+    """An open repair names the console in its placeholders; once Home
+    Assistant applies `ISSUE_KEYS_TO_REDACT` (2027.1) the name is not in the file."""
+    import inspect
+
+    from homeassistant.components import diagnostics as core
+
+    if "ISSUE_KEYS_TO_REDACT" not in inspect.getsource(core):
+        pytest.skip("Home Assistant before 2027.1 does not read ISSUE_KEYS_TO_REDACT")
+    state["schema"] = 2
+    publish(hass, "state", state)
+    await hass.async_block_till_done()
+    assert ir.async_get(hass).async_get_issue(DOMAIN, f"newer_schema_{CONSOLE_ID}")
+    diag = await get_diagnostics_for_config_entry(hass, hass_client, setup)
+    assert "Salon" not in json.dumps(diag)
