@@ -5,3 +5,6 @@ __pycache__/
 .coverage
 coverage.json
 dist/
+
+# Created by pytest-homeassistant at each run
+tests/testing_config/

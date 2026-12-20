@@ -1,2 +1,10 @@
-# The Home Assistant release the tests run against (2026.10.1) and its test harness.
-pytest-homeassistant-custom-component==0.13.375
+# The test harness of Home Assistant itself (home-assistant/core, packages/pytest-homeassistant;
+# it replaces pytest-homeassistant-custom-component, which stopped at 2026.10.4). Its version
+# is the Home Assistant release the tests run against: it pins that release, so this line
+# moves both, and Dependabot's weekly PR plays the suite on the new Home Assistant first.
+# hacs.json asks for 2026.11.0 and the nightly run (.github/workflows/ha-versions.yml) plays
+# the suite on that release and on Home Assistant's `dev` branch.
+pytest-homeassistant==2026.12.3
+# What the mqtt integration (our dependency) imports and the harness leaves to its consumers.
+aiohasupervisor==0.11.0
+pytest-cov==7.1.0
