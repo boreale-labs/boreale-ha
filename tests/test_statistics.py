@@ -10,8 +10,8 @@ from homeassistant.components.recorder.statistics import get_metadata, statistic
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 import pytest
-from pytest_homeassistant_custom_component.common import async_fire_time_changed
-from pytest_homeassistant_custom_component.components.recorder.common import async_wait_recording_done
+from pytest_homeassistant.common import async_fire_time_changed
+from pytest_homeassistant.components.recorder.common import async_wait_recording_done
 
 from custom_components.boreale.const import STATISTICS_SOURCE
 from custom_components.boreale.statistics import account_id, day_start, game_id, total_id

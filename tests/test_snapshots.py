@@ -4,7 +4,7 @@ diagnostics, so that a drift in any of them shows in the review.
 
 A snapshot is the contract with PlayGuard's `entities.json`: when it changes on
 purpose, `python -m pytest tests/test_snapshots.py --snapshot-update` rewrites
-`tests/__snapshots__/` and the diff is read in the PR."""
+`tests/snapshots/` and the diff is read in the PR."""
 
 from __future__ import annotations
 
@@ -15,8 +15,8 @@ from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_mqtt_message
-from pytest_homeassistant_custom_component.components.diagnostics import get_diagnostics_for_config_entry
+from pytest_homeassistant.common import MockConfigEntry, async_fire_mqtt_message
+from pytest_homeassistant.components.diagnostics import get_diagnostics_for_config_entry
 from syrupy.assertion import SnapshotAssertion
 
 from . import test_bridge, test_playshelf

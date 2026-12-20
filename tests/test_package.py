@@ -63,3 +63,17 @@ def test_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert out.is_file() and f"version {version}" in capsys.readouterr().out
     assert package.main(["--out", str(out), "--version-must-be", "v99.0.0"]) == 1
     assert "the release is v99.0.0" in capsys.readouterr().err
+
+
+def test_marketplace_listing() -> None:
+    """The manifest lists how Home Assistant reaches the devices, and each README leaves its GitHub-only parts out of the Marketplace."""
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    manifest = json.loads((root / "custom_components" / "boreale" / "manifest.json").read_text())
+    assert manifest["connectivity"] == ["mqtt"]
+    for name in ("README.md", "README.fr.md"):
+        text = (root / name).read_text()
+        assert text.count("<!-- ha-marketplace:exclude-start -->") == 2, name
+        assert text.count("<!-- ha-marketplace:exclude-end -->") == 2, name
