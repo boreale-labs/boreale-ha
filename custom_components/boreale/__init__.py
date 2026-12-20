@@ -33,6 +33,8 @@ from .const import (
     CONF_CONSOLE_ID,
     CONF_IMPORTED,
     CONF_KIND,
+    CONF_PREFIX,
+    CONF_TREE,
     CONF_UNPUBLISHED,
     DOMAIN,
     KIND_BRIDGE,
@@ -221,6 +223,38 @@ async def _async_take_over(hass: HomeAssistant, entry: PlayGuardConfigEntry) -> 
             )
         await async_sync_taken_over_issue(hass, create=True)
     hass.config_entries.async_update_entry(entry, data=data)
+
+
+async def async_merge_console(
+    hass: HomeAssistant, entry: PlayGuardConfigEntry, console_id: str, prefix: str, tree: int
+) -> None:
+    """The console of `entry` came back under another id (reset, reinstall:
+    the id is new): the entry follows it. Its entities (entity ids, names,
+    areas, history, dashboards) and its device are renamed to the new id and the
+    entry reloads on the new topics. The long-term statistics of the old id stay
+    where they are (Home Assistant does not rename an external statistic): the
+    new ones start under the new id."""
+    old_id = entry.data[CONF_CONSOLE_ID]
+    if entry.state is ConfigEntryState.LOADED:
+        await hass.config_entries.async_unload(entry.entry_id)
+    entities = er.async_get(hass)
+    for reg in er.async_entries_for_config_entry(entities, entry.entry_id):
+        if reg.unique_id.startswith(f"{old_id}_"):
+            entities.async_update_entity(
+                reg.entity_id, new_unique_id=f"{console_id}_{reg.unique_id.removeprefix(old_id + '_')}"
+            )
+    devices = dr.async_get(hass)
+    if (device := devices.async_get_device_by_identifier((DOMAIN, old_id), entry.entry_id)) is not None:
+        devices.async_update_device(device.id, new_identifiers={(DOMAIN, console_id)})
+    for key in ("newer_schema", "native_discovery", "agent_version", "functions_back"):
+        ir.async_delete_issue(hass, DOMAIN, f"{key}_{old_id}")
+    hass.config_entries.async_update_entry(
+        entry,
+        unique_id=console_id,
+        data={**entry.data, CONF_CONSOLE_ID: console_id, CONF_PREFIX: prefix, CONF_TREE: tree},
+    )
+    _LOGGER.info("%s: its console is now %s (was %s): entities and device moved", entry.title, console_id, old_id)
+    hass.config_entries.async_schedule_reload(entry.entry_id)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: PlayGuardConfigEntry) -> bool:

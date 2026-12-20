@@ -68,6 +68,21 @@
         "data_description": {
           "bridge_prefix": "브리지 설정에 다른 값이 없으면 lantern-bridge."
         }
+      },
+      "same_console": {
+        "title": "A new console, or one already set up?",
+        "description": "**{name}** (console id `{console_id}`) is not known yet. After a reset or a reinstall a console gets a new id: if it is one of your consoles, its entities and history can follow it.",
+        "menu_options": {
+          "confirm": "Add it as a new console",
+          "merge": "It is a console I already have"
+        }
+      },
+      "merge": {
+        "title": "Which console is it?",
+        "description": "Pick the console that came back as **{name}** (id `{console_id}`). Its device, its entities (ids, names, areas, history) and its settings move to the new id; nothing is duplicated. Its long-term statistics before the change stay under the old id.",
+        "data": {
+          "merge": "Which console is it?"
+        }
       }
     },
     "error": {
@@ -79,7 +94,8 @@
     "abort": {
       "already_configured": "이 본체는 이미 설정되어 있습니다.",
       "invalid_discovery_info": "이 메시지는 PlayGuard 상태가 아닙니다.",
-      "mqtt_not_ready": "MQTT 통합구성요소가 아직 설정되지 않았습니다. PlayGuard는 이를 통해 Home Assistant와 통신합니다. 본체와 같은 브로커로 먼저 설정하세요."
+      "mqtt_not_ready": "MQTT 통합구성요소가 아직 설정되지 않았습니다. PlayGuard는 이를 통해 Home Assistant와 통신합니다. 본체와 같은 브로커로 먼저 설정하세요.",
+      "merged": "{name} follows its console again: entities and history kept."
     }
   },
   "options": {
