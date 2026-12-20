@@ -11,6 +11,7 @@ the integration "playguard" before Boréale: its entries are taken over.
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 import logging
 from time import monotonic  # (not `import time`: the platform module time.py is in the package)
 from typing import Any, cast
@@ -19,7 +20,7 @@ from homeassistant.components import mqtt
 from homeassistant.config_entries import SOURCE_IGNORE, ConfigEntry, ConfigEntryState
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
+from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady, HomeAssistantError
 from homeassistant.helpers import (
     config_validation as cv,
     device_registry as dr,
@@ -95,7 +96,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 _APP_CLOSED_OPTION = "app_closed_hours"  # dropped by the 1.4 to 1.5 step
 
 
-async def async_migrate_entry(hass: HomeAssistant, entry: PlayGuardConfigEntry) -> bool:
+async def async_migrate_entry(hass: HomeAssistant, entry: PlayGuardConfigEntry) -> None:
     """1.1 to 1.2: no sensor per game any more, nor its option. Each game stays
     on Games installed (its games attribute) and in the statistics.
     1.2 to 1.3: the lock Parental controls replaces the switch Unlocked, the
@@ -108,7 +109,9 @@ async def async_migrate_entry(hass: HomeAssistant, entry: PlayGuardConfigEntry) 
     expected (after the release that brings it has been out for a few months).
     1.4 to 1.5: no alert for PlayGuard closed for hours, nor its option
     (`app_closed_hours`): the key is dropped. Remove this step, and the key,
-    once no entry below 1.5 is expected (a few months after the release)."""
+    once no entry below 1.5 is expected (a few months after the release).
+    Returns nothing; a failure raises (Home Assistant then shows the entry as
+    failed to migrate, with the error), as the core's own integrations do."""
     if not is_bridge(entry):
         _retire(hass, entry, entry.minor_version)
         if entry.minor_version < 4:
@@ -119,7 +122,6 @@ async def async_migrate_entry(hass: HomeAssistant, entry: PlayGuardConfigEntry) 
             hass.config_entries.async_update_entry(entry, data=data)
     options = {k: v for k, v in entry.options.items() if k != _APP_CLOSED_OPTION}
     hass.config_entries.async_update_entry(entry, options=options, minor_version=5)
-    return True
 
 
 def _retire(hass: HomeAssistant, entry: PlayGuardConfigEntry, minor_version: int) -> None:
@@ -260,8 +262,10 @@ async def async_merge_console(
     hass.config_entries.async_schedule_reload(entry.entry_id)
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: PlayGuardConfigEntry) -> bool:
-    """One console, or one bridge."""
+async def async_setup_entry(hass: HomeAssistant, entry: PlayGuardConfigEntry) -> None:
+    """One console, or one bridge. A start that cannot happen yet raises
+    ConfigEntryNotReady (Home Assistant retries it by itself, with a growing
+    delay) instead of returning False."""
     started = monotonic()
     if not await mqtt.async_wait_for_mqtt_client(hass):
         raise ConfigEntryNotReady(translation_domain=DOMAIN, translation_key="mqtt_not_ready")
@@ -269,8 +273,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: PlayGuardConfigEntry) ->
         hub = await bridge.async_setup_entry(hass, cast("bridge.BridgeConfigEntry", entry))
         await hass.config_entries.async_forward_entry_setups(entry, BRIDGE_PLATFORMS)
         entry.async_on_unload(hub.async_stop)
-        await hub.async_start()  # after the platforms: the retained state arrives at once
-        return True
+        await _async_start(entry, hub.async_start)  # after the platforms: the retained state arrives at once
+        return
     if CONF_IMPORTED in entry.data:
         await _async_take_over(hass, entry)
     else:
@@ -282,13 +286,24 @@ async def async_setup_entry(hass: HomeAssistant, entry: PlayGuardConfigEntry) ->
     entry.async_on_unload(console.async_stop)
     # After the platforms: the retained documents arrive at once.
     _LOGGER.debug("%s: platforms up in %.2f s (MQTT wait and take-over included)", entry.title, monotonic() - started)
-    await console.async_start()
+    await _async_start(entry, console.async_start)
     _LOGGER.debug("%s: set up in %.2f s", entry.title, monotonic() - started)
-    return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: PlayGuardConfigEntry) -> bool:
-    return await hass.config_entries.async_unload_platforms(entry, BRIDGE_PLATFORMS if is_bridge(entry) else PLATFORMS)
+async def _async_start(entry: PlayGuardConfigEntry, start: Callable[[], Awaitable[None]]) -> None:
+    """The subscriptions of an entry. MQTT refusing them (the broker or its
+    client is going away) is a start for later, not a failure of the entry."""
+    try:
+        await start()
+    except HomeAssistantError as err:
+        _LOGGER.warning("%s: its MQTT subscriptions failed, new try later: %s", entry.title, err)
+        raise ConfigEntryNotReady(translation_domain=DOMAIN, translation_key="mqtt_not_ready") from err
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: PlayGuardConfigEntry) -> None:
+    """A platform that does not unload leaves the entry failed to unload."""
+    if not await hass.config_entries.async_unload_platforms(entry, BRIDGE_PLATFORMS if is_bridge(entry) else PLATFORMS):
+        raise ConfigEntryError(translation_domain="homeassistant", translation_key="async_unload_entry_failed")
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: PlayGuardConfigEntry) -> None:

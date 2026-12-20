@@ -27,6 +27,7 @@ import probatio
 import pytest
 from pytest_homeassistant.components.diagnostics import get_diagnostics_for_config_entry
 
+from custom_components import boreale as integration
 from custom_components.boreale.const import CONF_KEEP_VALUES, CONF_TAKE_OVER, DOMAIN
 from custom_components.boreale.entities import ENTITIES
 
@@ -179,6 +180,35 @@ async def test_waits_for_mqtt(hass: HomeAssistant, entry) -> None:
     assert not await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.SETUP_RETRY
     assert entry.error_reason_translation_key == "mqtt_not_ready"
+
+
+async def test_failed_subscription_retries_later(hass: HomeAssistant, mqtt_mock, entry) -> None:
+    """MQTT refusing the subscriptions raises ConfigEntryNotReady: Home Assistant retries by itself."""
+    entry.add_to_hass(hass)
+    with patch("custom_components.boreale.PlayGuardConsole.async_start", side_effect=HomeAssistantError("gone")):
+        assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert entry.error_reason_translation_key == "mqtt_not_ready"
+
+
+async def test_entry_functions_return_nothing(hass: HomeAssistant, mqtt_mock, entry) -> None:
+    """Setup and unload raise when they fail and return None otherwise (as the core's do)."""
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    assert await integration.async_unload_entry(hass, entry) is None
+
+
+async def test_unload_that_fails_raises(hass: HomeAssistant, setup) -> None:
+    unload_platforms = hass.config_entries.async_unload_platforms
+
+    async def refused(*args):
+        await unload_platforms(*args)  # (the platforms do go: the test leaves nothing running)
+        return False
+
+    with patch.object(hass.config_entries, "async_unload_platforms", refused):
+        assert not await hass.config_entries.async_unload(setup.entry_id)
+    assert setup.state is ConfigEntryState.FAILED_UNLOAD
+    assert setup.error_reason_translation_key == "async_unload_entry_failed"
 
 
 async def test_takes_over_the_native_discovery(hass: HomeAssistant, setup, mqtt_mock) -> None:
