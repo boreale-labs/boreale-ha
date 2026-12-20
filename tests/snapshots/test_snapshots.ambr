@@ -442,7 +442,7 @@
       'listed': 0,
     }),
     'integration': dict({
-      'published_version': '0.10.0',
+      'published_version': '<manifest version>',
     }),
     'last_event': None,
     'names': dict({

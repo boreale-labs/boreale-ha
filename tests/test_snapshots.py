@@ -21,6 +21,7 @@ from syrupy.assertion import SnapshotAssertion
 
 from . import test_bridge, test_playshelf
 from .test_playshelf import tree_entry  # noqa: F401  (the fixture)
+from .test_update import MANIFEST_VERSION
 
 # What describes an entity once and for all (not its ids, nor when it was made).
 REGISTRY_FIELDS = (
@@ -85,7 +86,11 @@ async def test_console_states(hass: HomeAssistant, setup, snapshot: SnapshotAsse
 
 
 async def test_console_diagnostics(hass: HomeAssistant, setup, hass_client, snapshot: SnapshotAssertion) -> None:
-    assert _plain(await get_diagnostics_for_config_entry(hass, hass_client, setup)) == snapshot
+    diagnostics = _plain(await get_diagnostics_for_config_entry(hass, hass_client, setup))
+    # The version the manifest declares changes with every release: it is not the contract.
+    assert diagnostics["integration"]["published_version"] == MANIFEST_VERSION
+    diagnostics["integration"]["published_version"] = "<manifest version>"
+    assert diagnostics == snapshot
 
 
 async def _playshelf(hass: HomeAssistant, entry: MockConfigEntry, state: dict) -> None:
