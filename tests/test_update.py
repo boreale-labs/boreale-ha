@@ -9,7 +9,7 @@ from homeassistant.components.update import ATTR_INSTALLED_VERSION, ATTR_LATEST_
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.boreale.const import DOMAIN
 from custom_components.boreale.update import RELEASES, async_latest_release, is_newer
