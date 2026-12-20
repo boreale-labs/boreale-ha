@@ -1,7 +1,12 @@
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+# Let Home Assistant install its httpx alias before respx is imported.
+addopts = "-p no:respx"
 testpaths = ["tests"]
+# A Python deprecation raised from this integration's own code is an error (the
+# ones Home Assistant logs are caught by tests/conftest.py's no_deprecation).
+filterwarnings = ["error::DeprecationWarning:custom_components.boreale", "error::PendingDeprecationWarning:custom_components.boreale"]
 
 # Strict typing (the quality scale's platinum rule), against the Home
 # Assistant release the tests install.
@@ -22,4 +27,4 @@ ignore = ["E501"]
 known-first-party = ["custom_components"]
 force-sort-within-sections = true
 combine-as-imports = true
-known-third-party = ["homeassistant", "pytest_homeassistant_custom_component"]
+known-third-party = ["homeassistant", "pytest_homeassistant"]
