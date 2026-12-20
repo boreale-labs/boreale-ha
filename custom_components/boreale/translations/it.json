@@ -706,6 +706,12 @@
     "reason_expired": {
       "message": "l'ordine ha atteso troppo a lungo ed è stato scartato, invialo di nuovo"
     },
+    "reason_clock_unknown": {
+      "message": "la console non conosce ancora l'ora e non può dire se l'ordine è recente; riprova quando il suo orologio è impostato"
+    },
+    "reason_clock_behind": {
+      "message": "l'orologio della console è indietro rispetto all'ora di invio dell'ordine; controlla data e ora, poi invialo di nuovo"
+    },
     "reason_other": {
       "message": "{reason}"
     },

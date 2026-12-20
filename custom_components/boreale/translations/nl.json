@@ -706,6 +706,12 @@
     "reason_expired": {
       "message": "de opdracht heeft te lang gewacht en is verworpen, stuur hem opnieuw"
     },
+    "reason_clock_unknown": {
+      "message": "de console kent de tijd nog niet en kan niet zeggen of de opdracht recent is; probeer het opnieuw zodra de klok is ingesteld"
+    },
+    "reason_clock_behind": {
+      "message": "de klok van de console loopt achter op het moment waarop de opdracht is verstuurd; controleer datum en tijd en stuur de opdracht opnieuw"
+    },
     "reason_other": {
       "message": "{reason}"
     },

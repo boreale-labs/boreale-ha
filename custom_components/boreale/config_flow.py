@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 from typing import Any
 
 from homeassistant.components import mqtt
@@ -51,9 +52,12 @@ from .const import (
 )
 from .coordinator import _json
 
+_LOGGER = logging.getLogger(__name__)
 # How long a flow waits for the console's state on the broker. Retained, it
 # comes at once when the console ever published, even asleep.
 STATE_TIMEOUT = 10.0
+# The system document is retained: it is there at once or not at all.
+SYSTEM_TIMEOUT = 3.0
 # How long adding a console by hand listens for the consoles' states, retained
 # under a prefix of one level or two, on either tree, before it lists them.
 SCAN_TIMEOUT = 3.0
@@ -163,6 +167,36 @@ async def _async_wait_for_state(
             remove()
 
 
+def _former_of(doc: dict[str, Any] | None) -> str | None:
+    """The id the console had before (a system document's `identity.former_id`),
+    only when the console's id now comes from its NAND (`id_source` "nand"): a
+    console that cannot read it keeps its stored id and has no former one."""
+    identity = (doc or {}).get("identity")
+    if not isinstance(identity, dict) or identity.get("id_source") != "nand":
+        return None
+    former = identity.get("former_id")
+    return former if isinstance(former, str) and CONSOLE_ID_RE.match(former) else None
+
+
+async def _async_wait_for_system(hass: HomeAssistant, prefix: str, console_id: str) -> dict[str, Any] | None:
+    """The console's system document (retained, so it comes at once), else None."""
+    received: asyncio.Future[dict[str, Any]] = hass.loop.create_future()
+
+    @callback
+    def _on_system(msg: ReceiveMessage) -> None:
+        if (doc := _state(msg.payload)) is not None and not received.done():
+            received.set_result(doc)
+
+    unsubscribe = await mqtt.async_subscribe(hass, tree_topic(prefix, console_id, 2, "system"), _on_system, qos=1)
+    try:
+        async with asyncio.timeout(SYSTEM_TIMEOUT):
+            return await received
+    except TimeoutError:
+        return None
+    finally:
+        unsubscribe()
+
+
 async def _async_scan(hass: HomeAssistant) -> dict[str, tuple[str, str, int, int]]:
     """The consoles whose state is on the broker: {id: (prefix, name, ts, tree)},
     the newest state when one is under two prefixes (a console moved)."""
@@ -232,6 +266,7 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
         self._tree = 1
         self._name = ""
         self._found: dict[str, tuple[str, str, int, int]] = {}
+        self._former: str | None = None
         self._bridge = (DEFAULT_BRIDGE_PREFIX, "", "Lantern bridge")
 
     async def async_step_mqtt(self, discovery_info: MqttServiceInfo) -> ConfigFlowResult:
@@ -255,9 +290,46 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
         )
         self._name = _name_of(doc)
         self.context["title_placeholders"] = {"name": self._name}
-        if self._merge_candidates():
+        candidates = self._merge_candidates()
+        if candidates and discovery_info.topic.endswith("/system"):
+            self._former = _former_of(doc)
+        elif candidates:
+            self._former = _former_of(await self._system_doc())
+        if (known := self._former_entry()) is not None:
+            _LOGGER.info("%s: its console says it was %s before (reset or reinstall)", known.title, self._former)
+            if not self._is_live(known):
+                await async_merge_console(self.hass, known, self._console_id, self._prefix, self._tree)
+                return self.async_abort(reason="merged", description_placeholders={"name": known.title})
+        if candidates:
             return await self.async_step_same_console()
         return await self.async_step_confirm()
+
+    async def _system_doc(self) -> dict[str, Any] | None:
+        """The system document, where the console has one (the second tree)."""
+        if self._tree != 2:
+            return None
+        return await _async_wait_for_system(self.hass, self._prefix, self._console_id)
+
+    def _former_entry(self) -> ConfigEntry | None:
+        """The console set up under the id this one had before, if any."""
+        if self._former is None or self._former == self._console_id:
+            return None
+        return next(
+            (
+                e
+                for e in self._async_current_entries(include_ignore=False)
+                if e.data.get(CONF_KIND) != KIND_BRIDGE and e.unique_id == self._former
+            ),
+            None,
+        )
+
+    @staticmethod
+    def _is_live(entry: ConfigEntry) -> bool:
+        """Whether the console of the entry is on the broker right now: then
+        the new id may be a second console (an SD card copied over), and the
+        user decides."""
+        console = getattr(entry, "runtime_data", None)
+        return entry.state is ConfigEntryState.LOADED and getattr(console, "online", None) is True
 
     def _merge_candidates(self) -> dict[str, ConfigEntry]:
         """The consoles already set up that this one may be again (after a
@@ -268,7 +340,7 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
             for e in self._async_current_entries(include_ignore=False)
             if e.data.get(CONF_KIND) != KIND_BRIDGE and e.unique_id != self._console_id
         ]
-        entries.sort(key=lambda e: (e.state is ConfigEntryState.LOADED, e.title))
+        entries.sort(key=lambda e: (e.unique_id != self._former, e.state is ConfigEntryState.LOADED, e.title))
         return {e.entry_id: e for e in entries}
 
     async def async_step_same_console(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

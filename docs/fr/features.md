@@ -39,7 +39,9 @@ publie elle-même la découverte MQTT de Home Assistant. L'intégration ajoute :
   s'il a attendu plus longtemps que le délai de l'agent (30 minutes par
   défaut, `order_ttl_min` de son `sync.conf`), l'agent l'abandonne et
   l'intégration le dit (*l'ordre a attendu trop longtemps et a été
-  abandonné*). Les réglages (limites, coucher, interrupteurs, profil) et le
+  abandonné* ; ou, quand l'horloge de la console n'est pas réglée ou retarde sur
+  l'heure d'envoi, *la console ne connaît pas encore l'heure* ou *son horloge
+  retarde* : vérifiez sa date et son heure). Les réglages (limites, coucher, interrupteurs, profil) et le
   déverrouillage restent retenus tant qu'ils valent.
 - **Des actions** : `set_limits`, `update_daily_restrictions`, `add_bonus_time`, `apply_profile`,
   `stop_today`, `lock_now`, `sync_now`, `request_report`, `get_play_time`.

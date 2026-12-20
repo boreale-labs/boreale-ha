@@ -151,6 +151,13 @@ console or one you already have. Choose *It is a console I already have*, then
 the old one: its device and its entities (entity ids, names, areas, history,
 dashboards) move to the new id and nothing is duplicated, and its long-term
 statistics (play time, games, accounts) are copied under the new id: none is lost.
+
+With a recent agent (its id derived from the console's NAND), the console
+also says which id it had before, and Home Assistant attaches it to that
+console by itself, with the same move of entities, device and statistics:
+nothing to choose. It does so only when the former console is off the broker
+(offline). If it is still online, the new id may be a second console (an SD card
+copied over): the flow asks, as above.
 </details>
 
 For anything else, download the diagnostics (*Settings › Devices & services

@@ -706,6 +706,12 @@
     "reason_expired": {
       "message": "命令等待時間過長已被捨棄，請重新傳送"
     },
+    "reason_clock_unknown": {
+      "message": "主機還不知道目前時間，無法判斷指令是否過時；請在時鐘設定好後重試"
+    },
+    "reason_clock_behind": {
+      "message": "主機的時鐘比指令傳送的時間慢；請檢查日期和時間，然後重新傳送"
+    },
     "reason_other": {
       "message": "{reason}"
     },

@@ -26,7 +26,7 @@ from custom_components.boreale.const import (
     DOMAIN,
 )
 
-from .conftest import CONSOLE_ID, fixture, start_console_flow
+from .conftest import CONSOLE_ID, fixture, publish, start_console_flow
 
 
 def _info(topic: str, payload: str) -> MqttServiceInfo:
@@ -55,6 +55,13 @@ async def _answered(hass: HomeAssistant, mqtt_mock, step: Awaitable, topic: str,
 def no_wait():
     """No console answers: the flows give up at once."""
     with patch("custom_components.boreale.config_flow.STATE_TIMEOUT", 0.01):
+        yield
+
+
+@pytest.fixture(autouse=True)
+def short_system():
+    """The system document is retained: a console without one is not waited for."""
+    with patch("custom_components.boreale.config_flow.SYSTEM_TIMEOUT", 0.05):
         yield
 
 
@@ -469,3 +476,97 @@ async def test_merge_moves_the_entities_and_the_device(hass: HomeAssistant, setu
     devices = dr.async_get(hass)
     assert devices.async_get_device_by_identifier((DOMAIN, NEW_ID), setup.entry_id) is not None
     assert devices.async_get_device_by_identifier((DOMAIN, CONSOLE_ID), setup.entry_id) is None
+
+
+def _system_with(identity: dict | None) -> dict:
+    doc = {**fixture("system.json")}
+    if identity is not None:
+        doc["identity"] = identity
+    return doc
+
+
+async def _discover_system(hass: HomeAssistant, identity: dict | None) -> dict:
+    return await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={"source": config_entries.SOURCE_MQTT},
+        data=_info(f"boreale/{NEW_ID}/system", json.dumps(_system_with(identity))),
+    )
+
+
+FORMER = {"id_source": "nand", "former_id": CONSOLE_ID}
+
+
+async def test_former_id_of_a_console_that_is_gone_merges_by_itself(hass: HomeAssistant, setup) -> None:
+    registry = er.async_get(hass)
+    count = len(er.async_entries_for_config_entry(registry, setup.entry_id))
+    publish(hass, "availability", "offline")
+    await hass.async_block_till_done()
+
+    result = await _discover_system(hass, FORMER)
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "merged"
+    await hass.async_block_till_done()
+
+    assert setup.unique_id == NEW_ID
+    assert setup.data[CONF_CONSOLE_ID] == NEW_ID
+    assert len(hass.config_entries.async_entries(DOMAIN)) == 1
+    assert len(er.async_entries_for_config_entry(registry, setup.entry_id)) == count
+    assert not [
+        r for r in er.async_entries_for_config_entry(registry, setup.entry_id) if r.unique_id.startswith(CONSOLE_ID)
+    ]
+
+
+async def test_former_id_of_a_console_still_online_asks(hass: HomeAssistant, setup) -> None:
+    """An SD card copied to a second console reads the first one's id as its former id."""
+    result = await _discover_system(hass, FORMER)
+    assert result["type"] is FlowResultType.MENU
+    assert result["step_id"] == "same_console"
+    assert setup.unique_id == CONSOLE_ID
+
+
+@pytest.mark.parametrize(
+    "identity",
+    [
+        None,
+        {"id_source": "stored", "former_id": CONSOLE_ID},
+        {"id_source": "nand", "former_id": "not an id"},
+        {"id_source": "nand", "former_id": "00000000"},  # no entry has it
+        {"id_source": "nand", "former_id": NEW_ID},
+    ],
+)
+async def test_without_a_matching_former_id_it_asks(hass: HomeAssistant, setup, identity: dict | None) -> None:
+    publish(hass, "availability", "offline")
+    await hass.async_block_till_done()
+    result = await _discover_system(hass, identity)
+    assert result["type"] is FlowResultType.MENU
+    assert result["step_id"] == "same_console"
+    assert setup.unique_id == CONSOLE_ID
+
+
+async def test_former_id_is_read_from_the_system_document_of_a_state_discovery(
+    hass: HomeAssistant, mqtt_mock, setup
+) -> None:
+    publish(hass, "availability", "offline")
+    await hass.async_block_till_done()
+    topic = f"boreale/{NEW_ID}/system"
+    doc = {**fixture("state.json"), "console": {**fixture("state.json")["console"], "id": NEW_ID}}
+    with patch("custom_components.boreale.config_flow.SYSTEM_TIMEOUT", 5.0):
+        task = hass.async_create_task(
+            hass.config_entries.flow.async_init(
+                DOMAIN,
+                context={"source": config_entries.SOURCE_MQTT},
+                data=_info(f"boreale/{NEW_ID}/playguard/state", json.dumps(doc)),
+            )
+        )
+        for _ in range(100):
+            if any(c.args[0] == topic for c in mqtt_mock.async_subscribe.call_args_list):
+                break
+            await asyncio.sleep(0)
+        else:
+            pytest.fail(f"nothing subscribed to {topic}")
+        async_fire_mqtt_message(hass, topic, json.dumps(_system_with(FORMER)))
+        result = await task
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "merged"
+    await hass.async_block_till_done()
+    assert setup.unique_id == NEW_ID
