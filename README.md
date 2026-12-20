@@ -6,6 +6,7 @@
 
 **Play&nbsp;time · Limits · Extra&nbsp;time · Bedtime · Statistics · Local&nbsp;MQTT**
 
+<!-- ha-marketplace:exclude-start -->
 [![validate](https://github.com/boreale-labs/boreale-ha/actions/workflows/validate.yml/badge.svg)](https://github.com/boreale-labs/boreale-ha/actions/workflows/validate.yml)
 [![latest release](https://img.shields.io/github/v/release/boreale-labs/boreale-ha)](https://github.com/boreale-labs/boreale-ha/releases/latest)
 [![status: early preview](https://img.shields.io/badge/status-early%20preview-orange.svg)](https://boreale.dev/?utm_source=github&utm_medium=readme)
@@ -17,6 +18,7 @@
 
 [![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=boreale-labs&repository=boreale-ha&category=integration)
 [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=boreale)
+<!-- ha-marketplace:exclude-end -->
 
 [**Install**](#-install) ·
 [**Try it**](#-try-it-first) ·
@@ -90,6 +92,7 @@ No console at hand? `scripts/dev.sh up` starts a Home Assistant, a broker and
 simulated consoles (fictional games and names) in Docker, with the integration
 mounted from your checkout. See [CONTRIBUTING.md](https://github.com/boreale-labs/boreale-ha/blob/main/CONTRIBUTING.md).
 
+<!-- ha-marketplace:exclude-start -->
 ## 📦 Install
 
 From Home Assistant's [Marketplace](https://www.home-assistant.io/integrations/marketplace/)
@@ -97,6 +100,7 @@ From Home Assistant's [Marketplace](https://www.home-assistant.io/integrations/m
 at the top of this page, *Install* **Boréale**, then follow the set-up. By hand,
 pre-releases and the move from the old PlayGuard integration:
 [Getting started](docs/getting-started.md).
+<!-- ha-marketplace:exclude-end -->
 
 ## 📖 Documentation
 

@@ -9,11 +9,11 @@ console does with an order, its *Remote access* settings, its own Home Assistant
 
 ## Set-up
 
-Python 3.14, as Home Assistant 2026.10:
+Python 3.14, as Home Assistant 2026.12:
 
 ```sh
 python3.14 -m venv .venv && . .venv/bin/activate
-pip install -r requirements_test.txt    # Home Assistant 2026.10.1 and its test harness
+pip install -r requirements_test.txt    # Home Assistant 2026.12.3 and its test harness (pytest-homeassistant)
 pip install ruff==0.17.0
 ```
 
@@ -95,7 +95,7 @@ the coverage gate is per module, not the total.
 
 `tests/test_snapshots.py` keeps the whole shape of the entities (names, device classes,
 categories, icons, units, disabled by default, attributes) and of the diagnostics in
-`tests/__snapshots__/`. When a change of those is on purpose, run
+`tests/snapshots/`. When a change of those is on purpose, run
 `python -m pytest tests/test_snapshots.py --snapshot-update` and read the diff in the pull request.
 
 The website, [ha.boreale.dev](https://ha.boreale.dev/?utm_source=github&utm_medium=docs) (`site/`), is built on
@@ -206,7 +206,11 @@ which reads [conventional commits](https://www.conventionalcommits.org/), as Pla
   the checks. Without it, `GITHUB_TOKEN`: releases still work, the release PR just gets no
   CI run.
 - Dependabot moves the pinned actions and the test harness (`requirements_test.txt`, one
-  per Home Assistant release) with `ci(deps)` titles. The minimum Home Assistant
+  per Home Assistant release) with `ci(deps)` titles. Every night
+  (`.github/workflows/ha-versions.yml`) the suite also runs on the minimum release
+  (`hacs.json`) and on Home Assistant's `dev` branch, and a test fails on any deprecation
+  Home Assistant logs for this integration (`tests/deprecations.py`): that is where 2027.x
+  shows up before it is released. The minimum Home Assistant
   (`hacs.json`, the docs) moves by hand, when the integration needs it.
 
 When a change is visible to users, update the docs and the site too: the README

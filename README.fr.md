@@ -6,6 +6,7 @@
 
 **Temps&nbsp;de&nbsp;jeu · Limites · Temps&nbsp;en&nbsp;plus · Coucher · Statistiques · MQTT&nbsp;local**
 
+<!-- ha-marketplace:exclude-start -->
 [![validate](https://github.com/boreale-labs/boreale-ha/actions/workflows/validate.yml/badge.svg)](https://github.com/boreale-labs/boreale-ha/actions/workflows/validate.yml)
 [![latest release](https://img.shields.io/github/v/release/boreale-labs/boreale-ha)](https://github.com/boreale-labs/boreale-ha/releases/latest)
 [![status: early preview](https://img.shields.io/badge/status-early%20preview-orange.svg)](https://boreale.dev/?utm_source=github&utm_medium=readme)
@@ -17,6 +18,7 @@
 
 [![Ouvrez votre instance Home Assistant et ouvrez un dépôt dans la Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=boreale-labs&repository=boreale-ha&category=integration)
 [![Ouvrez votre instance Home Assistant et commencez à configurer une nouvelle intégration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=boreale)
+<!-- ha-marketplace:exclude-end -->
 
 [**Installer**](#-installer) ·
 [**Essayer**](#-essayer-dabord) ·
@@ -91,6 +93,7 @@ Pas de console sous la main ? `scripts/dev.sh up` lance dans Docker un Home
 Assistant, un broker et des consoles simulées (jeux et prénoms fictifs), avec
 l'intégration montée depuis votre copie. Voir [CONTRIBUTING.md](https://github.com/boreale-labs/boreale-ha/blob/main/CONTRIBUTING.md) (en anglais).
 
+<!-- ha-marketplace:exclude-start -->
 ## 📦 Installer
 
 Depuis la [Marketplace](https://www.home-assistant.io/integrations/marketplace/)
@@ -98,6 +101,7 @@ de Home Assistant (2026.11 ou plus récent) : ouvrez le dépôt avec le premier
 bouton en haut de cette page, *Installez* **Boréale**, puis suivez la
 configuration. À la main, préversions et passage depuis l'ancienne intégration
 PlayGuard : [Prise en main](docs/fr/getting-started.md).
+<!-- ha-marketplace:exclude-end -->
 
 ## 📖 Documentation
 
