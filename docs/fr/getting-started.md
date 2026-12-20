@@ -152,7 +152,7 @@ découverte, ou *Reconfigurer* le donne.
 | **Journal** (événement) | Un événement par ligne du journal du pont, au moment où elle s'écrit (`started`, `scan`, `source_down`, `source_up`, `update`, `settings`, `paired`, `pairing_refused`, `revoked`, `restored`), avec `subject` et `detail`. Rien n'est conservé : une automatisation réagit quand ça arrive. |
 | **Version**, **Joignable** | Diagnostic : la version du pont, et s'il est sur le broker (son dernier testament). |
 | **Rescanner** (bouton) | Ordonne au pont de relire toutes ses sources maintenant. |
-| **Pont Lantern** (mise à jour) | La version du pont, et `on` quand la vérification du pont lui-même (quotidienne, dernière release GitHub ; elle se désactive dans le pont) en a trouvé une plus récente, avec la page de la release. Rien n'est installé depuis Home Assistant. |
+| **Pont Lantern** (mise à jour) | La version du pont, et `on` quand la vérification du pont lui-même (quotidienne, dernière release GitHub ; elle se désactive dans le pont) en a trouvé une plus récente, avec la page de la release (*inconnu* tant qu'aucune vérification n'a eu lieu). Rien n'est installé depuis Home Assistant. |
 
 Tout est indisponible tant que le pont est hors du broker, sauf *Joignable*, qui
 le dit.

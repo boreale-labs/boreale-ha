@@ -208,22 +208,27 @@ async def test_the_update_entity_follows_the_bridges_own_check(hass: HomeAssista
     await _set_up(hass, mqtt_mock)
     entity_id = er.async_get(hass).async_get_entity_id("update", DOMAIN, f"bridge_{UID}_bridge_update")
     assert entity_id
-    # No check in the state (off, or not made yet): the installed version, nothing to update.
+    # No check in the state (off, or not made yet): the newest is unknown, not the installed version.
     shown = hass.states.get(entity_id)
-    assert shown.state == "off" and shown.attributes["installed_version"] == "0.1.0"
-    assert shown.attributes["latest_version"] == "0.1.0" and shown.attributes["release_url"] is None
+    assert shown.state == "unknown" and shown.attributes["installed_version"] == "0.1.0"
+    assert shown.attributes["latest_version"] is None and shown.attributes["release_url"] is None
     # A newer release found by the bridge.
     _publish(hass, "state", {**STATE, "update": {"available": True, "latest": "v0.2.0"}})
     await hass.async_block_till_done()
     shown = hass.states.get(entity_id)
     assert shown.state == "on" and shown.attributes["latest_version"] == "0.2.0"
     assert shown.attributes["release_url"].endswith("/releases/tag/v0.2.0")
-    # Checked and up to date, or a malformed answer: not an update.
-    for answer in ({"available": False, "latest": "v0.1.0"}, {"available": True, "latest": None}, "nonsense"):
+    # Checked and up to date: not an update.
+    _publish(hass, "state", {**STATE, "update": {"available": False, "latest": "v0.1.0"}})
+    await hass.async_block_till_done()
+    shown = hass.states.get(entity_id)
+    assert shown.state == "off" and shown.attributes["release_url"] is None
+    # No release named, or a malformed answer: unknown, and no update claimed.
+    for answer in ({"available": True, "latest": None}, "nonsense"):
         _publish(hass, "state", {**STATE, "update": answer})
         await hass.async_block_till_done()
         shown = hass.states.get(entity_id)
-        assert shown.state == "off" and shown.attributes["release_url"] is None, answer
+        assert shown.state == "unknown" and shown.attributes["release_url"] is None, answer
     # The entity cannot install anything.
     assert not shown.attributes["supported_features"]
 

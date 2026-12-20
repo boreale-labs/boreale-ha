@@ -14,6 +14,7 @@ import logging
 from typing import Any, cast
 
 import aiohttp
+from awesomeversion import AwesomeVersion, AwesomeVersionCompareException
 from homeassistant.components.update import UpdateEntity, UpdateEntityFeature
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
@@ -36,6 +37,22 @@ CHECK_EVERY = timedelta(hours=6)
 RELEASES = "https://api.github.com/repos/boreale-labs/PlayGuard/releases/latest"
 TIMEOUT = aiohttp.ClientTimeout(total=20)
 SUMMARY_MAX = 255  # Home Assistant's limit for release_summary
+
+
+def is_newer(latest: str, installed: str) -> bool:
+    """Whether `latest` is a newer release than `installed`, as Home Assistant reads `has_update`.
+
+    The build after a `+` is not a version (`1.4.0+abc1234` is the 1.4.0 release),
+    a development build (`1.4.0-dev.7`) is older than the release it leads to,
+    and versions that cannot be compared but differ count as an update, as
+    Home Assistant's own comparison does."""
+    latest, installed = latest.partition("+")[0], installed.partition("+")[0]
+    if latest == installed:
+        return False
+    try:
+        return AwesomeVersion(latest) > AwesomeVersion(installed)
+    except AwesomeVersionCompareException:
+        return True
 
 
 async def async_setup_entry(
@@ -115,17 +132,14 @@ class PlayGuardUpdate(PlayGuardEntity, UpdateEntity):
 
     @property
     def latest_version(self) -> str | None:
+        """The latest release read from GitHub; unknown (not the installed one) until it was read."""
         tag = (self._release or {}).get("tag_name")
-        installed = self.installed_version
-        if not isinstance(tag, str) or not tag:
-            # Unknown yet (offline, rate-limited): the installed one, not "update available".
-            return installed
-        latest = tag.removeprefix("v")
-        # The console reports its full build: `1.4.0+abc1234` is the 1.4.0 release.
-        # A development build (`1.4.0-dev.7+abc1234`) is not.
-        if installed and installed.partition("+")[0] == latest:
-            return installed
-        return latest
+        return tag.removeprefix("v") if isinstance(tag, str) and tag else None
+
+    @property
+    def has_update(self) -> bool:
+        latest, installed = self.latest_version, self.installed_version
+        return latest is not None and installed is not None and is_newer(latest, installed)
 
     @property
     def release_url(self) -> str | None:
