@@ -207,16 +207,19 @@ class PlayGuardConsole:
     async def async_start(self) -> None:
         """Subscribes to the console's topics. On tree 1, to tree 2's too: the
         console moves there with its update to a PlayGuard on Boréale's tree.
-        Everything at once: each subscription and the version published wait
-        for the broker, and one after the other that is the longest part of the
-        set-up on a small machine."""
+        Everything at once: each subscription waits for the broker, and one after
+        the other that is the longest part of the set-up on a small machine. The
+        version goes out in the background."""
         started = time.monotonic()
         async with asyncio.TaskGroup() as group:
             group.create_task(self._async_subscribe(self.tree, self.prefix))
             if self.tree == 1:
                 group.create_task(self._async_subscribe(2, tree_prefix(self.prefix)))
             group.create_task(self._async_texts())  # loaded for the logbook, which reads them from the cache
-            group.create_task(self.async_publish_version())
+        # The version is told in the background: the broker's acknowledgement is no reason to hold the set-up.
+        self.entry.async_create_background_task(
+            self.hass, self.async_publish_version(), f"{DOMAIN} {self.console_id} version"
+        )
         _LOGGER.debug("%s: subscribed and ready in %.2f s", self.base, time.monotonic() - started)
 
     async def _async_subscribe(self, tree: int, prefix: str) -> None:
