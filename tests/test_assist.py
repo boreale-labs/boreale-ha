@@ -13,7 +13,7 @@ from homeassistant.setup import async_setup_component
 import pytest
 
 from custom_components.boreale import llm
-from custom_components.boreale.const import DOMAIN
+from custom_components.boreale.const import DOMAIN, ORDER_EXPIRY_S
 from custom_components.boreale.intent import INTENT_ADD_TIME, INTENT_PLAY_TIME, INTENT_STOP_TODAY
 
 from .conftest import BASE, CONSOLE_ID, fixture, publish, stamped
@@ -97,6 +97,10 @@ async def test_intent_orders(hass: HomeAssistant, setup, mqtt_mock) -> None:
     assert response.speech["plain"]["speech"] == "No more play today on Salon."
     published = [c.args[:2] for c in mqtt_mock.async_publish.call_args_list]
     assert published == [(f"{BASE}/add_bonus_time/set", stamped("20")), (f"{BASE}/stop_today/set", stamped("PRESS"))]
+    # The broker drops a one-shot order nobody collects after a day (the ceiling),
+    # whatever the console's clock says.
+    expiries = [c.kwargs.get("message_expiry_interval") for c in mqtt_mock.async_publish.call_args_list]
+    assert expiries == [ORDER_EXPIRY_S, ORDER_EXPIRY_S]
 
     with (
         patch(

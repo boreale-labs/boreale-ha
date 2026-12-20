@@ -12,7 +12,8 @@ n'en désigne aucune est refusée. Une console qui refuse n'empêche pas d'attei
 les autres, et `apply_profile` vérifie le profil sur toutes avant d'en changer
 une. Chaque action envoie un
 ordre retenu : quand la console est en veille, il attend sur le broker et est
-exécuté quand elle sort de veille. Un ordre que la console refuserait est refusé
+exécuté quand elle sort de veille ; un ordre ponctuel (temps en plus, appui, verrouillage)
+est effacé par le broker au bout d'un jour si aucune console ne l'a pris. Un ordre que la console refuserait est refusé
 aussitôt, avec la raison (mode lecture seule, ordres refusés, écriture du
 minuteur désactivée, profil inconnu, appareil qui n'est pas une console
 PlayGuard chargée).

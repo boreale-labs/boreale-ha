@@ -127,6 +127,11 @@ ONE_SHOT_ORDERS: Final = frozenset(
     }
 )
 ORDER_SCHEMA: Final = 1
+# A retained one-shot order that no console collects is dropped by the broker
+# after this long (MQTT 5 message expiry). A ceiling for a console whose clock
+# cannot tell how old an order is; the agent's `order_ttl_min` still decides
+# the rest, and a setting or an unlock never expires.
+ORDER_EXPIRY_S: Final = 24 * 3600
 # Why the console refuses an order (sync_apply.c's sync_reason_name()), each
 # with its translation (exceptions.reason_<reason>); any other is shown as is.
 REFUSAL_REASONS: Final = (
