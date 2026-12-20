@@ -10,14 +10,14 @@ from unittest.mock import Mock, patch
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_mqtt_message
+from pytest_homeassistant.common import MockConfigEntry, async_fire_mqtt_message
 
 from custom_components.boreale.const import CONF_CONSOLE_ID, CONF_PREFIX, CONF_TAKE_OVER, DOMAIN
 from custom_components.boreale.entities import ENTITIES
 
-from . import ha_compat
+from .deprecations import deprecations
 
-pytest_plugins = "pytest_homeassistant_custom_component"
+pytest_plugins = "pytest_homeassistant"
 
 FIXTURES = Path(__file__).parent / "fixtures"
 CONSOLE_ID = "a1b2c3d4"  # the id in PlayGuard's state example
@@ -39,12 +39,6 @@ async def start_console_flow(hass: HomeAssistant) -> Any:
 @pytest.fixture(autouse=True)
 def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
     """Loads custom_components/."""
-
-
-@pytest.fixture(autouse=True)
-def repairs_linked_to_their_entry(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The repairs' link to their entry on a bench older than hacs.json's Home Assistant."""
-    ha_compat.install(monkeypatch)
 
 
 @pytest.fixture(autouse=True)
@@ -143,3 +137,12 @@ async def _async_setup(hass: HomeAssistant, entry: MockConfigEntry, state: dict)
     publish(hass, "names", {"schema": 1, "ts": 1, "games": names}, retain=True)
     await hass.async_block_till_done()
     return entry
+
+
+@pytest.fixture(autouse=True)
+def no_deprecation(caplog: pytest.LogCaptureFixture):
+    """Fails a test when Home Assistant logs a deprecation of this integration
+    (tests/deprecations.py): the signal that a coming release will break it."""
+    yield
+    found = deprecations(caplog.records)
+    assert not found, "Home Assistant reports a deprecation of this integration:\n" + "\n".join(found)

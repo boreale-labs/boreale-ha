@@ -25,12 +25,11 @@ from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 import probatio
 import pytest
-from pytest_homeassistant_custom_component.components.diagnostics import get_diagnostics_for_config_entry
+from pytest_homeassistant.components.diagnostics import get_diagnostics_for_config_entry
 
 from custom_components.boreale.const import CONF_KEEP_VALUES, CONF_TAKE_OVER, DOMAIN
 from custom_components.boreale.entities import ENTITIES
 
-from . import ha_compat
 from .conftest import BASE, CONSOLE_ID, fixture, publish, stamped
 
 
@@ -670,13 +669,12 @@ async def test_issues_belong_to_the_entry(hass: HomeAssistant, setup, state) -> 
     publish(hass, "state", state)
     await hass.async_block_till_done()
     assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
-    assert ha_compat.owner(DOMAIN, issue_id) == setup.entry_id
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id).config_entry_id == setup.entry_id
     # An unload (a reload, an update) leaves it: Home Assistant hides it while the entry is disabled.
     assert await hass.config_entries.async_unload(setup.entry_id)
     assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
 
 
-@pytest.mark.skipif(not ha_compat.HAS_ENTRY_LINK, reason="the test bench's Home Assistant is older than 2026.11")
 async def test_issues_go_with_a_removed_entry(hass: HomeAssistant, setup, state) -> None:
     state["schema"] = 2
     publish(hass, "state", state)

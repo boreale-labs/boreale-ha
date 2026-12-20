@@ -192,7 +192,7 @@ class BridgeHub:
             else:
                 _LOGGER.debug("%s: a state was skipped (%s)", self.base, problem)
             if newer is not None:
-                ir.async_create_issue(  # type: ignore[call-arg]  # Home Assistant 2026.11 (H2: the bench)
+                ir.async_create_issue(
                     self.hass,
                     DOMAIN,
                     self._issue_schema,
@@ -239,11 +239,11 @@ class BridgeHub:
                 )
         # Created again stay as they are (an ignored one stays ignored); the
         # others, also from before a restart, go.
-        with ir.async_refresh_issues(  # type: ignore[attr-defined]  # Home Assistant 2026.11 (H2: the bench)
+        with ir.async_refresh_issues(
             self.hass, DOMAIN, issue_id_pattern=self._derived_ids, config_entry_id=self.entry_id
         ):
             for issue, (key, severity, fixable, placeholders, data) in wanted.items():
-                ir.async_create_issue(  # type: ignore[call-arg]  # Home Assistant 2026.11 (H2: the bench)
+                ir.async_create_issue(
                     self.hass,
                     DOMAIN,
                     issue,
@@ -259,7 +259,7 @@ class BridgeHub:
     @callback
     def _raise_gone(self, _now: object) -> None:
         self._gone = None
-        ir.async_create_issue(  # type: ignore[call-arg]  # Home Assistant 2026.11 (H2: the bench)
+        ir.async_create_issue(
             self.hass,
             DOMAIN,
             self._issue_gone,

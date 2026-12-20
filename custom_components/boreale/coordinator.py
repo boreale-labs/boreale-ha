@@ -848,7 +848,7 @@ class PlayGuardConsole:
         if not names:
             ir.async_delete_issue(self.hass, DOMAIN, self._issue_functions)
             return
-        ir.async_create_issue(  # type: ignore[call-arg]  # Home Assistant 2026.11 (H2: the bench)
+        ir.async_create_issue(
             self.hass,
             DOMAIN,
             self._issue_functions,
@@ -909,7 +909,7 @@ class PlayGuardConsole:
         else:
             self._newer.pop(topic, None)
         if self._newer:
-            ir.async_create_issue(  # type: ignore[call-arg]  # Home Assistant 2026.11 (H2: the bench)
+            ir.async_create_issue(
                 self.hass,
                 DOMAIN,
                 self._issue_schema,
@@ -943,7 +943,7 @@ class PlayGuardConsole:
             app_release, agent_release = release_of(app), release_of(agent)
             behind = bool(app_release and agent_release and app_release != agent_release)
         if behind and isinstance(app, str) and isinstance(agent, str):
-            ir.async_create_issue(  # type: ignore[call-arg]  # Home Assistant 2026.11 (H2: the bench)
+            ir.async_create_issue(
                 self.hass,
                 DOMAIN,
                 self._issue_agent,
@@ -967,7 +967,7 @@ class PlayGuardConsole:
         if have_native and not want_native and self._discovery_sent:
             self._native_states += 1
             if self._native_states >= NATIVE_STATES_MAX:
-                ir.async_create_issue(  # type: ignore[call-arg]  # Home Assistant 2026.11 (H2: the bench)
+                ir.async_create_issue(
                     self.hass,
                     DOMAIN,
                     self._issue_native,
@@ -1127,7 +1127,7 @@ class PlayGuardConsole:
     def _refusal_issue(self, reason: str) -> None:
         """An order refused because of a setting on the console: a repair
         issue says which, until the state shows it changed."""
-        ir.async_create_issue(  # type: ignore[call-arg]  # Home Assistant 2026.11 (H2: the bench)
+        ir.async_create_issue(
             self.hass,
             DOMAIN,
             self._issue_refused(reason),

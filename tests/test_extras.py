@@ -7,13 +7,12 @@ from homeassistant.core import Event, HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import device_registry as dr, issue_registry as ir
 import pytest
-from pytest_homeassistant_custom_component.common import async_capture_events
+from pytest_homeassistant.common import async_capture_events
 
 from custom_components.boreale import logbook
 from custom_components.boreale.const import DOMAIN, EVENT_PLAYGUARD
 from custom_components.boreale.diagnostics import async_get_device_diagnostics
 
-from . import ha_compat
 from .conftest import CONSOLE_ID, publish
 
 
@@ -107,7 +106,7 @@ async def test_a_repair_belongs_to_its_entry_and_an_ignored_one_stays_ignored(
     with pytest.raises(ServiceValidationError):
         await hass.services.async_call(DOMAIN, "sync_now", {"device_id": device_id}, blocking=True)
     issue_id = f"refused_read_only_{CONSOLE_ID}"
-    assert ha_compat.owner(DOMAIN, issue_id) == setup.entry_id
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id).config_entry_id == setup.entry_id
     ir.async_ignore_issue(hass, DOMAIN, issue_id, True)
 
     # A reload (options, update) neither closes the repair nor brings an ignored one back.

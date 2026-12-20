@@ -18,7 +18,7 @@ from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from homeassistant.helpers.service_info.mqtt import MqttServiceInfo
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import (
+from pytest_homeassistant.common import (
     MockConfigEntry,
     async_fire_mqtt_message,
     async_fire_time_changed,
@@ -43,7 +43,6 @@ from custom_components.boreale.const import (
 from custom_components.boreale.coordinator import MAX_DEPTH, MAX_DOCUMENT
 from custom_components.boreale.diagnostics import async_get_config_entry_diagnostics
 
-from . import ha_compat
 from .conftest import start_console_flow  # noqa: F401  (the console path is tested in test_config_flow)
 
 UID = "0c9c2a8e-5d3a-4c7e-8b0a-6f1d2e3c4b5a"
@@ -442,7 +441,9 @@ async def test_an_unload_does_not_close_the_repairs_of_the_entry(hass: HomeAssis
     await hass.async_block_till_done()
     issues = _issues(hass)
     assert issues
-    assert all(ha_compat.owner(DOMAIN, issue_id) == entry.entry_id for issue_id in issues)
+    assert all(
+        ir.async_get(hass).async_get_issue(DOMAIN, issue_id).config_entry_id == entry.entry_id for issue_id in issues
+    )
     ir.async_ignore_issue(hass, DOMAIN, f"bridge_source_{UID}_shop", True)
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert set(_issues(hass)) == set(
