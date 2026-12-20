@@ -12,6 +12,7 @@ from __future__ import annotations
 from collections.abc import Callable
 import json
 import logging
+import re
 from typing import Any
 
 from homeassistant.components import mqtt
@@ -110,7 +111,8 @@ class BridgeHub:
         self._event_listeners: list[Callable[[str, dict[str, Any]], None]] = []
         self._unsub: list[CALLBACK_TYPE] = []
         self.entry_id = entry.entry_id
-        self._derived: set[str] = set()  # the repairs that follow the state (a source down, the disk)
+        # The repairs that follow the state (a source down, the disk): refreshed together.
+        self._derived_ids = re.compile(rf"bridge_(source|disk)_{re.escape(self.bridge_id)}(_|$)")
         self._gone: CALLBACK_TYPE | None = None
         self._issue_gone = f"bridge_gone_{self.bridge_id}"
         self._issue_schema = f"bridge_schema_{self.bridge_id}"
@@ -143,9 +145,6 @@ class BridgeHub:
         if self._gone is not None:
             self._gone()
             self._gone = None
-        for issue in (*self._derived, self._issue_gone, self._issue_schema):
-            ir.async_delete_issue(self.hass, DOMAIN, issue)  # nothing to repair once the entry is gone
-        self._derived = set()
 
     @callback
     def async_add_listener(self, listener: Callable[[], None]) -> CALLBACK_TYPE:
@@ -197,6 +196,7 @@ class BridgeHub:
                     self.hass,
                     DOMAIN,
                     self._issue_schema,
+                    config_entry_id=self.entry_id,
                     is_fixable=False,
                     severity=ir.IssueSeverity.WARNING,
                     translation_key="bridge_newer_schema",
@@ -237,21 +237,24 @@ class BridgeHub:
                     {"name": self.name},
                     None,
                 )
-        for issue, (key, severity, fixable, placeholders, data) in wanted.items():
-            ir.async_create_issue(
-                self.hass,
-                DOMAIN,
-                issue,
-                is_fixable=fixable,
-                severity=severity,
-                translation_key=key,
-                learn_more_url=learn_more(self.hass, key),
-                translation_placeholders=placeholders,
-                data=data,
-            )
-        for gone in self._derived - wanted.keys():
-            ir.async_delete_issue(self.hass, DOMAIN, gone)
-        self._derived = set(wanted)
+        # Created again stay as they are (an ignored one stays ignored); the
+        # others, also from before a restart, go.
+        with ir.async_refresh_issues(
+            self.hass, DOMAIN, issue_id_pattern=self._derived_ids, config_entry_id=self.entry_id
+        ):
+            for issue, (key, severity, fixable, placeholders, data) in wanted.items():
+                ir.async_create_issue(
+                    self.hass,
+                    DOMAIN,
+                    issue,
+                    config_entry_id=self.entry_id,
+                    is_fixable=fixable,
+                    severity=severity,
+                    translation_key=key,
+                    learn_more_url=learn_more(self.hass, key),
+                    translation_placeholders=placeholders,
+                    data=data,
+                )
 
     @callback
     def _raise_gone(self, _now: object) -> None:
@@ -260,6 +263,7 @@ class BridgeHub:
             self.hass,
             DOMAIN,
             self._issue_gone,
+            config_entry_id=self.entry_id,
             is_fixable=False,
             severity=ir.IssueSeverity.WARNING,
             translation_key="bridge_gone",

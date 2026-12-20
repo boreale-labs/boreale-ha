@@ -318,22 +318,15 @@ class PlayGuardConsole:
 
     @callback
     def async_stop(self) -> None:
-        """Unsubscribes. Its repair issues go with it (back with the next state)."""
+        """Unsubscribes. Its repair issues stay: they belong to the entry
+        (`config_entry_id`), which Home Assistant hides while it is disabled
+        and removes with it, and a reload must not make an ignored one come back."""
         for unsub in self._unsubscribe:
             unsub()
         self._unsubscribe.clear()
         if self._statistics_timer:
             self._statistics_timer()
             self._statistics_timer = None
-        for issue_id in (
-            self._issue_schema,
-            self._issue_native,
-            self._issue_agent,
-            self._issue_functions,
-        ):
-            ir.async_delete_issue(self.hass, DOMAIN, issue_id)
-        for reason in SETTINGS_REFUSING:
-            ir.async_delete_issue(self.hass, DOMAIN, self._issue_refused(reason))
 
     @callback
     def async_add_listener(self, listener: Callable[[], None], *, clock: bool = False) -> CALLBACK_TYPE:
@@ -859,6 +852,7 @@ class PlayGuardConsole:
             self.hass,
             DOMAIN,
             self._issue_functions,
+            config_entry_id=self.entry.entry_id,
             is_fixable=True,
             severity=ir.IssueSeverity.WARNING,
             translation_key="functions_back",
@@ -919,6 +913,7 @@ class PlayGuardConsole:
                 self.hass,
                 DOMAIN,
                 self._issue_schema,
+                config_entry_id=self.entry.entry_id,
                 is_fixable=False,
                 severity=ir.IssueSeverity.WARNING,
                 translation_key="newer_schema",
@@ -952,6 +947,7 @@ class PlayGuardConsole:
                 self.hass,
                 DOMAIN,
                 self._issue_agent,
+                config_entry_id=self.entry.entry_id,
                 is_fixable=False,
                 severity=ir.IssueSeverity.WARNING,
                 translation_key="agent_version",
@@ -975,6 +971,7 @@ class PlayGuardConsole:
                     self.hass,
                     DOMAIN,
                     self._issue_native,
+                    config_entry_id=self.entry.entry_id,
                     is_fixable=True,
                     severity=ir.IssueSeverity.WARNING,
                     translation_key="native_discovery",
@@ -1134,6 +1131,7 @@ class PlayGuardConsole:
             self.hass,
             DOMAIN,
             self._issue_refused(reason),
+            config_entry_id=self.entry.entry_id,
             is_fixable=False,
             severity=ir.IssueSeverity.WARNING,
             translation_key=f"refused_{reason}",

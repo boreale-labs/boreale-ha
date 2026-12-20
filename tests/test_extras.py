@@ -56,7 +56,7 @@ async def test_refusal_repairs(hass: HomeAssistant, setup, state) -> None:
         await hass.services.async_call(DOMAIN, "sync_now", {"device_id": device_id}, blocking=True)
     assert _issue(hass, "read_only") is not None
     await hass.config_entries.async_unload(setup.entry_id)
-    assert _issue(hass, "read_only") is None
+    assert _issue(hass, "read_only") is not None  # an unload does not close it: it belongs to the entry
 
 
 async def test_bus_and_logbook(hass: HomeAssistant, setup) -> None:
@@ -94,3 +94,52 @@ async def test_bus_and_logbook(hass: HomeAssistant, setup) -> None:
 async def test_device_diagnostics(hass: HomeAssistant, setup) -> None:
     diagnostics = await async_get_device_diagnostics(hass, setup, _device(hass, setup))
     assert diagnostics["online"] is True and diagnostics["state"]["console"]["name"] == "**REDACTED**"
+
+
+async def test_a_repair_belongs_to_its_entry_and_an_ignored_one_stays_ignored(
+    hass: HomeAssistant, setup, state
+) -> None:
+    device_id = _device(hass, setup).id
+    state["console"]["read_only"] = True
+    publish(hass, "state", state)
+    await hass.async_block_till_done()
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(DOMAIN, "sync_now", {"device_id": device_id}, blocking=True)
+    issue_id = f"refused_read_only_{CONSOLE_ID}"
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id).config_entry_id == setup.entry_id
+    ir.async_ignore_issue(hass, DOMAIN, issue_id, True)
+
+    # A reload (options, update) neither closes the repair nor brings an ignored one back.
+    assert await hass.config_entries.async_reload(setup.entry_id)
+    await hass.async_block_till_done()
+    issue = _issue(hass, "read_only")
+    assert issue is not None and issue.dismissed_version is not None
+    publish(hass, "state", state)
+    await hass.async_block_till_done()
+    assert _issue(hass, "read_only").dismissed_version is not None
+
+    # The problem goes: the repair goes with it.
+    state["console"]["read_only"] = False
+    publish(hass, "state", state)
+    await hass.async_block_till_done()
+    assert _issue(hass, "read_only") is None
+
+
+async def test_no_repair_of_a_console_is_made_without_its_entry(hass: HomeAssistant, setup, state, monkeypatch) -> None:
+    """Every repair of a console or a bridge is created with the entry's id
+    (the one that says a take-over happened is the domain's)."""
+    made: list[tuple[str, str | None]] = []
+    create = ir.async_create_issue
+
+    def spy(hass, domain, issue_id, **kwargs):
+        made.append((issue_id, kwargs.get("config_entry_id")))
+        create(hass, domain, issue_id, **kwargs)
+
+    monkeypatch.setattr(ir, "async_create_issue", spy)
+    device_id = _device(hass, setup).id
+    state["link"]["policy"] = "off"
+    publish(hass, "state", state)
+    await hass.async_block_till_done()
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(DOMAIN, "sync_now", {"device_id": device_id}, blocking=True)
+    assert made and all(owner == setup.entry_id for _, owner in made)

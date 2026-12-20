@@ -663,12 +663,24 @@ async def test_native_discovery_repair(hass: HomeAssistant, setup, mqtt_mock, st
     assert not ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
 
 
-async def test_issues_go_with_the_entry(hass: HomeAssistant, setup, state) -> None:
+async def test_issues_belong_to_the_entry(hass: HomeAssistant, setup, state) -> None:
+    issue_id = f"newer_schema_{CONSOLE_ID}"
     state["schema"] = 2
     publish(hass, "state", state)
     await hass.async_block_till_done()
-    assert ir.async_get(hass).async_get_issue(DOMAIN, f"newer_schema_{CONSOLE_ID}")
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id).config_entry_id == setup.entry_id
+    # An unload (a reload, an update) leaves it: Home Assistant hides it while the entry is disabled.
     assert await hass.config_entries.async_unload(setup.entry_id)
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
+
+
+async def test_issues_go_with_a_removed_entry(hass: HomeAssistant, setup, state) -> None:
+    state["schema"] = 2
+    publish(hass, "state", state)
+    await hass.async_block_till_done()
+    assert await hass.config_entries.async_remove(setup.entry_id)
+    await hass.async_block_till_done()
     assert not ir.async_get(hass).async_get_issue(DOMAIN, f"newer_schema_{CONSOLE_ID}")
 
 
