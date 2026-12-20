@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from datetime import timedelta
+import json
+from pathlib import Path
 
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.update import ATTR_INSTALLED_VERSION, ATTR_LATEST_VERSION, ATTR_RELEASE_URL
@@ -15,6 +17,11 @@ from custom_components.boreale.const import DOMAIN
 from custom_components.boreale.update import RELEASES, async_latest_release, is_newer
 
 from .conftest import CONSOLE_ID, fixture, publish
+
+# The version the manifest declares: a release bumps it, the tests follow.
+MANIFEST_VERSION = json.loads(
+    (Path(__file__).parent.parent / "custom_components" / "boreale" / "manifest.json").read_text()
+)["version"]
 
 
 def _id(hass: HomeAssistant) -> str:
@@ -132,7 +139,7 @@ async def test_system_updates(hass: HomeAssistant, setup, state, latest_release)
     assert hekate.state == STATE_ON and hekate.attributes[ATTR_LATEST_VERSION] == "6.6.0"
     integration = hass.states.get(_system_id(hass, "update", "integration_update"))
     assert integration.state == STATE_ON and integration.attributes[ATTR_LATEST_VERSION] == "99.0.0"
-    assert integration.attributes[ATTR_INSTALLED_VERSION] == "0.10.0"
+    assert integration.attributes[ATTR_INSTALLED_VERSION] == MANIFEST_VERSION
 
     # The checks off (no `latest` block): the newest is unknown, not "up to date".
     del system["latest"]
