@@ -12,6 +12,7 @@ the integration "playguard" before Boréale: its entries are taken over.
 from __future__ import annotations
 
 import logging
+from time import monotonic  # (not `import time`: the platform module time.py is in the package)
 from typing import Any, cast
 
 from homeassistant.components import mqtt
@@ -225,6 +226,7 @@ async def _async_take_over(hass: HomeAssistant, entry: PlayGuardConfigEntry) -> 
 
 async def async_setup_entry(hass: HomeAssistant, entry: PlayGuardConfigEntry) -> bool:
     """One console, or one bridge."""
+    started = monotonic()
     if not await mqtt.async_wait_for_mqtt_client(hass):
         raise ConfigEntryNotReady(translation_domain=DOMAIN, translation_key="mqtt_not_ready")
     if is_bridge(entry):
@@ -243,7 +245,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: PlayGuardConfigEntry) ->
     # Undone on unload, and when a subscription fails half way.
     entry.async_on_unload(console.async_stop)
     # After the platforms: the retained documents arrive at once.
+    _LOGGER.debug("%s: platforms up in %.2f s (MQTT wait and take-over included)", entry.title, monotonic() - started)
     await console.async_start()
+    _LOGGER.debug("%s: set up in %.2f s", entry.title, monotonic() - started)
     return True
 
 
