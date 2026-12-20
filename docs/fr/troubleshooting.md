@@ -160,10 +160,9 @@ accepte la console découverte alors qu'une autre est déjà configurée, le
 parcours demande s'il s'agit d'une nouvelle console ou d'une que vous avez
 déjà. Choisissez *C'est une console que j'ai déjà*, puis l'ancienne : son
 appareil et ses entités (identifiants d'entité, noms, pièces, historique,
-tableaux de bord) passent au nouvel identifiant, sans doublon. Seules les
-statistiques à long terme enregistrées avant le changement restent sous
-l'ancien identifiant (Home Assistant ne renomme pas une statistique externe) ;
-les nouvelles démarrent sous le nouveau.
+tableaux de bord) passent au nouvel identifiant, sans doublon, et ses
+statistiques à long terme (temps de jeu, jeux, comptes) sont copiées sous le
+nouvel identifiant : aucune n'est perdue.
 </details>
 
 Pour tout le reste, téléchargez les diagnostics (*Paramètres › Appareils et

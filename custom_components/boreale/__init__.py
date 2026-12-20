@@ -44,6 +44,7 @@ from .const import (
 from .coordinator import PlayGuardConsole
 from .docs import learn_more
 from .services import async_setup_services
+from .statistics import async_move_statistics
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -231,9 +232,9 @@ async def async_merge_console(
     """The console of `entry` came back under another id (reset, reinstall:
     the id is new): the entry follows it. Its entities (entity ids, names,
     areas, history, dashboards) and its device are renamed to the new id and the
-    entry reloads on the new topics. The long-term statistics of the old id stay
-    where they are (Home Assistant does not rename an external statistic): the
-    new ones start under the new id."""
+    entry reloads on the new topics. Its long-term statistics are copied under
+    the new id too, then cleared under the old one (statistics.py).
+    """
     old_id = entry.data[CONF_CONSOLE_ID]
     if entry.state is ConfigEntryState.LOADED:
         await hass.config_entries.async_unload(entry.entry_id)
@@ -248,6 +249,7 @@ async def async_merge_console(
         devices.async_update_device(device.id, new_identifiers={(DOMAIN, console_id)})
     for key in ("newer_schema", "native_discovery", "agent_version", "functions_back"):
         ir.async_delete_issue(hass, DOMAIN, f"{key}_{old_id}")
+    await async_move_statistics(hass, old_id, console_id)
     hass.config_entries.async_update_entry(
         entry,
         unique_id=console_id,

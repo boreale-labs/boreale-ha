@@ -79,7 +79,7 @@
       },
       "merge": {
         "title": "Quelle console est-ce ?",
-        "description": "Choisissez la console revenue sous le nom **{name}** (identifiant `{console_id}`). Son appareil, ses entités (identifiants, noms, pièces, historique) et ses réglages passent au nouvel identifiant, sans doublon. Ses statistiques à long terme avant le changement restent sous l'ancien identifiant.",
+        "description": "Choisissez la console revenue sous le nom **{name}** (identifiant `{console_id}`). Son appareil, ses entités (identifiants, noms, pièces, historique) et ses réglages passent au nouvel identifiant, sans doublon. Ses statistiques à long terme le suivent.",
         "data": {
           "merge": "Quelle console est-ce ?"
         }

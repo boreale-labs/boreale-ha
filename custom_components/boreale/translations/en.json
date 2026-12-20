@@ -79,7 +79,7 @@
       },
       "merge": {
         "title": "Which console is it?",
-        "description": "Pick the console that came back as **{name}** (id `{console_id}`). Its device, its entities (ids, names, areas, history) and its settings move to the new id; nothing is duplicated. Its long-term statistics before the change stay under the old id.",
+        "description": "Pick the console that came back as **{name}** (id `{console_id}`). Its device, its entities (ids, names, areas, history) and its settings move to the new id; nothing is duplicated. Its long-term statistics move with it.",
         "data": {
           "merge": "Which console is it?"
         }

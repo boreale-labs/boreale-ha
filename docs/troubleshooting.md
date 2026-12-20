@@ -149,9 +149,8 @@ discovers it again next to the old one. When the discovered console is
 accepted while another one is set up, the flow asks whether it is a new
 console or one you already have. Choose *It is a console I already have*, then
 the old one: its device and its entities (entity ids, names, areas, history,
-dashboards) move to the new id and nothing is duplicated. Only the long-term
-statistics recorded before the change stay under the old id (Home Assistant
-does not rename an external statistic); the new ones start under the new id.
+dashboards) move to the new id and nothing is duplicated, and its long-term
+statistics (play time, games, accounts) are copied under the new id: none is lost.
 </details>
 
 For anything else, download the diagnostics (*Settings › Devices & services

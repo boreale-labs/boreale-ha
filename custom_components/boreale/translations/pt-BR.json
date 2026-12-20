@@ -70,18 +70,18 @@
         }
       },
       "same_console": {
-        "title": "A new console, or one already set up?",
-        "description": "**{name}** (console id `{console_id}`) is not known yet. After a reset or a reinstall a console gets a new id: if it is one of your consoles, its entities and history can follow it.",
+        "title": "Um console novo ou já configurado?",
+        "description": "**{name}** (id do console `{console_id}`) ainda não é conhecido. Após um reset ou uma reinstalação, o console recebe um id novo: se for um dos seus consoles, as entidades e o histórico podem acompanhá-lo.",
         "menu_options": {
-          "confirm": "Add it as a new console",
-          "merge": "It is a console I already have"
+          "confirm": "Adicionar como console novo",
+          "merge": "É um console que eu já tenho"
         }
       },
       "merge": {
-        "title": "Which console is it?",
-        "description": "Pick the console that came back as **{name}** (id `{console_id}`). Its device, its entities (ids, names, areas, history) and its settings move to the new id; nothing is duplicated. Its long-term statistics before the change stay under the old id.",
+        "title": "Que console é?",
+        "description": "Escolha o console que voltou como **{name}** (id `{console_id}`). O dispositivo, as entidades (ids, nomes, áreas, histórico) e as configurações passam para o id novo, sem duplicados. As estatísticas de longo prazo vão junto.",
         "data": {
-          "merge": "Which console is it?"
+          "merge": "Que console é?"
         }
       }
     },
@@ -95,7 +95,7 @@
       "already_configured": "Este console já está configurado.",
       "invalid_discovery_info": "Esta mensagem não é um estado do PlayGuard.",
       "mqtt_not_ready": "A integração MQTT ainda não está configurada: o PlayGuard se comunica com o Home Assistant por meio dela. Configure-a primeiro, no mesmo broker que o console.",
-      "merged": "{name} follows its console again: entities and history kept."
+      "merged": "{name} volta a seguir o seu console: entidades e histórico mantidos."
     }
   },
   "options": {

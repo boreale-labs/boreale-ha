@@ -70,18 +70,18 @@
         }
       },
       "same_console": {
-        "title": "A new console, or one already set up?",
-        "description": "**{name}** (console id `{console_id}`) is not known yet. After a reset or a reinstall a console gets a new id: if it is one of your consoles, its entities and history can follow it.",
+        "title": "是新主机，还是已设置的主机？",
+        "description": "**{name}**（主机 ID `{console_id}`）尚未登记。重置或重装后，主机会获得新的 ID：如果它是你已有的主机，其实体和历史记录可以跟随过来。",
         "menu_options": {
-          "confirm": "Add it as a new console",
-          "merge": "It is a console I already have"
+          "confirm": "添加为新主机",
+          "merge": "这是我已有的主机"
         }
       },
       "merge": {
-        "title": "Which console is it?",
-        "description": "Pick the console that came back as **{name}** (id `{console_id}`). Its device, its entities (ids, names, areas, history) and its settings move to the new id; nothing is duplicated. Its long-term statistics before the change stay under the old id.",
+        "title": "是哪台主机？",
+        "description": "选择以 **{name}**（ID `{console_id}`）回来的主机。其设备、实体（ID、名称、区域、历史记录）和设置将迁移到新 ID，不会重复。长期统计也会一并迁移。",
         "data": {
-          "merge": "Which console is it?"
+          "merge": "是哪台主机？"
         }
       }
     },
@@ -95,7 +95,7 @@
       "already_configured": "此主机已设置。",
       "invalid_discovery_info": "此消息不是 PlayGuard 状态。",
       "mqtt_not_ready": "MQTT 集成尚未设置：PlayGuard 通过它与 Home Assistant 通信。请先设置它，并使用与主机相同的代理服务器。",
-      "merged": "{name} follows its console again: entities and history kept."
+      "merged": "{name} 重新跟随其主机：实体和历史记录已保留。"
     }
   },
   "options": {

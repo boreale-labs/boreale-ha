@@ -70,18 +70,18 @@
         }
       },
       "same_console": {
-        "title": "A new console, or one already set up?",
-        "description": "**{name}** (console id `{console_id}`) is not known yet. After a reset or a reinstall a console gets a new id: if it is one of your consoles, its entities and history can follow it.",
+        "title": "新しい本体ですか、設定済みの本体ですか？",
+        "description": "**{name}**（本体ID `{console_id}`）はまだ登録されていません。リセットや再インストールの後は本体に新しいIDが付きます。お持ちの本体であれば、エンティティと履歴を引き継げます。",
         "menu_options": {
-          "confirm": "Add it as a new console",
-          "merge": "It is a console I already have"
+          "confirm": "新しい本体として追加",
+          "merge": "すでに持っている本体です"
         }
       },
       "merge": {
-        "title": "Which console is it?",
-        "description": "Pick the console that came back as **{name}** (id `{console_id}`). Its device, its entities (ids, names, areas, history) and its settings move to the new id; nothing is duplicated. Its long-term statistics before the change stay under the old id.",
+        "title": "どの本体ですか？",
+        "description": "**{name}**（ID `{console_id}`）として戻ってきた本体を選んでください。デバイス、エンティティ（ID、名前、エリア、履歴）、設定が新しいIDに移り、重複しません。長期統計も一緒に移ります。",
         "data": {
-          "merge": "Which console is it?"
+          "merge": "どの本体ですか？"
         }
       }
     },
@@ -95,7 +95,7 @@
       "already_configured": "この本体はすでに設定されています。",
       "invalid_discovery_info": "このメッセージは PlayGuard の状態ではありません。",
       "mqtt_not_ready": "MQTT インテグレーションがまだ設定されていません。PlayGuard はこれを通じて Home Assistant とやり取りします。先に、本体と同じブローカーで設定してください。",
-      "merged": "{name} follows its console again: entities and history kept."
+      "merged": "{name}が本体に再び追従します。エンティティと履歴は保持されました。"
     }
   },
   "options": {
