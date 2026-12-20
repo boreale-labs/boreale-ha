@@ -151,6 +151,20 @@ console passé minuit. Choisissez la statistique `playguard:<console id>_play_ti
 (ou celle d'un jeu, ou d'un compte) dans une carte *Graphique des statistiques*.
 </details>
 
+<details>
+<summary>J'ai réinitialisé ma console et Home Assistant la propose comme un nouvel appareil</summary>
+
+Une réinitialisation ou une réinstallation donne un nouvel identifiant à la
+console : Home Assistant la découvre de nouveau à côté de l'ancienne. Quand on
+accepte la console découverte alors qu'une autre est déjà configurée, le
+parcours demande s'il s'agit d'une nouvelle console ou d'une que vous avez
+déjà. Choisissez *C'est une console que j'ai déjà*, puis l'ancienne : son
+appareil et ses entités (identifiants d'entité, noms, pièces, historique,
+tableaux de bord) passent au nouvel identifiant, sans doublon, et ses
+statistiques à long terme (temps de jeu, jeux, comptes) sont copiées sous le
+nouvel identifiant : aucune n'est perdue.
+</details>
+
 Pour tout le reste, téléchargez les diagnostics (*Paramètres › Appareils et
 services › Boréale › ⋮ › Télécharger les diagnostics* : les derniers documents
 et le dernier rapport de la console, sans les noms) et ouvrez un

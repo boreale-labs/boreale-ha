@@ -68,6 +68,21 @@
         "data_description": {
           "bridge_prefix": "ブリッジの設定に別の指定がなければ lantern-bridge。"
         }
+      },
+      "same_console": {
+        "title": "新しい本体ですか、設定済みの本体ですか？",
+        "description": "**{name}**（本体ID `{console_id}`）はまだ登録されていません。リセットや再インストールの後は本体に新しいIDが付きます。お持ちの本体であれば、エンティティと履歴を引き継げます。",
+        "menu_options": {
+          "confirm": "新しい本体として追加",
+          "merge": "すでに持っている本体です"
+        }
+      },
+      "merge": {
+        "title": "どの本体ですか？",
+        "description": "**{name}**（ID `{console_id}`）として戻ってきた本体を選んでください。デバイス、エンティティ（ID、名前、エリア、履歴）、設定が新しいIDに移り、重複しません。長期統計も一緒に移ります。",
+        "data": {
+          "merge": "どの本体ですか？"
+        }
       }
     },
     "error": {
@@ -79,7 +94,8 @@
     "abort": {
       "already_configured": "この本体はすでに設定されています。",
       "invalid_discovery_info": "このメッセージは PlayGuard の状態ではありません。",
-      "mqtt_not_ready": "MQTT インテグレーションがまだ設定されていません。PlayGuard はこれを通じて Home Assistant とやり取りします。先に、本体と同じブローカーで設定してください。"
+      "mqtt_not_ready": "MQTT インテグレーションがまだ設定されていません。PlayGuard はこれを通じて Home Assistant とやり取りします。先に、本体と同じブローカーで設定してください。",
+      "merged": "{name}が本体に再び追従します。エンティティと履歴は保持されました。"
     }
   },
   "options": {

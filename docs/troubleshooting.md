@@ -141,6 +141,18 @@ account's) in a
 *Statistics graph* card.
 </details>
 
+<details>
+<summary>I reset my console and Home Assistant offers it as a new device</summary>
+
+A reset or a reinstall gives the console a new id, so Home Assistant
+discovers it again next to the old one. When the discovered console is
+accepted while another one is set up, the flow asks whether it is a new
+console or one you already have. Choose *It is a console I already have*, then
+the old one: its device and its entities (entity ids, names, areas, history,
+dashboards) move to the new id and nothing is duplicated, and its long-term
+statistics (play time, games, accounts) are copied under the new id: none is lost.
+</details>
+
 For anything else, download the diagnostics (*Settings › Devices & services
 › PlayGuard › ⋮ › Download diagnostics*: the console's last documents and
 report, names left out) and open an

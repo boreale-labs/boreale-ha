@@ -68,6 +68,21 @@
         "data_description": {
           "bridge_prefix": "除非橋接器的設定另有說明，否則為 lantern-bridge。"
         }
+      },
+      "same_console": {
+        "title": "是新主機，還是已設定的主機？",
+        "description": "**{name}**（主機 ID `{console_id}`）尚未登錄。重設或重新安裝後，主機會取得新的 ID：如果它是你已有的主機，其實體與歷史紀錄可以跟過來。",
+        "menu_options": {
+          "confirm": "新增為新主機",
+          "merge": "這是我已有的主機"
+        }
+      },
+      "merge": {
+        "title": "是哪台主機？",
+        "description": "選擇以 **{name}**（ID `{console_id}`）回來的主機。其裝置、實體（ID、名稱、區域、歷史紀錄）與設定將移到新 ID，不會重複。長期統計也會一併移過去。",
+        "data": {
+          "merge": "是哪台主機？"
+        }
       }
     },
     "error": {
@@ -79,7 +94,8 @@
     "abort": {
       "already_configured": "此主機已設定。",
       "invalid_discovery_info": "此訊息不是 PlayGuard 狀態。",
-      "mqtt_not_ready": "MQTT 整合尚未設定：PlayGuard 透過它與 Home Assistant 溝通。請先設定它，並使用與主機相同的 Broker。"
+      "mqtt_not_ready": "MQTT 整合尚未設定：PlayGuard 透過它與 Home Assistant 溝通。請先設定它，並使用與主機相同的 Broker。",
+      "merged": "{name} 重新跟隨其主機：實體與歷史紀錄已保留。"
     }
   },
   "options": {

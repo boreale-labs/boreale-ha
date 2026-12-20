@@ -68,6 +68,21 @@
         "data_description": {
           "bridge_prefix": "lantern-bridge, salvo indicação em contrário nas definições da ponte."
         }
+      },
+      "same_console": {
+        "title": "Uma consola nova ou já configurada?",
+        "description": "**{name}** (id da consola `{console_id}`) ainda não é conhecida. Após um reset ou uma reinstalação, a consola recebe um id novo: se for uma das suas consolas, as entidades e o histórico podem acompanhá-la.",
+        "menu_options": {
+          "confirm": "Adicionar como consola nova",
+          "merge": "É uma consola que já tenho"
+        }
+      },
+      "merge": {
+        "title": "Que consola é?",
+        "description": "Escolha a consola que voltou como **{name}** (id `{console_id}`). O dispositivo, as entidades (ids, nomes, áreas, histórico) e as definições passam para o id novo, sem duplicados. As estatísticas de longo prazo acompanham-na.",
+        "data": {
+          "merge": "Que consola é?"
+        }
       }
     },
     "error": {
@@ -79,7 +94,8 @@
     "abort": {
       "already_configured": "Esta consola já está configurada.",
       "invalid_discovery_info": "Esta mensagem não é um estado do PlayGuard.",
-      "mqtt_not_ready": "A integração MQTT ainda não está configurada: o PlayGuard comunica com o Home Assistant através dela. Configure-a primeiro, no mesmo broker que a consola."
+      "mqtt_not_ready": "A integração MQTT ainda não está configurada: o PlayGuard comunica com o Home Assistant através dela. Configure-a primeiro, no mesmo broker que a consola.",
+      "merged": "{name} volta a seguir a sua consola: entidades e histórico mantidos."
     }
   },
   "options": {

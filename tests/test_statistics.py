@@ -170,3 +170,43 @@ async def test_newer_schema(hass: HomeAssistant, mqtt_mock, entry) -> None:
         statistics_during_period, hass, start, None, {total_id(CONSOLE_ID)}, "hour", None, {"mean"}
     )
     assert [r["mean"] for r in stats[total_id(CONSOLE_ID)]] == [45.0]
+
+
+async def test_merge_moves_the_statistics(hass: HomeAssistant, mqtt_mock, entry) -> None:
+    """A console that came back under a new id keeps its statistics: copied under the new id, cleared under the old."""
+    from custom_components.boreale import async_merge_console
+
+    await hass.config.async_set_time_zone("Europe/Paris")
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    publish(hass, "names", {"schema": 1, "ts": 1, "games": {"0100000000010000": "Moonhop Odyssey"}}, retain=True)
+    publish(hass, "activity/2026-10-04", _day("2026-10-04", 90, {"0100000000010000": 60}), True)
+    publish(hass, "activity/2026-10-03", _day("2026-10-03", 45, {"0100000000010000": 45}), True)
+    await hass.async_block_till_done()
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=10))
+    await hass.async_block_till_done()
+    await async_wait_recording_done(hass)
+
+    await async_merge_console(hass, entry, "e5f6a7b8", "playguard", 1)
+    await hass.async_block_till_done()
+    await async_wait_recording_done(hass)
+
+    start = day_start("2026-10-03", dt_util.get_time_zone("Europe/Paris"))
+    old = {total_id(CONSOLE_ID), game_id(CONSOLE_ID, "0100000000010000")}
+    new = {total_id("e5f6a7b8"), game_id("e5f6a7b8", "0100000000010000")}
+    stats = await hass.async_add_executor_job(
+        statistics_during_period, hass, start, None, old | new, "hour", None, {"mean"}
+    )
+    assert not old & stats.keys()
+    assert [r["mean"] for r in stats[total_id("e5f6a7b8")]] == [45.0, 90.0]
+    assert [r["mean"] for r in stats[game_id("e5f6a7b8", "0100000000010000")]] == [45.0, 60.0]
+    metadata = await hass.async_add_executor_job(partial(get_metadata, hass, statistic_ids=new))
+    assert metadata[total_id("e5f6a7b8")][1]["unit_of_measurement"] == "min"
+
+
+async def test_merge_without_statistics(hass: HomeAssistant, mqtt_mock, entry) -> None:
+    """Nothing recorded yet: nothing to move."""
+    from custom_components.boreale.statistics import async_move_statistics
+
+    assert await async_move_statistics(hass, CONSOLE_ID, "e5f6a7b8") == 0

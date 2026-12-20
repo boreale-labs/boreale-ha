@@ -129,6 +129,65 @@ async def async_import_days(hass: HomeAssistant, console: PlayGuardConsole) -> N
     )
 
 
+async def async_move_statistics(hass: HomeAssistant, old_id: str, new_id: str) -> int:
+    """A console came back under another id: its statistics (the total, each
+    game, each account) are copied under the new id, hour by hour, then the
+    old ones are cleared. Home Assistant does not rename an external
+    statistic. Returns how many series moved."""
+    if "recorder" not in hass.config.components:
+        return 0
+    from homeassistant.components.recorder.models import (  # noqa: PLC0415
+        StatisticData,
+        StatisticMeanType,
+        StatisticMetaData,
+    )
+    from homeassistant.components.recorder.statistics import (  # noqa: PLC0415
+        async_add_external_statistics,
+        async_list_statistic_ids,
+        statistics_during_period,
+    )
+    from homeassistant.helpers.recorder import get_instance  # noqa: PLC0415
+
+    prefix = f"{STATISTICS_SOURCE}:{old_id}_"
+    listed = [s for s in await async_list_statistic_ids(hass) if s["statistic_id"].startswith(prefix)]
+    if not listed:
+        return 0
+    rows = await get_instance(hass).async_add_executor_job(
+        statistics_during_period,
+        hass,
+        datetime(1970, 1, 2, tzinfo=dt_util.UTC),
+        None,
+        {s["statistic_id"] for s in listed},
+        "hour",
+        None,
+        {"mean", "min", "max"},
+    )
+    for series in listed:
+        old = series["statistic_id"]
+        new = f"{STATISTICS_SOURCE}:{new_id}_{old.removeprefix(prefix)}"
+        points = [
+            StatisticData(start=dt_util.utc_from_timestamp(r["start"]), mean=mean, min=low, max=high)
+            for r in rows.get(old, [])
+            if (mean := r.get("mean")) is not None
+            and (low := r.get("min")) is not None
+            and (high := r.get("max")) is not None
+        ]
+        meta = StatisticMetaData(
+            mean_type=StatisticMeanType.ARITHMETIC,
+            has_sum=False,
+            name=series.get("name"),
+            source=STATISTICS_SOURCE,
+            statistic_id=new,
+            unit_class="duration",
+            unit_of_measurement=UnitOfTime.MINUTES,
+        )
+        async_add_external_statistics(hass, meta, points)
+    # Queued after the copies: the recorder runs its tasks in order.
+    get_instance(hass).async_clear_statistics([s["statistic_id"] for s in listed])
+    _LOGGER.debug("%s -> %s: %d statistic series moved", old_id, new_id, len(listed))
+    return len(listed)
+
+
 def _uid(value: Any) -> str | None:
     """An account's id: 32 hex characters."""
     if isinstance(value, str) and len(value) == 32:

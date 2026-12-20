@@ -68,6 +68,21 @@
         "data_description": {
           "bridge_prefix": "lantern-bridge, tenzij de instellingen van de bridge anders zeggen."
         }
+      },
+      "same_console": {
+        "title": "Een nieuwe console of een al ingestelde?",
+        "description": "**{name}** (console-id `{console_id}`) is nog niet bekend. Na een reset of herinstallatie krijgt een console een nieuw id: is het een van je consoles, dan kunnen de entiteiten en de geschiedenis meeverhuizen.",
+        "menu_options": {
+          "confirm": "Toevoegen als nieuwe console",
+          "merge": "Het is een console die ik al heb"
+        }
+      },
+      "merge": {
+        "title": "Welke console is het?",
+        "description": "Kies de console die als **{name}** (id `{console_id}`) is teruggekomen. Apparaat, entiteiten (id's, namen, gebieden, geschiedenis) en instellingen gaan naar het nieuwe id, zonder dubbele. De langetermijnstatistieken gaan mee.",
+        "data": {
+          "merge": "Welke console is het?"
+        }
       }
     },
     "error": {
@@ -79,7 +94,8 @@
     "abort": {
       "already_configured": "Deze console is al ingesteld.",
       "invalid_discovery_info": "Dit bericht is geen PlayGuard-status.",
-      "mqtt_not_ready": "De MQTT-integratie is nog niet ingesteld: PlayGuard praat via die integratie met Home Assistant. Stel die eerst in, op dezelfde broker als de console."
+      "mqtt_not_ready": "De MQTT-integratie is nog niet ingesteld: PlayGuard praat via die integratie met Home Assistant. Stel die eerst in, op dezelfde broker als de console.",
+      "merged": "{name} volgt zijn console weer: entiteiten en geschiedenis blijven behouden."
     }
   },
   "options": {

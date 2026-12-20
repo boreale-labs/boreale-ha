@@ -416,3 +416,56 @@ def test_a_discovered_state_over_the_cap_or_too_deep_is_not_read() -> None:
     for _ in range(MAX_DEPTH + 1):
         deep = {"schema": 1, "in": deep}
     assert _state(json.dumps(deep)) is None
+
+
+NEW_ID = "e5f6a7b8"
+
+
+async def _discover_new(hass: HomeAssistant) -> dict:
+    doc = {**fixture("state.json"), "console": {**fixture("state.json")["console"], "id": NEW_ID}}
+    return await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={"source": config_entries.SOURCE_MQTT},
+        data=_info(f"playguard/{NEW_ID}/state", json.dumps(doc)),
+    )
+
+
+async def test_new_id_of_a_known_console_asks(hass: HomeAssistant, setup) -> None:
+    result = await _discover_new(hass)
+    assert result["type"] is FlowResultType.MENU
+    assert result["step_id"] == "same_console"
+    assert result["menu_options"] == ["confirm", "merge"]
+    # As a new console, it is added next to the first one.
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "confirm"})
+    assert result["step_id"] == "confirm"
+
+
+async def test_merge_moves_the_entities_and_the_device(hass: HomeAssistant, setup) -> None:
+    from homeassistant.helpers import device_registry as dr
+
+    registry = er.async_get(hass)
+    old = registry.async_get_entity_id("sensor", DOMAIN, f"{CONSOLE_ID}_console_name") or next(
+        r.entity_id for r in er.async_entries_for_config_entry(registry, setup.entry_id)
+    )
+    unique = registry.async_get(old).unique_id
+    count = len(er.async_entries_for_config_entry(registry, setup.entry_id))
+
+    result = await _discover_new(hass)
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "merge"})
+    assert result["step_id"] == "merge"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"merge": setup.entry_id})
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "merged"
+    await hass.async_block_till_done()
+
+    assert setup.unique_id == NEW_ID
+    assert setup.data[CONF_CONSOLE_ID] == NEW_ID
+    assert len(hass.config_entries.async_entries(DOMAIN)) == 1
+    assert registry.async_get(old).unique_id == unique.replace(CONSOLE_ID, NEW_ID, 1)  # same entity id, new unique id
+    assert len(er.async_entries_for_config_entry(registry, setup.entry_id)) == count
+    assert not [
+        r for r in er.async_entries_for_config_entry(registry, setup.entry_id) if r.unique_id.startswith(CONSOLE_ID)
+    ]
+    devices = dr.async_get(hass)
+    assert devices.async_get_device_by_identifier((DOMAIN, NEW_ID), setup.entry_id) is not None
+    assert devices.async_get_device_by_identifier((DOMAIN, CONSOLE_ID), setup.entry_id) is None

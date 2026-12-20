@@ -25,6 +25,7 @@ from homeassistant.helpers.selector import (
 from homeassistant.helpers.service_info.mqtt import MqttServiceInfo
 import probatio
 
+from . import async_merge_console
 from .bridge import bridge_of
 from .const import (
     BOREALE_PREFIX,
@@ -58,6 +59,7 @@ STATE_TIMEOUT = 10.0
 SCAN_TIMEOUT = 3.0
 SCAN_TOPICS = ("+/+/state", "+/+/+/state", "+/+/+/+/state", "+/+/system", "+/+/+/system")
 CONF_CONSOLE = "console"
+CONF_MERGE = "merge"
 MANUAL = "manual"  # the list's last choice: another console, by its id
 
 BRIDGE_SCHEMA = probatio.Schema({probatio.Required(CONF_BRIDGE_PREFIX, default=DEFAULT_BRIDGE_PREFIX): str})
@@ -253,7 +255,43 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
         )
         self._name = _name_of(doc)
         self.context["title_placeholders"] = {"name": self._name}
+        if self._merge_candidates():
+            return await self.async_step_same_console()
         return await self.async_step_confirm()
+
+    def _merge_candidates(self) -> dict[str, ConfigEntry]:
+        """The consoles already set up that this one may be again (after a
+        reset or a reinstall its id is new): {entry id: entry}, the ones
+        that are not loaded first."""
+        entries = [
+            e
+            for e in self._async_current_entries(include_ignore=False)
+            if e.data.get(CONF_KIND) != KIND_BRIDGE and e.unique_id != self._console_id
+        ]
+        entries.sort(key=lambda e: (e.state is ConfigEntryState.LOADED, e.title))
+        return {e.entry_id: e for e in entries}
+
+    async def async_step_same_console(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """A new console, or one already set up that came back under a new id?"""
+        return self.async_show_menu(
+            step_id="same_console",
+            menu_options=["confirm", "merge"],
+            description_placeholders={"name": self._name, "console_id": self._console_id},
+        )
+
+    async def async_step_merge(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Which console is this one: its entry follows it, entities and history kept."""
+        candidates = self._merge_candidates()
+        if user_input is not None and (entry := candidates.get(user_input[CONF_MERGE])) is not None:
+            await async_merge_console(self.hass, entry, self._console_id, self._prefix, self._tree)
+            return self.async_abort(reason="merged", description_placeholders={"name": entry.title})
+        options = [SelectOptionDict(value=k, label=e.title) for k, e in candidates.items()]
+        selector = SelectSelector(SelectSelectorConfig(options=options, mode=SelectSelectorMode.LIST))
+        return self.async_show_form(
+            step_id="merge",
+            data_schema=probatio.Schema({probatio.Required(CONF_MERGE): selector}),
+            description_placeholders={"name": self._name, "console_id": self._console_id},
+        )
 
     async def async_step_confirm(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Add the console found?"""
