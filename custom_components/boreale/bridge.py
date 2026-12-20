@@ -473,15 +473,19 @@ class BridgeUpdate(BridgeEntity, UpdateEntity):
 
     @property
     def latest_version(self) -> str | None:
+        """The release the bridge's check found; unknown (not the installed one) without a check."""
         latest = self.hub.read("update", "latest")
-        newer = self.hub.read("update", "available") is True and isinstance(latest, str) and latest
-        # No check yet, check off, or up to date: the installed one, not "update available".
-        return latest.removeprefix("v") if newer else self.installed_version
+        return latest.removeprefix("v") if isinstance(latest, str) and latest else None
+
+    @property
+    def has_update(self) -> bool:
+        """The bridge says itself whether a newer release exists (`available`)."""
+        return self.hub.read("update", "available") is True
 
     @property
     def release_url(self) -> str | None:
         latest = self.hub.read("update", "latest")
-        newer = self.hub.read("update", "available") is True and isinstance(latest, str) and latest
+        newer = self.has_update and isinstance(latest, str) and latest
         return RELEASE_PAGE + latest if newer else None
 
 

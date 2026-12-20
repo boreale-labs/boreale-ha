@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import Mock, patch
 
+from homeassistant.components.update import UpdateEntity
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 import pytest
@@ -32,6 +33,29 @@ async def start_console_flow(hass: HomeAssistant) -> Any:
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
     assert result["type"] == "menu" and result["menu_options"] == ["console", "bridge"]
     return await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "console"})
+
+
+@pytest.fixture(autouse=True)
+def has_update_harness(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The harness runs Home Assistant 2026.10, where the state still compares
+    the two versions: make it read `has_update`, as 2026.11 (the minimum in
+    hacs.json) does. Remove with the harness bump to 2026.11."""
+    if hasattr(UpdateEntity, "has_update"):
+        return
+    monkeypatch.setattr(
+        UpdateEntity,
+        "has_update",
+        property(lambda self: self.version_is_newer(self.latest_version, self.installed_version)),
+        raising=False,
+    )
+    compare = UpdateEntity.version_is_newer
+    monkeypatch.setattr(
+        UpdateEntity,
+        "version_is_newer",
+        lambda self, latest, installed: (
+            self.has_update if "has_update" in type(self).__dict__ else compare(self, latest, installed)
+        ),
+    )
 
 
 @pytest.fixture(autouse=True)

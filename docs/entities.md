@@ -112,7 +112,10 @@ Updates* too. PlayGuard installs it on the console (it offers it when it
 checks for updates); nothing is installed from Home Assistant. The release
 is read when the entity is added, then again with the console's documents
 once six hours have passed (`api.github.com`, the only request the
-integration makes outside the broker).
+integration makes outside the broker). Until the release was read (GitHub out
+of reach) the entity shows *unknown*, not *up to date*. The console's build
+is not a version (`1.4.0+abc1234` is the 1.4.0 release), and a development
+build (`1.4.0-dev.7`) counts as behind the 1.4.0 release.
 
 **Updates from the agent's checks**: *System firmware*, *Atmosphère*,
 *hekate* and *Boréale integration*, diagnostic: the version installed (the

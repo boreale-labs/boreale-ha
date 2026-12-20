@@ -12,7 +12,7 @@ from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.boreale.const import DOMAIN
-from custom_components.boreale.update import RELEASES, async_latest_release
+from custom_components.boreale.update import RELEASES, async_latest_release, is_newer
 
 from .conftest import CONSOLE_ID, fixture, publish
 
@@ -51,11 +51,13 @@ async def test_update(hass: HomeAssistant, setup, state, latest_release, freezer
 
 
 async def test_no_release_yet(hass: HomeAssistant, setup, state, latest_release) -> None:
-    """Nothing read yet: up to date, not "update available"."""
+    """Nothing read yet: the newest is unknown, not the installed version made to look "up to date"."""
     latest_release.return_value = None
     entity = hass.data["entity_components"]["update"].get_entity(_id(hass))
     entity._release = None
-    assert entity.latest_version == "1.1.0"
+    entity.async_write_ha_state()
+    assert entity.latest_version is None and entity.has_update is False
+    assert hass.states.get(_id(hass)).state == STATE_UNKNOWN
     assert entity.release_url is None and entity.release_summary is None
     assert await entity.async_release_notes() is None
     state["console"]["app_version"] = None
@@ -63,6 +65,31 @@ async def test_no_release_yet(hass: HomeAssistant, setup, state, latest_release)
     publish(hass, "state", state)
     await hass.async_block_till_done()
     assert entity.installed_version is None
+
+
+async def test_builds_and_releases(hass: HomeAssistant, setup, state, latest_release) -> None:
+    """`has_update` against the console's full build: the build is not a version, a development build is older."""
+    entity = hass.data["entity_components"]["update"].get_entity(_id(hass))
+    for installed, update in (
+        ("1.4.0+abc1234", False),  # the 1.4.0 release
+        ("1.4.0", False),
+        ("1.4.0-dev.7+abc1234", True),  # a development build leading to 1.4.0
+        ("1.3.9+abc1234", True),
+        ("1.5.0-dev.1", False),  # ahead of the latest release
+    ):
+        state["console"]["app_version"] = installed
+        publish(hass, "state", state)
+        await hass.async_block_till_done()
+        assert entity.latest_version == "1.4.0"
+        assert entity.has_update is update, installed
+        assert hass.states.get(_id(hass)).state == (STATE_ON if update else STATE_OFF), installed
+
+
+def test_is_newer() -> None:
+    assert is_newer("1.4.0", "1.4.0-dev.7")
+    assert not is_newer("1.4.0", "1.4.0+abc")
+    assert not is_newer("1.4.0", "1.4.1")
+    assert is_newer("not a version", "1.4.0")  # cannot be compared but differs: as Home Assistant does
 
 
 async def test_latest_release(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:

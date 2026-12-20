@@ -120,7 +120,11 @@ aussi dans *Paramètres › Mises à jour*. PlayGuard l'installe sur la console
 (il la propose quand il cherche des mises à jour) ; rien ne s'installe depuis
 Home Assistant. La release est lue à l'ajout de l'entité, puis de nouveau avec
 les documents de la console une fois six heures passées (`api.github.com`, la
-seule requête de l'intégration hors du broker).
+seule requête de l'intégration hors du broker). Tant que la release n'a pas
+été lue (GitHub injoignable), l'entité affiche *inconnu*, pas *à jour*. Le
+build de la console n'est pas une version (`1.4.0+abc1234` est la release
+1.4.0) et un build de développement (`1.4.0-dev.7`) compte comme en retard sur
+la release 1.4.0.
 
 **Mises à jour des contrôles de l'agent** : *Micrologiciel système*,
 *Atmosphère*, *hekate* et *Intégration Boréale*, diagnostic : la version
