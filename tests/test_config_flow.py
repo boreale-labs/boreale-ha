@@ -348,6 +348,10 @@ async def test_reconfigure(hass: HomeAssistant, setup, mqtt_mock, no_wait) -> No
 
 async def test_reconfigure_without_mqtt(hass: HomeAssistant, entry) -> None:
     entry.add_to_hass(hass)
+    # Set up first (it retries, MQTT being absent): Home Assistant dev refuses to reconfigure an
+    # entry that never went through its migration step.
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
     result = await entry.start_reconfigure_flow(hass)
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "mqtt_not_ready"
