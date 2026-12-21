@@ -161,6 +161,12 @@
       "bridge_reachable": {
         "name": "Raggiungibile"
       },
+      "bridge_backup_problem": {
+        "name": "Problema di backup"
+      },
+      "bridge_index_problem": {
+        "name": "Problema dell'indice"
+      },
       "shelf_downloading": {
         "name": "PlayShelf sta scaricando"
       },
@@ -486,6 +492,9 @@
       "bridge_version": {
         "name": "Versione"
       },
+      "bridge_last_backup": {
+        "name": "Ultimo backup"
+      },
       "bridge_titles": {
         "name": "Titoli"
       },
@@ -500,6 +509,9 @@
       },
       "bridge_sources_down": {
         "name": "Fonti non raggiungibili"
+      },
+      "bridge_sources_degraded": {
+        "name": "Fonti degradate"
       },
       "bridge_problems": {
         "name": "Problemi"

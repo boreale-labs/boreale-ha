@@ -161,6 +161,12 @@
       "bridge_reachable": {
         "name": "Reachable"
       },
+      "bridge_backup_problem": {
+        "name": "Backup problem"
+      },
+      "bridge_index_problem": {
+        "name": "Index problem"
+      },
       "shelf_downloading": {
         "name": "PlayShelf downloading"
       },
@@ -486,6 +492,9 @@
       "bridge_version": {
         "name": "Version"
       },
+      "bridge_last_backup": {
+        "name": "Last backup"
+      },
       "bridge_titles": {
         "name": "Titles"
       },
@@ -500,6 +509,9 @@
       },
       "bridge_sources_down": {
         "name": "Sources down"
+      },
+      "bridge_sources_degraded": {
+        "name": "Sources degraded"
       },
       "bridge_problems": {
         "name": "Problems"

@@ -161,6 +161,12 @@
       "bridge_reachable": {
         "name": "Доступен"
       },
+      "bridge_backup_problem": {
+        "name": "Проблема с резервной копией"
+      },
+      "bridge_index_problem": {
+        "name": "Проблема с индексом"
+      },
       "shelf_downloading": {
         "name": "PlayShelf загружает"
       },
@@ -486,6 +492,9 @@
       "bridge_version": {
         "name": "Версия"
       },
+      "bridge_last_backup": {
+        "name": "Последняя резервная копия"
+      },
       "bridge_titles": {
         "name": "Игры"
       },
@@ -500,6 +509,9 @@
       },
       "bridge_sources_down": {
         "name": "Недоступные источники"
+      },
+      "bridge_sources_degraded": {
+        "name": "Источники с замедлением"
       },
       "bridge_problems": {
         "name": "Проблемы"

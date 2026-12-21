@@ -161,6 +161,12 @@
       "bridge_reachable": {
         "name": "接続可能"
       },
+      "bridge_backup_problem": {
+        "name": "バックアップの問題"
+      },
+      "bridge_index_problem": {
+        "name": "インデックスの問題"
+      },
       "shelf_downloading": {
         "name": "PlayShelf ダウンロード中"
       },
@@ -486,6 +492,9 @@
       "bridge_version": {
         "name": "バージョン"
       },
+      "bridge_last_backup": {
+        "name": "最後のバックアップ"
+      },
       "bridge_titles": {
         "name": "タイトル"
       },
@@ -500,6 +509,9 @@
       },
       "bridge_sources_down": {
         "name": "停止中のソース"
+      },
+      "bridge_sources_degraded": {
+        "name": "低下中のソース"
       },
       "bridge_problems": {
         "name": "問題"

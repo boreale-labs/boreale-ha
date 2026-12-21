@@ -141,10 +141,16 @@ its prefix changes, it follows by discovery, or *Reconfigure* gives it.
 | **Status** | `ok`, `warn` or `fail`, the bridge's own health (sources reachable, recent scans, disk, index). |
 | **Titles**, **Files to hash**, **Transfers**, **Errors**, **Sources down** | The library and the traffic, pushed with the state (every 30 seconds). |
 | **Problems** | How many of the bridge's checks are not good (the bridge counts them). |
-| **Journal** (event) | One event per line of the bridge's journal as it happens (`started`, `scan`, `source_down`, `source_up`, `update`, `settings`, `paired`, `pairing_refused`, `revoked`, `restored`), with `subject` and `detail`. Not kept: an automation reacts when it happens. |
+| **Sources degraded** | How many sources answer but slowly or badly (a read over 15 seconds or one that failed once; three failures in a row make a source *down*). Attributes: each source's state (`ok`, `degraded`, `down`) and how long its last read took, in seconds. |
+| **Last backup**, **Backup problem** | Diagnostics, only with the bridge's scheduled backup on: when the newest archive was written (*unknown* until one is made), and `on` when the bridge's *backup* check is not good (the last attempt failed, none yet, or the last is late). |
+| **Index problem** | Diagnostic: `on` when the bridge's *index* check is not good (a damaged index file, or one the bridge set aside and rebuilt). |
+| **Journal** (event) | One event per line of the bridge's journal as it happens (`started`, `scan`, `source_down`, `source_up`, `source_degraded`, `source_recovered`, `update`, `settings`, `paired`, `pairing_refused`, `revoked`, `restored`, `backup_done`, `backup_failed`, `index_rebuilt`, `index_corrupt`), with `subject` and `detail`. Not kept: an automation reacts when it happens. |
 | **Version**, **Reachable** | Diagnostics: the bridge's version, and whether it is on the broker (its last will). |
 | **Rescan** (button) | Orders the bridge to read all its sources again now. |
 | **Lantern bridge** (update) | The bridge's version, and `on` when the bridge's own check (daily, GitHub's latest release; it can be turned off in the bridge) found a newer one, with the release page (*unknown* while no check was made). Nothing is installed from Home Assistant. |
+
+The backup and index entities stay unavailable with a bridge that does not publish them yet (an older
+version, or scheduled backups off).
 
 Everything is unavailable while the bridge is off the broker, except
 *Reachable*, which says so.

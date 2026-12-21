@@ -161,6 +161,12 @@
       "bridge_reachable": {
         "name": "可访问"
       },
+      "bridge_backup_problem": {
+        "name": "备份问题"
+      },
+      "bridge_index_problem": {
+        "name": "索引问题"
+      },
       "shelf_downloading": {
         "name": "PlayShelf 正在下载"
       },
@@ -486,6 +492,9 @@
       "bridge_version": {
         "name": "版本"
       },
+      "bridge_last_backup": {
+        "name": "上次备份"
+      },
       "bridge_titles": {
         "name": "游戏"
       },
@@ -500,6 +509,9 @@
       },
       "bridge_sources_down": {
         "name": "离线的来源"
+      },
+      "bridge_sources_degraded": {
+        "name": "性能下降的来源"
       },
       "bridge_problems": {
         "name": "问题"

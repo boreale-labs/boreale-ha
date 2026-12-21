@@ -161,6 +161,12 @@
       "bridge_reachable": {
         "name": "Bereikbaar"
       },
+      "bridge_backup_problem": {
+        "name": "Back-upprobleem"
+      },
+      "bridge_index_problem": {
+        "name": "Indexprobleem"
+      },
       "shelf_downloading": {
         "name": "PlayShelf downloadt"
       },
@@ -486,6 +492,9 @@
       "bridge_version": {
         "name": "Versie"
       },
+      "bridge_last_backup": {
+        "name": "Laatste back-up"
+      },
       "bridge_titles": {
         "name": "Titels"
       },
@@ -500,6 +509,9 @@
       },
       "bridge_sources_down": {
         "name": "Bronnen offline"
+      },
+      "bridge_sources_degraded": {
+        "name": "Bronnen verminderd"
       },
       "bridge_problems": {
         "name": "Problemen"
