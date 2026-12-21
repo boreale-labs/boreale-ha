@@ -295,8 +295,9 @@ class BridgeHub:
     def check(self, name: str) -> str | None:
         """The status of one of the bridge's checks (`ok`, `warn`, `fail`), None when it makes none."""
         for check in self.read("checks") or []:
-            if isinstance(check, dict) and check.get("name") == name and check.get("status") in STATUSES:
-                return check["status"]
+            status = check.get("status") if isinstance(check, dict) and check.get("name") == name else None
+            if isinstance(status, str) and status in STATUSES:
+                return status
         return None
 
     def read(self, *path: str) -> Any:
