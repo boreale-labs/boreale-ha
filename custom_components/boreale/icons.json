@@ -36,6 +36,18 @@
       },
       "shelf_failed": {
         "default": "mdi:download-off-outline"
+      },
+      "bridge_backup_problem": {
+        "default": "mdi:cloud-check-outline",
+        "state": {
+          "on": "mdi:cloud-alert-outline"
+        }
+      },
+      "bridge_index_problem": {
+        "default": "mdi:database-check-outline",
+        "state": {
+          "on": "mdi:database-alert-outline"
+        }
       }
     },
     "button": {
@@ -209,6 +221,12 @@
       },
       "app_last_close": {
         "default": "mdi:close-circle-outline"
+      },
+      "bridge_sources_degraded": {
+        "default": "mdi:database-alert-outline"
+      },
+      "bridge_last_backup": {
+        "default": "mdi:backup-restore"
       }
     },
     "switch": {

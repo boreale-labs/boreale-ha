@@ -161,6 +161,12 @@
       "bridge_reachable": {
         "name": "연결 가능"
       },
+      "bridge_backup_problem": {
+        "name": "백업 문제"
+      },
+      "bridge_index_problem": {
+        "name": "인덱스 문제"
+      },
       "shelf_downloading": {
         "name": "PlayShelf 다운로드 중"
       },
@@ -486,6 +492,9 @@
       "bridge_version": {
         "name": "버전"
       },
+      "bridge_last_backup": {
+        "name": "마지막 백업"
+      },
       "bridge_titles": {
         "name": "타이틀"
       },
@@ -500,6 +509,9 @@
       },
       "bridge_sources_down": {
         "name": "중단된 소스"
+      },
+      "bridge_sources_degraded": {
+        "name": "저하된 소스"
       },
       "bridge_problems": {
         "name": "문제"

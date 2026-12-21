@@ -10,6 +10,7 @@ retained). `order/rescan` makes it read its sources again.
 from __future__ import annotations
 
 from collections.abc import Callable
+from datetime import UTC, datetime
 import json
 import logging
 import re
@@ -291,6 +292,14 @@ class BridgeHub:
     async def async_rescan(self) -> None:
         await mqtt.async_publish(self.hass, f"{self.base}/order/rescan", "", 0, False)
 
+    def check(self, name: str) -> str | None:
+        """The status of one of the bridge's checks (`ok`, `warn`, `fail`), None when it makes none."""
+        for check in self.read("checks") or []:
+            status = check.get("status") if isinstance(check, dict) and check.get("name") == name else None
+            if isinstance(status, str) and status in STATUSES:
+                return status
+        return None
+
     def read(self, *path: str) -> Any:
         value: Any = self.state
         for key in path:
@@ -383,6 +392,66 @@ class BridgeSourcesDown(BridgeEntity, SensorEntity):
         return sum(1 for s in sources if isinstance(s, dict) and not s.get("up"))
 
 
+class BridgeSourcesDegraded(BridgeEntity, SensorEntity):
+    """Sources that answer but slowly or badly; each source's own state (`ok`, `degraded`, `down`) is an attribute."""
+
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, hub: BridgeHub) -> None:
+        super().__init__(hub, "bridge_sources_degraded")
+
+    def _sources(self) -> list[dict[str, Any]] | None:
+        sources = self.hub.read("sources")
+        if not isinstance(sources, list):
+            return None
+        return [s for s in sources if isinstance(s, dict) and isinstance(s.get("id"), str)]
+
+    @property
+    def native_value(self) -> int | None:
+        sources = self._sources()
+        return None if sources is None else sum(1 for s in sources if s.get("up") is not False and s.get("degraded"))
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Per source: its state, and how long its last read took (seconds, when the bridge says)."""
+        sources = self._sources()
+        if sources is None:
+            return None
+        states = {
+            s["id"]: "down" if s.get("up") is False else "degraded" if s.get("degraded") else "ok" for s in sources
+        }
+        latency = {
+            s["id"]: round(s["latency"], 2)
+            for s in sources
+            if isinstance(s.get("latency"), (int, float)) and not isinstance(s["latency"], bool)
+        }
+        return {"sources": states, "latency": latency}
+
+
+class BridgeLastBackup(BridgeEntity, SensorEntity):
+    """When the bridge's scheduled backup last wrote an archive (unavailable while scheduled backups are off)."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, hub: BridgeHub) -> None:
+        super().__init__(hub, "bridge_last_backup")
+
+    @property
+    def available(self) -> bool:
+        return super().available and isinstance(self.hub.read("backup"), dict)
+
+    @property
+    def native_value(self) -> datetime | None:
+        last = self.hub.read("backup", "last")
+        if not isinstance(last, int) or isinstance(last, bool):
+            return None  # none made yet
+        try:
+            return datetime.fromtimestamp(last, UTC)
+        except OverflowError, OSError, ValueError:
+            return None
+
+
 class BridgeProblems(BridgeEntity, SensorEntity):
     """How many of the bridge's checks are not good (the bridge counts them; an older one has no count)."""
 
@@ -409,6 +478,12 @@ JOURNAL_KINDS = (
     "pairing_refused",
     "revoked",
     "restored",
+    "source_degraded",
+    "source_recovered",
+    "backup_done",
+    "backup_failed",
+    "index_rebuilt",
+    "index_corrupt",
 )
 
 
@@ -445,6 +520,26 @@ class BridgeReachable(BridgeEntity, BinarySensorEntity):
     @property
     def is_on(self) -> bool:
         return self.hub.online is True
+
+
+class BridgeCheckProblem(BridgeEntity, BinarySensorEntity):
+    """On while one of the bridge's checks is not good; unavailable when the bridge makes no such check."""
+
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, hub: BridgeHub, key: str, check: str) -> None:
+        super().__init__(hub, key)
+        self._check = check
+
+    @property
+    def available(self) -> bool:
+        return super().available and self.hub.check(self._check) is not None
+
+    @property
+    def is_on(self) -> bool | None:
+        status = self.hub.check(self._check)
+        return None if status is None else status != "ok"
 
 
 class BridgeRescan(BridgeEntity, ButtonEntity):
@@ -504,13 +599,27 @@ FIGURES = (
 def async_add_sensors(entry: BridgeConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback) -> None:
     hub = entry.runtime_data
     async_add_entities(
-        [BridgeStatus(hub), BridgeVersion(hub), BridgeSourcesDown(hub), BridgeProblems(hub)]
+        [
+            BridgeStatus(hub),
+            BridgeVersion(hub),
+            BridgeSourcesDown(hub),
+            BridgeSourcesDegraded(hub),
+            BridgeLastBackup(hub),
+            BridgeProblems(hub),
+        ]
         + [BridgeFigure(hub, key, path, state_class) for key, path, state_class in FIGURES]
     )
 
 
 def async_add_binary_sensors(entry: BridgeConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback) -> None:
-    async_add_entities([BridgeReachable(entry.runtime_data)])
+    hub = entry.runtime_data
+    async_add_entities(
+        [
+            BridgeReachable(hub),
+            BridgeCheckProblem(hub, "bridge_backup_problem", "backup"),
+            BridgeCheckProblem(hub, "bridge_index_problem", "index"),
+        ]
+    )
 
 
 def async_add_updates(entry: BridgeConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback) -> None:

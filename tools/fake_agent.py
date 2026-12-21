@@ -47,12 +47,14 @@ BRIDGE_STATE: dict[str, Any] = {
     "ts": 1_000_000,
     "bridge": {"uid": BRIDGE_UID, "name": "Shelf", "version": "0.1.0"},
     "status": "ok",
-    "checks": [{"name": "disk", "status": "ok"}],
+    "checks": [{"name": "disk", "status": "ok"}, {"name": "index", "status": "ok"}, {"name": "backup", "status": "ok"}],
     "library": {"titles": 12, "apps": 14},
     "files": {"hashed": 30, "pending": 3, "pending_bytes": 100},
     "traffic": {"requests": 9, "sent_bytes": 1000, "errors": 4, "refused": 0, "transfers": 1},
-    "sources": [{"id": "games", "kind": "folder", "up": True}],
+    "sources": [{"id": "games", "kind": "folder", "up": True, "degraded": False, "latency": 0.03}],
     "uptime": 60,
+    "index": {"ok": True, "rebuilt": False},
+    "backup": {"last": 1_000_000 - 3600, "ok": True, "count": 3},
 }
 MODULES = {"playguard": {"schema": 1, "version": "1.4.0"}, "playshelf": {"version": "1.2.0"}}
 

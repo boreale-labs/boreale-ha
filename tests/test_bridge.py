@@ -315,8 +315,9 @@ def test_every_bridge_entity_is_named_and_has_its_icon() -> None:
     names = json.loads((INTEGRATION / "translations" / "en.json").read_text(encoding="utf-8"))["entity"]
     icons = json.loads((INTEGRATION / "icons.json").read_text(encoding="utf-8"))["entity"]
     keys = {
-        "sensor": ["status", "version", "titles", "files_pending", "transfers", "errors", "sources_down", "problems"],
-        "binary_sensor": ["reachable"],
+        "sensor": ["status", "version", "titles", "files_pending", "transfers", "errors", "sources_down", "problems"]
+        + ["sources_degraded", "last_backup"],
+        "binary_sensor": ["reachable", "backup_problem", "index_problem"],
         "button": ["rescan"],
         "update": ["update"],
         "event": ["journal"],
@@ -544,3 +545,61 @@ async def test_a_journal_line_over_the_cap_is_not_an_event(hass: HomeAssistant, 
     _publish(hass, "event", {**line, "detail": "gone"})
     await hass.async_block_till_done()
     assert _state(hass, "event", "journal").state != "unknown"
+
+
+NEWER = {
+    **STATE,
+    "checks": [{"name": "disk", "status": "ok"}, {"name": "index", "status": "ok"}, {"name": "backup", "status": "ok"}],
+    "sources": [
+        {"id": "games", "kind": "folder", "up": True, "degraded": False, "latency": 0.03},
+        {"id": "slow", "kind": "tinfoil", "up": True, "degraded": True, "latency": 18.456},
+        {"id": "shop", "kind": "tinfoil", "up": False, "degraded": False, "latency": None},
+    ],
+    "index": {"ok": True, "rebuilt": False},
+    "backup": {"last": 1_700_000_000, "ok": True, "count": 3},
+}
+
+
+async def test_an_older_bridge_has_no_backup_or_index_entities_to_show(hass: HomeAssistant, mqtt_mock) -> None:
+    await _set_up(hass, mqtt_mock)
+    assert _state(hass, "sensor", "last_backup").state == "unavailable"
+    assert _state(hass, "binary_sensor", "backup_problem").state == "unavailable"
+    assert _state(hass, "binary_sensor", "index_problem").state == "unavailable"
+    assert _state(hass, "sensor", "sources_degraded").state == "0"  # no `degraded` key: nothing is degraded
+
+
+async def test_the_degraded_sources_the_last_backup_and_the_index_are_shown(hass: HomeAssistant, mqtt_mock) -> None:
+    await _set_up(hass, mqtt_mock, NEWER)
+    degraded = _state(hass, "sensor", "sources_degraded")
+    assert degraded.state == "1"  # a source that is down is not also counted as degraded
+    assert degraded.attributes["sources"] == {"games": "ok", "slow": "degraded", "shop": "down"}
+    assert degraded.attributes["latency"] == {"games": 0.03, "slow": 18.46}
+    assert _state(hass, "sensor", "last_backup").state == "2023-11-14T22:13:20+00:00"
+    assert _state(hass, "binary_sensor", "backup_problem").state == "off"
+    assert _state(hass, "binary_sensor", "index_problem").state == "off"
+
+    late = {
+        **NEWER,
+        "checks": [{"name": "backup", "status": "warn"}, {"name": "index", "status": "fail"}],
+        "backup": {"last": None, "ok": False, "count": 0},
+    }
+    _publish(hass, "state", late)
+    await hass.async_block_till_done()
+    assert _state(hass, "binary_sensor", "backup_problem").state == "on"
+    assert _state(hass, "binary_sensor", "index_problem").state == "on"
+    assert _state(hass, "sensor", "last_backup").state == "unknown"  # none made yet, but backups are on
+
+
+async def test_the_new_journal_lines_are_events(hass: HomeAssistant, mqtt_mock) -> None:
+    await _set_up(hass, mqtt_mock)
+    for kind in (
+        "source_degraded",
+        "source_recovered",
+        "backup_done",
+        "backup_failed",
+        "index_rebuilt",
+        "index_corrupt",
+    ):
+        _publish(hass, "event", {"schema": 1, "kind": kind, "subject": "slow", "ts": 1})
+        await hass.async_block_till_done()
+        assert _state(hass, "event", "journal").attributes["event_type"] == kind
