@@ -109,7 +109,9 @@ disables one you enabled yourself.
 
 PlayGuard was updated on the console, but its agent was not: the offer to
 update it at start-up was put off. Update it in PlayGuard › *Console ›
-Optional modules › Link agent*. The repair goes once both versions match.
+Optional modules › Link agent*. The repair goes once both versions match. An
+agent installed from boreale-link itself (a release, a test build) has version
+numbers of its own: it raises no repair.
 </details>
 
 <details>

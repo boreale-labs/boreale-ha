@@ -574,3 +574,83 @@ async def test_former_id_is_read_from_the_system_document_of_a_state_discovery(
     assert result["reason"] == "merged"
     await hass.async_block_till_done()
     assert setup.unique_id == NEW_ID
+
+
+async def _discover_left_behind(hass: HomeAssistant, mqtt_mock, availability: str | None) -> dict:
+    """The state left on the broker under the id a console had before."""
+    topic = f"boreale/{OLD_ID}/availability"
+    before = len(mqtt_mock.async_subscribe.call_args_list)
+    with patch("custom_components.boreale.config_flow.SYSTEM_TIMEOUT", 5.0 if availability else 0.01):
+        task = hass.async_create_task(
+            hass.config_entries.flow.async_init(
+                DOMAIN,
+                context={"source": config_entries.SOURCE_MQTT},
+                data=_info(f"boreale/{OLD_ID}/system", json.dumps(_system_with(None))),
+            )
+        )
+        if availability:
+            for _ in range(100):
+                if any(c.args[0] == topic for c in mqtt_mock.async_subscribe.call_args_list[before:]):
+                    break
+                await asyncio.sleep(0)
+            else:
+                pytest.fail(f"nothing subscribed to {topic}")
+            async_fire_mqtt_message(hass, topic, availability)
+        return await task
+
+
+OLD_ID = "0badc0de"
+
+
+@pytest.fixture
+async def renamed(hass: HomeAssistant, mqtt_mock) -> MockConfigEntry:
+    """A console set up on Boréale's tree whose id was OLD_ID before."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Salon",
+        unique_id=CONSOLE_ID,
+        data={CONF_CONSOLE_ID: CONSOLE_ID, CONF_PREFIX: "boreale", CONF_TREE: 2},
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    system = _system_with({"id_source": "nand", "former_id": OLD_ID})
+    async_fire_mqtt_message(hass, f"boreale/{CONSOLE_ID}/system", json.dumps(system))
+    await hass.async_block_till_done()
+    return entry
+
+
+@pytest.mark.parametrize("availability", ["offline", None])
+async def test_what_a_former_id_left_is_not_a_second_console(
+    hass: HomeAssistant, mqtt_mock, renamed, availability: str | None
+) -> None:
+    result = await _discover_left_behind(hass, mqtt_mock, availability)
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+    assert renamed.unique_id == CONSOLE_ID
+
+
+async def test_a_former_id_still_online_asks(hass: HomeAssistant, mqtt_mock, renamed) -> None:
+    """An SD card copied to another console: the user says which one it is."""
+    result = await _discover_left_behind(hass, mqtt_mock, "online")
+    assert result["type"] is FlowResultType.MENU
+    assert result["step_id"] == "same_console"
+    assert renamed.unique_id == CONSOLE_ID
+
+
+async def test_a_former_id_is_read_on_the_broker_before_the_entry_loads(hass: HomeAssistant, mqtt_mock) -> None:
+    """At a start of Home Assistant the leftovers may be found first."""
+    MockConfigEntry(
+        domain=DOMAIN,
+        title="Salon",
+        unique_id=CONSOLE_ID,
+        data={CONF_CONSOLE_ID: CONSOLE_ID, CONF_PREFIX: "boreale", CONF_TREE: 2},
+    ).add_to_hass(hass)
+    with patch(
+        "custom_components.boreale.config_flow._async_wait_for_system",
+        return_value=_system_with({"id_source": "nand", "former_id": OLD_ID}),
+    ) as read:
+        result = await _discover_left_behind(hass, mqtt_mock, "offline")
+    read.assert_awaited_once_with(hass, "boreale", CONSOLE_ID)
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"

@@ -69,7 +69,7 @@ from .const import (
     tree_topic,
 )
 from .docs import learn_more
-from .entities import ENTITIES, dig, is_published, release_of
+from .entities import ENTITIES, dig, is_playguard_agent, is_published, release_of
 from .reasons import inactive_keys
 
 _LOGGER = logging.getLogger(__name__)
@@ -935,13 +935,16 @@ class PlayGuardConsole:
     @callback
     def _check_agent(self) -> None:
         """PlayGuard offers to update its agent when it starts after an update;
-        put off, the console runs an older agent: a repair issue says so."""
+        put off, the console runs an older agent: a repair issue says so. An
+        agent PlayGuard did not build has numbers of its own: nothing to compare."""
         versions = (self.system or {}).get("versions") or {}
         app, agent, build = versions.get("app"), versions.get("agent"), versions.get("agent_build")
         # `app` is the app's full build (`1.4.0+abc1234`, `1.4.1-dev.653+abc1234`); `agent` is only
         # the version the app compiled it from (a development build leads to the next release, the
         # agent says the last one), `agent_build` the full build, in the app's own format.
-        if isinstance(app, str) and app and isinstance(build, str) and build:
+        if not is_playguard_agent(agent):
+            behind = False
+        elif isinstance(app, str) and app and isinstance(build, str) and build:
             agent, behind = build, app != build
         else:  # an agent that does not publish its build yet: the releases
             app_release, agent_release = release_of(app), release_of(agent)

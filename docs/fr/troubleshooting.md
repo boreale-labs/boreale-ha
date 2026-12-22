@@ -119,7 +119,9 @@ capteur que vous avez activé vous-même.
 PlayGuard a été mis à jour sur la console, mais pas son agent : sa mise à jour,
 proposée au démarrage, a été remise à plus tard. Mettez-le à jour dans
 PlayGuard › *Console › Modules facultatifs › Agent du lien*. La réparation
-disparaît quand les deux versions sont les mêmes.
+disparaît quand les deux versions sont les mêmes. Un agent installé depuis
+boreale-link (une release, un build d'essai) a sa propre numérotation : il ne
+déclenche pas de réparation.
 </details>
 
 <details>
