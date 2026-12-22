@@ -826,6 +826,10 @@
       "title": "{name} ejecuta un agente de PlayGuard más antiguo",
       "description": "PlayGuard {app} está instalado en {name}, pero su agente, que funciona mientras PlayGuard está cerrado, sigue en la versión {agent}: su actualización se pospuso. Actualízalo en PlayGuard › Consola › Módulos opcionales › Agente del enlace (PlayGuard también lo ofrece al iniciarse)."
     },
+    "agent_release": {
+      "title": "{name} ejecuta un agente de Boréale más antiguo",
+      "description": "El agente de {name}, que funciona mientras las aplicaciones están cerradas, está en la versión {agent}, y ya salió la versión {latest}. Actualízalo en PlayGuard › Consola › Módulos opcionales › Agente del enlace."
+    },
     "refused_policy_off": {
       "title": "{name} rechaza las órdenes de Home Assistant",
       "description": "{name} está configurada para rechazar las órdenes que recibe, así que lo que se cambia aquí no se lleva a cabo. En la consola, en PlayGuard › Consola › Acceso remoto › Órdenes recibidas, elige Ejecutarlas de inmediato o Preguntar en la consola. Este aviso desaparece en cuanto la consola lo indique."

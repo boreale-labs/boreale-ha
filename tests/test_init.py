@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
 from homeassistant.components.diagnostics import REDACTED
@@ -552,6 +553,151 @@ async def test_agent_with_numbers_of_its_own(hass: HomeAssistant, setup, agent: 
     await hass.async_block_till_done()
     assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
     system["versions"].update(app="1.5.0-dev.7+abc1234", agent=agent, agent_build=build)
+    publish(hass, "system", system)
+    await hass.async_block_till_done()
+    assert not ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
+
+
+@pytest.mark.parametrize(
+    ("versions", "latest", "expected"),
+    [
+        # boreale-link's release: against boreale-link's latest, never against PlayGuard.
+        pytest.param(
+            {
+                "agent": "0.4.0",
+                "agent_build": "0.4.0+2bd4996",
+                "agent_source": "boreale-link",
+                "agent_channel": "release",
+            },
+            {"agent": "0.5.0"},
+            ("agent_release", {"name": "Salon", "agent": "0.4.0", "latest": "0.5.0"}),
+            id="link release behind",
+        ),
+        pytest.param(
+            {"agent": "0.9.0", "agent_source": "boreale-link", "agent_channel": "release"},
+            {"agent": "v0.10.0"},
+            ("agent_release", {"name": "Salon", "agent": "0.9.0", "latest": "0.10.0"}),
+            id="link release behind, compared as numbers",
+        ),
+        pytest.param(
+            {"agent": "0.5.0", "agent_source": "boreale-link", "agent_channel": "release"},
+            {"agent": "0.5.0"},
+            None,
+            id="link release up to date",
+        ),
+        pytest.param(  # `latest` is read every 12 h: an agent just updated is ahead of it
+            {"agent": "1.1.0", "agent_source": "boreale-link", "agent_channel": "release"},
+            {"agent": "1.0.0"},
+            None,
+            id="link release ahead of what was read",
+        ),
+        pytest.param(
+            {"agent": "1.0.0", "agent_source": "boreale-link", "agent_channel": "release"},
+            {"agent": None},
+            None,
+            id="link release, latest not read yet",
+        ),
+        pytest.param(
+            {"agent": "1.0.0", "agent_source": "boreale-link", "agent_channel": "release"},
+            None,
+            None,
+            id="link release, checks off",
+        ),
+        pytest.param(
+            {"agent": None, "agent_source": "boreale-link", "agent_channel": "release"},
+            {"agent": "0.5.0"},
+            None,
+            id="link release, no agent",
+        ),
+        # Another channel was picked on purpose.
+        *(
+            pytest.param(
+                {"agent": "1.0.0", "agent_source": "boreale-link", "agent_channel": channel},
+                {"agent": "1.1.0"},
+                None,
+                id=f"link {channel}",
+            )
+            for channel in ("main", "pr", "commit", "nightly", None)
+        ),
+        # The agent PlayGuard compiled: against the app, never against boreale-link's latest.
+        pytest.param(
+            {"agent": "1.4.0", "agent_source": "playguard", "agent_channel": "release"},
+            {"agent": "0.5.0"},
+            ("agent_version", {"name": "Salon", "app": "1.5.0+abc1234", "agent": "1.4.0"}),
+            id="playguard behind",
+        ),
+        pytest.param(
+            {"agent": "1.5.0", "agent_build": "1.5.0+0123abc", "agent_source": "playguard", "agent_channel": "main"},
+            {"agent": "0.5.0"},
+            ("agent_version", {"name": "Salon", "app": "1.5.0+abc1234", "agent": "1.5.0+0123abc"}),
+            id="playguard, an older build",
+        ),
+        pytest.param(
+            {"agent": "1.5.0", "agent_build": "1.5.0+abc1234", "agent_source": "playguard", "agent_channel": "release"},
+            {"agent": "9.0.0"},
+            None,
+            id="playguard up to date",
+        ),
+        pytest.param(  # the source says it: the number is not guessed from
+            {"agent": "0.9.0", "agent_source": "playguard", "agent_channel": "release"},
+            None,
+            ("agent_version", {"name": "Salon", "app": "1.5.0+abc1234", "agent": "0.9.0"}),
+            id="playguard, below 1",
+        ),
+        # Numbers nothing here can be compared with.
+        *(
+            pytest.param(
+                {"agent": "1.0.0", "agent_source": source, "agent_channel": "release"},
+                {"agent": "1.1.0"},
+                None,
+                id=f"source {source}",
+            )
+            for source in ("playshelf", "another-app", ["boreale-link"])
+        ),
+        # An agent that does not say its source: the rule from before.
+        pytest.param(
+            {"agent": "1.4.0", "agent_source": None, "agent_channel": None},
+            {"agent": "0.5.0"},
+            ("agent_version", {"name": "Salon", "app": "1.5.0+abc1234", "agent": "1.4.0"}),
+            id="null source, PlayGuard's numbers",
+        ),
+        pytest.param(
+            {"agent": "0.4.0", "agent_source": None, "agent_channel": None},
+            {"agent": "0.5.0"},
+            None,
+            id="null source, boreale-link's numbers",
+        ),
+    ],
+)
+async def test_agent_compared_by_source(
+    hass: HomeAssistant,
+    setup,
+    versions: dict[str, Any],
+    latest: dict[str, Any] | None,
+    expected: tuple[str, dict[str, str]] | None,
+) -> None:
+    """The agent says whose numbers it follows: they are compared with that program's only."""
+    system = fixture("system.json")
+    system["versions"].update(app="1.5.0+abc1234", **versions)
+    if latest is not None:
+        system["latest"] = {"checked": 1790990000, **latest}
+    publish(hass, "system", system)
+    await hass.async_block_till_done()
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, f"agent_version_{CONSOLE_ID}")
+    assert (issue and (issue.translation_key, issue.translation_placeholders)) == expected
+
+
+async def test_agent_release_repair_goes(hass: HomeAssistant, setup) -> None:
+    """The repair of a boreale-link agent leads to its own section, and goes once it is updated."""
+    issue_id = f"agent_version_{CONSOLE_ID}"
+    system = fixture("system.json")
+    system["versions"].update(agent="0.4.0", agent_source="boreale-link", agent_channel="release")
+    system["latest"] = {"checked": 1790990000, "agent": "0.5.0"}
+    publish(hass, "system", system)
+    await hass.async_block_till_done()
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
+    assert issue and issue.learn_more_url == "https://ha.boreale.dev/repairs/#agent_release"
+    system["versions"]["agent"] = "0.5.0"
     publish(hass, "system", system)
     await hass.async_block_till_done()
     assert not ir.async_get(hass).async_get_issue(DOMAIN, issue_id)

@@ -826,6 +826,10 @@
       "title": "{name} draait een oudere PlayGuard-agent",
       "description": "PlayGuard {app} is geïnstalleerd op {name}, maar de agent, die werkt terwijl PlayGuard gesloten is, is nog {agent}: de update ervan is uitgesteld. Werk hem bij in PlayGuard › Console › Optionele modules › Verbindingsagent (PlayGuard biedt dat ook aan bij het opstarten)."
     },
+    "agent_release": {
+      "title": "{name} draait een oudere Boréale-agent",
+      "description": "De agent op {name}, die werkt terwijl de apps gesloten zijn, is versie {agent}, en versie {latest} is uit. Werk hem bij in PlayGuard › Console › Optionele modules › Verbindingsagent."
+    },
     "refused_policy_off": {
       "title": "{name} weigert de opdrachten van Home Assistant",
       "description": "{name} is ingesteld om ontvangen opdrachten te weigeren, dus wat hier wordt gewijzigd, wordt niet uitgevoerd. Kies op de console, in PlayGuard › Console › Toegang op afstand › Ontvangen opdrachten, Meteen uitvoeren of Vragen op de console. Deze melding verdwijnt zodra de console dat meldt."

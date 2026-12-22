@@ -110,8 +110,19 @@ disables one you enabled yourself.
 PlayGuard was updated on the console, but its agent was not: the offer to
 update it at start-up was put off. Update it in PlayGuard › *Console ›
 Optional modules › Link agent*. The repair goes once both versions match. An
-agent installed from boreale-link itself (a release, a test build) has version
-numbers of its own: it raises no repair.
+agent that did not come from PlayGuard has version numbers of its own: it is
+never compared with PlayGuard's.
+</details>
+
+<details>
+<summary>Repair: "… runs an older Boréale agent"</summary>
+
+The console runs a release of boreale-link's agent, and a newer one is out.
+Update it in PlayGuard › *Console › Optional modules › Link agent*; the repair
+goes once the console says the new version. The newest release is the one the
+agent found itself: without *Check the versions* on in the agent, nothing is
+compared. Neither is a test build (from boreale-link's `main`, a pull request
+or a commit): it was picked on purpose.
 </details>
 
 <details>

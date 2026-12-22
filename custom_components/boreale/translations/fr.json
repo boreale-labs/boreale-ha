@@ -826,6 +826,10 @@
       "title": "{name} fait tourner un ancien agent PlayGuard",
       "description": "PlayGuard {app} est installé sur {name}, mais son agent, qui travaille quand PlayGuard est fermé, est encore en {agent} : sa mise à jour a été remise à plus tard. Mettez-le à jour dans PlayGuard › Console › Modules facultatifs › Agent du lien (PlayGuard le propose aussi à son démarrage)."
     },
+    "agent_release": {
+      "title": "{name} fait tourner un ancien agent Boréale",
+      "description": "L'agent de {name}, qui travaille quand les applications sont fermées, est en version {agent}, et la version {latest} est sortie. Mettez-le à jour dans PlayGuard › Console › Modules facultatifs › Agent du lien."
+    },
     "refused_policy_off": {
       "title": "{name} refuse les ordres de Home Assistant",
       "description": "{name} est réglée pour refuser les ordres reçus : ce qui est changé ici n'est pas exécuté. Sur la console, dans PlayGuard › Console › Accès à distance › Ordres reçus, choisissez Les exécuter aussitôt ou Demander sur la console. Ceci disparaît dès que la console l'indique."

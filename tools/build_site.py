@@ -141,6 +141,7 @@ EXAMPLES = {
     "source": "games",
     "app": "1.4.0",
     "agent": "1.3.0",
+    "latest": "1.4.0",
     "hours": "6",
     "schema": "2",
     "known": "1",
