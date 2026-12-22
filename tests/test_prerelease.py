@@ -43,11 +43,19 @@ def test_notes(tmp_path: Path) -> None:
         "# Changelog\n\n## [0.9.0](https://x/compare/v0.8.0...v0.9.0) (2026-10-28)\n\n\n### 🚀 Features\n\n"
         "* **activity:** what the console is doing\n\n## [0.8.0](https://x) (2026-10-26)\n\n* older\n"
     )
-    text = prerelease.notes("0.9.0-dev.4", changelog)
+    text = prerelease.notes("0.9.0-dev.4", changelog, tmp_path)
     assert text.startswith("Pre-release of 0.9.0, built from the release pull request")
     assert "* **activity:** what the console is doing" in text and "older" not in text
+    # The release: release-please's own text, its title included.
+    release = prerelease.notes("0.9.0", changelog, tmp_path)
+    assert release.startswith("## [0.9.0](https://x/compare/v0.8.0...v0.9.0) (2026-10-28)\n") and "older" not in release
+    # A summary goes above the list, on both.
+    (tmp_path / "0.9.0.md").write_text("### Highlights\n\nAt last.\n")
+    assert prerelease.notes("0.9.0", changelog, tmp_path) == f"### Highlights\n\nAt last.\n\n{release}"
+    text = prerelease.notes("0.9.0-dev.4", changelog, tmp_path)
+    assert text.index("Pre-release of") < text.index("At last.") < text.index("### 🚀 Features")
     changelog.write_text("# Changelog\n")
-    assert "_No change listed yet._" in prerelease.notes("0.9.0-dev.1", changelog)
+    assert "_No change listed yet._" in prerelease.notes("0.9.0-dev.1", changelog, tmp_path)
 
 
 def test_main(tmp_path: Path, monkeypatch, capsys) -> None:

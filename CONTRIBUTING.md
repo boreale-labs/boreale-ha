@@ -152,7 +152,7 @@ desktop and axe's accessibility checks ([`site/README.md`](site/README.md)).
 | `blueprints/automation/boreale/` | The blueprints the docs offer to import (`tests/test_blueprints.py` sets each one up) |
 | `tests/` | One test module per part, PlayGuard's fixtures, the parity, translation and quality-scale checks |
 | `tools/` | The site's build and check (`build_site.py`, `check_site.py`), and `fake_agent.py`, the made-up console and bridge agent (shared with `tests/broker/`) |
-| `scripts/` | The per-module coverage gate, the release zip, the pre-release's version (`prerelease.py`), the Home Assistant logos (`render_branding.mjs`) |
+| `scripts/` | The per-module coverage gate, the release zip, the release's notes and the pre-release's version (`prerelease.py`), the submodules' tags (`check_pins.py`), the Home Assistant logos (`render_branding.mjs`) |
 | `branding/` | The icon (a house around the aurora's night and a console) and the mark, from Boréale's brand kit (`branding/ha/` in boreale-labs/boreale, with the README's banner and icon, the social preview and the site's icons, copied by its `tools/sync_branding.py`: change them there); the logos, this repository's own, which `node scripts/render_branding.mjs` (Node and Playwright) renders to `brand/` |
 | `.github/readme/` | The README's images: the banner, the social preview (uploaded by hand in *Settings › General*), the screenshots (a demo console in a real Home Assistant) |
 
@@ -200,11 +200,19 @@ which reads [conventional commits](https://www.conventionalcommits.org/), as Pla
   published again; the 5 newest of a version are kept, and all of them are deleted once
   `vX.Y.Z` is released. Nothing to merge for a pre-release: merging the release PR stays the
   only way to a release.
-- release-please runs with a token of the *PlayGuard Release* GitHub App when the
-  repository has it (variable `RELEASE_APP_CLIENT_ID`, secret `RELEASE_APP_PRIVATE_KEY`;
-  permissions Contents, Pull requests and Issues: write): its pushes to the release PR run
-  the checks. Without it, `GITHUB_TOKEN`: releases still work, the release PR just gets no
-  CI run.
+- **Summary**: `.github/release-notes/X.Y.Z.md`, a few lines on what a user notices, goes
+  above the changelog in the notes of the release and of its pre-releases, which Home
+  Assistant shows with the update. Merge it before the release PR
+  ([how to write it](.github/release-notes/README.md)).
+- **`release-ready`**: this commit status waits on the release PR until it carries the label
+  of that name, then checks that every submodule is on a `vX.Y.Z` tag
+  (`release-gate.yml`, `scripts/check_pins.py`); `main` may follow a commit.
+- release-please, the title check and that status are the actions shared by Boréale's
+  repositories ([boreale-labs/.github](https://github.com/boreale-labs/.github#releases)).
+  release-please runs with a token of the *PlayGuard Release* GitHub App (variable
+  `RELEASE_APP_CLIENT_ID`, secret `RELEASE_APP_PRIVATE_KEY`), so its pushes to the release
+  PR run the checks; without the app, the job fails. Running `release-please.yml` by hand on
+  another branch than `main` only says what it would do.
 - Dependabot moves the pinned actions and the test harness (`requirements_test.txt`, one
   per Home Assistant release) with `ci(deps)` titles. Every night
   (`.github/workflows/ha-versions.yml`) the suite also runs on the minimum release

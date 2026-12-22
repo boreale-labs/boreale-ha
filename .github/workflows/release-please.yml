@@ -10,42 +10,42 @@ name: release-please
 # next version, vX.Y.Z-dev.N (scripts/prerelease.py): the Marketplace offers it to
 # whoever turns the repository's Pre-release switch on. The 5 newest of a
 # version are kept, and all of them go once vX.Y.Z is released.
+#
+# By hand on another branch, or with "dry-run", it only writes in the run's
+# summary what it would do with that branch's configuration.
 on:
   push:
     branches: [ main ]
-  # Re-run by hand, e.g. after a failed asset upload.
   workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Only say what it would do (always so on another branch than main)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   release-please:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
     permissions:
-      contents: write
-      pull-requests: write
+      contents: read
+      pull-requests: read   # the dry run's; the rest is done with the release app's token
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
-      # A token of the "PlayGuard Release" GitHub App when the repository has it
-      # (variable RELEASE_APP_CLIENT_ID, secret RELEASE_APP_PRIVATE_KEY), as
-      # PlayGuard: its pushes to the release PR trigger the other workflows, so
-      # the checks report on it, and a tag ruleset can let it through. Without
-      # it, GITHUB_TOKEN: releases still work, the release PR just gets no CI.
-      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        id: app-token
-        if: vars.RELEASE_APP_CLIENT_ID != '' || vars.RELEASE_APP_ID != ''
-        with:
-          client-id: ${{ vars.RELEASE_APP_CLIENT_ID || vars.RELEASE_APP_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-      - uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
+      # Shared by the repositories of the organisation: the release app's token,
+      # a second try after a failure, an error when the app is missing.
+      - uses: boreale-labs/.github/.github/actions/release-please@4d54434b6147c3b9073f744654766576316976db
         id: release
         with:
-          token: ${{ steps.app-token.outputs.token || github.token }}
-          config-file: release-please-config.json
-          manifest-file: .release-please-manifest.json
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          target-branch: ${{ github.ref_name }}
+          dry-run: ${{ inputs.dry-run || github.ref != 'refs/heads/main' }}
 
   assets:
     needs: release-please
@@ -81,16 +81,27 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: gh release upload "$TAG" --clobber dist/boreale.zip dist/SHA256SUMS.txt
+      # The summary above release-please's list: Home Assistant shows these notes with the update.
+      - name: The version's summary
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if [ ! -f ".github/release-notes/${TAG#v}.md" ]; then
+            echo "::notice::No summary for $TAG: release-please's list stays alone."
+            exit 0
+          fi
+          python scripts/prerelease.py notes "${TAG#v}" --out notes.md
+          gh release edit "$TAG" --notes-file notes.md
       # The version is out: its pre-releases go (a stable one supersedes them).
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: app-token
-        if: vars.RELEASE_APP_CLIENT_ID != '' || vars.RELEASE_APP_ID != ''
         with:
-          client-id: ${{ vars.RELEASE_APP_CLIENT_ID || vars.RELEASE_APP_ID }}
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
       - name: Remove the version's pre-releases
         env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token || github.token }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           gh release list --limit 200 --json tagName --jq '.[].tagName' \
@@ -103,7 +114,7 @@ jobs:
   # run by hand publishes it too; not again for a head already published.
   prerelease:
     needs: release-please
-    if: needs.release-please.outputs.release_created != 'true'
+    if: needs.release-please.outputs.release_created != 'true' && github.ref == 'refs/heads/main' && !inputs.dry-run
     runs-on: ubuntu-26.04
     permissions:
       contents: write        # the pre-release and its tag
@@ -112,9 +123,8 @@ jobs:
     steps:
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: app-token
-        if: vars.RELEASE_APP_CLIENT_ID != '' || vars.RELEASE_APP_ID != ''
         with:
-          client-id: ${{ vars.RELEASE_APP_CLIENT_ID || vars.RELEASE_APP_ID }}
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -137,7 +147,7 @@ jobs:
         id: version
         if: steps.head.outputs.branch != ''
         env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token || github.token }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           if git tag --points-at HEAD | grep -q -- '-dev\.'; then
@@ -165,7 +175,7 @@ jobs:
       - name: Publish the pre-release
         if: steps.version.outputs.version != ''
         env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token || github.token }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ steps.version.outputs.version }}
           SHA: ${{ steps.version.outputs.sha }}
