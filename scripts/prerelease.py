@@ -8,7 +8,7 @@ Pre-release switch on; merging the PR publishes vX.Y.Z as before.
 
     python scripts/prerelease.py version < tags.txt    # the next pre-release's version
     python scripts/prerelease.py stamp 0.9.0-dev.3      # manifest.json says it
-    python scripts/prerelease.py notes 0.9.0-dev.3 --out notes.md
+    python scripts/prerelease.py notes 0.9.0-dev.3 --out notes.md   # 0.9.0: the release's own
     python scripts/prerelease.py stale 0.9.0 --keep 5 < tags.txt   # tags to delete
 """
 
@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "custom_components" / "boreale" / "manifest.json"
 PLEASE = ROOT / ".release-please-manifest.json"
 CHANGELOG = ROOT / "CHANGELOG.md"
+SUMMARIES = ROOT / ".github" / "release-notes"
 
 
 def next_version() -> str:
@@ -56,17 +57,27 @@ def stamp(version: str, manifest: Path = MANIFEST) -> None:
     manifest.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def notes(version: str, changelog: Path = CHANGELOG) -> str:
-    """The pre-release's notes: the release PR's changelog section, under a heading saying what it is."""
+def notes(version: str, changelog: Path = CHANGELOG, summaries: Path = SUMMARIES) -> str:
+    """VERSION's notes: its summary, when one is written, then the changelog's first section.
+
+    A pre-release opens on a line saying what it is; a release keeps the section's title, as release-please writes it.
+    """
     text = changelog.read_text(encoding="utf-8")
     sections = re.split(r"(?m)^## ", text)
-    body = sections[1].split("\n", 1)[1].strip() if len(sections) > 1 else ""
+    section = f"## {sections[1].strip()}" if len(sections) > 1 else ""
     base = version.split("-", 1)[0]
-    head = (
-        f"Pre-release of {base}, built from the release pull request: what {base} will hold so far. "
-        "The Marketplace offers it with the repository's *Pre-release* switch on.\n\n"
-    )
-    return head + (body or "_No change listed yet._") + "\n"
+    parts = []
+    if version != base:
+        section = section.partition("\n")[2].strip()
+        parts.append(
+            f"Pre-release of {base}, built from the release pull request: what {base} will hold so far. "
+            "The Marketplace offers it with the repository's *Pre-release* switch on."
+        )
+    summary = summaries / f"{base}.md"
+    if summary.is_file():
+        parts.append(summary.read_text(encoding="utf-8").strip())
+    parts.append(section or "_No change listed yet._")
+    return "\n\n".join(parts) + "\n"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -75,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("version", help="the next pre-release's version (published tags on stdin)")
     p = sub.add_parser("stamp", help="manifest.json says this version")
     p.add_argument("version")
-    p = sub.add_parser("notes", help="the pre-release's notes")
+    p = sub.add_parser("notes", help="the notes of a pre-release, or of the release itself")
     p.add_argument("version")
     p.add_argument("--out", type=Path, required=True)
     p = sub.add_parser("stale", help="the pre-releases of a version to delete (published tags on stdin)")
