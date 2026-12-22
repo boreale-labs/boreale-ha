@@ -826,6 +826,10 @@
       "title": "{name} の PlayGuard エージェントが古いままです",
       "description": "{name} には PlayGuard {app} がインストールされていますが、PlayGuard を閉じている間に動くエージェントはまだ {agent} です。更新が後回しにされました。PlayGuard › 本体 › 追加モジュール › 接続エージェント で更新してください（PlayGuard の起動時にも案内されます）。"
     },
+    "agent_release": {
+      "title": "{name} の Boréale エージェントが古いままです",
+      "description": "{name} で、アプリを閉じている間に動くエージェントはバージョン {agent} ですが、バージョン {latest} が公開されています。PlayGuard › 本体 › 追加モジュール › 接続エージェント で更新してください。"
+    },
     "refused_policy_off": {
       "title": "{name} が Home Assistant からの指示を拒否しています",
       "description": "{name} は受け取った指示を拒否する設定のため、ここで変更しても実行されません。本体の PlayGuard › 本体 › リモートアクセス › 受け取った指示 で、すぐに実行する または 本体で確認する を選んでください。本体がそれを伝えると、この表示は消えます。"

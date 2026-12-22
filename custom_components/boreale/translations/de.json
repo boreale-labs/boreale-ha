@@ -826,6 +826,10 @@
       "title": "Auf {name} läuft ein älterer PlayGuard-Agent",
       "description": "PlayGuard {app} ist auf {name} installiert, aber sein Agent, der arbeitet, während PlayGuard geschlossen ist, ist noch {agent}: Sein Update wurde verschoben. Aktualisieren Sie ihn unter PlayGuard › Konsole › Optionale Module › Verbindungsagent (PlayGuard bietet es auch beim Start an)."
     },
+    "agent_release": {
+      "title": "Auf {name} läuft ein älterer Boréale-Agent",
+      "description": "Der Agent auf {name}, der arbeitet, während die Apps geschlossen sind, hat die Version {agent}; die Version {latest} ist erschienen. Aktualisieren Sie ihn unter PlayGuard › Konsole › Optionale Module › Verbindungsagent."
+    },
     "refused_policy_off": {
       "title": "{name} lehnt die Befehle von Home Assistant ab",
       "description": "{name} ist so eingestellt, dass empfangene Befehle abgelehnt werden, daher wird hier Geändertes nicht ausgeführt. Wählen Sie auf der Konsole unter PlayGuard › Konsole › Fernzugriff › Empfangene Befehle Sofort ausführen oder Auf der Konsole fragen. Dieser Hinweis verschwindet, sobald die Konsole es meldet."

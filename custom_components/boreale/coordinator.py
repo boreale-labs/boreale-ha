@@ -69,7 +69,7 @@ from .const import (
     tree_topic,
 )
 from .docs import learn_more
-from .entities import ENTITIES, dig, is_playguard_agent, is_published, release_of
+from .entities import ENTITIES, dig, is_older, is_playguard_agent, is_published, release_of
 from .reasons import inactive_keys
 
 _LOGGER = logging.getLogger(__name__)
@@ -934,22 +934,36 @@ class PlayGuardConsole:
 
     @callback
     def _check_agent(self) -> None:
-        """PlayGuard offers to update its agent when it starts after an update;
-        put off, the console runs an older agent: a repair issue says so. An
-        agent PlayGuard did not build has numbers of its own: nothing to compare."""
+        """A repair issue while the console runs an older agent than it could.
+
+        The agent says whose numbers its version follows (`versions.agent_source`),
+        and is compared with that program's version only: boreale-link's releases
+        with the newest its checks found, the agent PlayGuard compiled with
+        PlayGuard's (its update, offered at start-up, was put off). Any other
+        source, or a boreale-link build of another channel, picked on purpose:
+        nothing to compare."""
         versions = (self.system or {}).get("versions") or {}
         app, agent, build = versions.get("app"), versions.get("agent"), versions.get("agent_build")
-        # `app` is the app's full build (`1.4.0+abc1234`, `1.4.1-dev.653+abc1234`); `agent` is only
-        # the version the app compiled it from (a development build leads to the next release, the
-        # agent says the last one), `agent_build` the full build, in the app's own format.
-        if not is_playguard_agent(agent):
-            behind = False
-        elif isinstance(app, str) and app and isinstance(build, str) and build:
-            agent, behind = build, app != build
-        else:  # an agent that does not publish its build yet: the releases
-            app_release, agent_release = release_of(app), release_of(agent)
-            behind = bool(app_release and agent_release and app_release != agent_release)
-        if behind and isinstance(app, str) and isinstance(agent, str):
+        source = versions.get("agent_source")
+        found: tuple[str, dict[str, str]] | None = None  # the repair's translation key and placeholders
+        if source == "boreale-link":
+            installed, latest = release_of(agent), release_of(dig(self.system, ("latest", "agent")))
+            if versions.get("agent_channel") == "release" and installed and latest and is_older(installed, latest):
+                found = "agent_release", {"agent": installed, "latest": latest}
+        # An agent from before `agent_source` does not say it: its number tells.
+        elif source == "playguard" or (source is None and is_playguard_agent(agent)):
+            # `app` is the app's full build (`1.4.0+abc1234`, `1.4.1-dev.653+abc1234`); `agent` is only
+            # the version the app compiled it from (a development build leads to the next release, the
+            # agent says the last one), `agent_build` the full build, in the app's own format.
+            if isinstance(app, str) and app and isinstance(build, str) and build:
+                agent, behind = build, app != build
+            else:  # an agent that does not publish its build yet: the releases
+                app_release, agent_release = release_of(app), release_of(agent)
+                behind = bool(app_release and agent_release and app_release != agent_release)
+            if behind and isinstance(app, str) and isinstance(agent, str):
+                found = "agent_version", {"app": app, "agent": agent}
+        if found:
+            key, placeholders = found
             ir.async_create_issue(
                 self.hass,
                 DOMAIN,
@@ -957,9 +971,9 @@ class PlayGuardConsole:
                 config_entry_id=self.entry.entry_id,
                 is_fixable=False,
                 severity=ir.IssueSeverity.WARNING,
-                translation_key="agent_version",
-                learn_more_url=learn_more(self.hass, "agent_version"),
-                translation_placeholders={"name": self.name, "app": app, "agent": agent},
+                translation_key=key,
+                learn_more_url=learn_more(self.hass, key),
+                translation_placeholders={"name": self.name, **placeholders},
             )
         else:
             ir.async_delete_issue(self.hass, DOMAIN, self._issue_agent)

@@ -650,11 +650,17 @@ def release_of(version: Any) -> str | None:
     return match.group(1) if match else None
 
 
+def is_older(release: str, other: str) -> bool:
+    """Whether a release, as `release_of` gives it, comes before another (0.9.0 before 0.10.0)."""
+    return [int(n) for n in release.split(".")] < [int(n) for n in other.split(".")]
+
+
 def is_playguard_agent(version: Any) -> bool:
     """Whether an agent's version is one of PlayGuard's, so that it can be
     compared with the app's. boreale-link's own builds (a release of its, a
     test build) count from 0 (`0.4.0`, `0.0.0-ci`), PlayGuard's from 1: 0.4.0
-    is not older than PlayGuard 1.5.0. To replace when boreale-link reaches
-    1.0, by a source the agent publishes."""
+    is not older than PlayGuard 1.5.0. Only for an agent that does not publish
+    its source (`versions.agent_source`): to remove once PlayGuard and
+    PlayShelf have both released an agent that does."""
     release = release_of(version)
     return release is not None and release.split(".", 1)[0] != "0"

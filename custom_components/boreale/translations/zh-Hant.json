@@ -826,6 +826,10 @@
       "title": "{name} 執行的是舊版 PlayGuard 代理程式",
       "description": "{name} 上安裝了 PlayGuard {app}，但在 PlayGuard 關閉時運作的代理程式仍是 {agent}：它的更新被延後了。請在 PlayGuard › 主機 › 選用模組 › 連線代理程式 中更新（PlayGuard 啟動時也會提示）。"
     },
+    "agent_release": {
+      "title": "{name} 執行的是舊版 Boréale 代理程式",
+      "description": "{name} 上在應用程式關閉時運作的代理程式版本為 {agent}，而版本 {latest} 已發布。請在 PlayGuard › 主機 › 選用模組 › 連線代理程式 中更新。"
+    },
     "refused_policy_off": {
       "title": "{name} 拒絕 Home Assistant 的指令",
       "description": "{name} 被設為拒絕收到的指令，因此在這裡所做的變更不會被執行。請在主機上的 PlayGuard › 主機 › 遠端存取 › 收到的指令 中選擇 立即執行 或 在主機上詢問。主機回報後，此問題就會消失。"

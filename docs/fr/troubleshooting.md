@@ -119,9 +119,20 @@ capteur que vous avez activé vous-même.
 PlayGuard a été mis à jour sur la console, mais pas son agent : sa mise à jour,
 proposée au démarrage, a été remise à plus tard. Mettez-le à jour dans
 PlayGuard › *Console › Modules facultatifs › Agent du lien*. La réparation
-disparaît quand les deux versions sont les mêmes. Un agent installé depuis
-boreale-link (une release, un build d'essai) a sa propre numérotation : il ne
-déclenche pas de réparation.
+disparaît quand les deux versions sont les mêmes. Un agent qui ne vient
+pas de PlayGuard a sa propre numérotation : il n'est jamais comparé à
+PlayGuard.
+</details>
+
+<details>
+<summary>Réparation : « … fait tourner un ancien agent Boréale »</summary>
+
+La console fait tourner une release de l'agent de boreale-link, et une plus
+récente est sortie. Mettez-le à jour dans PlayGuard › *Console › Modules
+facultatifs › Agent du lien* ; la réparation disparaît quand la console annonce
+la nouvelle version. La plus récente est celle que l'agent a trouvée lui-même :
+sans *Contrôler les versions* dans l'agent, rien n'est comparé. Un build d'essai (de `main`, d'une pull request ou d'un commit de
+boreale-link) ne l'est pas non plus : il a été choisi exprès.
 </details>
 
 <details>

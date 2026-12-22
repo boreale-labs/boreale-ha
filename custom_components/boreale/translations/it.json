@@ -826,6 +826,10 @@
       "title": "{name} esegue un agente PlayGuard più vecchio",
       "description": "PlayGuard {app} è installato su {name}, ma il suo agente, che lavora quando PlayGuard è chiuso, è ancora alla versione {agent}: il suo aggiornamento è stato rimandato. Aggiornalo in PlayGuard › Console › Moduli facoltativi › Agente del collegamento (PlayGuard lo propone anche all'avvio)."
     },
+    "agent_release": {
+      "title": "{name} esegue un agente Boréale più vecchio",
+      "description": "L'agente di {name}, che lavora quando le app sono chiuse, è alla versione {agent}, ed è uscita la versione {latest}. Aggiornalo in PlayGuard › Console › Moduli facoltativi › Agente del collegamento."
+    },
     "refused_policy_off": {
       "title": "{name} rifiuta i comandi di Home Assistant",
       "description": "{name} è impostata per rifiutare i comandi ricevuti, quindi ciò che viene modificato qui non viene eseguito. Sulla console, in PlayGuard › Console › Accesso remoto › Comandi ricevuti, scegli Eseguili subito o Chiedi sulla console. Questo avviso scompare non appena la console lo segnala."
