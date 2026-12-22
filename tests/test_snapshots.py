@@ -19,8 +19,8 @@ from pytest_homeassistant.common import MockConfigEntry, async_fire_mqtt_message
 from pytest_homeassistant.components.diagnostics import get_diagnostics_for_config_entry
 from syrupy.assertion import SnapshotAssertion
 
-from . import test_bridge, test_playshelf
-from .test_playshelf import tree_entry  # noqa: F401  (the fixture)
+from . import test_bridge, test_pulka
+from .test_pulka import tree_entry  # noqa: F401  (the fixture)
 from .test_update import MANIFEST_VERSION
 
 # What describes an entity once and for all (not its ids, nor when it was made).
@@ -93,35 +93,35 @@ async def test_console_diagnostics(hass: HomeAssistant, setup, hass_client, snap
     assert diagnostics == snapshot
 
 
-async def _playshelf(hass: HomeAssistant, entry: MockConfigEntry, state: dict) -> None:
-    await test_playshelf._start(hass, entry, state)
-    async_fire_mqtt_message(hass, f"{test_playshelf.SHELF}/state", json.dumps(test_playshelf.STATE), retain=True)
+async def _pulka(hass: HomeAssistant, entry: MockConfigEntry, state: dict) -> None:
+    await test_pulka._start(hass, entry, state)
+    async_fire_mqtt_message(hass, f"{test_pulka.SHELF}/state", json.dumps(test_pulka.STATE), retain=True)
     async_fire_mqtt_message(
-        hass, f"{test_playshelf.TREE}/capabilities", test_playshelf._capabilities("playguard", "playshelf"), retain=True
+        hass, f"{test_pulka.TREE}/capabilities", test_pulka._capabilities("playguard", "pulka"), retain=True
     )
     await hass.async_block_till_done()
 
 
-async def test_playshelf_entity_registry(
+async def test_pulka_entity_registry(
     hass: HomeAssistant,
     mqtt_mock,
     tree_entry: MockConfigEntry,  # noqa: F811
     state: dict,
     snapshot: SnapshotAssertion,
 ) -> None:
-    """PlayShelf's entities, under the console's device."""
-    await _playshelf(hass, tree_entry, state)
+    """Pulka's entities, under the console's device."""
+    await _pulka(hass, tree_entry, state)
     assert _registry(hass, tree_entry, "_shelf_") == snapshot
 
 
-async def test_playshelf_states(
+async def test_pulka_states(
     hass: HomeAssistant,
     mqtt_mock,
     tree_entry: MockConfigEntry,  # noqa: F811
     state: dict,
     snapshot: SnapshotAssertion,
 ) -> None:
-    await _playshelf(hass, tree_entry, state)
+    await _pulka(hass, tree_entry, state)
     assert _states(hass, tree_entry, "_shelf_") == snapshot
 
 

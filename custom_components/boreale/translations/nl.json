@@ -168,10 +168,10 @@
         "name": "Indexprobleem"
       },
       "shelf_downloading": {
-        "name": "PlayShelf downloadt"
+        "name": "Pulka downloadt"
       },
       "shelf_failed": {
-        "name": "PlayShelf-downloadprobleem"
+        "name": "Pulka-downloadprobleem"
       }
     },
     "button": {
@@ -200,7 +200,7 @@
         "name": "Opnieuw scannen"
       },
       "shelf_pause": {
-        "name": "PlayShelf-downloads pauzeren"
+        "name": "Pulka-downloads pauzeren"
       }
     },
     "calendar": {
@@ -233,7 +233,7 @@
         "name": "Logboek"
       },
       "shelf_events": {
-        "name": "PlayShelf-gebeurtenissen",
+        "name": "Pulka-gebeurtenissen",
         "state_attributes": {
           "event_type": {
             "state": {
@@ -517,16 +517,16 @@
         "name": "Problemen"
       },
       "shelf_pending": {
-        "name": "Resterende PlayShelf-downloads"
+        "name": "Resterende Pulka-downloads"
       },
       "shelf_progress": {
-        "name": "Voortgang PlayShelf-download"
+        "name": "Voortgang Pulka-download"
       },
       "shelf_last_installed": {
-        "name": "Laatst geïnstalleerd met PlayShelf"
+        "name": "Laatst geïnstalleerd met Pulka"
       },
       "shelf_free": {
-        "name": "Vrije ruimte op de sd-kaart (PlayShelf)"
+        "name": "Vrije ruimte op de sd-kaart (Pulka)"
       },
       "agent_memory": {
         "name": "Geheugen van de agent"

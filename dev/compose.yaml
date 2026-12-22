@@ -35,7 +35,7 @@ services:
     environment:
       TZ: Europe/Paris
 
-  # A console with PlayGuard and PlayShelf. Type its commands with
+  # A console with PlayGuard and Pulka. Type its commands with
   # `docker compose attach console` (crash, return, leave, online, bump, reject).
   console:
     build:

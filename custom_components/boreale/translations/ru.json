@@ -168,10 +168,10 @@
         "name": "Проблема с индексом"
       },
       "shelf_downloading": {
-        "name": "PlayShelf загружает"
+        "name": "Pulka загружает"
       },
       "shelf_failed": {
-        "name": "Проблема загрузки PlayShelf"
+        "name": "Проблема загрузки Pulka"
       }
     },
     "button": {
@@ -200,7 +200,7 @@
         "name": "Пересканировать"
       },
       "shelf_pause": {
-        "name": "Приостановить загрузки PlayShelf"
+        "name": "Приостановить загрузки Pulka"
       }
     },
     "calendar": {
@@ -233,7 +233,7 @@
         "name": "Журнал"
       },
       "shelf_events": {
-        "name": "События PlayShelf",
+        "name": "События Pulka",
         "state_attributes": {
           "event_type": {
             "state": {
@@ -517,16 +517,16 @@
         "name": "Проблемы"
       },
       "shelf_pending": {
-        "name": "Оставшиеся загрузки PlayShelf"
+        "name": "Оставшиеся загрузки Pulka"
       },
       "shelf_progress": {
-        "name": "Ход загрузки PlayShelf"
+        "name": "Ход загрузки Pulka"
       },
       "shelf_last_installed": {
-        "name": "Последняя установка PlayShelf"
+        "name": "Последняя установка Pulka"
       },
       "shelf_free": {
-        "name": "Свободное место на SD-карте (PlayShelf)"
+        "name": "Свободное место на SD-карте (Pulka)"
       },
       "agent_memory": {
         "name": "Память агента"

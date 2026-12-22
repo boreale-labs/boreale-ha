@@ -41,11 +41,16 @@ CONF_TREE: Final = "tree"
 BOREALE_PREFIX: Final = "boreale"
 MODULE: Final = "playguard"
 # The device's topics on tree 2 (and "icon/<APP_ID>"); the rest is the module's.
-# PlayShelf's module (the homebrew relays through the agent): its topics are
-# `<prefix>/<id>/playshelf/…`, at the device's level, not under PlayGuard's.
-PLAYSHELF: Final = "playshelf"
+# Pulka's module (the homebrew relays through the agent): its topics are
+# `<prefix>/<id>/pulka/…`, at the device's level, not under PlayGuard's.
+PULKA: Final = "pulka"
+# Its module's name until the app was renamed: consoles that still run a build
+# from before are read the same way, into the same entities. Goes, with what
+# reads it, in the first release after Pulka's 1.0.0.
+PULKA_FORMER: Final = "playshelf"
+PULKA_MODULES: Final = (PULKA, PULKA_FORMER)  # the first one announced is read
 DEVICE_TOPICS: Final = frozenset(
-    {"availability", "capabilities", "system", "notices", "integration", "icon", PLAYSHELF}
+    {"availability", "capabilities", "system", "notices", "integration", "icon", *PULKA_MODULES}
 )
 # Turn the console's own Home Assistant discovery off (the integration's
 # entities replace it).
@@ -94,8 +99,8 @@ EVENT_TYPES: Final = (
     "time_added",
 )
 
-# What PlayShelf says on `playshelf/event` (not retained), through the agent:
-# the ones this integration reads. Any other type (a newer PlayShelf) is skipped.
+# What Pulka says on `pulka/event` (not retained), through the agent:
+# the ones this integration reads. Any other type (a newer Pulka) is skipped.
 SHELF_EVENT_TYPES: Final = ("download_finished", "download_failed", "queue_empty")
 
 # How long an order's action waits for the console's answer while it is on

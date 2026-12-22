@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A made-up Boréale agent, to try the integration without a console.
 
-It speaks MQTT like the console's agent (PlayGuard, PlayShelf) or like a
+It speaks MQTT like the console's agent (PlayGuard, Pulka) or like a
 Lantern bridge: the same topics, the same documents (the examples of
 `tests/fixtures/`, with made-up games and names), the same last will. Point
 it at the broker a real Home Assistant uses, add the integration there, and
@@ -13,7 +13,7 @@ same documents.
 
 While it runs, type a command on its input: `crash` (vanish, the broker
 publishes the will), `return`, `leave` (clean goodbye), `online`, `bump`
-(more PlayShelf downloads, a minute more of play), `reject` (refuse the next
+(more Pulka downloads, a minute more of play), `reject` (refuse the next
 order), `quit`. Orders from Home Assistant are logged, and accepted unless
 `reject` was typed. Needs `paho-mqtt` (installed with the test requirements).
 """
@@ -56,7 +56,7 @@ BRIDGE_STATE: dict[str, Any] = {
     "index": {"ok": True, "rebuilt": False},
     "backup": {"last": 1_000_000 - 3600, "ok": True, "count": 3},
 }
-MODULES = {"playguard": {"schema": 1, "version": "1.4.0"}, "playshelf": {"version": "1.2.0"}}
+MODULES = {"playguard": {"schema": 1, "version": "1.4.0"}, "pulka": {"version": "1.2.0"}}
 
 
 def fixture(name: str) -> Any:
@@ -79,14 +79,14 @@ def capabilities(*modules: str) -> dict[str, Any]:
 
 def console_documents(with_playguard: bool = True, with_shelf: bool = True) -> dict[str, Any]:
     """The documents a console's agent keeps on the broker, by sub-topic (all retained)."""
-    modules = [m for m, wanted in (("playguard", with_playguard), ("playshelf", with_shelf)) if wanted]
+    modules = [m for m, wanted in (("playguard", with_playguard), ("pulka", with_shelf)) if wanted]
     docs: dict[str, Any] = {"capabilities": capabilities(*modules)}
     if with_playguard:
         docs["playguard/state"] = playguard_state()
         docs["playguard/activity"] = fixture("activity.json")
         docs["system"] = fixture("system.json")
     if with_shelf:
-        docs["playshelf/state"] = copy.deepcopy(SHELF_STATE)
+        docs["pulka/state"] = copy.deepcopy(SHELF_STATE)
     return docs
 
 
@@ -191,10 +191,10 @@ class FakeAgent:
 
     def bump(self) -> None:
         """Something moved: more downloads, one more minute of play, a newer timestamp."""
-        shelf = self.docs.get("playshelf/state")
+        shelf = self.docs.get("pulka/state")
         if shelf:
             shelf["downloads"]["pending"] += 1
-            self.publish("playshelf/state", shelf)
+            self.publish("pulka/state", shelf)
         activity = self.docs.get("playguard/activity")
         if activity:
             activity["total_s"] += 60
@@ -214,8 +214,8 @@ def log(text: str) -> None:
 def build(args: argparse.Namespace) -> list[FakeAgent]:
     auth = (args.username, args.password) if args.username else None
     agents: list[FakeAgent] = []
-    if args.scenario in ("playguard", "playshelf", "both"):
-        docs = console_documents(with_playguard=args.scenario != "playshelf", with_shelf=args.scenario != "playguard")
+    if args.scenario in ("playguard", "pulka", "both"):
+        docs = console_documents(with_playguard=args.scenario != "pulka", with_shelf=args.scenario != "playguard")
         agents.append(FakeAgent(f"{args.prefix}/{args.console_id}", docs, args.host, args.port, auth))
     if args.scenario == "bridge":
         uid = args.bridge_uid
@@ -232,9 +232,9 @@ def parse(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--password", default="")
     p.add_argument(
         "--scenario",
-        choices=("playguard", "playshelf", "both", "bridge"),
+        choices=("playguard", "pulka", "both", "bridge"),
         default="both",
-        help="what the agent is: PlayGuard, PlayShelf, a console with both (default) or a Lantern bridge",
+        help="what the agent is: PlayGuard, Pulka, a console with both (default) or a Lantern bridge",
     )
     p.add_argument("--prefix", default="boreale", help="the console's topic prefix (default boreale)")
     p.add_argument("--console-id", default=CONSOLE_ID)

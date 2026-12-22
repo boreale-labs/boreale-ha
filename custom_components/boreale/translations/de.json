@@ -168,10 +168,10 @@
         "name": "Indexproblem"
       },
       "shelf_downloading": {
-        "name": "PlayShelf lädt herunter"
+        "name": "Pulka lädt herunter"
       },
       "shelf_failed": {
-        "name": "PlayShelf-Download-Problem"
+        "name": "Pulka-Download-Problem"
       }
     },
     "button": {
@@ -200,7 +200,7 @@
         "name": "Neu scannen"
       },
       "shelf_pause": {
-        "name": "PlayShelf-Downloads pausieren"
+        "name": "Pulka-Downloads pausieren"
       }
     },
     "calendar": {
@@ -233,7 +233,7 @@
         "name": "Journal"
       },
       "shelf_events": {
-        "name": "PlayShelf-Ereignisse",
+        "name": "Pulka-Ereignisse",
         "state_attributes": {
           "event_type": {
             "state": {
@@ -517,16 +517,16 @@
         "name": "Probleme"
       },
       "shelf_pending": {
-        "name": "Offene PlayShelf-Downloads"
+        "name": "Offene Pulka-Downloads"
       },
       "shelf_progress": {
-        "name": "PlayShelf-Download-Fortschritt"
+        "name": "Pulka-Download-Fortschritt"
       },
       "shelf_last_installed": {
-        "name": "Zuletzt über PlayShelf installiert"
+        "name": "Zuletzt über Pulka installiert"
       },
       "shelf_free": {
-        "name": "Freier SD-Karten-Speicher (PlayShelf)"
+        "name": "Freier SD-Karten-Speicher (Pulka)"
       },
       "agent_memory": {
         "name": "Speicher des Agenten"
