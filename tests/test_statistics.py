@@ -7,16 +7,19 @@ from functools import partial
 
 from homeassistant.components.recorder import Recorder
 from homeassistant.components.recorder.statistics import get_metadata, statistics_during_period
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, State
+from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 import pytest
 from pytest_homeassistant.common import async_fire_time_changed
-from pytest_homeassistant.components.recorder.common import async_wait_recording_done
+from pytest_homeassistant.components.recorder.common import async_wait_recording_done, do_adhoc_statistics
 
-from custom_components.boreale.const import STATISTICS_SOURCE
+from custom_components.boreale.const import DOMAIN, STATISTICS_SOURCE
 from custom_components.boreale.statistics import account_id, day_start, game_id, total_id
 
 from .conftest import CONSOLE_ID, publish
+
+UID = "0123456789ABCDEF0123456789ABCDEF"
 
 
 @pytest.fixture(autouse=True)
@@ -210,3 +213,54 @@ async def test_merge_without_statistics(hass: HomeAssistant, mqtt_mock, entry) -
     from custom_components.boreale.statistics import async_move_statistics
 
     assert await async_move_statistics(hass, CONSOLE_ID, "e5f6a7b8") == 0
+
+
+def _account_today(hass: HomeAssistant) -> str:
+    entity_id = er.async_get(hass).async_get_entity_id("sensor", DOMAIN, f"{CONSOLE_ID}_account_{UID}_today")
+    assert entity_id
+    return entity_id
+
+
+async def test_account_today_can_go_down(hass: HomeAssistant, mqtt_mock, entry, freezer) -> None:
+    """A homebrew given to someone else takes its time from the first account's
+    day: Home Assistant's own statistics take it back too, and midnight alone
+    starts a new day."""
+    await hass.config.async_set_time_zone("Europe/Paris")
+    period = dt_util.utc_from_timestamp(dt_util.utcnow().timestamp() // 3600 * 3600)
+    freezer.move_to(period + timedelta(seconds=10))
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    async def today(date: str, minutes: int) -> State:
+        freezer.tick(10)
+        account = {"uid": UID, "s": minutes * 60, "min": minutes}
+        publish(hass, "activity", _day(date, 60, {}) | {"final": False, "per_account": [account]})
+        await hass.async_block_till_done()
+        return hass.states.get(_account_today(hass))
+
+    await today("2026-10-04", 0)  # its entity is created
+    await today("2026-10-04", 60)
+    given_away = await today("2026-10-04", 20)
+    next_day = await today("2026-10-05", 30)
+    await async_wait_recording_done(hass)
+    do_adhoc_statistics(hass, start=period)
+    await async_wait_recording_done(hass)
+
+    stats = await hass.async_add_executor_job(
+        statistics_during_period, hass, period, None, {next_day.entity_id}, "5minute", None, {"state", "sum"}
+    )
+    # 20 the first day, 30 the next
+    assert [(r["state"], r["sum"]) for r in stats[next_day.entity_id]] == [(30.0, 50.0)]
+    assert given_away.attributes["last_reset"] == "2026-10-03T22:00:00+00:00"  # midnight in Paris
+    assert next_day.attributes["last_reset"] == "2026-10-04T22:00:00+00:00"
+
+
+async def test_account_today_without_a_date(hass: HomeAssistant, setup) -> None:
+    """A day the console does not date: the time, and no start of the day."""
+    account = {"uid": UID, "s": 600, "min": 10}
+    publish(hass, "activity", _day("soon", 10, {}) | {"final": False, "per_account": [account]})
+    await hass.async_block_till_done()
+    state = hass.states.get(_account_today(hass))
+    assert state.state == "10"
+    assert state.attributes.get("last_reset") is None
