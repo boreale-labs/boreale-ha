@@ -20,6 +20,7 @@ from .coordinator import PlayGuardConsole
 from .entities import ACCOUNT_ENTITIES, EntityDef, for_platform
 from .entity import PlayGuardEntity
 from .reasons import clock_error, clock_reason, empty_reason
+from .statistics import day_start
 
 PARALLEL_UPDATES = 0
 
@@ -450,6 +451,16 @@ class AccountSensor(PlayGuardSensor):
             )
         table = play.table(self.console, "accounts", "uid", "per_account")
         return None if table is None else sum(table.get(self.uid, []))
+
+    @property
+    def last_reset(self) -> datetime | None:
+        """Today's time starts again at the local midnight of the console's
+        day. Said outright: a time that goes down within the day is then taken
+        back from Home Assistant's statistics, not read as a new day."""
+        date = (self.console.activity or {}).get("local_date")
+        if self.definition.key != "account_today" or not isinstance(date, str):
+            return None
+        return day_start(date, dt_util.get_default_time_zone())
 
 
 class NoticesSensor(PlayGuardSensor):
