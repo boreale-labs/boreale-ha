@@ -27,6 +27,7 @@ from pytest_homeassistant.common import (
 from custom_components.boreale.bridge import (
     GONE_AFTER,
     MAX_EVENT,
+    BridgeMessages,
     bridge_of,
     newer_schema,
     parse_state,
@@ -320,7 +321,7 @@ def test_every_bridge_entity_is_named_and_has_its_icon() -> None:
         "binary_sensor": ["reachable", "backup_problem", "index_problem"],
         "button": ["rescan"],
         "update": ["update"],
-        "event": ["journal"],
+        "event": ["journal", "messages"],
     }
     for platform, found in keys.items():
         for key in found:
@@ -603,3 +604,50 @@ async def test_the_new_journal_lines_are_events(hass: HomeAssistant, mqtt_mock) 
         _publish(hass, "event", {"schema": 1, "kind": kind, "subject": "slow", "ts": 1})
         await hass.async_block_till_done()
         assert _state(hass, "event", "journal").attributes["event_type"] == kind
+
+
+async def test_a_message_is_an_event_with_who_and_never_what(hass: HomeAssistant, mqtt_mock) -> None:
+    await _set_up(hass, mqtt_mock)
+    assert _state(hass, "event", "messages").state == "unknown"  # none yet, or a bridge without messages
+    line = {"schema": 1, "ts": 1_000_100, "kind": "message", "subject": "lea", "detail": "Salon", "actor": ""}
+    _publish(hass, "event", {**line, "body": "a secret"})  # a key this does not know goes nowhere
+    await hass.async_block_till_done()
+    seen = _state(hass, "event", "messages")
+    assert {k: seen.attributes[k] for k in ("event_type", "account", "device", "ts")} == {
+        "event_type": "received",
+        "account": "lea",
+        "device": "Salon",
+        "ts": 1_000_100,
+    }
+    assert "a secret" not in str(seen.attributes)
+    assert _state(hass, "event", "journal").state == "unknown"  # told once, by its own entity
+
+    _publish(hass, "event", {**line, "detail": ""})  # written on the bridge's page: no device
+    await hass.async_block_till_done()
+    assert _state(hass, "event", "messages").attributes["device"] is None
+
+
+async def test_what_an_administrator_sends_does_not_name_them(hass: HomeAssistant, mqtt_mock) -> None:
+    await _set_up(hass, mqtt_mock)
+    line = {"schema": 1, "ts": 1, "kind": "message_sent", "subject": "lea", "detail": "", "actor": "the-admin"}
+    _publish(hass, "event", line)
+    await hass.async_block_till_done()
+    seen = _state(hass, "event", "messages").attributes
+    assert seen["event_type"] == "sent" and seen["account"] == "lea" and seen["everyone"] is False
+    assert "the-admin" not in str(seen)
+
+    _publish(hass, "event", {**line, "subject": "", "detail": "to everyone"})
+    await hass.async_block_till_done()
+    seen = _state(hass, "event", "messages").attributes
+    assert seen["account"] is None and seen["everyone"] is True
+
+    # The journal's other lines, known or not, are not messages.
+    before = _state(hass, "event", "messages").state
+    for kind in ("scan", "message_from_the_future"):
+        _publish(hass, "event", {**line, "kind": kind})
+        await hass.async_block_till_done()
+    assert _state(hass, "event", "messages").state == before
+
+
+def test_who_writes_is_not_kept_in_the_history() -> None:
+    assert {"account", "device"} <= BridgeMessages._unrecorded_attributes

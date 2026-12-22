@@ -286,6 +286,9 @@
       "bridge_journal": {
         "default": "mdi:format-list-bulleted"
       },
+      "bridge_messages": {
+        "default": "mdi:message-text-outline"
+      },
       "shelf_events": {
         "default": "mdi:download-circle-outline"
       }

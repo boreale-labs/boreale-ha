@@ -732,6 +732,31 @@ def _later(freezer: FrozenDateTimeFactory, hass: HomeAssistant, minutes: int) ->
     async_fire_time_changed(hass)
 
 
+async def test_bridge_new_message(hass: HomeAssistant, mqtt_mock, phone, notified) -> None:
+    await set_up_bridge(hass, mqtt_mock, BRIDGE_STATE)
+    page = "https://bridge.example.org/admin/messages"
+    inputs = {"messages": _bridge_id(hass, "event", "messages"), "phone": phone, "page": page}
+    await _automation(hass, "bridge_new_message.yaml", inputs)
+
+    line = {"schema": 1, "ts": 1, "kind": "message", "subject": "lea", "detail": "Salon"}
+    bridge_publish(hass, "event", line)
+    await _soon(lambda: len(notified) == 1)
+    assert notified[0]["title"] == "Shelf"
+    assert notified[0]["message"].strip() == "New message from lea (Salon)."
+    assert notified[0]["data"]["url"] == notified[0]["data"]["clickAction"] == page
+    assert notified[0]["data"]["tag"].startswith("lantern_bridge_message_")
+
+    # An answer, and the bridge gone and back, tell nobody.
+    bridge_publish(hass, "event", {**line, "kind": "message_sent", "detail": ""})
+    await hass.async_block_till_done()
+    bridge_publish(hass, "event", line)
+    await _soon(lambda: len(notified) == 2)
+    for availability in ("offline", "online"):
+        bridge_publish(hass, "availability", availability)
+        await hass.async_block_till_done()
+    assert len(notified) == 2
+
+
 ALL_UP = {**BRIDGE_STATE, "sources": [{"id": "games", "kind": "folder", "up": True}]}
 ONE_DOWN = {**BRIDGE_STATE, "sources": [{"id": "games", "kind": "folder", "up": False}]}
 

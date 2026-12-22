@@ -232,6 +232,17 @@
       "bridge_journal": {
         "name": "Journal"
       },
+      "bridge_messages": {
+        "name": "Nachrichten",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "received": "Nachricht empfangen",
+              "sent": "Nachricht gesendet"
+            }
+          }
+        }
+      },
       "shelf_events": {
         "name": "Pulka-Ereignisse",
         "state_attributes": {

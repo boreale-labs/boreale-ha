@@ -1,0 +1,74 @@
+blueprint:
+  name: Lantern bridge — somebody wrote a message
+  description: >-
+    When somebody writes to whoever runs a Lantern bridge, a notification on a
+    phone with the account and the device, never the text: it is read in the
+    bridge's pages. Several messages in a row are told once. Needs the Home
+    Assistant app on the phone, and a bridge that has messages.
+  domain: automation
+  author: JigSawFr
+  homeassistant:
+    min_version: 2026.10.0
+  source_url: https://github.com/boreale-labs/boreale-ha/blob/main/blueprints/automation/boreale/bridge_new_message.yaml
+  input:
+    messages:
+      name: Messages
+      description: The bridge's *Messages* entity.
+      selector:
+        entity:
+          filter:
+            - integration: boreale
+              domain: event
+    phone:
+      name: Phone
+      description: The phone told (the Home Assistant app).
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    page:
+      name: Page to open
+      description: >-
+        The address opened when the notification is tapped: the bridge's
+        messages, such as `https://bridge.example.org/admin/messages`. Empty,
+        the notification opens the app.
+      default: ""
+      selector:
+        text:
+
+mode: queued
+max: 5
+max_exceeded: silent
+
+triggers:
+  - trigger: state
+    entity_id: !input messages
+    not_from:
+      - unavailable
+    not_to:
+      - unavailable
+      - unknown
+
+variables:
+  messages: !input messages
+  page: !input page
+  bridge: "{{ device_id(messages) }}"
+  account: "{{ trigger.to_state.attributes.account or '' }}"
+  device: "{{ trigger.to_state.attributes.device or '' }}"
+
+conditions:
+  - condition: template
+    # Only what is written to the bridge's administrators, not what they send.
+    value_template: "{{ trigger.to_state.attributes.event_type == 'received' }}"
+
+actions:
+  - domain: mobile_app
+    type: notify
+    device_id: !input phone
+    title: "{{ device_attr(bridge, 'name_by_user') or device_attr(bridge, 'name') }}"
+    message: >-
+      New message{{ (' from ' ~ account) if account else '' }}{{ (' (' ~ device ~ ')') if device else '' }}.
+    data:
+      tag: "{{ 'lantern_bridge_message_' ~ bridge ~ '_' ~ (account | slugify if account else '') }}"
+      url: "{{ page or '/' }}"
+      clickAction: "{{ page or '/' }}"

@@ -506,6 +506,38 @@ class BridgeJournal(BridgeEntity, EventEntity):
             self.async_write_ha_state()
 
 
+#: The journal's lines about messages, told by an entity of their own: the bridge's kind, and what it is here.
+MESSAGE_KINDS = {"message": "received", "message_sent": "sent"}
+
+
+class BridgeMessages(BridgeEntity, EventEntity):
+    """A message between an account and whoever runs the bridge: who and from which device, never what it says
+    (the bridge does not publish the text). An administrator's name is left out too."""
+
+    _attr_event_types = list(MESSAGE_KINDS.values())
+    _unrecorded_attributes = frozenset({"account", "device"})  # who writes, and when, is not a history to keep
+
+    def __init__(self, hub: BridgeHub) -> None:
+        super().__init__(hub, "bridge_messages")
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(self.hub.async_add_event_listener(self._handle_event))
+
+    @callback
+    def _handle_event(self, kind: str, data: dict[str, Any]) -> None:
+        if (event_type := MESSAGE_KINDS.get(kind)) is None:
+            return
+        account = data.get("subject") or None
+        attributes: dict[str, Any] = {"account": account, "ts": data.get("ts")}
+        if event_type == "received":
+            attributes["device"] = data.get("detail") or None
+        else:
+            attributes["everyone"] = account is None  # an announcement has no account
+        self._trigger_event(event_type, attributes)
+        self.async_write_ha_state()
+
+
 class BridgeReachable(BridgeEntity, BinarySensorEntity):
     _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
     _attr_entity_category = EntityCategory.DIAGNOSTIC
@@ -631,4 +663,4 @@ def async_add_buttons(entry: BridgeConfigEntry, async_add_entities: AddConfigEnt
 
 
 def async_add_events(entry: BridgeConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback) -> None:
-    async_add_entities([BridgeJournal(entry.runtime_data)])
+    async_add_entities([BridgeJournal(entry.runtime_data), BridgeMessages(entry.runtime_data)])

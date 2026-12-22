@@ -154,6 +154,26 @@
     }),
     dict({
       'capabilities': dict({
+        'event_types': list([
+          'received',
+          'sent',
+        ]),
+      }),
+      'device': True,
+      'disabled_by': None,
+      'entity_category': None,
+      'entity_id': 'event.shelf_messages',
+      'has_entity_name': True,
+      'original_device_class': None,
+      'original_icon': None,
+      'original_name': 'Messages',
+      'supported_features': 0,
+      'translation_key': 'bridge_messages',
+      'unique_id': 'bridge_0c9c2a8e-5d3a-4c7e-8b0a-6f1d2e3c4b5a_bridge_messages',
+      'unit_of_measurement': None,
+    }),
+    dict({
+      'capabilities': dict({
         'state_class': 'total_increasing',
       }),
       'device': True,
@@ -396,6 +416,18 @@
         'friendly_name': 'Shelf Journal',
       }),
       'entity_id': 'event.shelf_journal',
+      'state': 'unknown',
+    }),
+    dict({
+      'attributes': dict({
+        'event_type': None,
+        'event_types': list([
+          'received',
+          'sent',
+        ]),
+        'friendly_name': 'Shelf Messages',
+      }),
+      'entity_id': 'event.shelf_messages',
       'state': 'unknown',
     }),
     dict({

@@ -232,6 +232,17 @@
       "bridge_journal": {
         "name": "Diário"
       },
+      "bridge_messages": {
+        "name": "Mensagens",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "received": "Mensagem recebida",
+              "sent": "Mensagem enviada"
+            }
+          }
+        }
+      },
       "shelf_events": {
         "name": "Eventos do Pulka",
         "state_attributes": {

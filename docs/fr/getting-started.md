@@ -153,6 +153,7 @@ découverte, ou *Reconfigurer* le donne.
 | **Dernière sauvegarde**, **Problème de sauvegarde** | Diagnostics, seulement avec la sauvegarde planifiée du pont : quand la plus récente archive a été écrite (*inconnu* tant qu'aucune n'existe), et `on` quand le contrôle « sauvegarde » du pont n'est pas bon (dernier essai échoué, aucune encore, ou la dernière est en retard). |
 | **Problème d'index** | Diagnostic : `on` quand le contrôle « index » du pont n'est pas bon (fichier d'index abîmé, ou mis de côté et reconstruit par le pont). |
 | **Journal** (événement) | Un événement par ligne du journal du pont, au moment où elle s'écrit (`started`, `scan`, `source_down`, `source_up`, `source_degraded`, `source_recovered`, `update`, `settings`, `paired`, `pairing_refused`, `revoked`, `restored`, `backup_done`, `backup_failed`, `index_rebuilt`, `index_corrupt`), avec `subject` et `detail`. Rien n'est conservé : une automatisation réagit quand ça arrive. |
+| **Messages** (événement) | `received` quand quelqu'un écrit à qui tient le pont (`account`, `device`), `sent` quand un administrateur répond à un compte (`account`) ou écrit à tous (`everyone`). Voir *Messages* plus bas. |
 | **Version**, **Joignable** | Diagnostic : la version du pont, et s'il est sur le broker (son dernier testament). |
 | **Rescanner** (bouton) | Ordonne au pont de relire toutes ses sources maintenant. |
 | **Pont Lantern** (mise à jour) | La version du pont, et `on` quand la vérification du pont lui-même (quotidienne, dernière release GitHub ; elle se désactive dans le pont) en a trouvé une plus récente, avec la page de la release (*inconnu* tant qu'aucune vérification n'a eu lieu). Rien n'est installé depuis Home Assistant. |
@@ -161,6 +162,21 @@ Les entités de sauvegarde et d'index restent indisponibles avec un pont qui ne 
 
 Tout est indisponible tant que le pont est hors du broker, sauf *Joignable*, qui
 le dit.
+
+**Messages.** Un message est privé, son texte n'arrive donc jamais dans Home
+Assistant : le pont ne le publie pas, et il se lit dans la page *Messages* du
+pont. L'événement dit quel compte a écrit et depuis quel appareil (le nom que
+son propriétaire lui a donné), ou à quel compte on a répondu ; le nom d'un
+administrateur n'y est pas. Ces noms restent hors de l'historique de Home
+Assistant : seul le dernier événement les garde. Qui peut lire les topics du
+pont sur le broker les voit aussi, voir
+[Sécurité du broker](../broker-security.md) (en anglais).
+
+Le pont annonce une seule fois plusieurs messages de suite, puis se tait dix
+minutes ou jusqu'à une réponse : ne comptez pas les messages avec cet événement.
+Il reste *inconnu* jusqu'au premier, et pour de bon avec un pont qui n'a pas
+encore les messages ou dont les messages sont coupés ; les autres entités n'en
+dépendent pas. [Une automatisation et un blueprint](examples.md) s'en servent.
 
 Quatre **réparations** (*Paramètres › Réparations*) disent ce qui demande un
 coup d'œil, et disparaissent d'elles-mêmes une fois réglé : une source du pont

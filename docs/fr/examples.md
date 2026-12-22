@@ -205,6 +205,30 @@ cards:
       - entity: binary_sensor.shelf_reachable
 ```
 
+Une notification dans Home Assistant quand quelqu'un écrit à qui tient le pont
+(qui, et depuis quel appareil ; le texte se lit dans les pages du pont) :
+
+```yaml
+alias: Pont Lantern nouveau message
+triggers:
+  - trigger: state
+    entity_id: event.shelf_messages
+    not_from: unavailable
+    not_to: [unavailable, unknown]
+conditions:
+  - condition: state
+    entity_id: event.shelf_messages
+    attribute: event_type
+    state: received
+actions:
+  - action: persistent_notification.create
+    data:
+      title: Nouveau message
+      message: >-
+        {{ trigger.to_state.attributes.account }} a écrit depuis
+        {{ trigger.to_state.attributes.device or 'la page web' }}.
+```
+
 ## 📘 Blueprints
 
 Des automatisations toutes prêtes : importez-en une, puis *Créer une
@@ -226,6 +250,7 @@ téléphone (l'application Home Assistant).
 | **Une autre limite les jours fériés et les vacances** | Les jours qu'une entité déclare libres (calendrier des vacances scolaires, capteur *Jour ouvré*, planning, interrupteur), la limite du jour de la console prend la valeur choisie tôt le matin, et quand l'entité change. Les autres jours gardent les limites de la semaine de la console. | [![Importer le blueprint des jours libres](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fboreale-labs%2Fboreale-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboreale%2Fholidays.yaml) |
 | **Pont Lantern : une source ne répond plus** | Quand une source d'un pont Lantern ne répond pas depuis un moment (5 minutes, ou ce que vous réglez), une notification sur le téléphone avec un bouton qui demande au pont de relire ses sources. | [![Importer le blueprint de source du pont hors service](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fboreale-labs%2Fboreale-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboreale%2Fbridge_source_down.yaml) |
 | **Pont Lantern : relire quand une machine revient** | Quand la machine qui contient vos jeux s'allume ou revient sur le réseau, le pont relit ses sources au bout d'une minute (ou ce que vous réglez). | [![Importer le blueprint de relecture au retour d'une machine](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fboreale-labs%2Fboreale-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboreale%2Fbridge_rescan_when_back.yaml) |
+| **Pont Lantern : quelqu'un a écrit un message** | Quand quelqu'un écrit à qui tient le pont, une notification sur le téléphone avec le compte et l'appareil, jamais le texte ; la toucher ouvre les messages du pont, si vous donnez leur adresse. | [![Importer le blueprint de nouveau message du pont](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fboreale-labs%2Fboreale-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboreale%2Fbridge_new_message.yaml) |
 | **Pulka : un téléchargement terminé, en échec, ou la file vide** | Une notification sur le téléphone quand Pulka termine un téléchargement (avec le titre du jeu), qu'un échoue (avec la raison) ou que sa file est vide ; vous choisissez lesquels. | [![Importer le blueprint des téléchargements Pulka](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fboreale-labs%2Fboreale-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboreale%2Fshelf_download_done.yaml) |
 
 Ceux qui donnent du temps en plus, et celui qui règle une limite les jours libres, demandent *Les ordres peuvent changer le
