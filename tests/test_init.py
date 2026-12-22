@@ -533,6 +533,30 @@ async def test_agent_version(hass: HomeAssistant, setup) -> None:
     assert not ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
 
 
+@pytest.mark.parametrize(
+    ("agent", "build"),
+    [
+        ("0.0.0-ci", "0123abc45"),  # a test build of boreale-link: no version, its commit
+        ("0.3.0", "0123abc45"),  # boreale-link's own releases, numbered apart from PlayGuard's
+        ("0.4.0", "0.4.0+0123abc"),
+        ("0.4.0", "0.4.0-main+0123abc"),
+        ("0.4.0", None),
+    ],
+)
+async def test_agent_with_numbers_of_its_own(hass: HomeAssistant, setup, agent: str, build: str | None) -> None:
+    """An agent PlayGuard did not build is not an older one, and a repair raised before goes."""
+    issue_id = f"agent_version_{CONSOLE_ID}"
+    system = fixture("system.json")
+    system["versions"].update(app="1.5.0", agent="1.4.0", agent_build=None)
+    publish(hass, "system", system)
+    await hass.async_block_till_done()
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
+    system["versions"].update(app="1.5.0-dev.7+abc1234", agent=agent, agent_build=build)
+    publish(hass, "system", system)
+    await hass.async_block_till_done()
+    assert not ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
+
+
 async def test_app_last_launch_and_close(hass: HomeAssistant, setup, state) -> None:
     """The agent notes when PlayGuard last opened and closed: two timestamps (null: unknown)."""
     launched, closed = _id("sensor", "app_last_launch", hass), _id("sensor", "app_last_close", hass)

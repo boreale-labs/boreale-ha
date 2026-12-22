@@ -648,3 +648,13 @@ def release_of(version: Any) -> str | None:
     compared when both are readable."""
     match = _RELEASE.match(version) if isinstance(version, str) else None
     return match.group(1) if match else None
+
+
+def is_playguard_agent(version: Any) -> bool:
+    """Whether an agent's version is one of PlayGuard's, so that it can be
+    compared with the app's. boreale-link's own builds (a release of its, a
+    test build) count from 0 (`0.4.0`, `0.0.0-ci`), PlayGuard's from 1: 0.4.0
+    is not older than PlayGuard 1.5.0. To replace when boreale-link reaches
+    1.0, by a source the agent publishes."""
+    release = release_of(version)
+    return release is not None and release.split(".", 1)[0] != "0"

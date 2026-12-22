@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Callable
 import logging
 from typing import Any
 
@@ -23,7 +24,7 @@ from homeassistant.helpers.selector import (
     SelectSelectorConfig,
     SelectSelectorMode,
 )
-from homeassistant.helpers.service_info.mqtt import MqttServiceInfo
+from homeassistant.helpers.service_info.mqtt import MqttServiceInfo, ReceivePayloadType
 import probatio
 
 from . import async_merge_console
@@ -178,16 +179,18 @@ def _former_of(doc: dict[str, Any] | None) -> str | None:
     return former if isinstance(former, str) and CONSOLE_ID_RE.match(former) else None
 
 
-async def _async_wait_for_system(hass: HomeAssistant, prefix: str, console_id: str) -> dict[str, Any] | None:
-    """The console's system document (retained, so it comes at once), else None."""
-    received: asyncio.Future[dict[str, Any]] = hass.loop.create_future()
+async def _async_wait_for_retained[T](
+    hass: HomeAssistant, topic: str, read: Callable[[ReceivePayloadType], T | None]
+) -> T | None:
+    """What `read` makes of a retained message (it comes at once), else None."""
+    received: asyncio.Future[T] = hass.loop.create_future()
 
     @callback
-    def _on_system(msg: ReceiveMessage) -> None:
-        if (doc := _state(msg.payload)) is not None and not received.done():
-            received.set_result(doc)
+    def _on_message(msg: ReceiveMessage) -> None:
+        if (value := read(msg.payload)) is not None and not received.done():
+            received.set_result(value)
 
-    unsubscribe = await mqtt.async_subscribe(hass, tree_topic(prefix, console_id, 2, "system"), _on_system, qos=1)
+    unsubscribe = await mqtt.async_subscribe(hass, topic, _on_message, qos=1)
     try:
         async with asyncio.timeout(SYSTEM_TIMEOUT):
             return await received
@@ -195,6 +198,17 @@ async def _async_wait_for_system(hass: HomeAssistant, prefix: str, console_id: s
         return None
     finally:
         unsubscribe()
+
+
+async def _async_wait_for_system(hass: HomeAssistant, prefix: str, console_id: str) -> dict[str, Any] | None:
+    """The console's system document, else None."""
+    return await _async_wait_for_retained(hass, tree_topic(prefix, console_id, 2, "system"), _state)
+
+
+async def _async_is_online(hass: HomeAssistant, prefix: str, console_id: str, tree: int) -> bool:
+    """Whether the broker says a console not set up is connected."""
+    topic = tree_topic(prefix, console_id, tree, "availability")
+    return await _async_wait_for_retained(hass, topic, lambda payload: payload) == "online"
 
 
 async def _async_scan(hass: HomeAssistant) -> dict[str, tuple[str, str, int, int]]:
@@ -291,6 +305,13 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
         self._name = _name_of(doc)
         self.context["title_placeholders"] = {"name": self._name}
         candidates = self._merge_candidates()
+        if (known := await self._left_behind_by(candidates)) is not None:
+            _LOGGER.info(
+                "%s: what is left on the broker under %s, its console's former id, is not another console",
+                known.title,
+                self._console_id,
+            )
+            return self.async_abort(reason="already_configured")
         if candidates and discovery_info.topic.endswith("/system"):
             self._former = _former_of(doc)
         elif candidates:
@@ -309,6 +330,24 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
         if self._tree != 2:
             return None
         return await _async_wait_for_system(self.hass, self._prefix, self._console_id)
+
+    async def _left_behind_by(self, candidates: dict[str, ConfigEntry]) -> ConfigEntry | None:
+        """The console already set up that had this id before, if any: its
+        retained messages stay on the broker under the former id, and every
+        start of Home Assistant finds them again. An id still online is a
+        console of its own (an SD card copied over): the user decides."""
+        for entry in candidates.values():
+            if entry.data.get(CONF_TREE, 1) != 2:
+                continue  # no system document there
+            doc = getattr(getattr(entry, "runtime_data", None), "system", None)
+            if doc is None:  # not loaded, or not read yet
+                doc = await _async_wait_for_system(
+                    self.hass, entry.data.get(CONF_PREFIX, DEFAULT_PREFIX), entry.data[CONF_CONSOLE_ID]
+                )
+            if _former_of(doc) == self._console_id:
+                online = await _async_is_online(self.hass, self._prefix, self._console_id, self._tree)
+                return None if online else entry
+        return None
 
     def _former_entry(self) -> ConfigEntry | None:
         """The console set up under the id this one had before, if any."""
