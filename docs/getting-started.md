@@ -145,6 +145,7 @@ its prefix changes, it follows by discovery, or *Reconfigure* gives it.
 | **Last backup**, **Backup problem** | Diagnostics, only with the bridge's scheduled backup on: when the newest archive was written (*unknown* until one is made), and `on` when the bridge's *backup* check is not good (the last attempt failed, none yet, or the last is late). |
 | **Index problem** | Diagnostic: `on` when the bridge's *index* check is not good (a damaged index file, or one the bridge set aside and rebuilt). |
 | **Journal** (event) | One event per line of the bridge's journal as it happens (`started`, `scan`, `source_down`, `source_up`, `source_degraded`, `source_recovered`, `update`, `settings`, `paired`, `pairing_refused`, `revoked`, `restored`, `backup_done`, `backup_failed`, `index_rebuilt`, `index_corrupt`), with `subject` and `detail`. Not kept: an automation reacts when it happens. |
+| **Messages** (event) | `received` when somebody writes to whoever runs the bridge (`account`, `device`), `sent` when an administrator answers an account (`account`) or writes to all of them (`everyone`). See *Messages* below. |
 | **Version**, **Reachable** | Diagnostics: the bridge's version, and whether it is on the broker (its last will). |
 | **Rescan** (button) | Orders the bridge to read all its sources again now. |
 | **Lantern bridge** (update) | The bridge's version, and `on` when the bridge's own check (daily, GitHub's latest release; it can be turned off in the bridge) found a newer one, with the release page (*unknown* while no check was made). Nothing is installed from Home Assistant. |
@@ -154,6 +155,20 @@ version, or scheduled backups off).
 
 Everything is unavailable while the bridge is off the broker, except
 *Reachable*, which says so.
+
+**Messages.** A message is private, so its text never reaches Home Assistant:
+the bridge does not publish it, and you read it in the bridge's *Messages* page.
+The event says which account wrote and from which device (the name its owner
+gave it), or which account was answered; an administrator's name is left out.
+Those names stay out of the recorder's history: only the last event keeps them.
+Anyone who can read the bridge's topics on the broker sees them too, see
+[Broker security](broker-security.md).
+
+The bridge tells several messages in a row once, then stays quiet for ten
+minutes or until somebody answers: do not count messages with this event. It
+stays *unknown* until the first one, and for good with a bridge that has no
+messages yet or whose messages are off; the other entities do not depend on it.
+[An automation and a blueprint](examples.md) use it.
 
 Four **repairs** (*Settings › Repairs*) say what needs a look, and go by
 themselves once it is fixed: a source of the bridge does not answer (one repair

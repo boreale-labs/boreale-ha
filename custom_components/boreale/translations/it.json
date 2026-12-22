@@ -232,6 +232,17 @@
       "bridge_journal": {
         "name": "Registro"
       },
+      "bridge_messages": {
+        "name": "Messaggi",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "received": "Messaggio ricevuto",
+              "sent": "Messaggio inviato"
+            }
+          }
+        }
+      },
       "shelf_events": {
         "name": "Eventi Pulka",
         "state_attributes": {

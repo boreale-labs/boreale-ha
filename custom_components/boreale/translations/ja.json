@@ -232,6 +232,17 @@
       "bridge_journal": {
         "name": "ジャーナル"
       },
+      "bridge_messages": {
+        "name": "メッセージ",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "received": "メッセージを受信",
+              "sent": "メッセージを送信"
+            }
+          }
+        }
+      },
       "shelf_events": {
         "name": "Pulkaのイベント",
         "state_attributes": {

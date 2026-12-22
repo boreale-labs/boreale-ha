@@ -232,6 +232,17 @@
       "bridge_journal": {
         "name": "저널"
       },
+      "bridge_messages": {
+        "name": "메시지",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "received": "메시지 받음",
+              "sent": "메시지 보냄"
+            }
+          }
+        }
+      },
       "shelf_events": {
         "name": "Pulka 이벤트",
         "state_attributes": {

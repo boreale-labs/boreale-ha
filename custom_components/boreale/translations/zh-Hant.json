@@ -232,6 +232,17 @@
       "bridge_journal": {
         "name": "日誌"
       },
+      "bridge_messages": {
+        "name": "訊息",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "received": "收到訊息",
+              "sent": "已傳送訊息"
+            }
+          }
+        }
+      },
       "shelf_events": {
         "name": "Pulka 事件",
         "state_attributes": {

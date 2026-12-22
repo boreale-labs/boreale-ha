@@ -204,6 +204,30 @@ cards:
       - entity: binary_sensor.shelf_reachable
 ```
 
+A notification in Home Assistant when somebody writes to whoever runs the bridge
+(who and from which device; the text is read in the bridge's pages):
+
+```yaml
+alias: Lantern bridge new message
+triggers:
+  - trigger: state
+    entity_id: event.shelf_messages
+    not_from: unavailable
+    not_to: [unavailable, unknown]
+conditions:
+  - condition: state
+    entity_id: event.shelf_messages
+    attribute: event_type
+    state: received
+actions:
+  - action: persistent_notification.create
+    data:
+      title: New message
+      message: >-
+        {{ trigger.to_state.attributes.account }} wrote from
+        {{ trigger.to_state.attributes.device or 'the web page' }}.
+```
+
 ## 📘 Blueprints
 
 Ready-made automations: import one, then *Create automation* from it and pick
@@ -224,6 +248,7 @@ the console's entities and the phone (the Home Assistant app).
 | **Another limit on days off and holidays** | On the days an entity says are free (a school holidays calendar, the *Workday* sensor, a schedule, a switch), the console's limit for today is set to what you choose early in the morning, and when the entity changes. Other days keep the console's weekly limits. | [![Import the days off blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fboreale-labs%2Fboreale-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboreale%2Fholidays.yaml) |
 | **Lantern bridge: a source stopped answering** | When a source of a Lantern bridge has not answered for a while (5 minutes, or what you set), a notification on the phone with a button that asks the bridge to read its sources again. | [![Import the bridge source down blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fboreale-labs%2Fboreale-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboreale%2Fbridge_source_down.yaml) |
 | **Lantern bridge: read again when a machine is back** | When the machine that holds your games turns on or is back on the network, the bridge reads its sources again after a minute (or what you set). | [![Import the bridge rescan when back blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fboreale-labs%2Fboreale-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboreale%2Fbridge_rescan_when_back.yaml) |
+| **Lantern bridge: somebody wrote a message** | When somebody writes to whoever runs the bridge, a notification on the phone with the account and the device, never the text; tapping it opens the bridge's messages, if you give their address. | [![Import the bridge new message blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fboreale-labs%2Fboreale-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboreale%2Fbridge_new_message.yaml) |
 | **Pulka: a download finished, failed, or the queue is empty** | A notification on the phone when Pulka finishes a download (with the game's title), when one fails (with the reason), or when its queue is empty; you choose which. | [![Import the Pulka downloads blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fboreale-labs%2Fboreale-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboreale%2Fshelf_download_done.yaml) |
 
 The ones that give extra time, and the one that sets a limit on days off, need *Orders may change the play timer* on the
