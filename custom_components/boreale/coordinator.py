@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Callable, Coroutine
 from datetime import datetime
+from functools import partial
 import json
 import logging
 import time
@@ -56,9 +57,11 @@ from .const import (
     ORDER_SCHEMA,
     ORDER_TIMEOUT,
     ORDER_WINDOW,
-    PLAYSHELF,
     PUBLISH_HARDWARE,
     PUBLISH_SERIAL,
+    PULKA,
+    PULKA_FORMER,
+    PULKA_MODULES,
     REFUSAL_REASONS,
     SCHEMA,
     STATISTICS_DELAY,
@@ -164,8 +167,9 @@ class PlayGuardConsole:
         self.capabilities: dict[str, Any] | None = None
         # Every Boréale homebrew's shared bell (Boréale's tree only).
         self.notices: dict[str, Any] | None = None
-        # PlayShelf's state, while it publishes through the agent (tree 2 only).
-        self.playshelf: dict[str, Any] | None = None
+        # Pulka's state, while it publishes through the agent (tree 2 only).
+        # By module: the app's name, and the one it had before (const.PULKA_FORMER).
+        self._pulka_states: dict[str, dict[str, Any] | None] = {}
         # The version of the integration last told to the console (retained), for the diagnostics.
         self.published_version: str | None = None
         self.online: bool | None = None
@@ -239,8 +243,9 @@ class PlayGuardConsole:
         if tree >= 2:
             topics["capabilities"] = self._on_capabilities
             topics["notices"] = self._on_notices
-            topics[f"{PLAYSHELF}/state"] = self._on_playshelf
-            topics[f"{PLAYSHELF}/event"] = self._on_playshelf_event
+            for module in PULKA_MODULES:
+                topics[f"{module}/state"] = partial(self._on_pulka, module)
+                topics[f"{module}/event"] = partial(self._on_pulka_event, module)
         subscriptions = [
             mqtt.async_subscribe(
                 self.hass, tree_topic(prefix, self.console_id, tree, sub), self._via(tree, handler), qos=1
@@ -349,7 +354,7 @@ class PlayGuardConsole:
         return lambda: self._event_listeners.remove(listener)
 
     def async_add_shelf_event_listener(self, listener: Callable[[dict[str, Any]], None]) -> CALLBACK_TYPE:
-        """Called with every event PlayShelf publishes (`playshelf/event`)."""
+        """Called with every event Pulka publishes (`pulka/event`)."""
         self._shelf_event_listeners.append(listener)
         return lambda: self._shelf_event_listeners.remove(listener)
 
@@ -435,14 +440,14 @@ class PlayGuardConsole:
         if not self._readable("capabilities", doc):
             return
         was_absent = self.playguard_absent
-        had_playshelf = self.has_playshelf
+        had_pulka = self.has_pulka
         self.capabilities = doc
-        if self.has_playshelf != had_playshelf:
-            if self.has_playshelf:
-                _LOGGER.info("%s: PlayShelf is announced, its entities come back", self.base)
+        if self.has_pulka != had_pulka:
+            if self.has_pulka:
+                _LOGGER.info("%s: Pulka is announced, its entities come back", self.base)
             else:
                 _LOGGER.info(
-                    "%s: PlayShelf is no longer announced (closed, or no agent): its entities are unavailable",
+                    "%s: Pulka is no longer announced (closed, or no agent): its entities are unavailable",
                     self.base,
                 )
         _LOGGER.debug("%s: capabilities, modules %s", self.base, sorted((doc or {}).get("modules") or {}))
@@ -453,41 +458,43 @@ class PlayGuardConsole:
                 "is closed" if self.playguard_absent else "is open again",
                 "are unavailable until it opens" if self.playguard_absent else "have their values again",
             )
+        self._clear_former_pulka()
         self._changed()
 
     @callback
-    def _on_playshelf(self, msg: ReceiveMessage) -> None:
+    def _on_pulka(self, module: str, msg: ReceiveMessage) -> None:
         doc = self._document(msg)
-        if not self._readable(f"{PLAYSHELF}/state", doc):
+        if not self._readable(f"{module}/state", doc):
             return
         if doc is None:
-            _LOGGER.debug("%s: PlayShelf's state is cleared", self.base)
+            _LOGGER.debug("%s: Pulka's state is cleared (%s/state)", self.base, module)
         else:
             _LOGGER.debug(
-                "%s: PlayShelf's state, version %s, %s downloads pending",
+                "%s: Pulka's state, version %s, %s downloads pending",
                 self.base,
                 doc.get("version"),
                 (doc.get("downloads") or {}).get("pending") if isinstance(doc.get("downloads"), dict) else None,
             )
-            _LOGGER.debug("%s: PlayShelf's state keys: %s", self.base, sorted(doc))
-        self.playshelf = doc
+            _LOGGER.debug("%s: Pulka's state keys: %s", self.base, sorted(doc))
+        self._pulka_states[module] = doc
+        self._clear_former_pulka()
         self._changed()
 
     @callback
-    def _on_playshelf_event(self, msg: ReceiveMessage) -> None:
-        """Something PlayShelf did (a download finished or failed, the queue
+    def _on_pulka_event(self, module: str, msg: ReceiveMessage) -> None:
+        """Something Pulka did (a download finished or failed, the queue
         emptied). Not retained: one kept by the broker is an old one (a restart
         of Home Assistant must not tell it again), so it is not told."""
         if msg.retain:
-            _LOGGER.debug("%s/%s/event: a retained event, not told", self.base, PLAYSHELF)
+            _LOGGER.debug("%s/%s/event: a retained event, not told", self.base, module)
             return
         doc = self._document(msg)
         if doc is None:
             return
         self._seen(msg)
-        if not self._readable(f"{PLAYSHELF}/event", doc):
+        if not self._readable(f"{module}/event", doc):
             return
-        _LOGGER.debug("%s/%s/event: %s", self.base, PLAYSHELF, doc.get("event_type"))
+        _LOGGER.debug("%s/%s/event: %s", self.base, module, doc.get("event_type"))
         for listener in list(self._shelf_event_listeners):
             listener(doc)
 
@@ -500,23 +507,63 @@ class PlayGuardConsole:
         return isinstance(modules, dict) and MODULE not in modules
 
     @property
-    def has_playshelf(self) -> bool:
-        """Whether the console announces PlayShelf (`capabilities`: its session
-        with the agent is open)."""
+    def pulka_module(self) -> str | None:
+        """The name Pulka is announced under (`capabilities`: its session with
+        the agent is open), its former one with a build from before the
+        rename; None while it is closed."""
         modules = (self.capabilities or {}).get("modules")
-        return isinstance(modules, dict) and PLAYSHELF in modules
+        if not isinstance(modules, dict):
+            return None
+        return next((module for module in PULKA_MODULES if module in modules), None)
 
-    async def async_playshelf_order(self, sub: str, payload: str) -> None:
-        """An order for PlayShelf's module (`pause_downloads/set`), not retained: it
+    @property
+    def has_pulka(self) -> bool:
+        """Whether the console announces Pulka."""
+        return self.pulka_module is not None
+
+    @property
+    def pulka(self) -> dict[str, Any] | None:
+        """Pulka's state: of the module announced, else the last one known."""
+        if module := self.pulka_module:
+            return self._pulka_states.get(module)
+        return next((doc for module in PULKA_MODULES if (doc := self._pulka_states.get(module))), None)
+
+    @callback
+    def _clear_former_pulka(self) -> None:
+        """The console runs the renamed app: the state retained under its former
+        name is stale, and the app can only write under its own. Emptied on the
+        broker, unless a build from before is open too."""
+        modules = (self.capabilities or {}).get("modules")
+        if not isinstance(modules, dict) or PULKA not in modules or PULKA_FORMER in modules:
+            return
+        if self._pulka_states.pop(PULKA_FORMER, None) is None:
+            return
+        self.entry.async_create_background_task(
+            self.hass, self._async_clear_former_pulka(), f"{DOMAIN} {self.console_id} former module"
+        )
+
+    async def _async_clear_former_pulka(self) -> None:
+        topic = f"{self.base}/{PULKA_FORMER}/state"
+        try:
+            await mqtt.async_publish(self.hass, topic, "", qos=1, retain=True)
+        except HomeAssistantError as err:
+            _LOGGER.warning("%s: could not empty the former topic %s: %r", self.base, topic, err)
+        else:
+            _LOGGER.info("%s: the console runs Pulka, the former topic %s is emptied", self.base, topic)
+
+    async def async_pulka_order(self, sub: str, payload: str) -> None:
+        """An order for Pulka's module (`pause_downloads/set`), not retained: it
         is for the session open now. Boréale's tree only."""
         if self.tree < 2:
-            _LOGGER.debug("%s: PlayShelf order %s not sent: the console's topic tree has no module", self.base, sub)
+            _LOGGER.debug("%s: Pulka order %s not sent: the console's topic tree has no module", self.base, sub)
             return
-        _LOGGER.debug("%s: PlayShelf order %s sent", self.base, sub)
+        _LOGGER.debug("%s: Pulka order %s sent", self.base, sub)
         try:
-            await mqtt.async_publish(self.hass, f"{self.base}/{PLAYSHELF}/{sub}", payload, qos=1, retain=False)
+            await mqtt.async_publish(
+                self.hass, f"{self.base}/{self.pulka_module or PULKA}/{sub}", payload, qos=1, retain=False
+            )
         except HomeAssistantError as err:
-            _LOGGER.error("%s: PlayShelf order %s could not be sent: %r", self.base, sub, err)
+            _LOGGER.error("%s: Pulka order %s could not be sent: %r", self.base, sub, err)
             raise
 
     @callback

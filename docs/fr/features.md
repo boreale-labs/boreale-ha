@@ -64,7 +64,7 @@ publie elle-même la découverte MQTT de Home Assistant. L'intégration ajoute :
   la console.
 - Des **réparations** quand vous devez agir (un réglage de la console qui
   refuse les ordres compris ; chacune renvoie à son [explication](https://ha.boreale.dev/fr/repairs/), dans la langue de Home Assistant ; elles appartiennent à l'entrée de leur console : un rechargement ne les fait pas disparaître puis revenir, une réparation ignorée le reste jusqu'à ce que le problème soit réglé, et elles sont masquées quand l'entrée est désactivée et supprimées avec elle), des **diagnostics** avec le dernier état de la
-  console et son dernier rapport de diagnostic, l'état de PlayShelf quand il est annoncé, sans les noms (sur l'entrée et
+  console et son dernier rapport de diagnostic, l'état de Pulka quand il est annoncé, sans les noms (sur l'entrée et
   sur l'appareil), et les événements de la console dans le **journal**.
 - Des **blueprints**, des automatisations toutes prêtes : temps écoulé ou
   bientôt écoulé avec du temps en plus depuis la notification, du temps en plus

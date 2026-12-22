@@ -661,6 +661,6 @@ def is_playguard_agent(version: Any) -> bool:
     test build) count from 0 (`0.4.0`, `0.0.0-ci`), PlayGuard's from 1: 0.4.0
     is not older than PlayGuard 1.5.0. Only for an agent that does not publish
     its source (`versions.agent_source`): to remove once PlayGuard and
-    PlayShelf have both released an agent that does."""
+    Pulka have both released an agent that does."""
     release = release_of(version)
     return release is not None and release.split(".", 1)[0] != "0"

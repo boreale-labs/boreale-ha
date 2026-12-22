@@ -168,10 +168,10 @@
         "name": "Problème d'index"
       },
       "shelf_downloading": {
-        "name": "PlayShelf télécharge"
+        "name": "Pulka télécharge"
       },
       "shelf_failed": {
-        "name": "Problème de téléchargement PlayShelf"
+        "name": "Problème de téléchargement Pulka"
       }
     },
     "button": {
@@ -200,7 +200,7 @@
         "name": "Rescanner"
       },
       "shelf_pause": {
-        "name": "Mettre en pause les téléchargements PlayShelf"
+        "name": "Mettre en pause les téléchargements Pulka"
       }
     },
     "calendar": {
@@ -233,7 +233,7 @@
         "name": "Journal"
       },
       "shelf_events": {
-        "name": "Événements PlayShelf",
+        "name": "Événements Pulka",
         "state_attributes": {
           "event_type": {
             "state": {
@@ -517,16 +517,16 @@
         "name": "Problèmes"
       },
       "shelf_pending": {
-        "name": "Téléchargements PlayShelf restants"
+        "name": "Téléchargements Pulka restants"
       },
       "shelf_progress": {
-        "name": "Progression du téléchargement PlayShelf"
+        "name": "Progression du téléchargement Pulka"
       },
       "shelf_last_installed": {
-        "name": "Dernière installation PlayShelf"
+        "name": "Dernière installation Pulka"
       },
       "shelf_free": {
-        "name": "Espace libre de la carte SD (PlayShelf)"
+        "name": "Espace libre de la carte SD (Pulka)"
       },
       "agent_memory": {
         "name": "Mémoire utilisée par l'agent"

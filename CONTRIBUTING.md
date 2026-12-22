@@ -32,7 +32,7 @@ starts, with Docker, a throw-away Home Assistant (<http://localhost:8123>) with 
 integration mounted from the working tree, a Mosquitto that enforces the ACL of
 [`docs/broker-security.md`](docs/broker-security.md) (users `homeassistant`, `playguard`,
 `lantern-bridge`, password `dev`, port 1883 on `127.0.0.1` only), and two made-up agents
-(`tools/fake_agent.py`): a console with PlayGuard and PlayShelf, and a Lantern bridge.
+(`tools/fake_agent.py`): a console with PlayGuard and Pulka, and a Lantern bridge.
 Once, in Home Assistant: create the user, add the *MQTT* integration (broker `mosquitto`,
 port 1883, user `homeassistant`, password `dev`), then *Boréale* (*Console*, id `a1b2c3d4`,
 then *Bridge*). The entities appear; blueprints are mounted too.
@@ -50,7 +50,7 @@ rule is in the page, so change both together.
 ### Try it without a console
 
 `tools/fake_agent.py` is an agent that speaks MQTT like the console's (PlayGuard,
-PlayShelf) or like a Lantern bridge, with the examples of
+Pulka) or like a Lantern bridge, with the examples of
 [`tests/fixtures/`](tests/fixtures/) (made-up games and names), a last will and
 retained documents. Add the integration to a Home Assistant with an MQTT broker, then:
 
@@ -59,7 +59,7 @@ pip install paho-mqtt        # already there with the test requirements
 python3 tools/fake_agent.py --host <broker> [--username … --password …] --scenario both
 ```
 
-`--scenario` is `playguard`, `playshelf`, `both` (a console with the two, the default) or
+`--scenario` is `playguard`, `pulka`, `both` (a console with the two, the default) or
 `bridge`. Add the integration in Home Assistant (*Console*, its id is `a1b2c3d4`; *Bridge*
 for the bridge) and its entities appear. While it runs, type `bump` (the figures move),
 `crash` then `return` (the last will, then the agent back), `leave` (a clean goodbye),
@@ -67,7 +67,7 @@ for the bridge) and its entities appear. While it runs, type `bump` (the figures
 Home Assistant's orders are logged as they arrive. The broker scenarios of `tests/broker/`
 publish the same documents, so what you see is what they check.
 
-`tests/broker/test_real_agent.py` plays the PlayGuard and PlayShelf scenarios with the
+`tests/broker/test_real_agent.py` plays the PlayGuard and Pulka scenarios with the
 console's **real** agent instead, and checks that the examples above are what it publishes
 (the Lantern bridge stays made-up). The agent is boreale-link's `agent/host` (the console's
 code built for Linux, with boreale-kit beside it at the commit of `agent/KIT_REF`): build it
@@ -79,7 +79,7 @@ CI does it in the `real-agent` job; without the variable the tests are skipped.
 
 `tests/broker/` runs scenarios against a real Mosquitto (`apt install mosquitto`; they
 are skipped without it): a simulated agent with a last will, retained documents, broker
-restarts, orders, PlayShelf and the Lantern bridge, with Home Assistant's own MQTT client.
+restarts, orders, Pulka and the Lantern bridge, with Home Assistant's own MQTT client.
 
 ```sh
 ruff check custom_components tests scripts

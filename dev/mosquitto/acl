@@ -7,6 +7,7 @@ topic read  playguard/#
 topic write boreale/+/+/set
 topic write boreale/+/+/+/set
 topic write boreale/+/integration
+topic write boreale/+/playshelf/state
 topic write playguard/+/+/set
 topic write playguard/+/integration
 topic read  lantern-bridge/#

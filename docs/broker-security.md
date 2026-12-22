@@ -14,13 +14,14 @@ its state. Without them, any client that can log in can do both.
 
 | Client | Reads | Writes |
 |---|---|---|
-| **Home Assistant** (the integration) | everything the console publishes: `state`, `system`, `games`, `availability`, `activity`, `activity/<date>`, `names`, `week`, `event`, `report`, `capabilities`, `icon/+` | the orders `<id>/<order>/set` (retained), `<id>/playshelf/<order>/set` (PlayShelf, not retained), its version on `<id>/integration` (retained, emptied when the entry is removed) |
-| **The console** (PlayGuard, PlayShelf, or their agent) | the orders `<order>/set`, and `integration` | its documents (everything above), its last will on `availability`, the MQTT discovery under `homeassistant/`; it empties each order once handled (an empty retained message on `<order>/set`) |
+| **Home Assistant** (the integration) | everything the console publishes: `state`, `system`, `games`, `availability`, `activity`, `activity/<date>`, `names`, `week`, `event`, `report`, `capabilities`, `icon/+` | the orders `<id>/<order>/set` (retained), `<id>/pulka/<order>/set` (Pulka, not retained), its version on `<id>/integration` (retained, emptied when the entry is removed), and an empty message on `<id>/playshelf/state` (Pulka's former name) once the console runs Pulka |
+| **The console** (PlayGuard, Pulka, or their agent) | the orders `<order>/set`, and `integration` | its documents (everything above), its last will on `availability`, the MQTT discovery under `homeassistant/`; it empties each order once handled (an empty retained message on `<order>/set`) |
 | **A Lantern bridge** | `<id>/order/+` (the rescan button) | `<id>/state`, `availability`, `event` |
 
 `<prefix>` is `boreale` (Boréale's tree) or `playguard` (the earlier tree, or a prefix of
 your own); a console's own topics are under `<prefix>/<id>/`, those of PlayGuard under
-`<prefix>/<id>/playguard/`, PlayShelf's under `<prefix>/<id>/playshelf/`. Adding a console by hand
+`<prefix>/<id>/playguard/`, Pulka's under `<prefix>/<id>/pulka/` (`<prefix>/<id>/playshelf/`
+for a build from before its new name). Adding a console by hand
 also listens to `+/+/state`, `+/+/+/state` and `+/+/+/+/state` for a few seconds.
 
 ## Mosquitto
@@ -54,6 +55,7 @@ topic read  playguard/#
 topic write boreale/+/+/set
 topic write boreale/+/+/+/set
 topic write boreale/+/integration
+topic write boreale/+/playshelf/state
 topic write playguard/+/+/set
 topic write playguard/+/integration
 topic read  lantern-bridge/#

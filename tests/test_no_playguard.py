@@ -51,7 +51,7 @@ def tree_entry() -> MockConfigEntry:
 
 
 def _capabilities(*modules: str) -> str:
-    known = {"playguard": {"schema": 1, "version": "1.4.0"}, "playshelf": {"version": "1.2.0"}}
+    known = {"playguard": {"schema": 1, "version": "1.4.0"}, "pulka": {"version": "1.2.0"}}
     return json.dumps({"schema": 1, "platform": "switch", "modules": {m: known[m] for m in modules}})
 
 
@@ -80,7 +80,7 @@ async def test_playguard_closes_and_opens_again(hass: HomeAssistant, mqtt_mock, 
     # Announced without it: its entities stay, unavailable; the console's work.
     with patch.object(hass.config_entries, "async_schedule_reload") as reload:
         async_fire_mqtt_message(
-            hass, f"{TREE}/capabilities", _capabilities("playshelf")
+            hass, f"{TREE}/capabilities", _capabilities("pulka")
         )  # live: a retained one counts once
         await hass.async_block_till_done()
         for platform, key in PLAYGUARD:
@@ -91,7 +91,7 @@ async def test_playguard_closes_and_opens_again(hass: HomeAssistant, mqtt_mock, 
         assert CONF_UNPUBLISHED not in tree_entry.data
 
         # Back: the same entities have their values again, without a reload.
-        async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "playshelf"))
+        async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "pulka"))
         await hass.async_block_till_done()
     reload.assert_not_called()
     assert hass.states.get(ids["now_playing"]).state != "unavailable"
@@ -109,7 +109,7 @@ async def test_accounts_stay_unavailable_with_playguard_closed(
     await _start(hass, tree_entry, state)
     entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"{CONSOLE_ID}_account_0123456789abcdef_today")
     assert entity_id is not None
-    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playshelf"))
+    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("pulka"))
     await hass.async_block_till_done()
     assert registry.async_get_entity_id("sensor", DOMAIN, f"{CONSOLE_ID}_account_0123456789abcdef_today") == entity_id
     assert hass.states.get(entity_id).state == "unavailable"

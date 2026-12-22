@@ -154,7 +154,7 @@ PlayGuard 1.5 *Homebrews* (the `.nro` files on the SD card) and *Forwarders*
 time is in *Play time today*'s and *Play time this week*'s `homebrew`
 attribute and in the week's days (the console's timer counts it).
 *Homebrew notifications* counts what waits on you or failed in the console's
-Boréale homebrews (PlayGuard, PlayShelf…), from their shared bell
+Boréale homebrews (PlayGuard, Pulka…), from their shared bell
 (`boreale/<id>/notices`): its attributes give `to_do`, `failed` and each
 homebrew's notices (`title`, `detail`, `level`, `progress`); unavailable on
 the topic tree before Boréale's.
@@ -193,23 +193,29 @@ automations keep them), and have their values again when PlayGuard opens; the
 console's own ones always work (hardware, power, network, storage, the notices,
 *Last seen*, *Online*).
 
-**PlayShelf** (needs the PlayGuard agent and a PlayShelf that announces itself):
-while PlayShelf is open, the agent publishes its state and the console lists it
+**Pulka** (needs the PlayGuard agent and a Pulka that announces itself):
+while Pulka is open, the agent publishes its state and the console lists it
 as a module; these entities then appear on the console's device, and go
-unavailable when PlayShelf closes. *PlayShelf downloads left* (the count not
-finished), *PlayShelf download progress* (the running one, in %), *PlayShelf last
-installed* (the last game finished in its queue), *PlayShelf SD card free space*,
-*PlayShelf downloading* and *PlayShelf download problem* (on when a download runs,
-or one failed), and the button *Pause PlayShelf downloads*, which pauses the
-queue while PlayShelf is open (pressed while it is closed, it does nothing; resume
+unavailable when Pulka closes. *Pulka downloads left* (the count not
+finished), *Pulka download progress* (the running one, in %), *Pulka last
+installed* (the last game finished in its queue), *Pulka SD card free space*,
+*Pulka downloading* and *Pulka download problem* (on when a download runs,
+or one failed), and the button *Pause Pulka downloads*, which pauses the
+queue while Pulka is open (pressed while it is closed, it does nothing; resume
 from the console).
 
-*PlayShelf events* says what PlayShelf does as it does it: *Download finished*,
+*Pulka events* says what Pulka does as it does it: *Download finished*,
 *Download failed* and *Queue empty*, with the game's title (`title`), the reason of a
 failure (`reason`) and the downloads left (`pending`) as attributes. One that was
-said while Home Assistant was off is not told again afterwards. It needs a PlayShelf
+said while Home Assistant was off is not told again afterwards. It needs a Pulka
 that publishes them; with an older one, the entity stays without a value. The
-blueprint *PlayShelf: a download finished* uses them.
+blueprint *Pulka: a download finished* uses them.
+
+Pulka was called PlayShelf during its development. A console that still runs a
+PlayShelf build fills the same entities, and an entity created before the new
+name keeps its id, its history and your automations: only its displayed name
+changes. Once Pulka runs on the console, the integration empties what PlayShelf
+left on the broker.
 
 0.5 replaces *Unlocked*, *Turn parental controls back on* and *Temporarily
 unlocked* with the lock: updating removes them, so check the automations that

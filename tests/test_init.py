@@ -652,7 +652,7 @@ async def test_agent_with_numbers_of_its_own(hass: HomeAssistant, setup, agent: 
                 None,
                 id=f"source {source}",
             )
-            for source in ("playshelf", "another-app", ["boreale-link"])
+            for source in ("pulka", "playshelf", "another-app", ["boreale-link"])
         ),
         # An agent that does not say its source: the rule from before.
         pytest.param(

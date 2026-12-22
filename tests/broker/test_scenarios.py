@@ -39,7 +39,7 @@ from ..conftest import CONSOLE_ID, fixture, stamped
 from .conftest import Agent, Broker, fake_agent
 
 TREE = f"boreale/{CONSOLE_ID}"
-SHELF = "playshelf"
+SHELF = "pulka"
 SHELF_STATE = fake_agent.SHELF_STATE  # the documents are tools/fake_agent.py's
 UID = fake_agent.BRIDGE_UID
 BRIDGE_STATE = fake_agent.BRIDGE_STATE
@@ -124,10 +124,10 @@ async def test_agent_first_then_home_assistant(hass, mqtt_up, agent, state) -> N
     """The agent published before Home Assistant started: everything comes from the retained messages."""
     agent_publishes_everything(agent, state)
     await set_up(hass, console_entry())
-    await until(hass, lambda: value(hass, "sensor", "shelf_pending") == "3", "PlayShelf's figures")
+    await until(hass, lambda: value(hass, "sensor", "shelf_pending") == "3", "Pulka's figures")
     await until(hass, lambda: value(hass, "binary_sensor", "parental_controls_enabled") == "on", "PlayGuard's state")
     console = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
-    assert console.online is True and console.has_playshelf
+    assert console.online is True and console.has_pulka
     # Retained at connection: older than our listening, so not "seen now".
     assert console.last_seen is None
 
@@ -137,7 +137,7 @@ async def test_home_assistant_first_then_agent(hass, mqtt_up, agent, state) -> N
     await asyncio.sleep(1.5)  # the broker has HA's subscriptions: what follows is live, not retained
     assert value(hass, "binary_sensor", "parental_controls_enabled") in (None, "unavailable")
     agent_publishes_everything(agent, state)
-    await until(hass, lambda: value(hass, "sensor", "shelf_pending") == "3", "PlayShelf's figures")
+    await until(hass, lambda: value(hass, "sensor", "shelf_pending") == "3", "Pulka's figures")
     console = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
     assert console.last_seen is not None  # live messages
 
@@ -186,14 +186,14 @@ async def test_playguard_closed_but_the_agent_stays(hass, mqtt_up, agent, state)
     await until(hass, lambda: value(hass, "sensor", "shelf_pending") == "3", "start")
     assert not console.playguard_absent
     assert value(hass, "binary_sensor", "parental_controls_enabled") == "on"
-    agent.publish("capabilities", capabilities("playshelf"))
+    agent.publish("capabilities", capabilities("pulka"))
     await until(hass, lambda: console.playguard_absent, "PlayGuard absent")
     # What needs PlayGuard's documents stays in the registry, unavailable (dashboards and
     # automations keep their entities)...
     await until(hass, lambda: value(hass, "binary_sensor", "parental_controls_enabled") == "unavailable", "unavailable")
-    # ... PlayShelf's work.
+    # ... Pulka's work.
     assert value(hass, "sensor", "shelf_pending") == "3"
-    agent.publish("capabilities", capabilities("playguard", "playshelf"))
+    agent.publish("capabilities", capabilities("playguard", "pulka"))
     await until(hass, lambda: not console.playguard_absent, "PlayGuard back")
     # They have their values again at once, without reloading the entry.
     await until(hass, lambda: value(hass, "binary_sensor", "parental_controls_enabled") == "on", "its values are back")
@@ -207,16 +207,16 @@ async def test_playguard_closed_survives_a_broker_restart(hass, broker, mqtt_up,
     await set_up(hass, console_entry())
     console = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
     await until(hass, lambda: value(hass, "sensor", "shelf_pending") == "3", "start")
-    agent.publish("capabilities", capabilities("playshelf"))
+    agent.publish("capabilities", capabilities("pulka"))
     await until(hass, lambda: console.playguard_absent, "PlayGuard absent")
     broker.stop()
     broker.start()
     await asyncio.sleep(1)
     agent_publishes_everything(agent, state, with_shelf=True)  # (a new client: the old one is gone)
-    agent.publish("capabilities", capabilities("playshelf"))
+    agent.publish("capabilities", capabilities("pulka"))
     await until(hass, lambda: console.playguard_absent, "still absent", 15)
     assert value(hass, "binary_sensor", "parental_controls_enabled") == "unavailable"
-    agent.publish("capabilities", capabilities("playguard", "playshelf"))
+    agent.publish("capabilities", capabilities("playguard", "pulka"))
     await until(hass, lambda: value(hass, "binary_sensor", "parental_controls_enabled") == "on", "back", 15)
 
 
@@ -231,13 +231,13 @@ async def test_playguard_closed_for_a_day_then_opened(hass, mqtt_up, agent, stat
         **state,
         "console": {**state["console"], "app_launched": now - 40 * 3600, "app_closed": now - 30 * 3600},
     }
-    agent.publish("capabilities", capabilities("playshelf"))
+    agent.publish("capabilities", capabilities("pulka"))
     agent.publish("playguard/state", closed_state)
     await until(hass, lambda: value(hass, "sensor", "app_last_close") != "unknown", "the close")
     assert f"app_closed_{CONSOLE_ID}" not in issues(hass)
     assert value(hass, "sensor", "app_last_close") == dt_util.utc_from_timestamp(now - 30 * 3600).isoformat()
     opened = {**state, "console": {**state["console"], "app_launched": now, "app_closed": now - 30 * 3600}}
-    agent.publish("capabilities", capabilities("playguard", "playshelf"))
+    agent.publish("capabilities", capabilities("playguard", "pulka"))
     agent.publish("playguard/state", opened)
     await until(
         hass,
@@ -421,7 +421,7 @@ async def test_an_order_waits_for_an_agent_that_is_gone(hass, mqtt_up, agent, st
     await until(hass, lambda: any("limit_mon/set" in t and p == "45" for t, p in agent.orders), "the retained order")
 
 
-async def test_the_pause_order_of_playshelf_is_not_retained(hass, mqtt_up, agent, state) -> None:
+async def test_the_pause_order_of_pulka_is_not_retained(hass, mqtt_up, agent, state) -> None:
     agent_publishes_everything(agent, state)
     await set_up(hass, console_entry())
     await until(hass, lambda: value(hass, "sensor", "shelf_pending") == "3", "start")
@@ -436,8 +436,8 @@ async def test_the_pause_order_of_playshelf_is_not_retained(hass, mqtt_up, agent
     assert not any(t.endswith("pause_downloads/set") for t, _ in agent.orders)
 
 
-async def test_playshelf_events_come_through_and_are_not_told_twice(hass, mqtt_up, agent, state) -> None:
-    """The agent relays PlayShelf's event (not retained) and the entity says it; one a
+async def test_pulka_events_come_through_and_are_not_told_twice(hass, mqtt_up, agent, state) -> None:
+    """The agent relays Pulka's event (not retained) and the entity says it; one a
     broker kept (a publisher that retained it by mistake) is not told again after a restart."""
     agent_publishes_everything(agent, state)
     await set_up(hass, console_entry())
@@ -460,6 +460,32 @@ async def test_playshelf_events_come_through_and_are_not_told_twice(hass, mqtt_u
     await until(hass, lambda: value(hass, "sensor", "shelf_pending") == "3", "back")
     await asyncio.sleep(0.5)
     assert hass.states.get(entity_id).state == told  # the entity's own last state, not a new event
+
+
+async def test_the_module_renamed_on_the_console(hass, mqtt_up, broker, agent, state) -> None:
+    """The console goes from a PlayShelf build to Pulka: the same entity goes on, and the
+    state the broker still held under the former name is really gone."""
+    agent_publishes_everything(agent, state, with_shelf=False)
+    agent.publish("playshelf/state", {**SHELF_STATE, "downloads": {**SHELF_STATE["downloads"], "pending": 9}})
+    agent.publish("capabilities", {"schema": 1, "modules": {"playguard": {"schema": 1}, "playshelf": {}}})
+    await set_up(hass, console_entry())
+    await until(hass, lambda: value(hass, "sensor", "shelf_pending") == "9", "the former module's figures")
+    entity_id = er.async_get(hass).async_get_entity_id("sensor", DOMAIN, f"{CONSOLE_ID}_shelf_pending")
+
+    agent.publish(f"{SHELF}/state", SHELF_STATE)
+    agent.publish("capabilities", capabilities("playguard", "pulka"))
+    await until(hass, lambda: value(hass, "sensor", "shelf_pending") == "3", "Pulka's figures")
+    assert er.async_get(hass).async_get_entity_id("sensor", DOMAIN, f"{CONSOLE_ID}_shelf_pending") == entity_id
+    await asyncio.sleep(0.5)
+
+    # What a new client is handed: the retained messages alone.
+    kept: list[str] = []
+    late = Agent(broker, f"{TREE}/late")
+    late.connect()
+    late.client.on_message = lambda _c, _u, m: kept.append(m.topic)
+    late.client.subscribe(f"{TREE}/+/state", qos=1)
+    await until(hass, lambda: f"{TREE}/{SHELF}/state" in kept, "the retained states")
+    assert f"{TREE}/playshelf/state" not in kept
 
 
 # ---- 5. data that is not what it should be ----

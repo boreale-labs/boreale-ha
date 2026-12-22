@@ -40,7 +40,7 @@ from .test_bridge import (
     _publish as bridge_publish,
     _set_up as set_up_bridge,
 )
-from .test_playshelf import (
+from .test_pulka import (
     STATE as SHELF_STATE,
     TREE as SHELF_TREE,
     _capabilities as shelf_capabilities,
@@ -237,7 +237,7 @@ async def test_time_is_up(hass: HomeAssistant, setup, mqtt_mock, state, phone, n
 
 @pytest.fixture
 def shelf_entry() -> MockConfigEntry:
-    """A console on Boréale's tree, where PlayShelf publishes."""
+    """A console on Boréale's tree, where Pulka publishes."""
     return MockConfigEntry(
         domain=DOMAIN,
         title="Salon",
@@ -249,22 +249,20 @@ def shelf_entry() -> MockConfigEntry:
 
 
 async def _shelf_events(hass: HomeAssistant, shelf_entry: MockConfigEntry, state: dict) -> str:
-    """A console with PlayShelf announced: its events entity."""
+    """A console with Pulka announced: its events entity."""
     shelf_entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(shelf_entry.entry_id)
     await hass.async_block_till_done()
     async_fire_mqtt_message(hass, f"{SHELF_TREE}/availability", "online", retain=True)
     async_fire_mqtt_message(hass, f"{SHELF_TREE}/playguard/state", json.dumps(state), retain=True)
-    async_fire_mqtt_message(hass, f"{SHELF_TREE}/playshelf/state", json.dumps(SHELF_STATE))
-    async_fire_mqtt_message(
-        hass, f"{SHELF_TREE}/capabilities", shelf_capabilities("playguard", "playshelf"), retain=True
-    )
+    async_fire_mqtt_message(hass, f"{SHELF_TREE}/pulka/state", json.dumps(SHELF_STATE))
+    async_fire_mqtt_message(hass, f"{SHELF_TREE}/capabilities", shelf_capabilities("playguard", "pulka"), retain=True)
     await hass.async_block_till_done()
     return shelf_id(hass, "event", "shelf_events")
 
 
 def _shelf_say(hass: HomeAssistant, doc: dict[str, Any]) -> None:
-    async_fire_mqtt_message(hass, f"{SHELF_TREE}/playshelf/event", json.dumps(doc))
+    async_fire_mqtt_message(hass, f"{SHELF_TREE}/pulka/event", json.dumps(doc))
 
 
 async def test_shelf_download_done(hass: HomeAssistant, mqtt_mock, shelf_entry, state: dict, phone, notified) -> None:
@@ -275,9 +273,9 @@ async def test_shelf_download_done(hass: HomeAssistant, mqtt_mock, shelf_entry, 
     await _soon(lambda: len(notified) == 1)
     assert notified[0]["title"] == "Salon"
     assert notified[0]["message"].strip() == "Pixel Cats finished downloading."
-    assert notified[0]["data"]["tag"].startswith("playshelf_download_finished_") and notified[0]["data"][
-        "tag"
-    ].endswith("_pixel_cats")
+    assert notified[0]["data"]["tag"].startswith("pulka_download_finished_") and notified[0]["data"]["tag"].endswith(
+        "_pixel_cats"
+    )
 
     _shelf_say(hass, {"event_type": "download_failed", "title": "Pixel Cats", "reason": "no space left"})
     await _soon(lambda: len(notified) == 2)

@@ -1,14 +1,16 @@
-"""PlayShelf's module: its entities once the console announces it, its state
+"""Pulka's module: its entities once the console announces it, its state
 and the pause button, what happens when it leaves and comes back."""
 
 from __future__ import annotations
 
 import json
+from unittest.mock import patch
 
 from homeassistant.components.button import SERVICE_PRESS
 from homeassistant.components.diagnostics import REDACTED
 from homeassistant.const import ATTR_ENTITY_ID, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 import pytest
 from pytest_homeassistant.common import MockConfigEntry, async_fire_mqtt_message
@@ -26,7 +28,8 @@ from custom_components.boreale.const import (
 from .conftest import CONSOLE_ID
 
 TREE = f"boreale/{CONSOLE_ID}"
-SHELF = f"{TREE}/playshelf"
+SHELF = f"{TREE}/pulka"
+FORMER = f"{TREE}/playshelf"  # the module's name before the app was renamed
 KEYS = {
     Platform.SENSOR: ("shelf_pending", "shelf_progress", "shelf_last_installed", "shelf_free"),
     Platform.BINARY_SENSOR: ("shelf_downloading", "shelf_failed"),
@@ -55,7 +58,11 @@ def tree_entry() -> MockConfigEntry:
 
 
 def _capabilities(*modules: str) -> str:
-    known = {"playguard": {"schema": 1, "version": "1.4.0"}, "playshelf": {"version": "1.2.0"}}
+    known = {
+        "playguard": {"schema": 1, "version": "1.4.0"},
+        "pulka": {"version": "1.2.0"},
+        "playshelf": {"version": "0.0.0"},
+    }
     return json.dumps({"schema": 1, "platform": "switch", "modules": {m: known[m] for m in modules}})
 
 
@@ -79,17 +86,17 @@ async def test_nothing_until_announced(hass: HomeAssistant, mqtt_mock, tree_entr
     async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard"), retain=True)
     async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps(STATE), retain=True)
     await hass.async_block_till_done()
-    assert not tree_entry.runtime_data.has_playshelf
+    assert not tree_entry.runtime_data.has_pulka
     assert all(_id(hass, p, k) is None for p, keys in KEYS.items() for k in keys)
 
 
 async def test_entities_and_values(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict) -> None:
     await _start(hass, tree_entry, state)
     async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps(STATE), retain=True)
-    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "playshelf"), retain=True)
+    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "pulka"), retain=True)
     await hass.async_block_till_done()
     console = tree_entry.runtime_data
-    assert console.has_playshelf and console.playshelf["version"] == "1.2.0"
+    assert console.has_pulka and console.pulka["version"] == "1.2.0"
 
     def value(platform: Platform, key: str) -> str:
         entity_id = _id(hass, platform, key)
@@ -132,23 +139,23 @@ async def test_entities_and_values(hass: HomeAssistant, mqtt_mock, tree_entry, s
 async def test_pause_button(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict) -> None:
     await _start(hass, tree_entry, state)
     async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps(STATE), retain=True)
-    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "playshelf"), retain=True)
+    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "pulka"), retain=True)
     await hass.async_block_till_done()
     mqtt_mock.async_publish.reset_mock()
     await hass.services.async_call(
         "button", SERVICE_PRESS, {ATTR_ENTITY_ID: _id(hass, Platform.BUTTON, "shelf_pause")}, blocking=True
     )
-    # Not retained: pressed while PlayShelf is closed it does nothing, it does not pause a later session.
+    # Not retained: pressed while Pulka is closed it does nothing, it does not pause a later session.
     assert [c.args for c in mqtt_mock.async_publish.call_args_list] == [
         (f"{SHELF}/pause_downloads/set", "PRESS", 1, False)
     ]
 
 
 async def _announced(hass: HomeAssistant, entry: MockConfigEntry, state: dict) -> str:
-    """PlayShelf announced, its state read: the id of its events entity."""
+    """Pulka announced, its state read: the id of its events entity."""
     await _start(hass, entry, state)
     async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps(STATE), retain=True)
-    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "playshelf"), retain=True)
+    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "pulka"), retain=True)
     await hass.async_block_till_done()
     entity_id = _id(hass, Platform.EVENT, "shelf_events")
     assert entity_id
@@ -206,7 +213,7 @@ async def test_events_not_read(hass: HomeAssistant, mqtt_mock, tree_entry, state
     for payload in (
         "garbage",
         json.dumps(["download_finished"]),
-        json.dumps({"event_type": "something_new", "title": "x"}),  # a type it does not know (a newer PlayShelf)
+        json.dumps({"event_type": "something_new", "title": "x"}),  # a type it does not know (a newer Pulka)
         json.dumps({"event_type": "download_finished", "schema": 99, "title": "x"}),  # a newer schema
         json.dumps({"title": "x"}),
     ):
@@ -228,9 +235,7 @@ async def test_events_not_read(hass: HomeAssistant, mqtt_mock, tree_entry, state
     assert (kind, attributes["title"], attributes["pending"]) == ("download_finished", None, None)
 
 
-async def test_events_unavailable_when_playshelf_leaves(
-    hass: HomeAssistant, mqtt_mock, tree_entry, state: dict
-) -> None:
+async def test_events_unavailable_when_pulka_leaves(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict) -> None:
     entity_id = await _announced(hass, tree_entry, state)
     async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard"))
     await hass.async_block_till_done()
@@ -240,18 +245,18 @@ async def test_events_unavailable_when_playshelf_leaves(
 async def test_leaves_and_comes_back(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict) -> None:
     await _start(hass, tree_entry, state)
     async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps(STATE), retain=True)
-    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "playshelf"), retain=True)
+    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "pulka"), retain=True)
     await hass.async_block_till_done()
     pending = _id(hass, Platform.SENSOR, "shelf_pending")
     assert hass.states.get(pending).state == "3"
 
-    # PlayShelf closed: no longer announced, its entities stay, unavailable.
+    # Pulka closed: no longer announced, its entities stay, unavailable.
     async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard"))
     await hass.async_block_till_done()
     assert hass.states.get(pending).state == STATE_UNAVAILABLE
     assert hass.states.get(_id(hass, Platform.BUTTON, "shelf_pause")).state == STATE_UNAVAILABLE
 
-    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "playshelf"))
+    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "pulka"))
     await hass.async_block_till_done()
     assert hass.states.get(pending).state == "3"
 
@@ -273,7 +278,7 @@ async def test_unavailable_when_the_console_is_out_of_reach(hass: HomeAssistant,
     )
     await _start(hass, entry, state)
     async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps(STATE), retain=True)
-    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "playshelf"), retain=True)
+    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "pulka"), retain=True)
     await hass.async_block_till_done()
     pending = _id(hass, Platform.SENSOR, "shelf_pending")
     assert hass.states.get(pending).state == "3"
@@ -287,39 +292,118 @@ async def test_known_entities_stay_after_a_restart(hass: HomeAssistant, mqtt_moc
     console announces the module again: not lost, not shown as removed."""
     await _start(hass, tree_entry, state)
     async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps(STATE), retain=True)
-    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "playshelf"), retain=True)
+    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "pulka"), retain=True)
     await hass.async_block_till_done()
     assert await hass.config_entries.async_reload(tree_entry.entry_id)
     await hass.async_block_till_done()
     pending = _id(hass, Platform.SENSOR, "shelf_pending")
     assert hass.states.get(pending).state == STATE_UNAVAILABLE
-    assert not tree_entry.runtime_data.has_playshelf
+    assert not tree_entry.runtime_data.has_pulka
     async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps(STATE), retain=True)
-    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "playshelf"), retain=True)
+    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "pulka"), retain=True)
     await hass.async_block_till_done()
     assert hass.states.get(pending).state == "3"
 
 
 async def test_an_old_tree_has_no_module(hass: HomeAssistant, mqtt_mock, setup) -> None:
-    """A console still on the old tree has no PlayShelf, and an order for it goes nowhere."""
+    """A console still on the old tree has no Pulka, and an order for it goes nowhere."""
     console = setup.runtime_data
-    assert console.tree == 1 and not console.has_playshelf
+    assert console.tree == 1 and not console.has_pulka
     mqtt_mock.async_publish.reset_mock()
-    await console.async_playshelf_order("pause_downloads/set", "PRESS")
+    await console.async_pulka_order("pause_downloads/set", "PRESS")
     assert mqtt_mock.async_publish.call_count == 0
 
 
-async def test_diagnostics_carry_playshelf_without_the_game_name(
+async def test_diagnostics_carry_pulka_without_the_game_name(
     hass: HomeAssistant, hass_client, mqtt_mock, tree_entry, state: dict
 ) -> None:
     await _start(hass, tree_entry, state)
     async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps(STATE), retain=True)
-    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "playshelf"), retain=True)
+    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "pulka"), retain=True)
     await hass.async_block_till_done()
     diag = await get_diagnostics_for_config_entry(hass, hass_client, tree_entry)
-    assert diag["playshelf"]["announced"] is True
-    assert diag["playshelf"]["state"]["downloads"]["pending"] == 3
-    assert diag["playshelf"]["state"]["last_installed"] == REDACTED
+    assert diag["pulka"]["announced"] is True
+    assert diag["pulka"]["state"]["downloads"]["pending"] == 3
+    assert diag["pulka"]["state"]["last_installed"] == REDACTED
     assert "Pixel Cats" not in json.dumps(diag)
     assert diag["orders_waiting"] == 0
     assert diag["integration"]["published_version"]
+
+
+def _emptied(mqtt_mock) -> list[tuple]:
+    return [c.args for c in mqtt_mock.async_publish.call_args_list if c.args[0].startswith(FORMER)]
+
+
+async def test_a_build_from_before_the_rename(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict) -> None:
+    """The console still runs the app under its former name: same entities, the order and
+    the events under that name, and nothing of it is emptied."""
+    await _start(hass, tree_entry, state)
+    async_fire_mqtt_message(hass, f"{FORMER}/state", json.dumps(STATE), retain=True)
+    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "playshelf"), retain=True)
+    await hass.async_block_till_done()
+    console = tree_entry.runtime_data
+    assert (console.has_pulka, console.pulka_module) == (True, "playshelf")
+    assert hass.states.get(_id(hass, Platform.SENSOR, "shelf_pending")).state == "3"
+    async_fire_mqtt_message(hass, f"{FORMER}/event", json.dumps({"event_type": "queue_empty"}))
+    await hass.async_block_till_done()
+    assert _event(hass, _id(hass, Platform.EVENT, "shelf_events"))[0] == "queue_empty"
+    assert _emptied(mqtt_mock) == []
+    await hass.services.async_call(
+        "button", SERVICE_PRESS, {ATTR_ENTITY_ID: _id(hass, Platform.BUTTON, "shelf_pause")}, blocking=True
+    )
+    assert _emptied(mqtt_mock) == [(f"{FORMER}/pause_downloads/set", "PRESS", 1, False)]
+
+
+@pytest.mark.parametrize("stale_first", [True, False])
+async def test_the_rename_keeps_the_entities(
+    hass: HomeAssistant, mqtt_mock, tree_entry, state: dict, stale_first: bool
+) -> None:
+    """An entity created before the rename keeps its id; the console's first Pulka fills
+    it, and the state left under the former name is emptied, once."""
+    tree_entry.add_to_hass(hass)
+    old = er.async_get(hass).async_get_or_create(
+        "sensor",
+        DOMAIN,
+        f"{CONSOLE_ID}_shelf_pending",
+        config_entry=tree_entry,
+        suggested_object_id="salon_playshelf_downloads_left",
+    )
+    assert await hass.config_entries.async_setup(tree_entry.entry_id)
+    await hass.async_block_till_done()
+    async_fire_mqtt_message(hass, f"{TREE}/availability", "online", retain=True)
+    stale = json.dumps({**STATE, "downloads": {"pending": 9}})
+    announced = _capabilities("playguard", "pulka")
+    messages = [(f"{FORMER}/state", stale), (f"{SHELF}/state", json.dumps(STATE)), (f"{TREE}/capabilities", announced)]
+    for topic, payload in messages if stale_first else reversed(messages):
+        async_fire_mqtt_message(hass, topic, payload, retain=True)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert old.entity_id == "sensor.salon_playshelf_downloads_left" == _id(hass, Platform.SENSOR, "shelf_pending")
+    assert hass.states.get(old.entity_id).state == "3"
+    assert _emptied(mqtt_mock) == [(f"{FORMER}/state", "", 1, True)]
+    # The broker hands the emptied topic back, the console speaks again: nothing more to empty.
+    async_fire_mqtt_message(hass, f"{FORMER}/state", "")
+    async_fire_mqtt_message(hass, f"{TREE}/capabilities", announced)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert len(_emptied(mqtt_mock)) == 1
+
+
+async def test_both_builds_open(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict) -> None:
+    """Both announced: Pulka's state is shown, the other's is left alone while it is open."""
+    await _start(hass, tree_entry, state)
+    async_fire_mqtt_message(hass, f"{FORMER}/state", json.dumps({**STATE, "downloads": {"pending": 9}}), retain=True)
+    async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps(STATE), retain=True)
+    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("pulka", "playshelf"), retain=True)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert hass.states.get(_id(hass, Platform.SENSOR, "shelf_pending")).state == "3"
+    assert _emptied(mqtt_mock) == []
+
+
+async def test_a_broker_that_fails_while_emptying(
+    hass: HomeAssistant, mqtt_mock, tree_entry, state: dict, caplog: pytest.LogCaptureFixture
+) -> None:
+    await _start(hass, tree_entry, state)
+    async_fire_mqtt_message(hass, f"{FORMER}/state", json.dumps(STATE), retain=True)
+    with patch("custom_components.boreale.coordinator.mqtt.async_publish", side_effect=HomeAssistantError("down")):
+        async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("pulka"), retain=True)
+        await hass.async_block_till_done(wait_background_tasks=True)
+    assert "could not empty the former topic" in caplog.text

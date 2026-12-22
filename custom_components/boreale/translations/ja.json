@@ -168,10 +168,10 @@
         "name": "インデックスの問題"
       },
       "shelf_downloading": {
-        "name": "PlayShelf ダウンロード中"
+        "name": "Pulka ダウンロード中"
       },
       "shelf_failed": {
-        "name": "PlayShelf のダウンロードの問題"
+        "name": "Pulka のダウンロードの問題"
       }
     },
     "button": {
@@ -200,7 +200,7 @@
         "name": "再スキャン"
       },
       "shelf_pause": {
-        "name": "PlayShelf のダウンロードを一時停止"
+        "name": "Pulka のダウンロードを一時停止"
       }
     },
     "calendar": {
@@ -233,7 +233,7 @@
         "name": "ジャーナル"
       },
       "shelf_events": {
-        "name": "PlayShelfのイベント",
+        "name": "Pulkaのイベント",
         "state_attributes": {
           "event_type": {
             "state": {
@@ -517,16 +517,16 @@
         "name": "問題"
       },
       "shelf_pending": {
-        "name": "PlayShelf の残りダウンロード"
+        "name": "Pulka の残りダウンロード"
       },
       "shelf_progress": {
-        "name": "PlayShelf のダウンロード進捗"
+        "name": "Pulka のダウンロード進捗"
       },
       "shelf_last_installed": {
-        "name": "PlayShelf で最後にインストール"
+        "name": "Pulka で最後にインストール"
       },
       "shelf_free": {
-        "name": "PlayShelf の SD カード空き容量"
+        "name": "Pulka の SD カード空き容量"
       },
       "agent_memory": {
         "name": "エージェントのメモリ使用量"

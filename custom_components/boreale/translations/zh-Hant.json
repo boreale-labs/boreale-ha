@@ -168,10 +168,10 @@
         "name": "索引問題"
       },
       "shelf_downloading": {
-        "name": "PlayShelf 正在下載"
+        "name": "Pulka 正在下載"
       },
       "shelf_failed": {
-        "name": "PlayShelf 下載問題"
+        "name": "Pulka 下載問題"
       }
     },
     "button": {
@@ -200,7 +200,7 @@
         "name": "重新掃描"
       },
       "shelf_pause": {
-        "name": "暫停 PlayShelf 下載"
+        "name": "暫停 Pulka 下載"
       }
     },
     "calendar": {
@@ -233,7 +233,7 @@
         "name": "日誌"
       },
       "shelf_events": {
-        "name": "PlayShelf 事件",
+        "name": "Pulka 事件",
         "state_attributes": {
           "event_type": {
             "state": {
@@ -517,16 +517,16 @@
         "name": "問題"
       },
       "shelf_pending": {
-        "name": "PlayShelf 剩餘下載"
+        "name": "Pulka 剩餘下載"
       },
       "shelf_progress": {
-        "name": "PlayShelf 下載進度"
+        "name": "Pulka 下載進度"
       },
       "shelf_last_installed": {
-        "name": "PlayShelf 最近安裝"
+        "name": "Pulka 最近安裝"
       },
       "shelf_free": {
-        "name": "PlayShelf SD 卡可用空間"
+        "name": "Pulka SD 卡可用空間"
       },
       "agent_memory": {
         "name": "代理程式記憶體用量"

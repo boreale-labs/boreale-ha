@@ -1,11 +1,11 @@
-"""PlayShelf's entities: what the PlayShelf homebrew says through the agent.
+"""Pulka's entities: what the Pulka homebrew says through the agent.
 
-PlayShelf publishes its `state` (boreale/<id>/playshelf/state, schema 1) and
+Pulka publishes its `state` (boreale/<id>/pulka/state, schema 1) and
 takes orders (`<entity>/set`) while it is open and the PlayGuard agent holds
 the console's broker connection; the agent lists it in `capabilities` while
 its session is open. The entities are created once the console announces the
 module, on the console's device (one device a console), and are unavailable
-while the module is not announced or the console is out of reach: PlayShelf
+while the module is not announced or the console is out of reach: Pulka
 closed, or no agent.
 """
 
@@ -35,7 +35,7 @@ PAUSE_ORDER = "pause_downloads/set"
 
 @dataclass(frozen=True, kw_only=True)
 class ShelfDef:
-    """One entity of the PlayShelf module."""
+    """One entity of the Pulka module."""
 
     key: str  # object id, and the unique id's end
     platform: Platform
@@ -78,7 +78,7 @@ SHELF_ENTITIES: tuple[ShelfDef, ...] = (
 
 
 class ShelfEntity(Entity):
-    """An entity reading PlayShelf's `state`."""
+    """An entity reading Pulka's `state`."""
 
     _attr_has_entity_name = True
     _attr_should_poll = False
@@ -101,17 +101,17 @@ class ShelfEntity(Entity):
     def available(self) -> bool:
         """The module announced, its state known, the console shown."""
         return (
-            self.console.has_playshelf
-            and self.console.playshelf is not None
+            self.console.has_pulka
+            and self.console.pulka is not None
             and (self.console.reachable or self.console.keep_values)
         )
 
     def read(self) -> Any:
-        return dig(self.console.playshelf, self.definition.path)
+        return dig(self.console.pulka, self.definition.path)
 
 
 class ShelfSensor(ShelfEntity, SensorEntity):
-    """A value of PlayShelf's state."""
+    """A value of Pulka's state."""
 
     def __init__(self, console: PlayGuardConsole, definition: ShelfDef) -> None:
         super().__init__(console, definition)
@@ -153,15 +153,15 @@ class ShelfBinarySensor(ShelfEntity, BinarySensorEntity):
 
 
 class ShelfPauseButton(ShelfEntity, ButtonEntity):
-    """Pauses PlayShelf's downloads. Not kept on the broker: pressed while
-    PlayShelf is closed, it does nothing, rather than pausing a later session."""
+    """Pauses Pulka's downloads. Not kept on the broker: pressed while
+    Pulka is closed, it does nothing, rather than pausing a later session."""
 
     async def async_press(self) -> None:
-        await self.console.async_playshelf_order(PAUSE_ORDER, "PRESS")
+        await self.console.async_pulka_order(PAUSE_ORDER, "PRESS")
 
 
 class ShelfEventEntity(ShelfEntity, EventEntity):
-    """What PlayShelf says on its `event` topic: a download finished or failed,
+    """What Pulka says on its `event` topic: a download finished or failed,
     the queue emptied. The game's title travels with the event, as an attribute."""
 
     _attr_event_types = list(SHELF_EVENT_TYPES)
@@ -189,7 +189,7 @@ class ShelfEventEntity(ShelfEntity, EventEntity):
 def async_add(
     entry: PlayGuardConfigEntry, platform: Platform, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
-    """Adds the PlayShelf entities of `platform`: at once those the registry
+    """Adds the Pulka entities of `platform`: at once those the registry
     knows (they are unavailable until the module is announced, not lost), the
     others when the console announces the module."""
     console = entry.runtime_data
@@ -209,7 +209,7 @@ def async_add(
 
     @callback
     def add(known: set[str] | None = None) -> None:
-        if known is None and not console.has_playshelf:
+        if known is None and not console.has_pulka:
             return
         new = [d for d in definitions if d.key not in added and (known is None or d.key in known)]
         added.update(d.key for d in new)

@@ -165,7 +165,7 @@ les jeux, les homebrews en nombre ; leur temps de jeu est dans l'attribut
 `homebrew` de *Temps de jeu aujourd'hui* et de *Temps de jeu cette semaine*,
 et dans les jours de la semaine (le minuteur de la console le compte).
 *Notifications des homebrews* compte ce qui vous attend ou a échoué dans les
-homebrews Boréale de la console (PlayGuard, PlayShelf…), d'après leur cloche
+homebrews Boréale de la console (PlayGuard, Pulka…), d'après leur cloche
 partagée (`boreale/<id>/notices`) : ses attributs donnent `to_do`, `failed`
 et les notifications de chaque homebrew (`title`, `detail`, `level`,
 `progress`) ; indisponible sur l'arbre des topics d'avant Boréale.
@@ -206,25 +206,31 @@ tableaux de bord et automatisations les gardent), et retrouvent leurs valeurs à
 l'ouverture de PlayGuard ; celles de la console fonctionnent toujours (matériel,
 alimentation, réseau, stockage, notifications, *Dernière activité*, *En ligne*).
 
-**PlayShelf** (demande l'agent PlayGuard et un PlayShelf qui s'annonce) : tant
-que PlayShelf est ouvert, l'agent publie son état et la console l'annonce comme
+**Pulka** (demande l'agent PlayGuard et un Pulka qui s'annonce) : tant
+que Pulka est ouvert, l'agent publie son état et la console l'annonce comme
 module ; ces entités apparaissent alors sur l'appareil de la console, et
-deviennent indisponibles quand PlayShelf se ferme. *Téléchargements PlayShelf
-restants* (le nombre non terminés), *Progression du téléchargement PlayShelf*
-(celui en cours, en %), *Dernière installation PlayShelf* (le dernier jeu terminé
-de sa file), *Espace libre de la carte SD (PlayShelf)*, *PlayShelf télécharge* et
-*Problème de téléchargement PlayShelf* (actif quand un téléchargement tourne, ou
-qu'un a échoué), et le bouton *Mettre en pause les téléchargements PlayShelf*, qui
-met la file en pause tant que PlayShelf est ouvert (pressé quand il est fermé,
+deviennent indisponibles quand Pulka se ferme. *Téléchargements Pulka
+restants* (le nombre non terminés), *Progression du téléchargement Pulka*
+(celui en cours, en %), *Dernière installation Pulka* (le dernier jeu terminé
+de sa file), *Espace libre de la carte SD (Pulka)*, *Pulka télécharge* et
+*Problème de téléchargement Pulka* (actif quand un téléchargement tourne, ou
+qu'un a échoué), et le bouton *Mettre en pause les téléchargements Pulka*, qui
+met la file en pause tant que Pulka est ouvert (pressé quand il est fermé,
 il ne fait rien ; reprenez depuis la console).
 
-*Événements PlayShelf* dit ce que PlayShelf fait au moment où il le fait :
+*Événements Pulka* dit ce que Pulka fait au moment où il le fait :
 *Téléchargement terminé*, *Téléchargement en échec* et *File vide*, avec le titre du
 jeu (`title`), la raison d'un échec (`reason`) et les téléchargements restants
 (`pending`) en attributs. Un événement dit pendant que Home Assistant était éteint
-n'est pas redit ensuite. Il demande un PlayShelf qui les publie ; avec un plus
-ancien, l'entité reste sans valeur. Le blueprint *PlayShelf : un téléchargement
+n'est pas redit ensuite. Il demande un Pulka qui les publie ; avec un plus
+ancien, l'entité reste sans valeur. Le blueprint *Pulka : un téléchargement
 terminé* s'en sert.
+
+Pulka s'appelait PlayShelf pendant son développement. Une console qui a encore
+une version PlayShelf remplit les mêmes entités, et une entité créée avant le
+nouveau nom garde son identifiant, son historique et vos automatisations : seul
+son nom affiché change. Une fois Pulka lancé sur la console, l'intégration vide
+ce que PlayShelf avait laissé sur le broker.
 
 La 0.5 remplace *Déverrouillé*, *Réactiver le contrôle parental* et
 *Déverrouillé temporairement* par le verrou : la mise à jour les supprime,

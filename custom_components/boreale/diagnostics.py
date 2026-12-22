@@ -14,7 +14,7 @@ from .bridge import BridgeHub
 # What may name someone: the console's name and nickname (often a child's),
 # the saved profiles' names, the accounts' ids; the serial number, the
 # Wi-Fi network's name and the console's address. Game names go too (the ids
-# stay), PlayShelf's last installed game with them.
+# stay), Pulka's last installed game with them.
 TO_REDACT = {"name", "nickname", "profiles", "uid", "serial", "ssid", "ip", "last_installed"}
 
 # The open repairs travel with the diagnostics (Home Assistant 2025.8), with
@@ -44,10 +44,10 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: PlayGua
             "state": console.state,
             "system": console.system,
             "capabilities": console.capabilities,
-            # PlayShelf's state as the agent relays it (its games are named by
+            # Pulka's state as the agent relays it (its games are named by
             # `last_installed` only, redacted), and what the integration told the
             # console and still waits for.
-            "playshelf": {"announced": console.has_playshelf, "state": console.playshelf},
+            "pulka": {"announced": console.has_pulka, "module": console.pulka_module, "state": console.pulka},
             "integration": {"published_version": console.published_version},
             "orders_waiting": console.orders_waiting,
             "games": {
