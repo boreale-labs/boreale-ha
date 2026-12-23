@@ -112,6 +112,8 @@ def house() -> str:
         # From each console, along the walls, to the box under the roof.
         + _shape("h-wire", f"M650 452V407q0-8 8-8H{UPPER - 8}q8 0 8-8V316q0-8-8-8H648q-8 0-8-8V292")
         + _shape("h-wire", f"M828 346V316q0-8-8-8H{UPPER - 8}")
+        # What each console tells it, a light along its wire (site.css has its way).
+        + '<circle class="h-news" cx="650" cy="452" r="3"/><circle class="h-news h-news-up" cx="828" cy="346" r="3"/>'
         + _rect("s-build-2", 622, 272, 36, 20, 5)
         + '<circle class="h-dot" cx="640" cy="282" r="3.5"/>'
     )
