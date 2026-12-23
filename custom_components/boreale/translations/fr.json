@@ -292,7 +292,7 @@
         "name": "Limite tous les jours"
       },
       "max_screentime_today": {
-        "name": "Temps d'écran max aujourd'hui"
+        "name": "Limite aujourd'hui"
       },
       "break_interval": {
         "name": "Intervalle de pause"
@@ -321,20 +321,20 @@
     },
     "sensor": {
       "used_screen_time": {
-        "name": "Temps d'écran utilisé"
+        "name": "Temps de jeu aujourd'hui (minuteur)"
       },
       "used_screen_time_log": {
         "name": "Temps de jeu aujourd'hui"
       },
       "screen_time_remaining": {
-        "name": "Temps d'écran restant",
+        "name": "Temps de jeu restant",
         "state": {
           "not_applicable": "Sans objet",
           "not_activated": "Non activé"
         }
       },
       "extended_screen_time": {
-        "name": "Temps d'écran prolongé",
+        "name": "Temps en plus aujourd'hui",
         "state": {
           "not_applicable": "Sans objet",
           "not_activated": "Non activé"
@@ -362,7 +362,7 @@
         "name": "Dernier ordre"
       },
       "week_play_time": {
-        "name": "Temps de jeu cette semaine"
+        "name": "Temps de jeu sur 7 jours"
       },
       "play_ends": {
         "name": "Fin de partie prévue",
@@ -372,10 +372,10 @@
         }
       },
       "account_today": {
-        "name": "Temps de jeu aujourd'hui de {account}"
+        "name": "Temps de jeu de {account} aujourd'hui"
       },
       "account_week": {
-        "name": "Temps de jeu cette semaine de {account}"
+        "name": "Temps de jeu de {account} sur 7 jours"
       },
       "model": {
         "name": "Modèle",
@@ -567,14 +567,14 @@
         }
       },
       "week_played": {
-        "name": "Joué cette semaine",
+        "name": "Limite de la semaine : joué",
         "state": {
           "not_applicable": "Sans objet",
           "not_activated": "Non activé"
         }
       },
       "week_left": {
-        "name": "Reste cette semaine",
+        "name": "Limite de la semaine : reste",
         "state": {
           "not_applicable": "Sans objet",
           "not_activated": "Non activé"
@@ -829,6 +829,17 @@
               "enable": "Les activer",
               "ignore": "Les laisser désactivées"
             }
+          }
+        }
+      }
+    },
+    "account_ids": {
+      "title": "{name} : un code à la place du nom dans des identifiants",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Mettre les noms dans les identifiants",
+            "description": "Ces capteurs ont été créés avant que {name} donne le nom de ses comptes : leur identifiant contient un code.\n\n{ids}\n\nValidez pour y mettre les noms. L'historique et les statistiques suivent. Les automatisations, les scripts et les tableaux de bord qui utilisent les anciens identifiants ne sont pas modifiés : corrigez-les ensuite. Pour garder les identifiants tels quels, ignorez cette réparation."
           }
         }
       }

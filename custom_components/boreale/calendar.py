@@ -25,6 +25,9 @@ PARALLEL_UPDATES = 0
 NOT_PLAYING = frozenset({STATE_UNKNOWN, STATE_UNAVAILABLE, "", "None"})
 # How far ahead the session going on ends, until the next state says more.
 ONGOING = timedelta(minutes=5)
+# The same game back within this long is the same session: Home Assistant
+# restarted, or the console lost its network for a moment.
+SAME_SESSION = timedelta(minutes=5)
 # The keys of the state's `timer.limits`, by weekday (Monday is 0).
 WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 # A limit of a whole day is no limit.
@@ -46,7 +49,8 @@ def sessions(
 ) -> list[CalendarEvent]:
     """The sessions in a history: a game shown in *Now playing* while
     *Online* is on (asleep, the console plays nothing: the play log stops
-    too), one event per stretch, the last one up to `until` if not over."""
+    too), one event per stretch, the last one up to `until` if not over. A short
+    break (`SAME_SESSION`) between two stretches of a game does not cut it."""
     changes = sorted(
         ((s.last_changed, entity_id, s.state) for entity_id in (playing_id, online_id) if entity_id
          for s in history.get(entity_id, [])),
@@ -54,7 +58,7 @@ def sessions(
     )  # fmt: skip
     game: str | None = None
     online = online_id is None or not history.get(online_id)  # no history of it: taken as online
-    out: list[CalendarEvent] = []
+    out: list[tuple[datetime, datetime, str]] = []
     open_at: tuple[datetime, str] | None = None
     for when, entity_id, state in [*changes, (until, None, None)]:
         if entity_id == playing_id:
@@ -64,11 +68,14 @@ def sessions(
         now = game if online else None
         if open_at and (entity_id is None or open_at[1] != now):
             if when > open_at[0]:
-                out.append(CalendarEvent(start=open_at[0], end=when, summary=open_at[1]))
+                start, name = open_at
+                if out and out[-1][2] == name and start - out[-1][1] < SAME_SESSION:
+                    start = out.pop()[0]
+                out.append((start, when, name))
             open_at = None
         if now and entity_id and not open_at:
             open_at = (when, now)
-    return out
+    return [CalendarEvent(start=start, end=end, summary=name) for start, end, name in out]
 
 
 class PlaySessions(PlayGuardEntity, CalendarEntity):

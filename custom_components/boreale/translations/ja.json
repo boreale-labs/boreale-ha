@@ -292,7 +292,7 @@
         "name": "上限 毎日"
       },
       "max_screentime_today": {
-        "name": "今日の最大スクリーンタイム"
+        "name": "上限 今日"
       },
       "break_interval": {
         "name": "休憩の間隔"
@@ -321,20 +321,20 @@
     },
     "sensor": {
       "used_screen_time": {
-        "name": "使用したスクリーンタイム"
+        "name": "今日のプレイ時間（タイマー）"
       },
       "used_screen_time_log": {
         "name": "今日のプレイ時間"
       },
       "screen_time_remaining": {
-        "name": "残りのスクリーンタイム",
+        "name": "残りのプレイ時間",
         "state": {
           "not_applicable": "該当なし",
           "not_activated": "未設定"
         }
       },
       "extended_screen_time": {
-        "name": "延長したスクリーンタイム",
+        "name": "今日の延長時間",
         "state": {
           "not_applicable": "該当なし",
           "not_activated": "未設定"
@@ -362,7 +362,7 @@
         "name": "最後の指示"
       },
       "week_play_time": {
-        "name": "今週のプレイ時間"
+        "name": "過去7日間のプレイ時間"
       },
       "play_ends": {
         "name": "プレイ終了時刻",
@@ -375,7 +375,7 @@
         "name": "{account} の今日のプレイ時間"
       },
       "account_week": {
-        "name": "{account} の今週のプレイ時間"
+        "name": "{account} の過去7日間のプレイ時間"
       },
       "model": {
         "name": "モデル",
@@ -567,14 +567,14 @@
         }
       },
       "week_played": {
-        "name": "今週のプレイ時間",
+        "name": "週の上限: プレイ済み",
         "state": {
           "not_applicable": "該当なし",
           "not_activated": "未設定"
         }
       },
       "week_left": {
-        "name": "今週の残り時間",
+        "name": "週の上限: 残り",
         "state": {
           "not_applicable": "該当なし",
           "not_activated": "未設定"
@@ -829,6 +829,17 @@
               "enable": "有効にする",
               "ignore": "無効のままにする"
             }
+          }
+        }
+      }
+    },
+    "account_ids": {
+      "title": "{name}: 一部のエンティティ ID が名前ではなくコードになっています",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "ID に名前を入れる",
+            "description": "これらのセンサーは、{name} がアカウントの名前を伝える前に作成されたため、ID にコードが入っています:\n\n{ids}\n\n送信すると名前に置き換えます。履歴と統計は引き継がれます。古い ID を使っているオートメーション、スクリプト、ダッシュボードは変更されないため、あとで修正してください。ID をそのままにする場合は、この修復を無視してください。"
           }
         }
       }

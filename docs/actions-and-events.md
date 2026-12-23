@@ -189,7 +189,7 @@ too deep is ignored, the last good one stays; see [Securing the broker](https://
 - Today's **play log** (`activity`) comes with the state; a finished day
   (`activity/<date>`) at the first cycle after midnight, the console keeping
   the last 14. The **game names** and the **week** table come when PlayGuard
-  itself runs (not the agent); *Play time this week* moves on without it, day
+  itself runs (not the agent); *Play time last 7 days* moves on without it, day
   by day, from the play log and the finished days (each account's time too,
   from an agent that reads it).
 - **Last seen** is the time of the last document the console published while

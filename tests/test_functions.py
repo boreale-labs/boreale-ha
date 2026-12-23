@@ -16,7 +16,8 @@ from custom_components.boreale.const import CONF_AUTO_DISABLED, CONF_AUTO_HANDLE
 
 from .conftest import CONSOLE_ID, fixture, publish
 
-OFF = ("screen_time_remaining", "extended_screen_time", "week_played", "week_left", "next_break")
+# The extra time given today is one more, off by default on a console new to Home Assistant.
+OFF = ("screen_time_remaining", "week_played", "week_left", "next_break")
 ISSUE = f"functions_back_{CONSOLE_ID}"
 
 
@@ -52,6 +53,8 @@ async def test_disabled_while_off_then_asked(hass: HomeAssistant, setup_defaults
     for key in OFF:
         assert _reg(hass, key).disabled_by is RegistryEntryDisabler.INTEGRATION, key
     assert set(entry.data[CONF_AUTO_DISABLED]) == set(OFF)
+    # Disabled by default: not the function's doing, so never enabled nor asked about.
+    assert _reg(hass, "extended_screen_time").disabled_by is RegistryEntryDisabler.INTEGRATION
     assert not ir.async_get(hass).async_get_issue(DOMAIN, ISSUE)
     # Other entities are left alone: the controls that turn the function on stay.
     for key in ("week_budget", "break_interval"):
@@ -73,7 +76,7 @@ async def test_disabled_while_off_then_asked(hass: HomeAssistant, setup_defaults
     for key in OFF:
         assert _reg(hass, key).disabled_by is None, key
     assert not ir.async_get(hass).async_get_issue(DOMAIN, ISSUE)
-    assert set(entry.data[CONF_AUTO_HANDLED]) == set(OFF) and not entry.data[CONF_AUTO_DISABLED]
+    assert set(entry.data[CONF_AUTO_HANDLED]) == {*OFF, "extended_screen_time"} and not entry.data[CONF_AUTO_DISABLED]
 
     # Never disabled again.
     await _publish(hass, _off_state())

@@ -266,6 +266,7 @@ EXAMPLES = {
     "known": "1",
     "legacy": "playguard",
     "entities": "…",
+    "ids": "sensor.salon_…_a1b2c3d4 → sensor.salon_…_lea",
 }
 
 

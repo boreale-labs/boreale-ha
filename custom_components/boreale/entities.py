@@ -3,8 +3,8 @@
 Same object ids, names, platforms, write classes and options as the native
 MQTT discovery the console publishes, so that taking over from it gives the
 same entities (Home Assistant picks their entity ids). tests/test_parity.py
-checks this table against the entities.json PlayGuard's host tests export. A
-few entities exist only here (`extra`). Units stay PlayGuard's (minutes,
+checks this table against the entities.json PlayGuard's host tests export, and
+lists the names that are clearer here. A few entities exist only here (`extra`). Units stay PlayGuard's (minutes,
 MiB); Home Assistant shows some in a larger one (`suggested_unit`).
 """
 
@@ -48,6 +48,11 @@ class EntityDef:
     fallback: tuple[str, ...] | None = None  # read when `path` gives nothing
     category: str | None = None  # "config" or "diagnostic"
     enabled: bool = True
+    # What this integration does otherwise than PlayGuard's table, for a clear
+    # device page, on a console new to Home Assistant only: an entity already
+    # registered stays on, and in its section.
+    rare: bool = False  # disabled by default here
+    section: str | None = None  # in that section here ("diagnostic")
     unit: str | None = None
     device_class: str | None = None
     state_class: SensorStateClass | None = None
@@ -135,10 +140,10 @@ REGIONS = ("jpn", "usa", "eur", "aus", "htk", "chn")
 # serial number, the Wi-Fi network's name).
 ENTITIES: tuple[EntityDef, ...] = (
     # binary sensors
-    _binary("parental_controls_enabled", ("controls", "enabled")),
+    _binary("parental_controls_enabled", ("controls", "enabled"), rare=True),
     _binary("pin_set", ("controls", "pin_set"), category="diagnostic"),
-    _binary("companion_linked", ("controls", "companion_linked")),
-    _binary("timer_enabled", ("timer", "enabled")),
+    _binary("companion_linked", ("controls", "companion_linked"), rare=True),
+    _binary("timer_enabled", ("timer", "enabled"), rare=True),
     _binary("limit_reached", ("timer", "limit_reached")),
     _binary("clock_accurate", ("clock_accurate",), category="diagnostic", enabled=False),
     # sensors
@@ -160,7 +165,7 @@ ENTITIES: tuple[EntityDef, ...] = (
         publish=PUBLISH_ACTIVITY,
     ),
     _minutes("screen_time_remaining", ("timer", "remaining_min"), SensorStateClass.MEASUREMENT),
-    _minutes("extended_screen_time", ("timer", "extended_today_min")),
+    _minutes("extended_screen_time", ("timer", "extended_today_min"), rare=True),
     EntityDef(
         key="now_playing",
         platform=Platform.SENSOR,
@@ -170,7 +175,7 @@ ENTITIES: tuple[EntityDef, ...] = (
     ),
     # The app in front, whatever it is (game, homebrew, system program, or
     # Boréale's own applet): sensor.py.
-    EntityDef(key="current_app", platform=Platform.SENSOR, publish=PUBLISH_ACTIVITY, extra=True),
+    EntityDef(key="current_app", platform=Platform.SENSOR, publish=PUBLISH_ACTIVITY, extra=True, rare=True),
     EntityDef(
         key="rating_age",
         platform=Platform.SENSOR,
@@ -277,8 +282,14 @@ ENTITIES: tuple[EntityDef, ...] = (
     ),
     # the lock: locked while parental controls are in effect (set up, not
     # temporarily unlocked); unlocking needs "Orders may change the play
-    # timer", locking again never does
-    EntityDef(key="parental_controls", platform=Platform.LOCK, write=WRITE_FREE, path=("controls", "temp_unlocked")),
+    # timer", locking again never does. In no quieter section: an automation
+    # that targets the device would no longer reach it (parental_controls_on)
+    EntityDef(
+        key="parental_controls",
+        platform=Platform.LOCK,
+        write=WRITE_FREE,
+        path=("controls", "temp_unlocked"),
+    ),
     # selects (the profiles come from the state's "profiles", the one in
     # effect from the timer's "profile")
     EntityDef(
@@ -341,9 +352,9 @@ ENTITIES: tuple[EntityDef, ...] = (
     ),
     # Only with "Publish the serial number" on the console.
     _system("serial", ("hardware", "serial"), PUBLISH_SERIAL, category="diagnostic", enabled=False),
-    _space("sd_free", ("storage", "sd", "free_mb")),
+    _space("sd_free", ("storage", "sd", "free_mb"), section="diagnostic"),
     _space("sd_total", ("storage", "sd", "total_mb"), category="diagnostic", enabled=False),
-    _space("nand_free", ("storage", "nand", "free_mb")),
+    _space("nand_free", ("storage", "nand", "free_mb"), rare=True),
     _space("nand_total", ("storage", "nand", "total_mb"), category="diagnostic", enabled=False),
     _system(
         "battery",
@@ -352,11 +363,17 @@ ENTITIES: tuple[EntityDef, ...] = (
         unit=PERCENTAGE,
         device_class="battery",
         state_class=SensorStateClass.MEASUREMENT,
+        section="diagnostic",
     ),
     _system(
-        "charging", ("power", "charging"), PUBLISH_CONSOLE, Platform.BINARY_SENSOR, device_class="battery_charging"
+        "charging",
+        ("power", "charging"),
+        PUBLISH_CONSOLE,
+        Platform.BINARY_SENSOR,
+        device_class="battery_charging",
+        section="diagnostic",
     ),
-    _system("docked", ("power", "docked"), PUBLISH_CONSOLE, Platform.BINARY_SENSOR),
+    _system("docked", ("power", "docked"), PUBLISH_CONSOLE, Platform.BINARY_SENSOR, rare=True),
     _system(
         "temperature",
         ("power", "temperature_c"),
@@ -399,6 +416,7 @@ ENTITIES: tuple[EntityDef, ...] = (
         device_class="timestamp",
         category="diagnostic",
         extra=True,
+        rare=True,
     ),
     EntityDef(
         key="app_last_close",
@@ -409,6 +427,7 @@ ENTITIES: tuple[EntityDef, ...] = (
         device_class="timestamp",
         category="diagnostic",
         extra=True,
+        rare=True,
     ),
     # How the agent is doing (the system document's `agent` block, only an agent has one).
     _system(
@@ -448,6 +467,7 @@ ENTITIES: tuple[EntityDef, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         category="diagnostic",
         extra=True,
+        rare=True,
     ),
     _system(
         "clock_user_drift",
@@ -506,6 +526,7 @@ ENTITIES: tuple[EntityDef, ...] = (
         path=("installed",),
         state_class=SensorStateClass.MEASUREMENT,
         publish=PUBLISH_GAMES,
+        section="diagnostic",
     ),
     _minutes(
         "play_time_total",
@@ -515,6 +536,7 @@ ENTITIES: tuple[EntityDef, ...] = (
         suggested_unit=UnitOfTime.HOURS,
         precision=1,
         publish=PUBLISH_GAMES,
+        rare=True,
     ),
     EntityDef(
         key="accounts",
@@ -562,6 +584,7 @@ ENTITIES: tuple[EntityDef, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         publish=PUBLISH_GAMES,
         extra=True,
+        rare=True,
     ),
     EntityDef(
         key="forwarders",
@@ -571,6 +594,7 @@ ENTITIES: tuple[EntityDef, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         publish=PUBLISH_GAMES,
         extra=True,
+        rare=True,
     ),
     # What waits on the user or failed in the Boréale homebrews of the console
     # (their shared bell: <base>/notices, sensor.py).
@@ -580,6 +604,7 @@ ENTITIES: tuple[EntityDef, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         playguard=False,
         extra=True,
+        section="diagnostic",
     ),
     # The icon of the app in front (PlayGuard's icon/<APP_ID>; Boréale's own in its applet).
     EntityDef(key="now_playing_icon", platform=Platform.IMAGE, publish=PUBLISH_ICONS, extra=True),
@@ -601,7 +626,7 @@ ENTITIES: tuple[EntityDef, ...] = (
 
 BY_KEY: dict[str, EntityDef] = {e.key: e for e in ENTITIES}
 
-# Each user account's play time, today and this week: this integration's,
+# Each user account's play time, today and over the last seven days: this integration's,
 # a pair for every account the console speaks of, created as they appear.
 ACCOUNT_ENTITIES: tuple[EntityDef, ...] = (
     # A total that may go down within the day (a homebrew given to someone
