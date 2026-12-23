@@ -109,6 +109,8 @@ jobs:
           cache: pip
           cache-dependency-path: requirements_*.txt
       - run: node --test tests/js/*.test.mjs
+      # Home Assistant only starts in a virtual environment.
+      - run: python -m venv .venv && echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
       - run: pip install -r requirements_test.txt -r requirements_browser.txt
       - run: sudo apt-get install -y --no-install-recommends mosquitto
       - run: playwright install --with-deps chromium

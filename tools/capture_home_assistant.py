@@ -190,19 +190,21 @@ def call(path: str, data: dict | None = None, token: str = "", form: bool = Fals
     return json.loads(text) if text else None
 
 
-def wait(path: str = "/api/onboarding") -> None:
-    """Until Home Assistant answers."""
-    for _ in range(480):
-        try:
-            urllib.request.urlopen(f"{URL}{path}", timeout=2).close()
-            return
-        except OSError:
-            time.sleep(0.25)
+def answers() -> bool:
+    """Whether Home Assistant answers."""
+    try:
+        urllib.request.urlopen(f"{URL}/", timeout=2).close()
+    except OSError:
+        return False
+    return True
 
 
 def set_up() -> dict:
     """The first user, MQTT on the broker, and the consoles found there; the user's tokens."""
-    wait()
+    for _ in range(120):
+        if answers():
+            break
+        time.sleep(1)
     user = {"client_id": CLIENT, "name": "Demo", "username": "demo", "password": "demo-demo", "language": "en"}
     code = call("/api/onboarding/users", user)["auth_code"]
     tokens = call("/auth/token", {"grant_type": "authorization_code", "code": code, "client_id": CLIENT}, form=True)

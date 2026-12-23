@@ -114,7 +114,7 @@ class Lab:
         try:
             self._start("mosquitto", "-c", str(self.folder / "mosquitto.conf"))
             self.start_home_assistant()
-            time.sleep(1)
+            self._wait()
             self.tokens["demo"] = ha.set_up()
             self.command({"type": "config/core/update", "language": self.language})
             self.tokens["guest"] = self._user("guest", "system-users")
@@ -146,7 +146,17 @@ class Lab:
         """Until the consoles are there again."""
         self.stop_home_assistant()
         self.start_home_assistant()
-        ha.wait("/")
+        self._wait()
+
+    def _wait(self) -> None:
+        """Until Home Assistant answers; what it said when it stops instead."""
+        for _ in range(480):
+            if self._hass.poll() is not None:
+                sys.exit(f"lab: Home Assistant stopped\n{(self.folder / 'log').read_text()[-2000:]}")
+            if ha.answers():
+                return
+            time.sleep(0.25)
+        sys.exit("lab: Home Assistant does not answer")
 
     def stop_home_assistant(self) -> None:
         self._hass.terminate()
