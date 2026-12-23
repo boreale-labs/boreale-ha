@@ -425,9 +425,8 @@ def main() -> None:
         (config / "configuration.yaml").write_text(CONFIG, encoding="utf-8")
         (config / "custom_components").mkdir()
         (config / "custom_components" / "boreale").symlink_to(ROOT / "custom_components" / "boreale")
-        (config / "mosquitto.conf").write_text(f"listener {BROKER} 127.0.0.1\nallow_anonymous true\n", encoding="utf-8")
         log = (config / "log").open("w")
-        running = [subprocess.Popen(["mosquitto", "-c", str(config / "mosquitto.conf")], stdout=log, stderr=log)]
+        running = [subprocess.Popen(["mosquitto", "-p", str(BROKER)], stdout=log, stderr=log)]
         try:
             hass = [sys.executable, "-m", "homeassistant", "-c", folder]
             running.append(subprocess.Popen(hass, stdout=log, stderr=log))

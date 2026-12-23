@@ -110,9 +110,9 @@ class Lab:
             shutil.copytree(ROOT / "custom_components" / "boreale", self.integration)
         else:
             self.integration.symlink_to(ROOT / "custom_components" / "boreale")
-        (self.folder / "mosquitto.conf").write_text(f"listener {ha.BROKER} 127.0.0.1\nallow_anonymous true\n")
         try:
-            self._start("mosquitto", "-c", str(self.folder / "mosquitto.conf"))
+            # Without a file: Ubuntu's AppArmor profile lets it read only /etc/mosquitto.
+            self._start("mosquitto", "-p", str(ha.BROKER))
             self.start_home_assistant()
             self._wait()
             self.tokens["demo"] = ha.set_up()
@@ -151,8 +151,8 @@ class Lab:
     def _wait(self) -> None:
         """Until Home Assistant answers; what it said when it stops instead."""
         for _ in range(480):
-            if self._hass.poll() is not None:
-                sys.exit(f"lab: Home Assistant stopped\n{(self.folder / 'log').read_text()[-2000:]}")
+            if any(process.poll() is not None for process in self._running):
+                sys.exit(f"lab: Home Assistant or Mosquitto stopped\n{(self.folder / 'log').read_text()[-2000:]}")
             if ha.answers():
                 return
             time.sleep(0.25)
