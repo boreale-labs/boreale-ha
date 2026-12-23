@@ -1,16 +1,17 @@
 # The website
 
 <https://ha.boreale.dev/>: what Boréale for Home Assistant does, how to
-install it and the move from the PlayGuard integration, in the consoles'
-fifteen languages, as Boréale's other sites: English at the root, each other
+install it and what each of its repairs means, in the consoles' fifteen
+languages, as Boréale's other sites: English at the root, each other
 one in its folder (`/fr/`, `/fr-ca/`, `/de/` … `/zh-hant/`).
 
 What Boréale's sites share is `library/boreale-site`, a submodule
 (`boreale-labs/boreale-site`, its README): the languages, the brand's colours and
-fonts (`boreale.css`), the page chrome (`chrome.css`, `chrome.js`: the header
-with the menu of Boréale's sites, this site under *Integrations*, and the
-language menu, the sky, buttons, cards, sections' rhythm and footer), the
-marks, the rules for links out (no referrer; `utm_source=ha` on the links to
+fonts (`boreale.css`), the landscape (`landscape.css` and
+`boreale_site/landscape.py`: the night and the dawn over the lake, one for each
+theme, the header with the menu of Boréale's sites, this site under
+*Integrations*, and the language menu, the buttons, the sections and their
+pieces, the footer; its rules are in `docs/design.md`), the marks, the rules for links out (no referrer; `utm_source=ha` on the links to
 our other sites only), the Content-Security-Policy's checks and the audience
 count (Umami Cloud, without cookie, from `ha.boreale.dev` only: `umami.js`).
 A change to one of them is made there; Dependabot then moves the submodule
@@ -20,16 +21,19 @@ here. After a clone: `git submodule update --init`.
 
 `python3 tools/build_site.py <out-dir>` (Python 3, nothing to install):
 
-- `template.html`: the page around the content; its skip link, sky, header
-  and footer are written by boreale-site's `Site.skip()`, `sky()`, `header()`
-  and `footer()` (`header()` and `footer()` in `build_site.py` give them this
-  site's links): the site's wordmark, *Boréale for HA*, opening the menu of
-  Boréale's sites, the links, *Open in the Marketplace* lit, GitHub and the languages;
-  on two rows on a phone.
-  `hero.html` and `home.html`: the home page, its hero (the text, and a
-  console's card on a Home Assistant dashboard drawn beside it, `.panel` in
-  `site.css`, its texts `mock_*` and fictional names), then the features,
-  the three install steps, the move from PlayGuard and the promise;
+- `template.html`: the page around the content; its sky, header and footer are
+  written by boreale-site's `landscape` (`header()` and `footer()` in
+  `build_site.py` give them this site's links): the site's wordmark, *Boréale
+  for HA*, opening the menu of Boréale's sites, the home page's sections,
+  GitHub, the languages and *Install*.
+  `hero.html`: the home page's first screen, over this site's place, a house cut
+  open on the shore, a console lit in two of its rooms and a line from each to
+  Home Assistant under the roof (`tools/site_place.py`, its colours in
+  `site.css`).
+  `home.html`: what it needs, the dashboard, the rules, the history, the
+  evening's automations (each one's import, by My Home Assistant), what else it
+  does, the questions, then the three steps of the install, by night.
+  `inner.html`: the title of the other pages.
   `repairs.html`: `repairs/`, one section per repair the integration raises,
   written by the build from the integration's own translations
   (`custom_components/boreale/translations/`, placeholders given example
@@ -43,15 +47,25 @@ here. After a clone: `git submodule update --init`.
   The texts every site has (the menu of Boréale's sites, the language
   button) are boreale-site's, never repeated here: the build stops if one
   is.
-- The integration's latest release, over the hero's title (its version and
+- What the latest release does not have yet is said to be *in the next
+  version*: `BRIDGE_SINCE` in `build_site.py` is the version that brings the
+  Lantern bridge, and the page changes by itself once it is out.
+- The integration's latest release, under the hero's buttons (its version and
   date, leading to its notes) and in the menu, comes from GitHub's API; the other projects' from boreale.dev's
   `versions.json`. `SITE_OFFLINE=1` builds without them; `GITHUB_TOKEN`
   lifts the API's anonymous limit; `SITE_URL` is the site's address.
-- `assets/`: this site's own, `site.css` (the hero, the dashboard drawn
-  beside it, the install steps, the other pages), the icons (`favicon.svg`, the mark; the PNGs and `favicon.ico`) and
+- `assets/`: this site's own, `site.css` (the house, the evening's
+  automations, the reading pages), `shots/` (below), the icons (`favicon.svg`, the mark; the PNGs and `favicon.ico`) and
   the social preview, from Boréale's brand kit (`branding/ha/` in
-  boreale-labs/boreale, copied by its `tools/sync_branding.py`). boreale-site's assets (`chrome.css` and `chrome.js` among them) are copied
+  boreale-labs/boreale, copied by its `tools/sync_branding.py`). boreale-site's assets (`landscape.css` and `chrome.js` among them) are copied
   beside them at the build; one of them here too stops it.
+- `assets/shots/<language>/`: a real Home Assistant with this integration, in
+  each language and both themes, on a computer and on a phone.
+  `python3 tools/capture_home_assistant.py site/assets/shots` takes them again:
+  it starts Mosquitto and Home Assistant, plays two consoles
+  (`tools/fake_agent.py`, invented names and games) and photographs three
+  dashboards. What it needs is at its top. Take them again when an entity they
+  show changes name or look; their sizes are in `build_site.py`.
 - No contact address: the contact is the repository's issues, a security
   flaw its private advisories (`.well-known/security.txt`).
 

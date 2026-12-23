@@ -1,70 +1,69 @@
 <main id="main">
-    <section id="features" class="section">
-      <div class="section-head">
-        <p class="eyebrow">{{features_eyebrow}}</p>
-        <h2>{{features_title}}</h2>
-        <p>{{features_lede}}</p>
-      </div>
-      <ul class="cards">
-        <li class="card below"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M10 2h4"/></svg><h3>{{f1_title}}</h3><p>{{f1_text}}</p></li>
-        <li class="card below"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 16a3.5 3.5 0 0 1 5 0M8 13.5a6 6 0 0 1 8 0"/></svg><h3>{{f2_title}}</h3><p>{{f2_text}}</p></li>
-        <li class="card below"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6Z"/></svg><h3>{{f3_title}}</h3><p>{{f3_text}}</p></li>
-        <li class="card below"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-4M12 16V6M17 16v-7"/></svg><h3>{{f4_title}}</h3><p>{{f4_text}}</p></li>
-      </ul>
+    <section class="section needs">
+      <h2 class="sr">{{facts_title}}</h2>
+      {{facts}}
     </section>
 
-    <section id="safe" class="section">
+    <section id="dashboard" class="section">
       <div class="section-head">
-        <p class="eyebrow">{{safe_eyebrow}}</p>
-        <h2>{{safe_title}}</h2>
-        <p>{{safe_lede}}</p>
+        <h2>{{dash_title}}</h2>
+        <p>{{dash_text}}</p>
       </div>
-      <ul class="cards">
-        <li class="card below"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="12" r="2.5"/><circle cx="17" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/><path d="M9.3 11 14.7 8M9.3 13l5.4 3"/></svg><h3>{{s1_title}}</h3><p>{{s1_text}}</p></li>
-        <li class="card below"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16l-6 7v5l-4 2v-7Z"/></svg><h3>{{s2_title}}</h3><p>{{s2_text}}</p></li>
-        <li class="card below"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><h3>{{s3_title}}</h3><p>{{s3_text}}</p></li>
-        <li class="card below"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h6"/><path d="m16 15 4 4M20 15l-4 4"/></svg><h3>{{s4_title}}</h3><p>{{s4_text}}</p></li>
-      </ul>
-      <p class="actions"><a class="button" href="{{broker}}">{{cta_broker}}</a></p>
+      {{shot_dashboard}}
     </section>
 
-    <section id="install" class="section columns">
-      <div>
+    <section class="section split middle">
+      <div class="section-head">
+        <h2>{{rules_title}}</h2>
+        <p>{{rules_text}}</p>
+      </div>
+      {{shot_rules}}
+    </section>
+
+    <section class="section split middle flip">
+      <div class="section-head">
+        <h2>{{stats_title}}</h2>
+        <p>{{stats_text}}</p>
+      </div>
+      {{shot_history}}
+    </section>
+
+    <section id="automations" class="section split">
+      <div class="section-head day-head">
+        <h2>{{day_title}}</h2>
+        <p>{{day_text}}</p>
+      </div>
+      {{day}}
+    </section>
+
+    <section class="section split">
+      <div class="section-head">
+        <h2>{{more_title}}</h2>
+      </div>
+      {{more}}
+    </section>
+
+    <section id="questions" class="section split">
+      <div class="section-head">
+        <h2>{{q_title}}</h2>
+      </div>
+      <div class="questions">
+        {{questions}}
+      </div>
+    </section>
+
+    <div class="ground">
+      <section id="install" class="section split">
         <div class="section-head">
-          <p class="eyebrow">{{install_eyebrow}}</p>
           <h2>{{install_title}}</h2>
-          <p>{{install_lede}}</p>
+          <p>{{install_text}}</p>
         </div>
-      </div>
-      <div>
-        <ol class="steps">
-          <li><h3>{{step1_title}}</h3><p>{{step1_text}}</p></li>
-          <li><h3>{{step2_title}}</h3><p>{{step2_text}}</p></li>
-          <li><h3>{{step3_title}}</h3><p>{{step3_text}}</p></li>
-        </ol>
-        <div class="actions">
-          <a class="button primary" href="{{marketplace}}">{{cta_marketplace}}</a>
-          <a class="button" href="{{guide}}">{{install_guide}}</a>
-        </div>
-      </div>
-    </section>
-
-    <section id="playguard" class="band">
-      <div>
-        <p class="eyebrow">{{move_eyebrow}}</p>
-        <h2>{{move_title}}</h2>
-        <p>{{move_text}}</p>
-      </div>
-      <a class="button" href="{{docs}}">{{cta_docs}}</a>
-    </section>
-
-    <section class="section">
-      <div class="promise">
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
         <div>
-          <h2>{{promise_title}}</h2>
-          <p>{{promise_text}}</p>
+          {{steps}}
+          <div class="actions steps-actions">
+            <a class="button primary" href="{{marketplace}}">{{cta_install}}</a>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   </main>
