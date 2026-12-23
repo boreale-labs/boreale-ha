@@ -110,7 +110,7 @@ cards:
   - type: tile
     entity: sensor.living_room_play_time_today
   - type: tile
-    entity: sensor.living_room_screen_time_remaining
+    entity: sensor.living_room_play_time_left
   - type: tile
     entity: sensor.living_room_now_playing
   - type: grid

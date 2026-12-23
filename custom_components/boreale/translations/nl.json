@@ -292,7 +292,7 @@
         "name": "Limiet elke dag"
       },
       "max_screentime_today": {
-        "name": "Max. schermtijd vandaag"
+        "name": "Limiet vandaag"
       },
       "break_interval": {
         "name": "Pauzeinterval"
@@ -321,20 +321,20 @@
     },
     "sensor": {
       "used_screen_time": {
-        "name": "Gebruikte schermtijd"
+        "name": "Speeltijd vandaag (speeltimer)"
       },
       "used_screen_time_log": {
         "name": "Speeltijd vandaag"
       },
       "screen_time_remaining": {
-        "name": "Resterende schermtijd",
+        "name": "Resterende speeltijd",
         "state": {
           "not_applicable": "Niet van toepassing",
           "not_activated": "Niet geactiveerd"
         }
       },
       "extended_screen_time": {
-        "name": "Verlengde schermtijd",
+        "name": "Extra tijd vandaag",
         "state": {
           "not_applicable": "Niet van toepassing",
           "not_activated": "Niet geactiveerd"
@@ -362,7 +362,7 @@
         "name": "Laatste opdracht"
       },
       "week_play_time": {
-        "name": "Speeltijd deze week"
+        "name": "Speeltijd laatste 7 dagen"
       },
       "play_ends": {
         "name": "Einde speeltijd",
@@ -375,7 +375,7 @@
         "name": "Speeltijd van {account} vandaag"
       },
       "account_week": {
-        "name": "Speeltijd van {account} deze week"
+        "name": "Speeltijd van {account} laatste 7 dagen"
       },
       "model": {
         "name": "Model",
@@ -567,14 +567,14 @@
         }
       },
       "week_played": {
-        "name": "Deze week gespeeld",
+        "name": "Weeklimiet: gespeeld",
         "state": {
           "not_applicable": "Niet van toepassing",
           "not_activated": "Niet geactiveerd"
         }
       },
       "week_left": {
-        "name": "Over deze week",
+        "name": "Weeklimiet: over",
         "state": {
           "not_applicable": "Niet van toepassing",
           "not_activated": "Niet geactiveerd"
@@ -829,6 +829,17 @@
               "enable": "Inschakelen",
               "ignore": "Uitgeschakeld laten"
             }
+          }
+        }
+      }
+    },
+    "account_ids": {
+      "title": "{name}: een code in plaats van een naam in sommige entiteits-ID's",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "De namen in de ID's zetten",
+            "description": "Deze sensoren zijn gemaakt voordat {name} de namen van zijn accounts doorgaf, daarom bevat hun ID een code:\n\n{ids}\n\nVerzend om de namen erin te zetten. De geschiedenis en de statistieken gaan mee. Automatiseringen, scripts en dashboards die de oude ID's gebruiken, worden niet gewijzigd: pas ze daarna aan. Negeer deze reparatie om de ID's te houden zoals ze zijn."
           }
         }
       }

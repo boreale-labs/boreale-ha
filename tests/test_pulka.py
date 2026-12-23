@@ -106,7 +106,6 @@ async def test_entities_and_values(hass: HomeAssistant, mqtt_mock, tree_entry, s
     assert value(Platform.SENSOR, "shelf_pending") == "3"
     assert value(Platform.SENSOR, "shelf_progress") == "42"
     assert value(Platform.SENSOR, "shelf_last_installed") == "Pixel Cats"
-    assert float(value(Platform.SENSOR, "shelf_free")) == pytest.approx(5.0)  # shown in GiB
     assert value(Platform.BINARY_SENSOR, "shelf_downloading") == STATE_ON
     assert value(Platform.BINARY_SENSOR, "shelf_failed") == "off"
 

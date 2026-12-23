@@ -14,18 +14,23 @@ hors ligne, ses entités gardent leurs dernières valeurs (*En ligne* dit
 qu'elle est hors ligne) ; avec l'option *Garder les dernières valeurs pendant
 la veille* désactivée, toutes sauf *En ligne* sont indisponibles.
 
-Comme sur l'appareil d'origine de la console, ce dont peu de tableaux de bord
-ont besoin est **désactivé par défaut** (indiqué ci-dessous) : activez-en un
+Ce dont peu de tableaux de bord ont besoin est **désactivé par défaut** (indiqué ci-dessous) : activez-en un
 depuis la page de l'appareil (*… entités non affichées*), et l'entrée se
 recharge avec lui.
+
+¹ *Sur une nouvelle console* : à partir de la 0.11, une
+console ajoutée à Home Assistant a une page d'appareil plus courte, avec le temps
+de jeu et ses commandes d'abord. Une console ajoutée avant garde ses entités
+telles quelles : actives, dans la même section, sous les mêmes identifiants.
+Seuls certains noms affichés ont changé.
 
 **Capteurs binaires**
 
 | Entité | Ce qu'elle indique | Remarques |
 |---|---|---|
-| Contrôle parental configuré | Le contrôle parental est configuré sur la console. | |
-| Application mobile liée | L'application mobile de Nintendo est liée à la console. | |
-| Minuteur de jeu | La limite quotidienne de temps de jeu est activée. | |
+| Contrôle parental configuré | Le contrôle parental est configuré sur la console. | désactivé sur une nouvelle console¹ |
+| Application mobile liée | L'application mobile de Nintendo est liée à la console. | désactivé sur une nouvelle console¹ |
+| Minuteur de jeu | La limite quotidienne de temps de jeu est activée. | désactivé sur une nouvelle console¹ |
 | Jeu bloqué | Le minuteur bloque les jeux : la limite du jour est atteinte, ou c'est l'heure du coucher. | son `reason` : `limit` ou `bedtime` |
 | Code PIN défini | Un code PIN est défini. | diagnostic |
 | Horloge réseau exacte | L'horloge de la console est réglée depuis le réseau. | diagnostic, désactivé par défaut |
@@ -43,17 +48,17 @@ en heures)
 | Entité | Ce qu'elle indique | Remarques |
 |---|---|---|
 | Temps de jeu aujourd'hui | Le temps de jeu du jour d'après le journal de jeu (chaque jeu, avec ou sans limite), avec les minutes de chaque jeu (`games`) et de chaque compte (`accounts`). | total quotidien, remis à 0 à minuit ; `accounts` est vide tant que PlayGuard ou son agent n'a pas lu le temps par compte |
-| Temps d'écran utilisé | Le temps de jeu du jour, tel que le minuteur le compte (seulement avec une limite) ; celui du journal de jeu quand le minuteur est éteint. | total quotidien, désactivé par défaut |
-| Temps d'écran restant | Ce qui reste de la limite du jour. | *Sans objet* sans limite aujourd'hui, *Non activé* minuteur éteint |
-| Temps d'écran prolongé | Le temps en plus accordé aujourd'hui. | *Sans objet* sans limite aujourd'hui, *Non activé* minuteur éteint |
-| Temps de jeu cette semaine | Les 7 derniers jours, avec les minutes de chaque jour (`days`), de chaque jeu (`games`) et de chaque compte (`accounts`). | propre à cette intégration ; dès que PlayGuard ou son agent a publié du temps de jeu |
+| Temps de jeu aujourd'hui (minuteur) | Le temps de jeu du jour, tel que le minuteur le compte (seulement avec une limite) ; celui du journal de jeu quand le minuteur est éteint. | total quotidien, désactivé par défaut |
+| Temps de jeu restant | Ce qui reste de la limite du jour. | *Sans objet* sans limite aujourd'hui, *Non activé* minuteur éteint |
+| Temps en plus aujourd'hui | Le temps en plus accordé aujourd'hui. | *Sans objet* sans limite aujourd'hui, *Non activé* minuteur éteint, désactivé sur une nouvelle console¹ |
+| Temps de jeu sur 7 jours | Les 7 derniers jours, avec les minutes de chaque jour (`days`), de chaque jeu (`games`) et de chaque compte (`accounts`). | propre à cette intégration ; dès que PlayGuard ou son agent a publié du temps de jeu |
 | Fin de partie prévue | Pendant une partie, l'heure où le jeu doit s'arrêter : la fin de la limite du jour ou le coucher, le premier des deux (attribut `ends_by` : `limit` ou `bedtime`). Pour un compte à rebours sur un tableau de bord, une montre ou une Live Activity. | propre à cette intégration ; *Non activé* avec le minuteur de jeu désactivé, *Non applicable* quand personne ne joue, quand les jeux sont déjà bloqués, ou sans limite ni coucher |
-| Temps de jeu aujourd'hui de *Compte*, Temps de jeu cette semaine de *Compte* | Une paire par compte utilisateur, créée dès que la console en parle (son nom, ou son temps de jeu). En minutes, celui de la semaine affiché en heures. | propres à cette intégration ; inconnus tant que le temps des comptes n'a pas été lu. Le temps d'un homebrew attribué au compte dans PlayGuard (*Activité › Qui joue aux homebrews*) y est compté ; attribué à quelqu'un d'autre, il fait baisser le temps du jour, et les statistiques de Home Assistant suivent |
+| Temps de jeu de *Compte* aujourd'hui, Temps de jeu de *Compte* sur 7 jours | Une paire par compte utilisateur, créée dès que la console en parle (son nom, ou son temps de jeu). En minutes, celui de la semaine affiché en heures. | propres à cette intégration ; inconnus tant que le temps des comptes n'a pas été lu. Le temps d'un homebrew attribué au compte dans PlayGuard (*Activité › Qui joue aux homebrews*) y est compté ; attribué à quelqu'un d'autre, il fait baisser le temps du jour, et les statistiques de Home Assistant suivent |
 | Prochaine pause | Quand la prochaine pause yeux est due : la console en demande une après l'*Intervalle de pause* de jeu continu (demande l'agent Boréale, avec les pauses réglées dans PlayGuard). | *Non activé* sans pauses (intervalle 0) ; *Non applicable* quand aucune pause n'est armée (personne ne joue) |
-| Joué cette semaine, Reste cette semaine | Ce que la limite de la semaine a compté depuis le début de la semaine, et ce qu'il en reste, en minutes (la semaine commence le jour réglé dans PlayGuard). | *Non activé* sans limite de la semaine (budget 0) ; inconnu tant que l'agent n'a pas lu la semaine |
+| Limite de la semaine : joué, Limite de la semaine : reste | Ce que la limite de la semaine a compté depuis le début de la semaine, et ce qu'il en reste, en minutes (la semaine commence le jour réglé dans PlayGuard). | *Non activé* sans limite de la semaine (budget 0) ; inconnu tant que l'agent n'a pas lu la semaine |
 | Vu pour la dernière fois | Quand la console a parlé pour la dernière fois (un état arrive dès que quelque chose change, et au moins toutes les 5 minutes tant qu'elle est réveillée). | diagnostic, propre à cette intégration |
 | Jeu en cours | Le jeu en cours, par son nom (attributs `app_id`, `since`). Les jeux seulement : un homebrew ou un programme système est *App en cours*. | inconnu tant que PlayGuard est ouvert, ou si aucun jeu n'est lancé |
-| App en cours | L'app au premier plan, de tout type, par son nom ; attribut `type` : `game`, `homebrew`, `system` (un programme système, par son identifiant si son nom est inconnu) ou `applet` (l'applet de Boréale, nommée *Boréale*), plus `app_id` et `since`. L'agent donne le genre (un agent plus ancien ne donne que les jeux). | propre à cette intégration ; inconnue si aucune app n'est au premier plan (menu HOME) |
+| App en cours | L'app au premier plan, de tout type, par son nom ; attribut `type` : `game`, `homebrew`, `system` (un programme système, par son identifiant si son nom est inconnu) ou `applet` (l'applet de Boréale, nommée *Boréale*), plus `app_id` et `since`. L'agent donne le genre (un agent plus ancien ne donne que les jeux). | propre à cette intégration ; inconnue si aucune app n'est au premier plan (menu HOME), désactivé sur une nouvelle console¹ |
 | Activité | Ce que fait la console : *Joue à un jeu*, *Dans un homebrew*, *Sur PlayGuard*, *Menu HOME* (ou une applet système par-dessus), *Jeu suspendu* (HOME appuyé dans un jeu, sans le fermer), *En veille ou éteinte* (absente du broker) ; attributs `title` et `app_id` du jeu ou du homebrew. Depuis le `activity_today.now` de PlayGuard 1.5, sous 30 s ; un PlayGuard plus ancien ne donne que jeu, PlayGuard et menu HOME. | propre à cette intégration ; affichée aussi pendant la veille |
 | Âge de classification | L'âge de classification du niveau de restriction. | diagnostic, désactivé par défaut |
 | Firmware, Atmosphère | Les versions de la console (les infos de l'appareil les montrent aussi). | diagnostic, désactivé par défaut |
@@ -65,8 +70,8 @@ Un capteur vide pour une raison que la console indique la montre (*Sans objet*, 
 Les cinq capteurs d'une fonction que la console a désactivée (minuteur de jeu, limite de la semaine, pauses yeux) n'ont rien à afficher : l'intégration les désactive, une fois. Quand la fonction est de nouveau active, une réparation propose de les activer ou de les laisser désactivés. Ce que vous avez désactivé vous-même, ou réactivé, reste comme vous l'avez choisi.
 
 **Nombres** (configuration, minutes, 0 à 1440 ; 1440 signifie pas de limite) :
-*Limite tous les jours* (inconnue quand les jours diffèrent), *Temps d'écran
-max aujourd'hui* (aujourd'hui seulement ; la limite habituelle revient demain),
+*Limite tous les jours* (inconnue quand les jours diffèrent), *Limite
+aujourd'hui* (aujourd'hui seulement ; la limite habituelle revient demain),
 *Limite dimanche* … *Limite samedi* (désactivées par défaut).
 
 Aussi des nombres (configuration, minutes) : *Intervalle de pause* (0 à 240 ; 0 veut dire sans pauses : le jeu continu au bout duquel une pause est demandée) et *Durée de pause* (1 à 60 : combien de temps le jeu doit s'arrêter pour compter comme une pause). Ils passent par l'agent Boréale.
@@ -95,7 +100,8 @@ défaut).
 
 **Calendrier** : *Parties*, chaque jeu joué et quand : un événement par
 période où le jeu était au premier plan pendant que la console était en ligne,
-au nom du jeu ; celui en cours met le calendrier à *activé*. Tiré de
+au nom du jeu (le même jeu repris dans les cinq minutes, après un redémarrage de
+Home Assistant par exemple, est la même partie) ; celui en cours met le calendrier à *activé*. Tiré de
 l'historique de *Jeu en cours* et *En ligne* dans l'enregistreur, il remonte
 donc aussi loin que l'enregistreur les garde (10 jours par défaut) ; vide sans
 l'enregistreur ou avec *Jeu en cours* désactivé. Propre à cette intégration.
@@ -140,17 +146,17 @@ quand PlayGuard est fermé) :
 
 | Entité | Ce qu'elle indique | Notes |
 |---|---|---|
-| Batterie, En charge, Sur le dock | Sa charge, si un chargeur l'alimente, si elle est sur le dock. | |
-| Espace libre de la carte SD, Espace libre du stockage interne | L'espace restant sur la carte SD et sur le stockage utilisateur du système (celui de l'emuMMC sur un emuMMC), affiché en Gio. | lus toutes les 5 minutes ; leurs tailles sont de diagnostic, désactivées par défaut |
+| Batterie, En charge, Sur le dock | Sa charge, si un chargeur l'alimente, si elle est sur le dock. | Batterie et En charge en diagnostic, Sur le dock désactivé sur une nouvelle console¹ |
+| Espace libre de la carte SD, Espace libre du stockage interne | L'espace restant sur la carte SD et sur le stockage utilisateur du système (celui de l'emuMMC sur un emuMMC), affiché en Gio. | lus toutes les 5 minutes ; leurs tailles sont de diagnostic, désactivées par défaut, sur une nouvelle console¹, celui de la carte SD est en diagnostic, celui du stockage interne désactivé |
 | Modèle | Switch (2017), Switch (2019), Switch Lite, Switch OLED, Unité de développement. | diagnostic, désactivé par défaut |
 | Surnom de la console, Région, Système, hekate | Le surnom des Paramètres de la console, la région, sysMMC ou emuMMC, hekate sur la carte SD. | diagnostic, désactivés par défaut |
 | PRODINFO masqué | Atmosphère cache l'identité de la console. | diagnostic, désactivé par défaut |
 | Température, Connexion, Adresse IP, Signal Wi-Fi | Le capteur interne, Wi-Fi ou ethernet, l'adresse de la console, 0 à 3 barres. | diagnostic, désactivés par défaut |
 | Dernier démarrage | Quand la console a démarré (pas quand elle est sortie de veille). | diagnostic, désactivé par défaut |
 | Mémoire utilisée par l'agent | Ce que l'agent occupe de son tas fixe (octets, affichés en Kio), d'après le bloc `agent` de son document système ; le budget à surveiller quand on ajoute un module. | diagnostic, désactivé par défaut |
-| Dernier lancement de PlayGuard, Dernière fermeture de PlayGuard | Quand l'agent a vu PlayGuard s'ouvrir et se fermer pour la dernière fois, d'après le bloc `console` du document d'état (affichés aussi quand PlayGuard est fermé ; inconnus tant que l'agent n'a vu aucune session). | diagnostic |
+| Dernier lancement de PlayGuard, Dernière fermeture de PlayGuard | Quand l'agent a vu PlayGuard s'ouvrir et se fermer pour la dernière fois, d'après le bloc `console` du document d'état (affichés aussi quand PlayGuard est fermé ; inconnus tant que l'agent n'a vu aucune session). | diagnostic, désactivé sur une nouvelle console¹ |
 | Durée de fonctionnement de l'agent | Depuis combien de temps l'agent tourne (secondes, affichées en heures). | diagnostic, désactivé par défaut |
-| Écart de l'horloge réseau, Écart de l'horloge utilisateur | De combien les horloges de la console avancent sur celle d'un serveur de temps, en secondes (négatif : en retard) : l'horloge réseau (celle du minuteur de jeu) et celle réglée par l'utilisateur. Du bloc `clock` du document système. | diagnostic ; celle de l'utilisateur est désactivée par défaut ; seulement avec *Contrôler les horloges* dans l'agent (désactivé par défaut). Une horloge que l'agent n'a pas pu lire affiche *Échec*, avec le code d'erreur de l'agent dans l'attribut `error_code` (l'autre horloge garde son écart) ; la vérification désactivée, *Non activé* |
+| Écart de l'horloge réseau, Écart de l'horloge utilisateur | De combien les horloges de la console avancent sur celle d'un serveur de temps, en secondes (négatif : en retard) : l'horloge réseau (celle du minuteur de jeu) et celle réglée par l'utilisateur. Du bloc `clock` du document système. | diagnostic ; celle de l'utilisateur est désactivée par défaut ; seulement avec *Contrôler les horloges* dans l'agent (désactivé par défaut). Une horloge que l'agent n'a pas pu lire affiche *Échec*, avec le code d'erreur de l'agent dans l'attribut `error_code` (l'autre horloge garde son écart) ; la vérification désactivée, *Non activé*, celui de l'horloge réseau est désactivé sur une nouvelle console¹ |
 | Numéro de série | Le vrai numéro de série de la console (tiré de la sauvegarde d'Atmosphère quand le PRODINFO est masqué). | diagnostic, désactivé par défaut ; seulement avec *Publier le numéro de série* sur la console |
 | Réseau Wi-Fi | Le nom du réseau. | diagnostic, désactivé par défaut |
 
@@ -162,8 +168,11 @@ dans `games` (le dernier joué en premier : `app_id`, `name`, `minutes`,
 désactivé par défaut), et depuis PlayGuard 1.5 *Homebrews* (les fichiers
 `.nro` de la carte SD) et *Forwarders* (installés) : PlayGuard ne liste que
 les jeux, les homebrews en nombre ; leur temps de jeu est dans l'attribut
-`homebrew` de *Temps de jeu aujourd'hui* et de *Temps de jeu cette semaine*,
+`homebrew` de *Temps de jeu aujourd'hui* et de *Temps de jeu sur 7 jours*,
 et dans les jours de la semaine (le minuteur de la console le compte).
+(Sur une nouvelle console¹, *Temps de jeu (depuis toujours)*, *Homebrews* et
+*Forwarders* sont désactivés, *Jeux installés* et *Notifications des homebrews*
+sont en diagnostic.)
 *Notifications des homebrews* compte ce qui vous attend ou a échoué dans les
 homebrews Boréale de la console (PlayGuard, Pulka…), d'après leur cloche
 partagée (`boreale/<id>/notices`) : ses attributs donnent `to_do`, `failed`
@@ -172,7 +181,7 @@ et les notifications de chaque homebrew (`title`, `detail`, `level`,
 
 Il n'y a **pas de capteur par jeu** : le temps d'un jeu aujourd'hui est dans
 l'attribut `games` du journal de jeu, celui de la semaine dans celui de *Temps
-de jeu cette semaine*, celui depuis sa première partie dans celui de *Jeux
+de jeu sur 7 jours*, celui depuis sa première partie dans celui de *Jeux
 installés*, et son historique dans sa statistique à long terme (plus haut). La
 0.3 avait un capteur par jeu ; la mise à jour les supprime (avec leur option),
 et les statistiques restent. Pour une automatisation sur un jeu, un template
@@ -212,7 +221,8 @@ module ; ces entités apparaissent alors sur l'appareil de la console, et
 deviennent indisponibles quand Pulka se ferme. *Téléchargements Pulka
 restants* (le nombre non terminés), *Progression du téléchargement Pulka*
 (celui en cours, en %), *Dernière installation Pulka* (le dernier jeu terminé
-de sa file), *Espace libre de la carte SD (Pulka)*, *Pulka télécharge* et
+de sa file), *Espace libre de la carte SD (Pulka)*
+(désactivé sur une nouvelle console¹), *Pulka télécharge* et
 *Problème de téléchargement Pulka* (actif quand un téléchargement tourne, ou
 qu'un a échoué), et le bouton *Mettre en pause les téléchargements Pulka*, qui
 met la file en pause tant que Pulka est ouvert (pressé quand il est fermé,
@@ -240,3 +250,17 @@ Home Assistant construit lui-même les identifiants d'entités, à partir des no
 de l'appareil et des entités, lors de leur premier enregistrement, et vous
 pouvez les changer : ils peuvent différer de ceux de l'appareil MQTT d'origine
 de la console, vérifiez donc les automatisations qui utilisaient ceux-là.
+
+Les noms ont changé avec la 0.11 (*Temps d'écran restant* est devenu *Temps de
+jeu restant*, *Temps d'écran max aujourd'hui* est devenu *Limite
+aujourd'hui*…) : une console ajoutée depuis a des identifiants comme
+`sensor.living_room_play_time_left`, une plus ancienne garde
+`sensor.living_room_screen_time_remaining`. Les exemples d'ici prennent les
+nouveaux.
+
+Le capteur d'un compte créé avant que la console ait donné le nom de ce compte
+a un code dans son identifiant (`sensor.salon_temps_de_jeu_aujourd_hui_de_a1b2c3d4`).
+Une réparation propose d'y mettre le nom : l'historique et les statistiques
+suivent, les automatisations, scripts et tableaux de bord qui utilisent l'ancien
+identifiant sont à corriger à la main. Ignorez la réparation pour garder les
+identifiants.

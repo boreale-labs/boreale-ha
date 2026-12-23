@@ -50,6 +50,30 @@ def test_sessions() -> None:
     assert sessions({}, playing, None, T) == []
 
 
+def test_a_short_break_is_the_same_session() -> None:
+    """Home Assistant restarts in the middle of a game: one session. A longer
+    break, or another game in between, makes two."""
+    playing, online = "sensor.playing", "binary_sensor.online"
+
+    def found(*changes: tuple[str, int]) -> list[tuple[str, int, int]]:
+        history = {
+            playing: [_state(playing, *change) for change in changes],
+            online: [_state(online, "on", 0), _state(online, "unavailable", 30), _state(online, "on", 32)],
+        }
+        events = sessions(history, playing, online, T + timedelta(minutes=60))
+        return [(e.summary, *(int((t - T).total_seconds() // 60) for t in (e.start, e.end))) for e in events]
+
+    restart = (("Moonhop", 0), ("unavailable", 30), ("unknown", 31), ("Moonhop", 33))
+    assert found(*restart) == [("Moonhop", 0, 60)]
+    assert found(*restart, ("unknown", 40), ("Moonhop", 44)) == [("Moonhop", 0, 60)]  # twice
+    assert found(("Moonhop", 0), ("unknown", 10), ("Moonhop", 15)) == [("Moonhop", 0, 10), ("Moonhop", 15, 60)]
+    assert found(("Moonhop", 0), ("Kart", 10), ("Moonhop", 12)) == [
+        ("Moonhop", 0, 10),
+        ("Kart", 10, 12),
+        ("Moonhop", 12, 60),
+    ]
+
+
 @pytest.fixture(autouse=True)
 def auto_enable_custom_integrations(recorder_mock: Recorder, enable_custom_integrations: None) -> None:
     """The recorder first: it must start before Home Assistant does."""

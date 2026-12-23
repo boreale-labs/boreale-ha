@@ -13,17 +13,21 @@ the default dashboards. While the console is offline, its entities keep their
 last values (*Online* says it is offline); with the option *Keep the last
 values while the console sleeps* off, all but *Online* are unavailable.
 
-As on the console's own device, what few dashboards need is **disabled by
-default** (marked so below): turn one on from the device page (*… entities
+What few dashboards need is **disabled by default** (marked so below): turn one on from the device page (*… entities
 not shown*), and the entry reloads with it.
+
+¹ *On a new console*: from 0.11, a console added to Home
+Assistant gets a shorter device page, with the play time and its controls first.
+A console added before keeps its entities as they were: on, in the same
+section, under the same ids. Only some displayed names changed.
 
 **Binary sensors**
 
 | Entity | What it says | Notes |
 |---|---|---|
-| Parental controls set up | Parental controls are set on the console. | |
-| Companion app linked | Nintendo's phone app is linked to the console. | |
-| Play timer | The daily play-time limit is on. | |
+| Parental controls set up | Parental controls are set on the console. | off on a new console¹ |
+| Companion app linked | Nintendo's phone app is linked to the console. | off on a new console¹ |
+| Play timer | The daily play-time limit is on. | off on a new console¹ |
 | Playing blocked | The play timer blocks games: today's limit is reached, or it is bedtime. | its `reason`: `limit` or `bedtime` |
 | PIN set | A PIN is set. | diagnostic |
 | Network clock accurate | The console's clock is set from the network. | diagnostic, disabled by default |
@@ -39,17 +43,17 @@ the play timer*); lock it to turn them back on, always allowed.
 | Entity | What it says | Notes |
 |---|---|---|
 | Play time today | Today's play time from the play log (every game, with or without a limit), with each game's minutes (`games`) and each account's (`accounts`). | daily total, back to 0 at midnight; `accounts` is none until PlayGuard or its agent has read the time per account |
-| Used screen time | Today's play time, as the play timer counts it (only while a limit is set); the play log's while the timer is off. | daily total, disabled by default |
-| Screen time remaining | What is left of today's limit. | *Not applicable* with no limit today, *Not activated* with the play timer off |
-| Extended screen time | Extra time granted today. | *Not applicable* with no limit today, *Not activated* with the play timer off |
-| Play time this week | The last 7 days, with each day's (`days`), each game's (`games`) and each account's (`accounts`) minutes. | this integration's; once PlayGuard or its agent has published play time |
+| Play time today (play timer) | Today's play time, as the play timer counts it (only while a limit is set); the play log's while the timer is off. | daily total, disabled by default |
+| Play time left | What is left of today's limit. | *Not applicable* with no limit today, *Not activated* with the play timer off |
+| Extra time today | Extra time granted today. | *Not applicable* with no limit today, *Not activated* with the play timer off, off on a new console¹ |
+| Play time last 7 days | The last 7 days, with each day's (`days`), each game's (`games`) and each account's (`accounts`) minutes. | this integration's; once PlayGuard or its agent has published play time |
 | Play ends | While a game is played, when play has to stop: the end of today's limit or bedtime, whichever comes first (attribute `ends_by`: `limit` or `bedtime`). For a countdown on a dashboard, a watch or a Live Activity. | this integration's; *Not activated* with the play timer off, *Not applicable* when no game is played, when games are already blocked, or with neither a limit nor bedtime |
-| *Account*'s play time today, *Account*'s play time this week | One pair per user account, created as the console speaks of it (its name, or its play time). Minutes, the week's shown in hours. | this integration's; unknown when nobody's time was read. With a homebrew given to the account in PlayGuard (*Activity › Who plays the homebrews*), its time is in; given to someone else, today's time goes down and Home Assistant's statistics follow |
+| *Account*'s play time today, *Account*'s play time last 7 days | One pair per user account, created as the console speaks of it (its name, or its play time), under its name; an account whose name has not come after a minute gets the start of its id instead. Minutes, the week's shown in hours. | this integration's; unknown when nobody's time was read. With a homebrew given to the account in PlayGuard (*Activity › Who plays the homebrews*), its time is in; given to someone else, today's time goes down and Home Assistant's statistics follow |
 | Next break | When the next eye-care break is due: the console asks for one after the *Break interval* of continuous play (needs the Boréale agent, with breaks set up in PlayGuard). | *Not activated* without breaks (interval 0); *Not applicable* when no break is armed (nobody is playing) |
-| Played this week, Left this week | What the week's limit has counted since the week began, and what is left of it, in minutes (the week begins on the day set in PlayGuard). | *Not activated* without a weekly limit (budget 0); unknown while the agent has not yet read the week |
+| Weekly limit: played, Weekly limit: left | What the week's limit has counted since the week began, and what is left of it, in minutes (the week begins on the day set in PlayGuard). | *Not activated* without a weekly limit (budget 0); unknown while the agent has not yet read the week |
 | Last seen | When the console last said something (a state comes when something changes, and at least every 5 minutes while it is awake). | diagnostic, this integration's |
 | Now playing | The game being played, by name (attributes `app_id`, `since`). Games only: a homebrew or a system program is *Current app*. | unknown while PlayGuard is open, or when no game is played |
-| Current app | The app in front, of any type, by name; attribute `type`: `game`, `homebrew`, `system` (a system program, by its id when its name is unknown) or `applet` (Boréale's own applet, named *Boréale*), plus `app_id` and `since`. The agent gives the kind (an older one gives games only). | this integration's; unknown when no app is in front (the HOME menu) |
+| Current app | The app in front, of any type, by name; attribute `type`: `game`, `homebrew`, `system` (a system program, by its id when its name is unknown) or `applet` (Boréale's own applet, named *Boréale*), plus `app_id` and `since`. The agent gives the kind (an older one gives games only). | this integration's; unknown when no app is in front (the HOME menu), off on a new console¹ |
 | Activity | What the console is doing: *Playing a game*, *In a homebrew*, *In PlayGuard*, *HOME menu* (or a system applet over it), *Game suspended* (HOME pressed in a game, not closed), *Asleep or off* (off the broker); attributes `title` and `app_id` of the game or homebrew. From PlayGuard 1.5's `activity_today.now`, within 30 s; an older PlayGuard gives only game, PlayGuard and HOME menu. | this integration's; shown while the console sleeps too |
 | Age rating | The age rating of the restriction level. | diagnostic, disabled by default |
 | Firmware, Atmosphère | The console's versions (the device's info shows them too). | diagnostic, disabled by default |
@@ -61,7 +65,7 @@ A sensor that is empty for a reason the console states shows that reason (*Not a
 The five sensors of a function the console has off (the play timer, the week's limit, the eye-care breaks) have nothing to show, so the integration disables them, once. When the function is back on, a repair offers to enable them or to leave them disabled. What you disabled yourself, or enabled again, stays as you chose.
 
 **Numbers** (config, minutes, 0 to 1440; 1440 means no limit): *Limit every
-day* (unknown when the days differ), *Max screentime today* (today only; the
+day* (unknown when the days differ), *Limit today* (today only; the
 usual limit comes back tomorrow), *Limit Sunday* … *Limit Saturday*
 (disabled by default).
 
@@ -89,7 +93,8 @@ again), *Export a diagnostic report* (disabled by default).
 
 **Calendar**: *Play sessions*, each game played and when: one event per
 stretch the game was in front while the console was online, named after the
-game; the one going on makes the calendar *on*. Built from the recorder's
+game (the same game back within five minutes, after a restart of Home Assistant
+for instance, is the same session); the one going on makes the calendar *on*. Built from the recorder's
 history of *Now playing* and *Online*, so it goes back as far as the recorder
 keeps them (10 days by default); empty without the recorder or with *Now
 playing* off. This integration's.
@@ -130,17 +135,17 @@ while PlayGuard is closed):
 
 | Entity | What it says | Notes |
 |---|---|---|
-| Battery, Charging, Docked | Its charge, whether a charger gives power, whether it is docked. | |
-| SD card free space, Internal storage free space | The space left on the SD card and on the system's user storage (the emuMMC's on an emuMMC), shown in GiB. | read every 5 minutes; their sizes are diagnostic, disabled by default |
+| Battery, Charging, Docked | Its charge, whether a charger gives power, whether it is docked. | Battery and Charging diagnostic, Docked off on a new console¹ |
+| SD card free space, Internal storage free space | The space left on the SD card and on the system's user storage (the emuMMC's on an emuMMC), shown in GiB. | read every 5 minutes; their sizes are diagnostic, disabled by default, on a new console¹ the SD card's is diagnostic, the internal storage's is off |
 | Model | Switch (2017), Switch (2019), Switch Lite, Switch OLED, Development unit. | diagnostic, disabled by default |
 | Console nickname, Region, System, hekate | System Settings' nickname, the region, sysMMC or emuMMC, hekate on the SD card. | diagnostic, disabled by default |
 | PRODINFO blanked | Atmosphère hides the console's identity. | diagnostic, disabled by default |
 | Temperature, Connection, IP address, Wi-Fi signal | The internal sensor, Wi-Fi or ethernet, the console's address, 0–3 bars. | diagnostic, disabled by default |
 | Last started | When the console started (not when it last woke up). | diagnostic, disabled by default |
-| PlayGuard last opened, PlayGuard last closed | When the agent last saw PlayGuard open and close, from the `console` block of the state document (shown while PlayGuard is closed too; unknown until the agent has seen a session). | diagnostic |
+| PlayGuard last opened, PlayGuard last closed | When the agent last saw PlayGuard open and close, from the `console` block of the state document (shown while PlayGuard is closed too; unknown until the agent has seen a session). | diagnostic, off on a new console¹ |
 | Agent memory used | What the agent holds of its fixed heap (bytes, shown in KiB), from the `agent` block of its system document; the budget to watch when a module is added. | diagnostic, disabled by default |
 | Agent uptime | How long the agent has been running (seconds, shown in hours). | diagnostic, disabled by default |
-| Network clock offset, User clock offset | How far the console's clocks are ahead of a time server's, in seconds (negative: behind): the network clock (what the play timer counts on) and the one the user set. From the `clock` block of the system document. | diagnostic; the user clock's disabled by default; only with *Check the clocks* on in the agent (off by default). A clock the agent could not read shows *Failed*, with the agent's error code in the `error_code` attribute (the other clock still shows its offset); with the check off, *Not activated* |
+| Network clock offset, User clock offset | How far the console's clocks are ahead of a time server's, in seconds (negative: behind): the network clock (what the play timer counts on) and the one the user set. From the `clock` block of the system document. | diagnostic; the user clock's disabled by default; only with *Check the clocks* on in the agent (off by default). A clock the agent could not read shows *Failed*, with the agent's error code in the `error_code` attribute (the other clock still shows its offset); with the check off, *Not activated*, the network clock's is off on a new console¹ |
 | Serial number | The console's real serial number (from Atmosphère's backup when PRODINFO is blanked). | diagnostic, disabled by default; only with *Publish the serial number* on the console |
 | Wi-Fi network | The network's name. | diagnostic, disabled by default |
 
@@ -151,8 +156,10 @@ of the play log): *Games installed*, with every game the console lists in
 account), *User accounts* (diagnostic, disabled by default), and from
 PlayGuard 1.5 *Homebrews* (the `.nro` files on the SD card) and *Forwarders*
 (installed): PlayGuard lists games only, the homebrews as counts; their play
-time is in *Play time today*'s and *Play time this week*'s `homebrew`
+time is in *Play time today*'s and *Play time last 7 days*'s `homebrew`
 attribute and in the week's days (the console's timer counts it).
+(On a new console¹, *Play time (all time)*, *Homebrews* and *Forwarders* are off,
+*Games installed* and *Homebrew notifications* are diagnostic.)
 *Homebrew notifications* counts what waits on you or failed in the console's
 Boréale homebrews (PlayGuard, Pulka…), from their shared bell
 (`boreale/<id>/notices`): its attributes give `to_do`, `failed` and each
@@ -160,7 +167,7 @@ homebrew's notices (`title`, `detail`, `level`, `progress`); unavailable on
 the topic tree before Boréale's.
 
 There is **no sensor per game**: a game's time today is in the play log's
-`games` attribute, this week's in *Play time this week*'s, since it was first
+`games` attribute, this week's in *Play time last 7 days*'s, since it was first
 played in *Games installed*'s, and its history in its long-term statistic
 (above). 0.3 had a sensor per game; updating removes them (and their option),
 and the statistics stay. For an automation on one game, a template reads the
@@ -198,7 +205,8 @@ while Pulka is open, the agent publishes its state and the console lists it
 as a module; these entities then appear on the console's device, and go
 unavailable when Pulka closes. *Pulka downloads left* (the count not
 finished), *Pulka download progress* (the running one, in %), *Pulka last
-installed* (the last game finished in its queue), *Pulka SD card free space*,
+installed* (the last game finished in its queue), *Pulka SD card free space*
+(off on a new console¹),
 *Pulka downloading* and *Pulka download problem* (on when a download runs,
 or one failed), and the button *Pause Pulka downloads*, which pauses the
 queue while Pulka is open (pressed while it is closed, it does nothing; resume
@@ -225,3 +233,14 @@ Home Assistant builds the entity ids itself, from the device's and the
 entities' names, when they are first registered, and you can change them: they
 may differ from those of the console's own MQTT device, so check the
 automations that used those.
+
+The names changed in 0.11 (*Screen time remaining* is now *Play time left*,
+*Max screentime today* is *Limit today*…), so a console added since has ids such
+as `sensor.living_room_play_time_left`, where an older one keeps
+`sensor.living_room_screen_time_remaining`. The examples here use the new ones.
+
+An account's sensor created before the console had said the account's name has
+a code in its id (`sensor.living_room_a1b2c3d4_s_play_time_today`). A repair
+offers to put the name there: the history and the statistics follow, the
+automations, scripts and dashboards that use the old id have to be corrected by
+hand. Ignore the repair to keep the ids.

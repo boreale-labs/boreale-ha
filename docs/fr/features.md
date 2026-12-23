@@ -12,17 +12,17 @@ publie elle-même la découverte MQTT de Home Assistant. L'intégration ajoute :
 - **Les mêmes entités** que l'appareil MQTT d'origine de la console (noms,
   unités, options), à sa place (pas de doublons ; réactivez-le dans les
   options), plus **En ligne**, **Agent actif**, **Vu pour la dernière fois**,
-  **Temps de jeu cette semaine**, **Fin de partie prévue**, **Activité**,
+  **Temps de jeu sur 7 jours**, **Fin de partie prévue**, **Activité**,
   **Homebrews**, **Forwarders** et **Notifications des homebrews**, le
   calendrier **Parties**, l'**Icône de l'app
   en cours**, le lecteur multimédia **Console** et une entité de mise à jour **PlayGuard** (la version de la
   console face à la dernière release de PlayGuard).
 - **Les noms des jeux** sur *Jeu en cours*, et le temps de chaque jeu
-  aujourd'hui et cette semaine en attributs ; tous les jeux sur *Jeux
+  aujourd'hui et sur 7 jours en attributs ; tous les jeux sur *Jeux
   installés* (`games`), avec leur temps de jeu : une entité pour les jeux,
   pas une par jeu.
 - **Le temps de jeu de chaque compte** (de chaque enfant) : un capteur pour
-  aujourd'hui et un pour cette semaine par compte, au nom du compte sur la
+  aujourd'hui et un pour les 7 derniers jours par compte, au nom du compte sur la
   console, et les deux en attributs du temps de jeu de la console.
 - **Des statistiques à long terme** : le total de chaque journée terminée,
   celui de chaque jeu et celui de chaque compte, importés dans l'enregistreur

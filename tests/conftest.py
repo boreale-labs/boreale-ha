@@ -14,6 +14,7 @@ from pytest_homeassistant.common import MockConfigEntry, async_fire_mqtt_message
 
 from custom_components.boreale.const import CONF_CONSOLE_ID, CONF_PREFIX, CONF_TAKE_OVER, DOMAIN
 from custom_components.boreale.entities import ENTITIES
+from custom_components.boreale.entity import PlayGuardEntity
 
 from .deprecations import deprecations
 
@@ -110,9 +111,10 @@ def publish(hass: HomeAssistant, sub: str, doc: Any, retain: bool = False) -> No
 
 
 @pytest.fixture
-async def setup(hass: HomeAssistant, mqtt_mock, entry: MockConfigEntry, state: dict):
+async def setup(hass: HomeAssistant, mqtt_mock, entry: MockConfigEntry, state: dict, monkeypatch: pytest.MonkeyPatch):
     """The integration set up, the console online with its state and activity,
     every entity on (those off by default turned on beforehand)."""
+    monkeypatch.setattr(PlayGuardEntity, "entity_registry_enabled_default", True)  # the rare ones
     registry = er.async_get(hass)
     for d in ENTITIES:
         if not d.enabled:

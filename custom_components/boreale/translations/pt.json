@@ -292,7 +292,7 @@
         "name": "Limite de todos os dias"
       },
       "max_screentime_today": {
-        "name": "Tempo de ecrã máximo hoje"
+        "name": "Limite de hoje"
       },
       "break_interval": {
         "name": "Intervalo de pausa"
@@ -321,20 +321,20 @@
     },
     "sensor": {
       "used_screen_time": {
-        "name": "Tempo de ecrã usado"
+        "name": "Tempo de jogo hoje (temporizador)"
       },
       "used_screen_time_log": {
         "name": "Tempo de jogo hoje"
       },
       "screen_time_remaining": {
-        "name": "Tempo de ecrã restante",
+        "name": "Tempo de jogo restante",
         "state": {
           "not_applicable": "Não aplicável",
           "not_activated": "Não ativado"
         }
       },
       "extended_screen_time": {
-        "name": "Tempo de ecrã prolongado",
+        "name": "Tempo extra hoje",
         "state": {
           "not_applicable": "Não aplicável",
           "not_activated": "Não ativado"
@@ -362,7 +362,7 @@
         "name": "Última ordem"
       },
       "week_play_time": {
-        "name": "Tempo de jogo esta semana"
+        "name": "Tempo de jogo em 7 dias"
       },
       "play_ends": {
         "name": "Fim do tempo de jogo",
@@ -372,10 +372,10 @@
         }
       },
       "account_today": {
-        "name": "Tempo de jogo hoje de {account}"
+        "name": "Tempo de jogo de {account} hoje"
       },
       "account_week": {
-        "name": "Tempo de jogo esta semana de {account}"
+        "name": "Tempo de jogo de {account} em 7 dias"
       },
       "model": {
         "name": "Modelo",
@@ -567,14 +567,14 @@
         }
       },
       "week_played": {
-        "name": "Jogado esta semana",
+        "name": "Limite semanal: jogado",
         "state": {
           "not_applicable": "Não aplicável",
           "not_activated": "Não ativado"
         }
       },
       "week_left": {
-        "name": "Resta esta semana",
+        "name": "Limite semanal: resta",
         "state": {
           "not_applicable": "Não aplicável",
           "not_activated": "Não ativado"
@@ -829,6 +829,17 @@
               "enable": "Ativá-las",
               "ignore": "Deixá-las desativadas"
             }
+          }
+        }
+      }
+    },
+    "account_ids": {
+      "title": "{name}: um código em vez do nome em alguns ID de entidade",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Colocar os nomes nos ID",
+            "description": "Estes sensores foram criados antes de {name} indicar os nomes das suas contas, por isso os ID contêm um código:\n\n{ids}\n\nSubmeta para colocar os nomes. O histórico e as estatísticas acompanham a mudança. As automatizações, os scripts e os painéis que usam os ID antigos não são alterados: corrija-os depois. Para manter os ID como estão, ignore esta reparação."
           }
         }
       }

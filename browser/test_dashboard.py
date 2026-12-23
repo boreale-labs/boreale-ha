@@ -73,7 +73,7 @@ async def test_each_console_has_its_place(opened: Any) -> None:
     await expect(names).to_have_text(["Living room", "Pulka", "Playroom", "Pulka · Upstairs"])
     await expect(page.locator("boreale-pulka").first).to_contain_text("42%")
     # The day is read out too: the drawing is not.
-    await expect(living.locator("ul.unseen li").first).to_contain_text("Comet Kart Racers")
+    await expect(living.locator("ul.unseen li")).to_have_count(3)
 
 
 async def test_more_time_takes_two_presses(lab: dashboard_lab.Lab, opened: Any) -> None:

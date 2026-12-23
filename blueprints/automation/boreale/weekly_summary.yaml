@@ -10,8 +10,8 @@ blueprint:
   source_url: https://github.com/boreale-labs/boreale-ha/blob/main/blueprints/automation/boreale/weekly_summary.yaml
   input:
     week:
-      name: Play time this week
-      description: The console's *Play time this week* sensor.
+      name: Play time last 7 days
+      description: The console's *Play time last 7 days* sensor.
       selector:
         entity:
           filter:

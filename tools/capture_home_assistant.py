@@ -267,7 +267,7 @@ def dashboards(texts: dict) -> dict[str, dict]:
             tile(f"sensor.{room}_play_time_today", 8, color="blue"),
             {
                 "type": "gauge",
-                "entity": f"sensor.{room}_screen_time_remaining",
+                "entity": f"sensor.{room}_play_time_left",
                 "name": texts["shot_left"],
                 "min": 0,
                 "max": limit,
@@ -291,7 +291,7 @@ def dashboards(texts: dict) -> dict[str, dict]:
     def view(title: str, sections: list, columns: int) -> dict:
         return {"title": title, "path": "v", "type": "sections", "max_columns": columns, "sections": sections}
 
-    today = "number.living_room_max_screentime_today"
+    today = "number.living_room_limit_today"
     rules = [
         {"type": "heading", "heading": texts["shot_rules"], "icon": "mdi:sofa", "heading_style": "title"},
         tile("binary_sensor.living_room_online", 12),
