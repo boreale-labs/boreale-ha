@@ -9,24 +9,29 @@
         <h2>{{dash_title}}</h2>
         <p>{{dash_text}}</p>
       </div>
-      {{shot_dashboard}}
+      <div class="screens">
+        {{shot_dashboard}}
+        {{shot_phone}}
+      </div>
     </section>
 
-    <section class="section split middle">
-      <div class="section-head">
-        <h2>{{rules_title}}</h2>
-        <p>{{rules_text}}</p>
-      </div>
-      {{shot_rules}}
-    </section>
+    <div class="swipe">
+      <section class="section split middle">
+        <div class="section-head">
+          <h2>{{rules_title}}</h2>
+          <p>{{rules_text}}</p>
+        </div>
+        {{shot_rules}}
+      </section>
 
-    <section class="section split middle flip">
-      <div class="section-head">
-        <h2>{{stats_title}}</h2>
-        <p>{{stats_text}}</p>
-      </div>
-      {{shot_history}}
-    </section>
+      <section class="section split middle flip">
+        <div class="section-head">
+          <h2>{{stats_title}}</h2>
+          <p>{{stats_text}}</p>
+        </div>
+        {{shot_history}}
+      </section>
+    </div>
 
     <section id="automations" class="section split">
       <div class="section-head day-head">
@@ -43,10 +48,9 @@
       {{more}}
     </section>
 
-    <section id="questions" class="section split">
-      <div class="section-head">
-        <h2>{{q_title}}</h2>
-      </div>
+    <section id="questions" class="section">
+      <h2>{{q_title}}</h2>
+      {{answers}}
       <div class="questions">
         {{questions}}
       </div>

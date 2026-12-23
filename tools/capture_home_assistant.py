@@ -169,6 +169,11 @@ def consoles() -> list[fake_agent.FakeAgent]:
     return agents
 
 
+def living(agents: list[fake_agent.FakeAgent], availability: str) -> None:
+    """The living room's console goes to sleep, or wakes up."""
+    agents[0]._client.publish(f"{agents[0].base}/availability", availability, qos=1, retain=True).wait_for_publish(5)
+
+
 # ---- Home Assistant.
 
 
@@ -281,13 +286,10 @@ def dashboards(texts: dict) -> dict[str, dict]:
     def view(title: str, sections: list, columns: int) -> dict:
         return {"title": title, "path": "v", "type": "sections", "max_columns": columns, "sections": sections}
 
-    week = [
-        {"type": "heading", "heading": texts["shot_days"], "icon": "mdi:chart-bar", "heading_style": "title"},
-        children(period="day", days_to_show=7, grid_options=size(12, 7)),
-    ]
     today = "number.living_room_max_screentime_today"
     rules = [
         {"type": "heading", "heading": texts["shot_rules"], "icon": "mdi:sofa", "heading_style": "title"},
+        tile("binary_sensor.living_room_online", 12),
         tile(today, 12, color="blue", features=[{"type": "numeric-input", "style": "buttons"}]),
         tile("select.living_room_profile", 12, color="cyan", features=[{"type": "select-options"}]),
         tile("time.living_room_bedtime", 6, color="indigo"),
@@ -297,14 +299,13 @@ def dashboards(texts: dict) -> dict[str, dict]:
     rooms = [
         console("living_room", texts["shot_living"], "mdi:sofa", 150),
         console("kids_room", texts["shot_kids"], "mdi:teddy-bear", 90),
-        {"type": "grid", "cards": week},
     ]
     history = [
         {"type": "heading", "heading": texts["shot_living"], "icon": "mdi:sofa", "heading_style": "title"},
         children(period="week", days_to_show=182, grid_options=size(12, 5)),
     ]
     return {
-        "dashboard": view(texts["shot_home"], rooms, 3),
+        "dashboard": view(texts["shot_home"], rooms, 2),
         "rules": view(texts["shot_home"], [{"type": "grid", "cards": rules}], 1),
         "history": view(texts["shot_home"], [{"type": "grid", "cards": history}], 1),
     }
@@ -312,22 +313,23 @@ def dashboards(texts: dict) -> dict[str, dict]:
 
 # ---- The pictures: dashboard, suffix, width and height of the window, and how
 # much of its top is left out (Home Assistant's own bar, shown once). At twice
-# its size, then WebP; the ones without a phone's cut are narrow already.
+# its size, then WebP; the ones without a phone's cut are narrow already. The
+# dashboard and its phone's cut stand side by side: one height for both.
 PICTURES = [
-    ("dashboard", "", 1280, 588, 0),
+    ("dashboard", "", 840, 582, 0),
     ("dashboard", "-phone", 390, 582, 0),
-    ("rules", "", 520, 522, 64),
+    ("rules", "", 520, 564, 64),
     ("history", "", 520, 446, 64),
 ]
 READY = """name => {
   const all = (root, out = []) => { for (const e of root.querySelectorAll('*')) { out.push(e); if (e.shadowRoot) all(e.shadowRoot, out) } return out };
   const seen = all(document), at = t => seen.filter(e => e.localName === t);
-  return at('hui-section').length > 0 && !at('ha-spinner').length && (name === 'rules' || at('canvas').length > 0)
+  return at('hui-section').length > 0 && !at('ha-spinner').length && (name !== 'history' || at('canvas').length > 0)
     && (name !== 'dashboard' || at('ha-gauge').length > 0);
 }"""
 
 
-async def capture(browser: Any, tokens: dict, out: Path, code: str, language: str) -> None:
+async def capture(browser: Any, tokens: dict, out: Path, code: str, language: str, *names: str) -> None:
     async def picture(theme: str, name: str, suffix: str, width: int, height: int, top: int) -> None:
         context = await browser.new_context(
             viewport={"width": width, "height": max(height, 900)},  # a chart below the window is never drawn
@@ -349,14 +351,12 @@ async def capture(browser: Any, tokens: dict, out: Path, code: str, language: st
         shot = Image.open(
             io.BytesIO(await page.screenshot(clip={"x": 0, "y": top, "width": width, "height": height - top}))
         ).convert("RGB")
-        if name == "dashboard" and not suffix:
-            shot = shot.resize((1920, round(1920 * shot.height / shot.width)), Image.Resampling.LANCZOS)
         target = out / code.lower() / f"{name}{suffix}-{theme}.webp"
         target.parent.mkdir(parents=True, exist_ok=True)
         shot.save(target, "WEBP", quality=82, method=6)
         await context.close()
 
-    await asyncio.gather(*(picture(theme, *one) for theme in ("light", "dark") for one in PICTURES))
+    await asyncio.gather(*(picture(theme, *one) for theme in ("light", "dark") for one in PICTURES if one[0] in names))
 
 
 async def take(out: Path, languages: list[str], tokens: dict, agents: list[fake_agent.FakeAgent]) -> None:
@@ -370,7 +370,13 @@ async def take(out: Path, languages: list[str], tokens: dict, agents: list[fake_
             break
         await asyncio.sleep(1)
     entries = [call(f"{flows}/{f['flow_id']}", {}, token)["result"]["entry_id"] for f in found]
-    await asyncio.sleep(3)
+    for _ in range(60):  # the finished days reach the recorder a little after the consoles
+        kept = (await commands(token, {"type": "recorder/list_statistic_ids"}))[0]
+        if any(s["statistic_id"].startswith(f"playguard:{LIVING}_account_") for s in kept):
+            break
+        await asyncio.sleep(1)
+    else:
+        sys.exit("capture: the finished days are not in Home Assistant's statistics")
     for name in ("dashboard", "rules", "history"):
         new = {"url_path": f"boreale-{name}", "title": name, "mode": "storage"}
         await commands(token, {"type": "lovelace/dashboards/create", **new})
@@ -392,7 +398,11 @@ async def take(out: Path, languages: list[str], tokens: dict, agents: list[fake_
             for name, view in dashboards(texts).items():
                 config = {"title": "Boréale", "views": [view]}
                 await commands(token, {"type": "lovelace/config/save", "url_path": f"boreale-{name}", "config": config})
-            await capture(browser, tokens, out, code, language)
+            await capture(browser, tokens, out, code, language, "dashboard", "history")
+            living(agents, "offline")  # the rules are changed while the console sleeps
+            await asyncio.sleep(1)
+            await capture(browser, tokens, out, code, language, "rules")
+            living(agents, "online")
             print(f"capture: {code}", flush=True)
         await browser.close()
 

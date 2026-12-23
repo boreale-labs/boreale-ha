@@ -25,14 +25,18 @@ here. After a clone: `git submodule update --init`.
   written by boreale-site's `landscape` (`header()` and `footer()` in
   `build_site.py` give them this site's links): the site's wordmark, *Boréale
   for HA*, opening the menu of Boréale's sites, the home page's sections,
-  GitHub, the languages and *Install*.
+  GitHub, the languages and *Add*.
   `hero.html`: the home page's first screen, over this site's place, a house cut
   open on the shore, a console lit in two of its rooms and a line from each to
   Home Assistant under the roof (`tools/site_place.py`, its colours in
   `site.css`).
-  `home.html`: what it needs, the dashboard, the rules, the history, the
-  evening's automations (each one's import, by My Home Assistant), what else it
-  does, the questions, then the three steps of the install, by night.
+  `home.html`: what it needs, then a promise and its proof each time: more time
+  from the phone (the dashboard, on a computer and on a phone), the order that
+  waits (the rules of a console that sleeps), the years kept (the history), the
+  evening's automations (each one's import, by My Home Assistant); what else it
+  does, the questions (those that decide, answered in plain sight: `ANSWERS` in
+  `build_site.py`), then the three steps of the install, by night. Under nine
+  screens of a phone in each language: what is added has to make room.
   `inner.html`: the title of the other pages.
   `repairs.html`: `repairs/`, one section per repair the integration raises,
   written by the build from the integration's own translations
@@ -49,7 +53,8 @@ here. After a clone: `git submodule update --init`.
   is.
 - What the latest release does not have yet is said to be *in the next
   version*: `BRIDGE_SINCE` in `build_site.py` is the version that brings the
-  Lantern bridge, and the page changes by itself once it is out.
+  Lantern bridge, and the page changes by itself once it is out. The oldest
+  Home Assistant it takes is read in the latest release's `hacs.json`.
 - The integration's latest release, under the hero's buttons (its version and
   date, leading to its notes) and in the menu, comes from GitHub's API; the other projects' from boreale.dev's
   `versions.json`. `SITE_OFFLINE=1` builds without them; `GITHUB_TOKEN`
