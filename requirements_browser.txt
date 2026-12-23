@@ -1,0 +1,3 @@
+# What the tests of browser/ need beside requirements_test.txt, and a browser (`playwright install chromium`).
+playwright==1.66.1
+pillow==13.0.0

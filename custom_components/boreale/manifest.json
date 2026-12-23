@@ -15,7 +15,10 @@
     "mqtt"
   ],
   "dependencies": [
-    "mqtt"
+    "frontend",
+    "http",
+    "mqtt",
+    "websocket_api"
   ],
   "documentation": "https://github.com/boreale-labs/boreale-ha",
   "integration_type": "device",
