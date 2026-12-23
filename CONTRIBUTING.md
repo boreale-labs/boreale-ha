@@ -154,7 +154,7 @@ desktop and axe's accessibility checks ([`site/README.md`](site/README.md)).
 | `tools/` | The site's build and check (`build_site.py`, `check_site.py`), and `fake_agent.py`, the made-up console and bridge agent (shared with `tests/broker/`) |
 | `scripts/` | The per-module coverage gate, the release zip, the release's notes and the pre-release's version (`prerelease.py`), the submodules' tags (`check_pins.py`), the Home Assistant logos (`render_branding.mjs`) |
 | `branding/` | The icon (a house around the aurora's night and a console) and the mark, from Boréale's brand kit (`branding/ha/` in boreale-labs/boreale, with the README's banner and icon, and the site's icons, copied by its `tools/sync_branding.py`: change them there); the logos, this repository's own, which `node scripts/render_branding.mjs` (Node and Playwright) renders to `brand/` |
-| `.github/readme/` | The README's images: the banner, the screenshots (a demo console in a real Home Assistant) |
+| `.github/readme/` | The README's banner, one per theme (its screenshots are the site's, `site/assets/shots/`); the PNG files are those of version 0.10.0's README, which the Marketplace still shows: they go with the next release |
 
 ## Formats
 
