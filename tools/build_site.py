@@ -5,8 +5,10 @@
     python3 tools/build_site.py <out-dir>
 
 site/template.html is the page around site/hero.html and site/home.html (the
-home page), site/legal.html (legal/: privacy and legal notice) or
-site/lost.html (404.html); each {{key}} is the key's text in the language's
+home page), or site/inner.html (another page's title) and site/repairs.html
+(repairs/), site/legal.html (legal/: privacy and legal notice) or
+site/lost.html (404.html). The look is boreale-site's landscape, the place it
+opens on is tools/site_place.py. Each {{key}} is the key's text in the language's
 catalog, site/i18n/<language>.json, or in boreale-site's. The consoles'
 fifteen languages, as Boréale's other sites have them: English at the root,
 each other one in its folder (fr/, fr-ca/, de/ ... zh-hant/). The languages,
@@ -27,7 +29,7 @@ import os
 from pathlib import Path
 import shutil
 import sys
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 import urllib.request
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -37,7 +39,10 @@ SITE = ROOT / "site"
 # common texts and assets.
 sys.path.insert(0, str(ROOT / "library" / "boreale-site"))
 import boreale_site as boreale  # noqa: E402
-from boreale_site import CODES, OG_LOCALES, attribute, fill, folder, html_lang  # noqa: E402
+from boreale_site import CODES, OG_LOCALES, attribute, fill, folder, html_lang, landscape  # noqa: E402
+
+sys.path.insert(0, str(ROOT / "tools"))
+from site_place import house  # noqa: E402
 
 HA = boreale.Site("ha", os.environ.get("SITE_URL"))
 SITE_URL = HA.url
@@ -46,23 +51,43 @@ SITE_URL = HA.url
 ORIGINAL = "fr"
 OWNER = "boreale-labs"
 REPO = "boreale-ha"
+MAIN = f"https://github.com/{OWNER}/{REPO}/blob/main"
 # The documentation (the README, in French for French readers) and
 # PlayGuard's guide to its side of the link, on GitHub.
 DOCS = {
     "en": f"https://github.com/{OWNER}/{REPO}#readme",
-    "fr": f"https://github.com/{OWNER}/{REPO}/blob/main/README.fr.md",
+    "fr": f"{MAIN}/README.fr.md",
 }
 GUIDE = {
     "en": f"https://github.com/{OWNER}/PlayGuard/blob/main/docs/home-assistant.md",
     "fr": f"https://github.com/{OWNER}/PlayGuard/blob/main/docs/home-assistant.fr.md",
 }
 # The broker's security guide (Mosquitto ACL), in English only.
-BROKER = f"https://github.com/{OWNER}/{REPO}/blob/main/docs/broker-security.md"
+BROKER = f"{MAIN}/docs/broker-security.md"
 # My Home Assistant's link that opens this repository in the visitor's Marketplace
 MARKETPLACE = (
     f"https://my.home-assistant.io/redirect/marketplace_repository/?owner={OWNER}&amp;repository={REPO}"
     "&amp;category=integration"
 )
+
+# The evening's automations, in the page's order (texts d1 to d7): the
+# blueprint each imports, and whether its window is lit (until bedtime). All
+# of them are in the published release.
+DAY = [
+    ("extra_time", True),
+    ("time_warning", True),
+    ("time_is_up", True),
+    ("bedtime_reminder", True),
+    ("after_bedtime", False),
+    ("evening_summary", False),
+    ("weekly_summary", False),
+]
+# The release that brings the Lantern bridge: until it is the latest, the page
+# says "in the next version". The mark goes by itself at the first build after it.
+BRIDGE_SINCE = (0, 11, 0)
+# The screenshots (tools/capture_home_assistant.py), one set to each language
+# Home Assistant has; the site's other language takes its nearest.
+SHOTS = {"fr-CA": "fr"}
 
 # The pages other than 404.html, by their path under each language's folder.
 PAGES = {"": "home.html", "repairs/": "repairs.html", "legal/": "legal.html"}
@@ -96,16 +121,85 @@ def versions() -> tuple:
     return latest, (version, published, release["html_url"])
 
 
-def release_pill(release: tuple, language: str) -> str:
-    """The latest release and its date over the hero's title (chrome.css's
-    .pill-eyebrow), leading to its notes; nothing without one."""
-    if not release:
-        return ""
-    version, published, url = release
-    return (
-        f'<p class="pill-eyebrow"><a href="{attribute(url)}">v{html.escape(version)} · '
-        f'<time datetime="{published.isoformat()}">{boreale.day(published, language)}</time></a></p>'
+def status(release: tuple, language: str, catalog: dict) -> str:
+    """The line under the main button: an early preview, its latest release
+    and date, leading to its notes, and what it is for."""
+    parts = [catalog["hero_note"]]
+    if release:
+        version, published, url = release
+        day = f'<time datetime="{published.isoformat()}">{boreale.day(published, language)}</time>'
+        parts.append(f'<a href="{attribute(url)}">v{html.escape(version)}</a> ({day})')
+    # What it needs takes its own line on a phone, where the dot before it goes.
+    return f'{" · ".join(parts)}<span class="dot"> · </span><span class="needs">{catalog["hero_needs"]}</span>'
+
+
+def published_in(version: str | None, since: tuple) -> bool:
+    """Whether the latest release has what `since` brought; no when it is not known."""
+    try:
+        return tuple(int(n) for n in (version or "").split(".")) >= since
+    except ValueError:
+        return False
+
+
+def shot(name: str, language: str, catalog: dict, root: str, size: tuple, **more) -> str:
+    """A real Home Assistant, in the page's language and the visitor's theme."""
+    at = f"{root}assets/shots/{SHOTS.get(language, language).lower()}/{name}"
+    phone = more.pop("phone", None)
+    if phone:
+        more["phone"] = (f"{at}-phone-light.webp", f"{at}-phone-dark.webp", *phone)
+    return landscape.shot(f"{at}-light.webp", catalog[f"{more.pop('text')}_alt"], *size, dark=f"{at}-dark.webp", **more)
+
+
+WINDOW = (
+    '<svg class="day-window" viewBox="0 0 26 26" aria-hidden="true">'
+    '<rect x=".75" y=".75" width="24.500" height="24.500" rx="4"/><path d="M13 1v24M1 13h24"/></svg>'
+)
+
+
+def day(catalog: dict) -> str:
+    """The evening's automations, each with the import of its blueprint into
+    the visitor's Home Assistant (My Home Assistant's link)."""
+    items = []
+    for n, (blueprint, lit) in enumerate(DAY, 1):
+        address = quote(f"{MAIN}/blueprints/automation/boreale/{blueprint}.yaml", safe="")
+        items.append(
+            f"<li{' class=' + chr(34) + 'lit' + chr(34) if lit else ''}>{WINDOW}"
+            f'<h3 id="d{n}">{catalog[f"d{n}"]}</h3><p>{catalog[f"d{n}_text"]}</p>'
+            f'<a class="button" id="i{n}" href="https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url={address}" '
+            f'aria-labelledby="i{n} d{n}">{catalog["day_import"]}</a></li>'
+        )
+    return f'<ol class="day">{"".join(items)}</ol>'
+
+
+def home_pieces(language: str, catalog: dict, root: str, release: tuple) -> dict:
+    """The home page's blocks (boreale_site.landscape's)."""
+    bridge = published_in(release[0] if release else None, BRIDGE_SINCE)
+    third = (
+        catalog["m3_text_out"] if bridge else f'<span class="next">{catalog["next_version"]}</span>{catalog["m3_text"]}'
     )
+    questions = "\n        ".join(
+        f"<details><summary>{catalog[f'q{n}']}</summary><p>{catalog[f'a{n}']}</p></details>" for n in range(1, 7)
+    )
+    return {
+        "scene": landscape.scene(house(), catalog["scene_label"]),
+        "facts": landscape.facts([(catalog[f"fact{n}"], catalog[f"fact{n}_text"]) for n in range(1, 5)]),
+        "shot_dashboard": shot(
+            "dashboard",
+            language,
+            catalog,
+            root,
+            (1920, 882),
+            text="dash",
+            caption=catalog["dash_caption"],
+            phone=(780, 1164),
+        ),
+        "shot_rules": shot("rules", language, catalog, root, (1040, 916), text="rules"),
+        "shot_history": shot("history", language, catalog, root, (1040, 764), text="stats"),
+        "day": day(catalog),
+        "more": landscape.rows([(catalog[f"m{n}"], catalog[f"m{n}_text"]) for n in (1, 2)] + [(catalog["m3"], third)]),
+        "steps": landscape.steps([(catalog[f"step{n}_title"], catalog[f"step{n}_text"]) for n in range(1, 4)]),
+        "questions": questions,
+    }
 
 
 def structured(language: str, catalog: dict, latest: dict) -> str:
@@ -176,65 +270,82 @@ def repairs(language: str) -> str:
     names.insert(0, {"en-US": "en"}.get(language, language))
     path = next(REPAIRS / f"{n}.json" for n in names if (REPAIRS / f"{n}.json").exists())
     issues = json.loads(path.read_text(encoding="utf-8"))["issues"]
-    sections = []
+    sections, index = [], []
     for key, issue in issues.items():
         if key == "taken_over":  # the same title and text as taken_over_installed, with less
             continue
         title, text = repair_text(issue)
         paragraphs = "\n      ".join(f"<p>{inline(example(p))}</p>" for p in text.split("\n\n"))
+        anchor = "taken_over" if key == "taken_over_installed" else key
+        index.append(f'<li><a href="#{anchor}">{inline(example(title))}</a></li>')
         sections.append(
-            f'<section id="{"taken_over" if key == "taken_over_installed" else key}">\n'
-            f"      <h2>{inline(example(title))}</h2>\n      {paragraphs}\n    </section>"
+            f'<section id="{anchor}">\n      <h2>{inline(example(title))}</h2>\n      {paragraphs}\n    </section>'
         )
-    return "\n    ".join(sections)
+    return (
+        f'<div class="reading">\n    <ol class="index">{"".join(index)}</ol>\n    <div>\n    '
+        + "\n    ".join(sections)
+        + "\n    </div></div>"
+    )
 
 
 def header(language: str, catalog: dict, root: str, path: str, latest: dict) -> str:
-    """The header: the site's own wordmark, Boréale for HA, with its mark
-    (PlayGuard's Play<b>Guard</b>), opening the menu of Boréale's sites; the
-    page's links, the way into the Marketplace as its call to action, GitHub."""
+    """The header: Boréale for HA with its mark, opening the menu of Boréale's
+    sites; the home page's sections; GitHub; the install as its call to action."""
     home = root + folder(language)
-    french = language.startswith("fr")
-    return HA.header(
+    return landscape.header(
+        HA,
         language,
         catalog,
         root,
         path,
         links=[
-            ("nav_features", f"{home}#features"),
+            ("nav_dashboard", f"{home}#dashboard"),
+            ("nav_day", f"{home}#automations"),
+            ("nav_questions", f"{home}#questions"),
             ("nav_install", f"{home}#install"),
-            ("nav_docs", DOCS["fr" if french else "en"]),
         ],
-        cta=("cta_marketplace", MARKETPLACE),
+        cta=("cta_short", MARKETPLACE),
         github=f"https://github.com/{OWNER}/{REPO}",
         label=catalog["nav_label"],
         latest=latest,
-        brand=f'<img src="{root}assets/marks/{HA.key}.svg" alt="" width="34" height="34"><span>Boréale <b>for HA</b></span>',
+        brand=f'<img src="{root}assets/marks/{HA.key}.svg" alt="" width="30" height="30"><span>Boréale for HA</span>',
     )
 
 
 def footer(language: str, catalog: dict, root: str) -> str:
     """The footer: Boréale's sites and the support are the library's; this
-    site's own column is its repository and its issues, and its legal page
-    replaces boreale.dev's in Boréale's column."""
+    site's own columns are its documentation and its help, and its legal page
+    replaces boreale.dev's."""
     home = root + folder(language)
     github = f"https://github.com/{OWNER}/{REPO}"
-    return HA.footer(
+    read = "fr" if language.startswith("fr") else "en"
+    docs = f"{MAIN}/docs/fr" if read == "fr" else f"{MAIN}/docs"
+    return landscape.footer(
+        HA,
         language,
         catalog,
         root,
         columns=[
             (
-                "Boréale for HA",
+                catalog["footer_docs"],
                 [
-                    ("GitHub", github),
-                    (catalog["footer_issues"], f"{github}/issues"),
-                    (catalog["footer_repairs"], f"{home}repairs/"),
+                    ("GitHub", DOCS[read]),
+                    (catalog["footer_entities"], f"{docs}/entities.md"),
+                    (catalog["footer_examples"], f"{docs}/examples.md"),
+                    (catalog["footer_changelog"], f"{MAIN}/CHANGELOG.md"),
                 ],
-            )
+            ),
+            (
+                catalog["footer_help"],
+                [
+                    (catalog["footer_repairs"], f"{home}repairs/"),
+                    (catalog["footer_guide"], GUIDE[read]),
+                    (catalog["footer_issues"], f"{github}/issues"),
+                ],
+            ),
         ],
         legal=(catalog["footer_legal"], f"{home}legal/"),
-        brand=f'<img src="{root}assets/marks/{HA.key}.svg" alt="" width="20" height="20"> <strong>Boréale for Home Assistant</strong>',
+        brand=f'<img src="{root}assets/marks/{HA.key}.svg" alt="" width="44" height="44"><strong>Boréale for Home Assistant</strong>',
         about=[catalog["footer_made"]],
         fine=catalog["footer_ha"],
     )
@@ -258,26 +369,24 @@ def page(
     values["description"] = attribute(catalog["description"])
     title = attribute(title)
     french = language.startswith("fr")
-    values["docs"] = DOCS["fr" if french else "en"]
     values["guide"] = GUIDE["fr" if french else "en"]
     values["broker"] = BROKER
     values["marketplace"] = MARKETPLACE
-    values["release"] = release_pill(release, language)
-
-    # The hero's dashboard: its durations as the language writes them.
-    def minutes(n: int) -> str:
-        return catalog["mock_min"].replace("{n}", str(n))
-
-    def hours(n: int) -> str:
-        return catalog["mock_hour"].replace("{n}", str(n))
-
-    values.update(
-        mock_left_value=minutes(25),
-        mock_played_value=minutes(95),
-        mock_limit_value=hours(2),
-        mock_extra_15=minutes(15),
-        mock_extra_30=minutes(30),
-        mock_extra_60=hours(1),
+    values["changelog"] = f"{MAIN}/CHANGELOG.md"
+    values["bridge"] = f"https://bridge.lantern.boreale.dev/{folder(language)}"
+    values["repairs_page"] = f"{root}{folder(language)}repairs/"
+    values["status"] = status(release, language, catalog)
+    home = not path and not lost
+    if home:
+        values.update({k: fill(v, values) for k, v in home_pieces(language, catalog, root, release).items()})
+    # Another page's title, over the quieter sky, and a way home from the page not found.
+    name = "lost" if lost else path.strip("/")
+    values["inner_title"] = "" if home else catalog[f"{name}_title"]
+    values["inner_lede"] = "" if home else catalog["lost_text" if lost else f"{name}_lede"]
+    values["inner_actions"] = (
+        f'<div class="actions"><a class="button primary" href="{root}{folder(language)}">{catalog["lost_back"]}</a></div>'
+        if lost
+        else ""
     )
     values["legal_translation"] = (
         "" if language == ORIGINAL else f'<p class="translation">{catalog["legal_translation"]}</p>'
@@ -291,12 +400,12 @@ def page(
     values["first_visit"] = " data-first-visit" if first_visit else ""
     values["lost"] = f' data-lost="{root}"' if lost and language == CODES[0] else ""
     values["indexing"] = HA.indexing(language, path, lost)
-    # The page's chrome (boreale-site's chrome.css and chrome.js): the skip
-    # link, the sky (the aurora behind the home page's hero and the page not
-    # found, which has no veils under it; a quieter one elsewhere), the
-    # header and the footer.
+    # The page's chrome (boreale-site's landscape.css and chrome.js): both
+    # themes, the skip link, the sky (the scene's on the home page, a quieter
+    # one elsewhere), the header and the footer.
+    values["theme"] = landscape.theme(root if home else None)
     values["skip"] = HA.skip(catalog)
-    values["sky"] = HA.sky(home=bool(hero) or lost, veils=not lost)
+    values["sky"] = landscape.sky() if home else HA.sky()
     # The header's languages: this page in each (none for 404.html, which
     # is at any address).
     values["header"] = header(language, catalog, root, path if not lost else "", latest)
@@ -363,6 +472,7 @@ def main() -> None:
     boreale.copy_assets(out)
 
     hero = (SITE / "hero.html").read_text(encoding="utf-8")
+    inner = (SITE / "inner.html").read_text(encoding="utf-8")
     bodies = {path: (SITE / name).read_text(encoding="utf-8") for path, name in PAGES.items()}
     lost = (SITE / "lost.html").read_text(encoding="utf-8")
     base = urlparse(SITE_URL).path  # 404.html is served at any depth
@@ -377,7 +487,7 @@ def main() -> None:
                 page(
                     lang,
                     catalog,
-                    hero if home else "",
+                    hero if home else inner,
                     body,
                     root,
                     SITE_URL + where,
@@ -390,7 +500,7 @@ def main() -> None:
                 encoding="utf-8",
             )
         (out / folder(lang) / "404.html").write_text(
-            page(lang, catalog, "", lost, base, SITE_URL, catalog["lost_page_title"], latest, release, lost=True),
+            page(lang, catalog, inner, lost, base, SITE_URL, catalog["lost_page_title"], latest, release, lost=True),
             encoding="utf-8",
         )
     first = catalogs[CODES[0]]
