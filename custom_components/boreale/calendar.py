@@ -78,18 +78,36 @@ def sessions(
     return [CalendarEvent(start=start, end=end, summary=name) for start, end, name in out]
 
 
+async def async_sessions(
+    hass: HomeAssistant, console_id: str, start_date: datetime, end_date: datetime
+) -> list[CalendarEvent]:
+    """A console's sessions between two times, from the recorder (none without it)."""
+    registry = er.async_get(hass)
+    playing_id = registry.async_get_entity_id("sensor", DOMAIN, f"{console_id}_now_playing")
+    online_id = registry.async_get_entity_id("binary_sensor", DOMAIN, f"{console_id}_online")
+    if playing_id is None or "recorder" not in hass.config.components:
+        return []
+    from homeassistant.components.recorder import history  # noqa: PLC0415
+    from homeassistant.helpers.recorder import get_instance  # noqa: PLC0415
+
+    ids = [i for i in (playing_id, online_id) if i]
+    found: dict[str, list[Any]] = await get_instance(hass).async_add_executor_job(
+        lambda: history.get_significant_states(
+            hass, start_date, end_date, ids, significant_changes_only=False, no_attributes=True
+        )
+    )
+    until = min(end_date, dt_util.utcnow())
+    return [
+        e
+        for e in sessions(found, playing_id, online_id, until)
+        if e.end_datetime_local > start_date and e.start_datetime_local < end_date
+    ]
+
+
 class PlaySessions(PlayGuardEntity, CalendarEntity):
     """The console's play sessions, game by game."""
 
     follows_clock = True  # counted from the current time
-
-    def _ids(self) -> tuple[str | None, str | None]:
-        registry = er.async_get(self.hass)
-        cid = self.console.console_id
-        return (
-            registry.async_get_entity_id("sensor", DOMAIN, f"{cid}_now_playing"),
-            registry.async_get_entity_id("binary_sensor", DOMAIN, f"{cid}_online"),
-        )
 
     @property
     def available(self) -> bool:
@@ -114,24 +132,7 @@ class PlaySessions(PlayGuardEntity, CalendarEntity):
     async def async_get_events(
         self, hass: HomeAssistant, start_date: datetime, end_date: datetime
     ) -> list[CalendarEvent]:
-        playing_id, online_id = self._ids()
-        if playing_id is None or "recorder" not in hass.config.components:
-            return []
-        from homeassistant.components.recorder import history  # noqa: PLC0415
-        from homeassistant.helpers.recorder import get_instance  # noqa: PLC0415
-
-        ids = [i for i in (playing_id, online_id) if i]
-        found: dict[str, list[Any]] = await get_instance(hass).async_add_executor_job(
-            lambda: history.get_significant_states(
-                hass, start_date, end_date, ids, significant_changes_only=False, no_attributes=True
-            )
-        )
-        until = min(end_date, dt_util.utcnow())
-        return [
-            e
-            for e in sessions(found, playing_id, online_id, until)
-            if e.end_datetime_local > start_date and e.start_datetime_local < end_date
-        ]
+        return await async_sessions(hass, self.console.console_id, start_date, end_date)
 
 
 def _time(value: Any) -> time | None:

@@ -72,6 +72,8 @@
   "m3": "你的 Lantern Bridge",
   "m3_text": "<a href=\"{{bridge}}\">Lantern Bridge</a> 也将成为一个设备：运行状态、游戏库，以及来源停止响应时的警告。",
   "m3_text_out": "<a href=\"{{bridge}}\">Lantern Bridge</a> 也是一个设备：运行状态、游戏库，以及来源停止响应时的警告。",
+  "m4": "专属仪表盘",
+  "m4_text": "在<em>设置 › 仪表盘</em>中添加：剩余时间和当天玩过的游戏画在湖岸上，点两下就能加时。每台添加的主机都有自己的卡片。",
   "more_title": "贴合你使用 Home Assistant 的方式",
   "nav_dashboard": "仪表盘",
   "nav_day": "自动化",

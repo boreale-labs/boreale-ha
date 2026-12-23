@@ -62,3 +62,38 @@ publishes Home Assistant's MQTT discovery itself. The integration adds:
 - **Blueprints**, ready-made automations: time is up or almost up with extra
   time from the notification, extra time when a helper turns on, a bedtime
   reminder, still playing after bedtime, an evening and a weekly summary.
+
+## The Boréale dashboard
+
+*From version 0.11.* *Settings › Dashboards › Add dashboard › Boréale*: nothing to
+install, nothing to write. It shows every console you added, and each new one by itself.
+
+- **Today**, for a console with PlayGuard: the time left, the game being played, the day's
+  games on the clock, when play ends and bedtime. The light stands as high as the time
+  left and sets when play ends.
+- **More time** (+15 min, +30 min, +1 h) and **Done for today**: a first press shows what it
+  changes, a second one sends it. A console that sleeps gets it when it wakes up: extra time
+  waits as long as [the agent keeps it](#-features).
+- **Pulka**: the downloads coming home, the space left and *Pause*. Beside PlayGuard's day, its
+  card shows while Pulka is open.
+
+It is drawn as a landscape, light or dark as your theme. *Edit dashboard* offers **Theme
+colours** instead, for a theme of your own.
+
+Who presses: anybody whose Home Assistant account may control the console's entities. A
+child with an account can give themselves more time: keep the dashboard for administrators
+(*Administrators only*, in its settings), or give that account read-only rights, and the
+buttons go.
+
+The cards also go in a dashboard of yours. `device_id` is the console's (without it, the
+first one), `look: theme` is optional:
+
+```yaml
+type: custom:boreale-today      # or custom:boreale-pulka
+device_id: 0123456789abcdef0123456789abcdef
+```
+
+They read the console's documents, not its entities: renaming or disabling an entity does
+not change them. The only exception is Pulka's: *Pause downloads* presses its button, and the
+card beside PlayGuard's day follows *Download progress*. Your existing dashboards and
+automations stay as they are.

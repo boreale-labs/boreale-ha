@@ -82,11 +82,23 @@ are skipped without it): a simulated agent with a last will, retained documents,
 restarts, orders, Pulka and the Lantern bridge, with Home Assistant's own MQTT client.
 
 ```sh
-ruff check custom_components tests scripts
-ruff format --check custom_components tests scripts
+ruff check custom_components tests browser scripts tools
+ruff format --check custom_components tests browser scripts tools
 python -m pytest --cov=custom_components.boreale --cov-branch --cov-report=term --cov-report=json
 python scripts/coverage_per_module.py coverage.json   # more than 95% of every module
 python scripts/package.py                             # dist/boreale.zip, as a release builds it
+node --test tests/js/*.test.mjs                       # the dashboard's own logic
+```
+
+`browser/` tries the dashboard in a real Home Assistant with a real browser (what the cards
+say, the orders the consoles receive, every language on a small phone, a restart and an
+update under an open page). It needs Mosquitto, port 8123 free and, once,
+`pip install -r requirements_browser.txt && playwright install chromium`:
+
+```sh
+python -m pytest browser                # BROWSER_PICTURES=<folder> keeps what each page showed
+python tools/dashboard_lab.py           # the same consoles, to look at (http://localhost:8123)
+python tools/dashboard_lab.py --pictures .github/readme     # the README's pictures of it
 ```
 
 `validate.yml` runs the same on every pull request, plus Home Assistant's hassfest and
@@ -143,6 +155,7 @@ desktop and axe's accessibility checks ([`site/README.md`](site/README.md)).
 | `play.py` | Today's and the week's play time, per game and per account, as the sensors, `get_play_time` and Assist read them |
 | `trigger.py`, `condition.py`, `automation.py`, `triggers.yaml`, `conditions.yaml` | The console's own triggers and conditions in the automation editor |
 | `intent.py`, `llm.py` | The intents for Assist, and the same as tools of Home Assistant's LLM API |
+| `dashboard.py`, `www/` | The Boréale dashboard: the script's address (a hash of `www/`, so that an update never meets a browser's cache), the data it reads; plain JavaScript modules without a build step (`model.js` works the day out, `views.js` makes the views, `today.js` and `pulka.js` draw), their texts in `text.js`. The landscapes and the font are `library/boreale-site`'s |
 | `logbook.py` | The console's events (`playguard_event`) in the logbook |
 | `config_flow.py` | MQTT discovery, adding by hand, options, reconfigure |
 | `services.py`, `services.yaml` | The actions (`get_play_time` with a response) |
@@ -150,11 +163,12 @@ desktop and axe's accessibility checks ([`site/README.md`](site/README.md)).
 | `repairs.py`, `diagnostics.py` | The fixable repair, the redacted diagnostics |
 | `brand/` | The integration's icon (from Boréale's brand kit) and logos (rendered from `branding/` by `scripts/render_branding.mjs`), for Home Assistant 2026.3+ |
 | `blueprints/automation/boreale/` | The blueprints the docs offer to import (`tests/test_blueprints.py` sets each one up) |
+| `browser/` | The dashboard's tests in a real Home Assistant and a real browser |
 | `tests/` | One test module per part, PlayGuard's fixtures, the parity, translation and quality-scale checks |
-| `tools/` | The site's build and check (`build_site.py`, `check_site.py`), and `fake_agent.py`, the made-up console and bridge agent (shared with `tests/broker/`) |
+| `tools/` | The site's build and check (`build_site.py`, `check_site.py`), `fake_agent.py`, the made-up console and bridge agent (shared with `tests/broker/`), and `dashboard_lab.py`, a Home Assistant with made-up consoles (shared with `browser/`) |
 | `scripts/` | The per-module coverage gate, the release zip, the release's notes and the pre-release's version (`prerelease.py`), the submodules' tags (`check_pins.py`), the Home Assistant logos (`render_branding.mjs`) |
 | `branding/` | The icon (a house around the aurora's night and a console) and the mark, from Boréale's brand kit (`branding/ha/` in boreale-labs/boreale, with the README's banner and icon, and the site's icons, copied by its `tools/sync_branding.py`: change them there); the logos, this repository's own, which `node scripts/render_branding.mjs` (Node and Playwright) renders to `brand/` |
-| `.github/readme/` | The README's banner, one per theme (its screenshots are the site's, `site/assets/shots/`); the PNG files are those of version 0.10.0's README, which the Marketplace still shows: they go with the next release |
+| `.github/readme/` | The README's banner, one per theme and the pictures of the Boréale dashboard (`tools/dashboard_lab.py`; the other screenshots are the site's, `site/assets/shots/`); the PNG files are those of version 0.10.0's README, which the Marketplace still shows: they go with the next release |
 
 ## Formats
 
@@ -167,6 +181,7 @@ a field the integration does not know is skipped; `tests/test_init.py`,
 |---|---|---|
 | MQTT `state`, `system`, `games`, `activity`, `activity/<date>`, `names`, `week`, `event` | `schema`, `SCHEMA` 1 in `const.py` | PlayGuard → `coordinator.py` (`_readable`), then the entities and `statistics.py` |
 | MQTT `integration` | `schema`, `SCHEMA` 1 | `coordinator.py` → PlayGuard |
+| `boreale/dashboard/subscribe` (websocket) | `schema`, `SCHEMA` 1 in `dashboard.py` and `www/store.js` | `dashboard.py` → `www/`; a page left open over an update that reads an older one asks to be loaded again |
 | The config entry | `VERSION` 1, `MINOR_VERSION` 3 (`config_flow.py`) | migrated by `async_migrate_entry` (`__init__.py`) |
 
 ## Pull requests and releases
@@ -179,7 +194,7 @@ which reads [conventional commits](https://www.conventionalcommits.org/), as Pla
   `feat(entities)!: …` for a breaking change); CI checks it (`pr-title.yml`).
   release-please sorts each section of the changelog by scope, so a title without one
   lands apart from the rest. Scopes in use: `integration`, `config-flow`, `coordinator`,
-  `entities`, `sensors`, `events`, `accounts`, `week`, `availability`, `device`,
+  `entities`, `sensors`, `dashboard`, `events`, `accounts`, `week`, `availability`, `device`,
   `calendar`, `blueprints`, `native`, `services`, `statistics`, `repairs`,
   `diagnostics`, `translations`, `brand`, `readme`, `release`, `repo`, `deps`.
 - **Squash-merge** pull requests, so each one lands as a single commit carrying that title.

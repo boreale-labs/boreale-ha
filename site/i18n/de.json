@@ -72,6 +72,8 @@
   "m3": "Ihre Lantern Bridge",
   "m3_text": "Auch die <a href=\"{{bridge}}\">Lantern Bridge</a> wird ein Gerät: ihr Zustand, ihre Bibliothek und eine Warnung, wenn eine Quelle nicht mehr antwortet.",
   "m3_text_out": "Auch die <a href=\"{{bridge}}\">Lantern Bridge</a> ist ein Gerät: ihr Zustand, ihre Bibliothek und eine Warnung, wenn eine Quelle nicht mehr antwortet.",
+  "m4": "Ein eigenes Dashboard",
+  "m4_text": "Unter <em>Einstellungen › Dashboards</em> hinzufügen: die verbleibende Zeit und die Spiele des Tages, ans Ufer gezeichnet, und mehr Zeit mit zweimal Tippen. Jede hinzugefügte Konsole hat ihre Karte.",
   "more_title": "Passt zu Ihrem Home Assistant",
   "nav_dashboard": "Dashboard",
   "nav_day": "Automationen",

@@ -72,6 +72,8 @@
   "m3": "Tu Lantern Bridge",
   "m3_text": "<a href=\"{{bridge}}\">Lantern Bridge</a> también será un dispositivo: su estado, su biblioteca y un aviso cuando una fuente deje de responder.",
   "m3_text_out": "<a href=\"{{bridge}}\">Lantern Bridge</a> también es un dispositivo: su estado, su biblioteca y un aviso cuando una fuente deja de responder.",
+  "m4": "Su propio panel",
+  "m4_text": "Agrégalo desde <em>Configuración › Paneles de control</em>: el tiempo que queda y los juegos del día, dibujados en la orilla, y más tiempo con dos toques. Cada consola que agregas tiene su tarjeta.",
   "more_title": "Se adapta a tu Home Assistant",
   "nav_dashboard": "Panel",
   "nav_day": "Automatizaciones",

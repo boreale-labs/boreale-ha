@@ -190,14 +190,21 @@ def call(path: str, data: dict | None = None, token: str = "", form: bool = Fals
     return json.loads(text) if text else None
 
 
+def answers() -> bool:
+    """Whether Home Assistant answers."""
+    try:
+        urllib.request.urlopen(f"{URL}/", timeout=2).close()
+    except OSError:
+        return False
+    return True
+
+
 def set_up() -> dict:
     """The first user, MQTT on the broker, and the consoles found there; the user's tokens."""
     for _ in range(120):
-        try:
-            urllib.request.urlopen(f"{URL}/api/onboarding", timeout=2).close()
+        if answers():
             break
-        except OSError:
-            time.sleep(1)
+        time.sleep(1)
     user = {"client_id": CLIENT, "name": "Demo", "username": "demo", "password": "demo-demo", "language": "en"}
     code = call("/api/onboarding/users", user)["auth_code"]
     tokens = call("/auth/token", {"grant_type": "authorization_code", "code": code, "client_id": CLIENT}, form=True)
@@ -418,9 +425,8 @@ def main() -> None:
         (config / "configuration.yaml").write_text(CONFIG, encoding="utf-8")
         (config / "custom_components").mkdir()
         (config / "custom_components" / "boreale").symlink_to(ROOT / "custom_components" / "boreale")
-        (config / "mosquitto.conf").write_text(f"listener {BROKER} 127.0.0.1\nallow_anonymous true\n", encoding="utf-8")
         log = (config / "log").open("w")
-        running = [subprocess.Popen(["mosquitto", "-c", str(config / "mosquitto.conf")], stdout=log, stderr=log)]
+        running = [subprocess.Popen(["mosquitto", "-p", str(BROKER)], stdout=log, stderr=log)]
         try:
             hass = [sys.executable, "-m", "homeassistant", "-c", folder]
             running.append(subprocess.Popen(hass, stdout=log, stderr=log))

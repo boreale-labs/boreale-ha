@@ -30,7 +30,7 @@ from homeassistant.helpers import (
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import IntegrationNotFound, async_get_integration
 
-from . import bridge
+from . import bridge, dashboard
 from .const import (
     CONF_CONSOLE_ID,
     CONF_IMPORTED,
@@ -88,8 +88,9 @@ def is_bridge(entry: ConfigEntry[Any]) -> bool:
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """The services, once for every console."""
+    """The services, and the dashboard's script and data, once for every console."""
     async_setup_services(hass)
+    await dashboard.async_setup(hass)
     return True
 
 
@@ -267,6 +268,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: PlayGuardConfigEntry) ->
     ConfigEntryNotReady (Home Assistant retries it by itself, with a growing
     delay) instead of returning False."""
     started = monotonic()
+    if not is_bridge(entry):
+        dashboard.async_load(hass)  # first: a page opened while MQTT is awaited has the cards too
     if not await mqtt.async_wait_for_mqtt_client(hass):
         raise ConfigEntryNotReady(translation_domain=DOMAIN, translation_key="mqtt_not_ready")
     if is_bridge(entry):
@@ -304,6 +307,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: PlayGuardConfigEntry) -
     """A platform that does not unload leaves the entry failed to unload."""
     if not await hass.config_entries.async_unload_platforms(entry, BRIDGE_PLATFORMS if is_bridge(entry) else PLATFORMS):
         raise ConfigEntryError(translation_domain="homeassistant", translation_key="async_unload_entry_failed")
+    if not is_bridge(entry):
+        dashboard.async_unload(hass, entry)
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: PlayGuardConfigEntry) -> None:

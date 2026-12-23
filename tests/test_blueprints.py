@@ -183,18 +183,6 @@ async def test_dashboard_example(hass: HomeAssistant, setup, readme: str) -> Non
     ]
 
 
-async def test_dashboard_file(hass: HomeAssistant, setup) -> None:
-    """dashboards/boreale.yaml: a valid view whose entities are the console's."""
-    text = (ROOT / "dashboards" / "boreale.yaml").read_text(encoding="utf-8")
-    dashboard = yaml.safe_load(text.replace("living_room", "salon").replace("a1b2c3d4", CONSOLE_ID))
-    [view] = dashboard["views"]
-    assert view["type"] == "sections"
-    ids = _entities(dashboard)
-    assert len(ids) == 10
-    for entity_id in ids:
-        assert hass.states.get(entity_id), entity_id
-
-
 async def test_time_is_up(hass: HomeAssistant, setup, mqtt_mock, state, phone, notified) -> None:
     await _automation(
         hass, "time_is_up.yaml", {"time_is_up": _id(hass, "binary_sensor", "limit_reached"), "phone": phone}

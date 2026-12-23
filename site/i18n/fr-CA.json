@@ -72,6 +72,8 @@
   "m3": "Votre Lantern Bridge",
   "m3_text": "<a href=\"{{bridge}}\">Lantern Bridge</a> sera aussi un appareil : son état, sa bibliothèque et une alerte quand une source ne répond plus.",
   "m3_text_out": "<a href=\"{{bridge}}\">Lantern Bridge</a> est aussi un appareil : son état, sa bibliothèque et une alerte quand une source ne répond plus.",
+  "m4": "Son propre tableau de bord",
+  "m4_text": "Ajoutez-le depuis <em>Paramètres › Tableaux de bord</em> : le temps qui reste et les jeux de la journée, dessinés sur le rivage, et du temps en plus en deux touches. Chaque console ajoutée y a sa carte.",
   "more_title": "À votre façon d’utiliser Home Assistant",
   "nav_dashboard": "Tableau de bord",
   "nav_day": "Automatisations",

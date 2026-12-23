@@ -49,6 +49,7 @@ PlayGuard also publishes Home Assistant's MQTT discovery by itself, so the conso
 
 - **Entities**: play time (console and each account), time left, game being played with its icon, limits, bedtime, profile, installed games, play sessions as a calendar, PlayGuard's updates. [List](docs/entities.md)
 - **Long-term statistics**: every finished day, per game and per account, in the recorder. The console itself keeps 14 days.
+- **Dashboard** *(from 0.11)*: a card per console with the time left, the day's games on a timeline and extra time buttons, generated from the consoles you added. [Dashboard](docs/features.md#the-boréale-dashboard)
 - **Actions**: `set_limits`, `add_bonus_time`, `apply_profile`, `stop_today`, `lock_now`, `get_play_time`… An order the console refuses fails with its reason. [Actions](docs/actions-and-events.md)
 - **Queued orders**: while the console sleeps, the last values stay and an order waits on the broker until it wakes up.
 - **Triggers, conditions and events**: game started or stopped, time running out, limit reached, order refused.
@@ -58,6 +59,15 @@ PlayGuard also publishes Home Assistant's MQTT discovery by itself, so the conso
 - 14 languages, with the console's own labels.
 
 ## Screenshots
+
+The dashboard the integration adds, from version 0.11:
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/.github/readme/dashboard-tablet-light.webp">
+  <img src="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/.github/readme/dashboard-tablet-dark.webp" alt="The Boréale dashboard with three consoles: 55 minutes left today in the living room with the day's games on a timeline and extra time buttons, a sleeping console, and Pulka's downloads" width="100%">
+</picture>
+
+The entities on Home Assistant's standard cards:
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/site/assets/shots/en-us/dashboard-light.webp">
@@ -85,7 +95,7 @@ PlayGuard also publishes Home Assistant's MQTT discovery by itself, so the conso
 </tr>
 </table>
 
-<sub>Home Assistant's standard cards with the integration's entities. The integration ships no card of its own. Names and games are made up.</sub>
+<sub>Real captures. Names and games are made up.</sub>
 
 ## How it works
 

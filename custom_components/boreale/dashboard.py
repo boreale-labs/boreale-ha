@@ -1,0 +1,338 @@
+"""The Boréale dashboard: its script, served by Home Assistant, and the data
+its cards read.
+
+`www/` holds plain JavaScript modules, two landscapes and a font. Home
+Assistant serves them under an address that carries a hash of their content
+(`/boreale_static/<hash>/`): an update of the integration changes the address,
+so a browser never runs an old script from its cache, and the modules it
+imports come from the same version.
+
+The cards read one subscription, `boreale/dashboard/subscribe`: every console's
+day, from its documents and not from its entities (whose ids depend on the
+language, and which can be disabled), sent again when something changed. Its
+`schema` goes up when a field changes meaning; a field added keeps it, and a
+page left open over an update that reads an older one asks to be loaded again
+(www/store.js).
+"""
+
+from __future__ import annotations
+
+import base64
+from collections.abc import Callable
+from datetime import datetime, timedelta
+import hashlib
+import logging
+from pathlib import Path
+from typing import Any, Final
+import zlib
+
+from homeassistant.auth.models import User
+from homeassistant.auth.permissions.const import POLICY_CONTROL, POLICY_READ
+from homeassistant.components import websocket_api
+from homeassistant.components.frontend import add_extra_js_url, remove_extra_js_url
+from homeassistant.components.http import StaticPathConfig
+from homeassistant.config_entries import SIGNAL_CONFIG_ENTRY_CHANGED, ConfigEntry, ConfigEntryChange, ConfigEntryState
+from homeassistant.const import Platform
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers.debounce import Debouncer
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
+from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.util import dt as dt_util
+from homeassistant.util.hass_dict import HassKey
+import probatio
+
+from . import play
+from .const import CONF_CONSOLE_ID, DAYS, DOMAIN
+from .coordinator import SETTINGS_REFUSING, PlayGuardConsole
+
+_LOGGER = logging.getLogger(__name__)
+
+SCHEMA: Final = 1
+FOLDER: Final = Path(__file__).parent / "www"
+STATIC: Final = "/boreale_static"
+SCRIPT: HassKey[str] = HassKey(f"{DOMAIN}_script")
+
+NO_LIMIT: Final = 1440  # minutes: a limit of a whole day is no limit
+COOLDOWN: Final = 1.0  # seconds: a console's documents come in bursts
+REFRESH: Final = timedelta(minutes=1)  # bedtime and midnight come without news from the console
+AHEAD: Final = 60  # seconds a console's clock may be ahead of Home Assistant's
+
+
+def fingerprint(folder: Path) -> str:
+    """A hash of what is served, names included."""
+    digest = hashlib.sha256()
+    for path in sorted(p for p in folder.iterdir() if p.is_file()):
+        content = path.read_bytes()
+        digest.update(f"{path.name}\0{len(content)}\0".encode())
+        digest.update(content)
+    return digest.hexdigest()[:12]
+
+
+async def async_setup(hass: HomeAssistant) -> None:
+    """The folder and the commands, once for every console. (A static path
+    cannot be taken back; the script is only loaded while a console is set up.)"""
+    base = f"{STATIC}/{await hass.async_add_executor_job(fingerprint, FOLDER)}"
+    await hass.http.async_register_static_paths([StaticPathConfig(base, str(FOLDER), True)])
+    hass.data[SCRIPT] = f"{base}/boreale.js"
+    websocket_api.async_register_command(hass, ws_subscribe)
+    websocket_api.async_register_command(hass, ws_icon)
+    _LOGGER.debug("The dashboard's script is served at %s", hass.data[SCRIPT])
+
+
+@callback
+def async_load(hass: HomeAssistant) -> None:
+    """Home Assistant's pages load the script (each address is kept once)."""
+    add_extra_js_url(hass, hass.data[SCRIPT])
+
+
+@callback
+def async_unload(hass: HomeAssistant, entry: ConfigEntry[Any]) -> None:
+    """No page loads it any more once `entry` was the last console."""
+    if not any(
+        other.entry_id != entry.entry_id and _wanted(other) for other in hass.config_entries.async_entries(DOMAIN)
+    ):
+        remove_extra_js_url(hass, hass.data[SCRIPT])
+
+
+def _wanted(entry: ConfigEntry[Any]) -> bool:
+    """A console set up, or that Home Assistant is setting up again."""
+    return CONF_CONSOLE_ID in entry.data and entry.state in (
+        ConfigEntryState.LOADED,
+        ConfigEntryState.SETUP_IN_PROGRESS,
+        ConfigEntryState.SETUP_RETRY,
+    )
+
+
+# ---- What a console's card shows.
+
+
+def _consoles(hass: HomeAssistant) -> list[PlayGuardConsole]:
+    return [
+        entry.runtime_data
+        for entry in hass.config_entries.async_entries(DOMAIN)
+        if entry.state is ConfigEntryState.LOADED and isinstance(entry.runtime_data, PlayGuardConsole)
+    ]
+
+
+def _timestamp(value: datetime | None) -> int | None:
+    return int(value.timestamp()) if value is not None else None
+
+
+def _next(clock: Any, now: datetime) -> datetime | None:
+    """The next time a clock shows "HH:MM:SS", from `now` (local) on."""
+    time = dt_util.parse_time(clock) if isinstance(clock, str) else None
+    if time is None:
+        return None
+    today = datetime.combine(now.date(), time, now.tzinfo)
+    return today if today > now else datetime.combine(now.date() + timedelta(days=1), time, now.tzinfo)
+
+
+def _game(console: PlayGuardConsole, app_id: str | None, name: str | None) -> dict[str, Any]:
+    """A game; `icon` changes with its picture (ws_icon has it), None without one."""
+    icon = console.icons.get(app_id.upper()) if app_id else None
+    return {"app_id": app_id, "name": name or app_id, "icon": f"{zlib.crc32(icon):08x}" if icon else None}
+
+
+async def _async_day(hass: HomeAssistant, console: PlayGuardConsole, now: datetime) -> dict[str, Any] | None:
+    """PlayGuard's side; None for a console that never had it."""
+    state = console.state
+    if state is None:
+        return None if console.has_pulka or console.playguard_absent else {"status": "waiting"}
+    if console.playguard_absent:
+        return {"status": "closed"}
+    if not console.reachable and not console.keep_values:
+        return {"status": "hidden"}
+
+    today = play.today(console)
+    timer = state.get("timer") or {}
+    controls = state.get("controls") or {}
+    midnight = dt_util.start_of_local_day(now)
+    limit, left, minutes = today["limit_minutes"], today["remaining_minutes"], today["minutes"]
+    playing, blocked_by, spoke = today["now_playing"], today["blocked_by"], state.get("ts")
+    if limit is not None and (used := play.as_minutes(timer.get("used_min"))) is not None:
+        minutes = used  # what the limit counts, so that both figures agree
+    said = play.parse_date(state.get("local_date"))
+    if not console.reachable and said is not None and said < now.date():
+        # Asleep since another day: nothing was played today, and the day's own limit applies.
+        usual = play.as_minutes((timer.get("limits") or {}).get(DAYS[now.isoweekday() % 7]))
+        if usual is not None:
+            limit = usual if usual < NO_LIMIT else None
+        minutes, left, playing, blocked_by, spoke = 0, limit, None, None, None
+    if timer.get("enabled") is False:  # neither its limit nor its bedtime blocks
+        limit = left = blocked_by = None
+
+    unlocked = controls.get("enabled") is False or controls.get("temp_unlocked") is True
+    bed = night_until = None
+    if timer.get("enabled") is not False and (bedtime := today["bedtime"]) is not None:
+        bed, wake = _next(bedtime["start"], now), _next(bedtime["end"], now)
+        if wake is not None and (blocked_by == "bedtime" or (bed is not None and wake < bed)):
+            night_until = wake  # it wakes before it goes to bed: this is the night
+    ahead = isinstance(spoke, int) and 0 < spoke <= now.timestamp() + AHEAD
+    refused = next((reason for reason, refusing in SETTINGS_REFUSING.items() if refusing(state)), None)
+    return {
+        "status": "ok",
+        "minutes": minutes,
+        "limit": limit,
+        "left": left,
+        "playing": _game(console, playing["app_id"], playing["name"]) if playing else None,
+        "as_of": spoke if ahead else int(now.timestamp()),  # when `left` was true
+        "bed": _timestamp(bed),
+        "night_until": _timestamp(night_until),
+        "locked": timer.get("console_locked") is True,
+        "unlocked": unlocked,
+        "refused": refused,
+        "asks": (state.get("link") or {}).get("policy") == "ask",
+        "day_start": _timestamp(midnight),
+        "day_end": _timestamp(dt_util.start_of_local_day(now.date() + timedelta(days=1))),
+        "sessions": await _async_played(hass, console, midnight, now, playing),
+    }
+
+
+async def _async_played(
+    hass: HomeAssistant, console: PlayGuardConsole, midnight: datetime, now: datetime, playing: dict[str, Any] | None
+) -> list[dict[str, Any]]:
+    """Today's games on the clock: the recorder's, and the one going on (which
+    the recorder has a little later, and not from before a restart)."""
+    from .calendar import async_sessions  # noqa: PLC0415  (the platform imports the package)
+
+    ids = {name: app_id for app_id, name in (console.names.get("games") or {}).items()}
+    out = [
+        {
+            **_game(console, ids.get(event.summary), event.summary),
+            "start": int(event.start_datetime_local.timestamp()),
+            "end": int(event.end_datetime_local.timestamp()),
+        }
+        for event in await async_sessions(hass, console.console_id, midnight, now)
+    ]
+    if playing is not None and console.reachable:
+        start = ((console.state or {}).get("activity_today") or {}).get("now_playing", {}).get("since")
+        end = int(now.timestamp())
+        if out and out[-1]["name"] == playing["name"] and out[-1]["end"] >= end - 300:
+            out[-1]["end"] = end
+        elif isinstance(start, int) and start < end:
+            start = max(start, int(midnight.timestamp()), out[-1]["end"] if out else 0)
+            out.append({**_game(console, playing["app_id"], playing["name"]), "start": start, "end": end})
+    return out
+
+
+def _pulka(console: PlayGuardConsole, ids: dict[str, str], known: bool) -> dict[str, Any] | None:
+    """Pulka's side; None for a console that never had it."""
+    if not known and not console.has_pulka:
+        return None
+    doc = console.pulka or {}
+    downloads, storage = doc.get("downloads") or {}, doc.get("storage") or {}
+    installed = doc.get("last_installed")
+    return {
+        "open": console.has_pulka and console.pulka is not None and (console.reachable or console.keep_values),
+        "pending": play.as_minutes(downloads.get("pending")) or 0,
+        "running": play.as_minutes(downloads.get("running")) or 0,
+        "failed": play.as_minutes(downloads.get("failed")) or 0,
+        "progress": play.as_minutes(downloads.get("progress")),
+        "last_installed": installed if isinstance(installed, str) and installed else None,
+        "free": play.as_minutes(storage.get("free")),
+        "entity": ids.get("shelf_progress"),  # unavailable while Pulka is closed
+        "pause": ids.get("shelf_pause"),
+    }
+
+
+async def async_console(hass: HomeAssistant, console: PlayGuardConsole, user: User) -> dict[str, Any] | None:
+    """A console as `user` may see it; None when they may not."""
+    prefix = f"{console.console_id}_"
+    entities = er.async_entries_for_config_entry(er.async_get(hass), console.entry.entry_id)
+    known = {e.unique_id.removeprefix(prefix): e for e in entities if e.unique_id.startswith(prefix)}
+    ids = {key: e.entity_id for key, e in known.items() if e.disabled_by is None}
+    # What says whether it is there stands for the whole console.
+    may = user.permissions.check_entity
+    online = known["online"].entity_id if "online" in known else f"{Platform.BINARY_SENSOR}.{prefix}online"
+    if not may(online, POLICY_READ):
+        return None
+    now = dt_util.now()
+    device = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, console.console_id), console.entry.entry_id)
+    spoke = (console.state or {}).get("ts")
+    return {
+        "entry_id": console.entry.entry_id,
+        "device_id": device.id if device else None,
+        "name": (device and (device.name_by_user or device.name)) or console.entry.title,
+        "online": console.reachable,
+        "seen": spoke if isinstance(spoke, int) and 0 < spoke <= now.timestamp() + AHEAD else None,
+        "control": may(online, POLICY_CONTROL),
+        "playguard": await _async_day(hass, console, now),
+        "pulka": _pulka(console, ids, any(key.startswith("shelf_") for key in known)),
+    }
+
+
+# ---- The commands.
+
+
+@websocket_api.websocket_command({probatio.Required("type"): "boreale/dashboard/subscribe"})
+@websocket_api.async_response
+async def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The consoles' day, now and each time it changes."""
+    last: list[dict[str, Any]] | None = None
+    listening: list[CALLBACK_TYPE] = []
+
+    async def send() -> None:
+        nonlocal last
+        consoles = [await async_console(hass, console, connection.user) for console in _consoles(hass)]
+        shown = [console for console in consoles if console is not None]
+        if shown == last or not active:
+            return
+        last = shown
+        connection.send_message(websocket_api.event_message(msg["id"], {"schema": SCHEMA, "consoles": shown}))
+
+    debouncer = Debouncer(hass, _LOGGER, cooldown=COOLDOWN, immediate=False, function=send)
+
+    @callback
+    def refresh(_now: datetime | None = None) -> None:
+        debouncer.async_schedule_call()
+
+    @callback
+    def listen() -> None:
+        while listening:
+            listening.pop()()
+        listening.extend(console.async_add_listener(refresh, clock=True) for console in _consoles(hass))
+
+    @callback
+    def entry_changed(_change: ConfigEntryChange, entry: ConfigEntry[Any]) -> None:
+        if entry.domain == DOMAIN:
+            listen()
+            refresh()
+
+    active = True
+    undo: list[Callable[[], None]] = [
+        async_dispatcher_connect(hass, SIGNAL_CONFIG_ENTRY_CHANGED, entry_changed),
+        async_track_time_interval(hass, refresh, REFRESH),
+        debouncer.async_shutdown,
+    ]
+
+    @callback
+    def stop() -> None:
+        nonlocal active
+        active = False
+        for end in (*undo, *listening):
+            end()
+        listening.clear()
+
+    listen()
+    connection.subscriptions[msg["id"]] = stop
+    connection.send_result(msg["id"])
+    await send()
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): "boreale/dashboard/icon",
+        probatio.Required("entry_id"): str,
+        probatio.Required("app_id"): str,
+    }
+)
+@websocket_api.async_response
+async def ws_icon(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """A game's icon, a JPEG in base64 (asked for once by a page, not sent with each change)."""
+    for console in _consoles(hass):
+        if console.entry.entry_id == msg["entry_id"] and await async_console(hass, console, connection.user):
+            if (icon := console.icons.get(msg["app_id"].upper())) is not None:
+                connection.send_result(msg["id"], {"jpeg": base64.b64encode(icon).decode()})
+                return
+    connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "No such icon")

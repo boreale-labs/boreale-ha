@@ -70,3 +70,39 @@ publie elle-même la découverte MQTT de Home Assistant. L'intégration ajoute :
   bientôt écoulé avec du temps en plus depuis la notification, du temps en plus
   quand une entrée s'active, un rappel du coucher, une partie encore en cours
   après le coucher, un résumé du soir et un de la semaine.
+
+## Le tableau de bord Boréale
+
+*À partir de la version 0.11.* *Paramètres › Tableaux de bord › Ajouter un tableau de bord ›
+Boréale* : rien à installer, rien à écrire. Il montre chaque console ajoutée, et les
+suivantes d'elles-mêmes.
+
+- **Aujourd'hui**, pour une console avec PlayGuard : le temps qui reste, le jeu en cours, les
+  jeux de la journée à leur heure, la fin du jeu et le coucher. La lumière est aussi haute que
+  le temps qui reste, et se couche quand le jeu s'arrête.
+- **Du temps en plus** (+15 min, +30 min, +1 h) et **Fini pour aujourd'hui** : un premier appui
+  montre ce que cela change, un second l'envoie. Une console endormie le reçoit à son réveil :
+  le temps en plus attend aussi longtemps que [l'agent le garde](#-fonctionnalités).
+- **Pulka** : les téléchargements qui arrivent, l'espace libre et *Mettre en pause*. À côté de
+  la journée de PlayGuard, sa carte s'affiche quand Pulka est ouvert.
+
+Il est dessiné comme un paysage, clair ou sombre comme votre thème. *Modifier le tableau de
+bord* propose à la place les **couleurs du thème**, pour un thème à vous.
+
+Qui peut appuyer : toute personne dont le compte Home Assistant peut commander les entités de
+la console. Un enfant qui a un compte peut donc se donner du temps : réservez le tableau de
+bord aux administrateurs (*Administrateur uniquement*, dans ses réglages), ou donnez à ce compte
+des droits en lecture seule, et les boutons disparaissent.
+
+Les cartes vont aussi dans un tableau de bord à vous. `device_id` est celui de la console (sans
+lui, la première), `look: theme` est facultatif :
+
+```yaml
+type: custom:boreale-today      # ou custom:boreale-pulka
+device_id: 0123456789abcdef0123456789abcdef
+```
+
+Elles lisent les documents de la console, pas ses entités : renommer ou désactiver une entité ne
+les change pas. Seule exception, celle de Pulka : *Mettre en pause* appuie sur son bouton, et la
+carte à côté de la journée de PlayGuard suit la progression des téléchargements. Vos tableaux de
+bord et vos automatisations restent comme ils sont.
