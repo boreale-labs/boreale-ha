@@ -17,6 +17,17 @@
 .h-frame { fill: none; stroke: var(--build); stroke-width: 4; stroke-linejoin: round; }
 .h-figure { fill: none; stroke: var(--build); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
 .h-wire { fill: none; stroke: var(--wire); stroke-width: 2; stroke-linecap: round; }
+/* What moves: news from each console in turn, a light along its wire (tools/site_place.py) up to the box, whose own
+   answers. */
+.h-news { fill: var(--screen); opacity: 0; }
+.scene.live .h-news { animation: h-news 12s linear infinite, h-way 12s linear infinite; }
+.scene.live .h-news-up { animation-name: h-news, h-way-up; animation-delay: 6s; }
+@keyframes h-news { 0%, 2% { opacity: 0; } 4%, 24% { opacity: 1; } 26%, 100% { opacity: 0; } }
+@keyframes h-way { 2.0% { transform: translate(0px, 0px); } 6.8% { transform: translate(0px, -48px); } 7.5% { transform: translate(5px, -53px); } 10.6% { transform: translate(35px, -53px); } 11.3% { transform: translate(40px, -58px); } 19.4% { transform: translate(40px, -139px); } 20.2% { transform: translate(35px, -144px); } 24.2% { transform: translate(-5px, -144px); } 24.9% { transform: translate(-10px, -149px); } 26.0% { transform: translate(-10px, -160px); } }
+@keyframes h-way-up { 2.0% { transform: translate(0px, 0px); } 5.4% { transform: translate(0px, -33px); } 6.1% { transform: translate(-5px, -38px); } 24.2% { transform: translate(-183px, -38px); } 24.9% { transform: translate(-188px, -43px); } 26.0% { transform: translate(-188px, -54px); } }
+.h-dot { transform-box: fill-box; transform-origin: center; }
+.scene.live .h-dot { animation: h-dot 6s linear infinite; }
+@keyframes h-dot { 0%, 50%, 80%, 100% { transform: none; } 55% { transform: scale(2); } }
 
 /* Four facts: two and two rather than three and one, or one under the other. */
 @media (max-width: 1099px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
