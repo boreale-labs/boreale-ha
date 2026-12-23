@@ -1,17 +1,17 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/.github/readme/banner.png" alt="Boréale for Home Assistant" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/.github/readme/banner-light.webp">
+  <img src="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/.github/readme/banner-dark.webp" alt="Boréale pour Home Assistant" width="100%">
+</picture>
 
 ### Boréale pour Home Assistant — Vos homebrews Switch, à la maison
 
-**Temps&nbsp;de&nbsp;jeu · Limites · Temps&nbsp;en&nbsp;plus · Coucher · Statistiques · MQTT&nbsp;local**
+Le temps de jeu de votre Switch, dans Home Assistant.<br>Sans compte Nintendo, sur votre réseau.
 
 <!-- ha-marketplace:exclude-start -->
-[![validate](https://github.com/boreale-labs/boreale-ha/actions/workflows/validate.yml/badge.svg)](https://github.com/boreale-labs/boreale-ha/actions/workflows/validate.yml)
 [![latest release](https://img.shields.io/github/v/release/boreale-labs/boreale-ha)](https://github.com/boreale-labs/boreale-ha/releases/latest)
 [![status: early preview](https://img.shields.io/badge/status-early%20preview-orange.svg)](https://boreale.dev/?utm_source=github&utm_medium=readme)
-[![Marketplace: custom](https://img.shields.io/badge/Marketplace-custom-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/#custom-repositories)
-[![quality scale: platinum](https://img.shields.io/badge/quality%20scale-platinum-a8b5c5.svg)](https://github.com/boreale-labs/boreale-ha/blob/main/custom_components/boreale/quality_scale.yaml)
 [![license: GPLv3](https://img.shields.io/badge/license-GPLv3-blue.svg)](https://github.com/boreale-labs/boreale-ha/blob/main/LICENSE)
 
 [English](https://github.com/boreale-labs/boreale-ha/blob/main/README.md) · **Français**
@@ -20,104 +20,84 @@
 [![Ouvrez votre instance Home Assistant et commencez à configurer une nouvelle intégration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=boreale)
 <!-- ha-marketplace:exclude-end -->
 
-[**Installer**](#-installer) ·
-[**Essayer**](#-essayer-dabord) ·
-[**Documentation**](#-documentation) ·
-[**Entités**](docs/fr/entities.md) ·
-[**ha.boreale.dev**](https://ha.boreale.dev/fr/?utm_source=github&utm_medium=readme) ·
-[**PlayGuard**](https://github.com/boreale-labs/PlayGuard)
-
-<img src="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/.github/readme/dashboard.png" alt="La carte d'une console sur un tableau de bord : le temps restant aujourd'hui, le temps joué face à la limite, le jeu en cours, du temps en plus en un geste, l'heure du coucher et la semaine" width="100%">
+[**Installer**](#trois-étapes) ·
+[**Automatisations&nbsp;prêtes**](docs/fr/examples.md) ·
+[**Documentation**](#documentation) ·
+[**ha.boreale.dev**](https://ha.boreale.dev/fr/?utm_source=github&utm_medium=readme)
 
 </div>
 
----
-
-**Boréale for Home Assistant** est l'intégration Home Assistant de [Boréale](https://boreale.dev/fr/?utm_source=github&utm_medium=readme).
-Elle commence par [PlayGuard](https://github.com/boreale-labs/PlayGuard),
-le homebrew Nintendo Switch qui gère le contrôle parental de la console hors
-ligne : limites de temps de jeu, heure du coucher, restrictions, temps en plus,
-verrou de console. PlayGuard publie l'état de la console, son temps de jeu et
-ses événements sur un broker MQTT de votre réseau local, et reçoit des ordres
-par lui (*Console › Accès à distance*, et son agent facultatif qui garde le
-lien quand PlayGuard est fermé). Cette intégration fait de chaque console un
-appareil Home Assistant : voir le temps restant, changer les limites, donner du
-temps en plus, bloquer tous les jeux, depuis un tableau de bord ou une
-automatisation.
-
-> [!WARNING]
-> **Préversion.** L'intégration fonctionne et est testée, mais elle suit les
-> entités de PlayGuard et prend encore forme : noms d'entités, actions et
-> options peuvent changer d'une version à l'autre (le changelog le dit).
-
 > [!NOTE]
-> Il faut une Nintendo Switch sous Atmosphère avec
-> [PlayGuard](https://github.com/boreale-labs/PlayGuard), Home Assistant 2026.11 ou
-> plus récent et un broker MQTT. La Nintendo Switch 2 n'est pas prise en charge.
+> **Aperçu (*early preview*).** Il faut une Nintendo Switch avec Atmosphère et [PlayGuard](https://github.com/boreale-labs/PlayGuard), Home Assistant 2026.10 ou plus récent, et un broker MQTT. La Switch 2 n'est pas prise en charge. Des noms, des actions et des options peuvent encore changer ; le [journal des versions](https://github.com/boreale-labs/boreale-ha/blob/main/CHANGELOG.md) (en anglais) dit quand.
 
-## ✨ Fonctionnalités
+## Quinze minutes de plus, depuis votre téléphone
 
-- 🔎 **Trouvée toute seule** : une console qui publie sur le broker est proposée à la configuration. [Configuration](docs/fr/getting-started.md)
-- 🧩 **Les entités de la console** : temps de jeu, limites, coucher, jeux, comptes, calendrier, mise à jour. [Entités](docs/fr/entities.md)
-- 📊 **Statistiques à long terme** : chaque jour, jeu et compte, dans une carte *Graphique de statistiques*. [Détails](docs/fr/features.md)
-- ⏱️ **Temps en plus, verrou, limites** : des actions pour scripts, voix et automatisations. [Actions](docs/fr/actions-and-events.md)
-- 💤 **Ordres pendant que la console dort** : gardés sur le broker, exécutés au réveil. [Détails](docs/fr/features.md)
-- 🔔 **Événements, déclencheurs et conditions** à elle dans l'éditeur d'automatisations. [Événements](docs/fr/actions-and-events.md)
-- 🗣️ **Assist et assistants IA** : temps de jeu du jour et temps en plus, à la voix ou au clavier. [Assist](docs/fr/actions-and-events.md)
-- 🛠️ **Réparations et diagnostics** quand il faut agir. [Dépannage](docs/fr/troubleshooting.md)
-- 📘 **Blueprints** et une carte de tableau de bord, prêts à importer. [Exemples](docs/fr/examples.md)
-- 🌍 **14 langues**, avec les libellés de la console. [Site](https://ha.boreale.dev/fr/?utm_source=github&utm_medium=readme)
-- 🌉 **Un pont Lantern** comme second type d'appareil. [Configuration](docs/fr/getting-started.md)
+Voyez à quoi ils jouent et combien de temps il reste. Un appui ajoute du temps à la limite du jour ; l'heure du coucher ne bouge pas.
 
-<details>
-<summary><b>📸 Captures d'écran</b></summary>
-<br>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/site/assets/shots/fr/dashboard-light.webp">
+  <img src="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/site/assets/shots/fr/dashboard-dark.webp" alt="Un tableau de bord Home Assistant avec deux consoles, au salon et dans la chambre des enfants : le jeu en cours, le temps de jeu du jour, le temps restant sur une jauge, des boutons pour donner du temps, et l'heure du coucher" width="100%">
+</picture>
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/.github/readme/device.png" alt="La page de l'appareil de la console : ses contrôles, ses capteurs et son activité" width="72%">
-  <br><sub><b>L'appareil de la console</b></sub>
-</p>
+<sub>Des cartes de Home Assistant, sur un tableau de bord que vous composez, avec des prénoms et des jeux inventés.</sub>
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/.github/readme/discovered.png" alt="Une console trouvée sur le broker, proposée sous Découvertes" width="72%">
-  <br><sub><b>Trouvée sur le broker</b></sub>
-</p>
+## La console dort, votre ordre attend
 
-<sub>Une console de démonstration dans Home Assistant 2026.10, thème sombre. La carte du haut est dessinée, avec des noms fictifs, pas capturée.</sub>
+<table>
+<tr>
+<td width="50%">
 
-</details>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/site/assets/shots/fr/rules-light.webp">
+  <img src="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/site/assets/shots/fr/rules-dark.webp" alt="Les règles d'une console endormie dans Home Assistant : la limite du jour, le profil, le coucher, le réveil et le blocage de tous les jeux restent modifiables" width="100%">
+</picture>
 
-## 🎮 Essayer d'abord
+</td>
+<td width="50%">
 
-Pas de console sous la main ? `scripts/dev.sh up` lance dans Docker un Home
-Assistant, un broker et des consoles simulées (jeux et prénoms fictifs), avec
-l'intégration montée depuis votre copie. Voir [CONTRIBUTING.md](https://github.com/boreale-labs/boreale-ha/blob/main/CONTRIBUTING.md) (en anglais).
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/site/assets/shots/fr/history-light.webp">
+  <img src="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/site/assets/shots/fr/history-dark.webp" alt="Un graphique de Home Assistant : le temps de jeu moyen de deux enfants, semaine par semaine, sur six mois" width="100%">
+</picture>
 
-<!-- ha-marketplace:exclude-start -->
-## 📦 Installer
+</td>
+</tr>
+</table>
 
-Depuis la [Marketplace](https://www.home-assistant.io/integrations/marketplace/)
-de Home Assistant (2026.11 ou plus récent) : ouvrez le dépôt avec le premier
-bouton en haut de cette page, *Installez* **Boréale**, puis suivez la
-configuration. À la main, préversions et passage depuis l'ancienne intégration
-PlayGuard : [Prise en main](docs/fr/getting-started.md).
-<!-- ha-marketplace:exclude-end -->
+- **Les règles, quand vous y pensez.** Changez la limite du jour, le coucher ou le profil. Votre broker garde l'ordre jusqu'au réveil de la console.
+- **Quatorze jours sur la console, des années ici.** Home Assistant garde chaque jour terminé, pour chaque jeu et chaque utilisateur de la console.
+- **Des automatisations sans rien écrire.** Temps presque écoulé, encore en jeu après le coucher, résumé du soir : [importez un blueprint](docs/fr/examples.md), puis choisissez la console et le téléphone. Leurs messages sont en anglais, à vous de les changer.
+- **Ses propres déclencheurs et conditions.** Un jeu commence, le temps est écoulé, un ordre est refusé : choisissez-les dans l'éditeur. [Actions et événements](docs/fr/actions-and-events.md)
+- **À la voix ou au clavier.** Demandez à Assist combien de temps ils ont joué aujourd'hui, ou faites-lui donner du temps.
+- **Votre réseau seulement.** La console parle à votre broker, sans cloud entre les deux. [Sécuriser le broker](docs/broker-security.md) (en anglais)
 
-## 📖 Documentation
+## Trois étapes
 
-- **[ha.boreale.dev](https://ha.boreale.dev/fr/?utm_source=github&utm_medium=readme)** : l'intégration en 14 langues.
-- [Prise en main](docs/fr/getting-started.md) : appareils, prérequis, installation, configuration, options.
+1. **Installez-la.** <!-- ha-marketplace:exclude-start -->Le premier bouton en haut de cette page l'ouvre dans la [Marketplace](https://www.home-assistant.io/integrations/marketplace/) de votre Home Assistant (2026.11 ou plus récent), qui demande une fois un compte GitHub. Avant cette version, ou à la main : [Prise en main](docs/fr/getting-started.md).<!-- ha-marketplace:exclude-end -->
+2. **Reliez la console.** Dans PlayGuard, *Console › Accès à distance*, entrez le même broker que celui de Home Assistant. Pour que les ordres s'appliquent sans personne devant la console, réglez *Ordres reçus* sur *Les exécuter aussitôt* et installez l'*agent Boréale*.
+3. **Ajoutez-la.** La console apparaît dans *Paramètres › Appareils et services › Découvertes*. Il n'y a rien à taper.
+
+Pas de console sous la main ? `scripts/dev.sh up` lance dans Docker un Home Assistant, un broker et des consoles simulées : voir [CONTRIBUTING.md](https://github.com/boreale-labs/boreale-ha/blob/main/CONTRIBUTING.md) (en anglais).
+
+## Documentation
+
+- [Prise en main](docs/fr/getting-started.md) : appareils, ce qu'il faut, installation, configuration, options.
 - [Fonctionnalités en détail](docs/fr/features.md) · [Entités](docs/fr/entities.md) · [Actions, événements et automatisations](docs/fr/actions-and-events.md).
 - [Exemples et blueprints](docs/fr/examples.md) · [Limites, dépannage et désinstallation](docs/fr/troubleshooting.md).
-- [Sécuriser le broker](docs/broker-security.md) (en anglais).
+- Sur [ha.boreale.dev](https://ha.boreale.dev/fr/?utm_source=github&utm_medium=readme) : la même prise en main en quinze langues. L'intégration, elle, en parle quatorze, avec les libellés de la console.
 
-## 🤝 Contribuer
+## Contribuer
+
+<!-- ha-marketplace:exclude-start -->
+[![validate](https://github.com/boreale-labs/boreale-ha/actions/workflows/validate.yml/badge.svg)](https://github.com/boreale-labs/boreale-ha/actions/workflows/validate.yml)
+[![quality scale: platinum](https://img.shields.io/badge/quality%20scale-platinum-a8b5c5.svg)](https://github.com/boreale-labs/boreale-ha/blob/main/custom_components/boreale/quality_scale.yaml)
+<!-- ha-marketplace:exclude-end -->
 
 - Un problème : [Obtenir de l'aide](https://github.com/boreale-labs/boreale-ha/blob/main/.github/SUPPORT.md) (en anglais) ; un rapport de bug demande les diagnostics de la console.
 - [CONTRIBUTING.md](https://github.com/boreale-labs/boreale-ha/blob/main/CONTRIBUTING.md) · [CHANGELOG.md](https://github.com/boreale-labs/boreale-ha/blob/main/CHANGELOG.md) · [CODE_OF_CONDUCT.md](https://github.com/boreale-labs/boreale-ha/blob/main/CODE_OF_CONDUCT.md) · [SECURITY.md](https://github.com/boreale-labs/boreale-ha/blob/main/SECURITY.md) (une faille s'y signale en privé, jamais dans un ticket public), tous en anglais.
 - Soutenir PlayGuard : [GitHub Sponsors](https://github.com/sponsors/JigSawFr) ou [Ko-fi](https://ko-fi.com/jigsawfr).
 
-## 🧭 Comment c'est fait
+## Comment c'est fait
 
 [![Human-led, AI-assisted](https://raw.githubusercontent.com/boreale-labs/boreale/main/branding/badge-ai.svg)](https://boreale.dev/fr/how/?utm_source=github&utm_medium=readme)
 
@@ -135,7 +115,7 @@ entités d'une console à l'assistant de Home Assistant, elle lui propose ses
 actions comme outils, avec l'assistant que vous avez choisi. Plus de détails
 sur [boreale.dev](https://boreale.dev/fr/how/?utm_source=github&utm_medium=readme).
 
-## 📜 Licence et crédits
+## Licence et crédits
 
 **GPLv3** (voir [`LICENSE`](https://github.com/boreale-labs/boreale-ha/blob/main/LICENSE)), comme PlayGuard. Maintenu par [JigSawFr](https://github.com/JigSawFr).
 
