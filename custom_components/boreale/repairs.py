@@ -1,5 +1,6 @@
 """Repairs that can be fixed from here: the console's own Home Assistant device is back, its entities twice;
-a Lantern bridge cannot read one of its sources (ask it to read them again)."""
+a Lantern bridge cannot read one of its sources (ask it to read them again); account sensors have a code in
+their ids."""
 
 from __future__ import annotations
 
@@ -9,6 +10,7 @@ from homeassistant.components.repairs import ConfirmRepairFlow, RepairsFlow, Rep
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 
+from .accounts import ACCOUNT_IDS, async_rename, async_sync_issue
 from .bridge import RESCAN, BridgeHub
 
 
@@ -44,6 +46,25 @@ class BridgeRescanRepair(ConfirmRepairFlow):
         return await super().async_step_confirm(user_input)
 
 
+class AccountIdsRepair(ConfirmRepairFlow):
+    """Puts the accounts' names in the entity ids made before they were known."""
+
+    def __init__(self, entry_id: str | None) -> None:
+        self._entry_id = entry_id
+
+    async def async_step_confirm(self, user_input: dict[str, str] | None = None) -> RepairsFlowResult:
+        if user_input is not None and self._entry_id:
+            entry = self.hass.config_entries.async_get_entry(self._entry_id)
+            if (
+                entry is not None
+                and entry.state is ConfigEntryState.LOADED
+                and not isinstance(entry.runtime_data, BridgeHub)
+            ):
+                async_rename(self.hass, entry.runtime_data)
+                async_sync_issue(self.hass, entry.runtime_data)
+        return await super().async_step_confirm(user_input)
+
+
 class FunctionsBackRepair(RepairsFlow):
     """A function the console had off is on again: enable the entities the
     integration disabled meanwhile, or leave them."""
@@ -72,9 +93,12 @@ class FunctionsBackRepair(RepairsFlow):
 
 
 async def async_create_fix_flow(hass: HomeAssistant, issue_id: str, data: dict[str, Any] | None) -> RepairsFlow:
-    """The fixable issues: the console's own discovery, and a bridge's source that does not answer."""
+    """The fixable issues: the console's own discovery, a function back on, the accounts' ids, and a
+    bridge's source that does not answer."""
     if issue_id.startswith("functions_back_"):
         return FunctionsBackRepair((data or {}).get("entry_id"))
+    if issue_id.startswith(f"{ACCOUNT_IDS}_"):
+        return AccountIdsRepair((data or {}).get("entry_id"))
     if (data or {}).get("kind") == RESCAN:
         return BridgeRescanRepair(data.get("entry_id") if data else None)
     return NativeDiscoveryRepair((data or {}).get("entry_id"))

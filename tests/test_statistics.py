@@ -241,6 +241,7 @@ async def test_account_today_can_go_down(hass: HomeAssistant, mqtt_mock, entry, 
         await hass.async_block_till_done()
         return hass.states.get(_account_today(hass))
 
+    publish(hass, "names", {"schema": 1, "ts": 1, "games": {}, "accounts": {UID: "Léa"}})
     await today("2026-10-04", 0)  # its entity is created
     await today("2026-10-04", 60)
     given_away = await today("2026-10-04", 20)
@@ -261,6 +262,7 @@ async def test_account_today_can_go_down(hass: HomeAssistant, mqtt_mock, entry, 
 async def test_account_today_without_a_date(hass: HomeAssistant, setup) -> None:
     """A day the console does not date: the time, and no start of the day."""
     account = {"uid": UID, "s": 600, "min": 10}
+    publish(hass, "names", {"schema": 1, "ts": 1, "games": {}, "accounts": {UID: "Léa"}})
     publish(hass, "activity", _day("soon", 10, {}) | {"final": False, "per_account": [account]})
     await hass.async_block_till_done()
     state = hass.states.get(_account_today(hass))

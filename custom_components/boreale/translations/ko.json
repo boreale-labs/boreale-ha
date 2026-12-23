@@ -292,7 +292,7 @@
         "name": "제한 매일"
       },
       "max_screentime_today": {
-        "name": "오늘 최대 사용 시간"
+        "name": "제한 오늘"
       },
       "break_interval": {
         "name": "휴식 간격"
@@ -321,20 +321,20 @@
     },
     "sensor": {
       "used_screen_time": {
-        "name": "사용한 시간"
+        "name": "오늘 플레이 시간(타이머)"
       },
       "used_screen_time_log": {
         "name": "오늘 플레이 시간"
       },
       "screen_time_remaining": {
-        "name": "남은 사용 시간",
+        "name": "남은 플레이 시간",
         "state": {
           "not_applicable": "해당 없음",
           "not_activated": "사용 안 함"
         }
       },
       "extended_screen_time": {
-        "name": "연장된 사용 시간",
+        "name": "오늘 추가 시간",
         "state": {
           "not_applicable": "해당 없음",
           "not_activated": "사용 안 함"
@@ -362,7 +362,7 @@
         "name": "마지막 명령"
       },
       "week_play_time": {
-        "name": "이번 주 플레이 시간"
+        "name": "최근 7일 플레이 시간"
       },
       "play_ends": {
         "name": "플레이 종료 시각",
@@ -375,7 +375,7 @@
         "name": "{account}의 오늘 플레이 시간"
       },
       "account_week": {
-        "name": "{account}의 이번 주 플레이 시간"
+        "name": "{account}의 최근 7일 플레이 시간"
       },
       "model": {
         "name": "모델",
@@ -567,14 +567,14 @@
         }
       },
       "week_played": {
-        "name": "이번 주 플레이한 시간",
+        "name": "주간 제한: 플레이함",
         "state": {
           "not_applicable": "해당 없음",
           "not_activated": "사용 안 함"
         }
       },
       "week_left": {
-        "name": "이번 주 남은 시간",
+        "name": "주간 제한: 남음",
         "state": {
           "not_applicable": "해당 없음",
           "not_activated": "사용 안 함"
@@ -829,6 +829,17 @@
               "enable": "활성화",
               "ignore": "비활성화 유지"
             }
+          }
+        }
+      }
+    },
+    "account_ids": {
+      "title": "{name}: 일부 엔티티 ID에 이름 대신 코드가 있습니다",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "ID에 이름 넣기",
+            "description": "이 센서들은 {name}에서 계정 이름을 알려 주기 전에 만들어져 ID에 코드가 들어 있습니다:\n\n{ids}\n\n제출하면 이름으로 바꿉니다. 기록과 통계는 그대로 이어집니다. 이전 ID를 사용하는 자동화, 스크립트, 대시보드는 바뀌지 않으므로 나중에 직접 고쳐 주세요. ID를 그대로 두려면 이 수리를 무시하세요."
           }
         }
       }

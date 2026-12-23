@@ -125,7 +125,7 @@ async def test_agent_first_then_home_assistant(hass, mqtt_up, agent, state) -> N
     agent_publishes_everything(agent, state)
     await set_up(hass, console_entry())
     await until(hass, lambda: value(hass, "sensor", "shelf_pending") == "3", "Pulka's figures")
-    await until(hass, lambda: value(hass, "binary_sensor", "parental_controls_enabled") == "on", "PlayGuard's state")
+    await until(hass, lambda: value(hass, "lock", "parental_controls") == "locked", "PlayGuard's state")
     console = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
     assert console.online is True and console.has_pulka
     # Retained at connection: older than our listening, so not "seen now".
@@ -135,7 +135,7 @@ async def test_agent_first_then_home_assistant(hass, mqtt_up, agent, state) -> N
 async def test_home_assistant_first_then_agent(hass, mqtt_up, agent, state) -> None:
     await set_up(hass, console_entry())
     await asyncio.sleep(1.5)  # the broker has HA's subscriptions: what follows is live, not retained
-    assert value(hass, "binary_sensor", "parental_controls_enabled") in (None, "unavailable")
+    assert value(hass, "lock", "parental_controls") in (None, "unavailable")
     agent_publishes_everything(agent, state)
     await until(hass, lambda: value(hass, "sensor", "shelf_pending") == "3", "Pulka's figures")
     console = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
@@ -185,18 +185,18 @@ async def test_playguard_closed_but_the_agent_stays(hass, mqtt_up, agent, state)
     console = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
     await until(hass, lambda: value(hass, "sensor", "shelf_pending") == "3", "start")
     assert not console.playguard_absent
-    assert value(hass, "binary_sensor", "parental_controls_enabled") == "on"
+    assert value(hass, "lock", "parental_controls") == "locked"
     agent.publish("capabilities", capabilities("pulka"))
     await until(hass, lambda: console.playguard_absent, "PlayGuard absent")
     # What needs PlayGuard's documents stays in the registry, unavailable (dashboards and
     # automations keep their entities)...
-    await until(hass, lambda: value(hass, "binary_sensor", "parental_controls_enabled") == "unavailable", "unavailable")
+    await until(hass, lambda: value(hass, "lock", "parental_controls") == "unavailable", "unavailable")
     # ... Pulka's work.
     assert value(hass, "sensor", "shelf_pending") == "3"
     agent.publish("capabilities", capabilities("playguard", "pulka"))
     await until(hass, lambda: not console.playguard_absent, "PlayGuard back")
     # They have their values again at once, without reloading the entry.
-    await until(hass, lambda: value(hass, "binary_sensor", "parental_controls_enabled") == "on", "its values are back")
+    await until(hass, lambda: value(hass, "lock", "parental_controls") == "locked", "its values are back")
     assert hass.config_entries.async_entries(DOMAIN)[0].state is ConfigEntryState.LOADED
 
 
@@ -215,15 +215,17 @@ async def test_playguard_closed_survives_a_broker_restart(hass, broker, mqtt_up,
     agent_publishes_everything(agent, state, with_shelf=True)  # (a new client: the old one is gone)
     agent.publish("capabilities", capabilities("pulka"))
     await until(hass, lambda: console.playguard_absent, "still absent", 15)
-    assert value(hass, "binary_sensor", "parental_controls_enabled") == "unavailable"
+    assert value(hass, "lock", "parental_controls") == "unavailable"
     agent.publish("capabilities", capabilities("playguard", "pulka"))
-    await until(hass, lambda: value(hass, "binary_sensor", "parental_controls_enabled") == "on", "back", 15)
+    await until(hass, lambda: value(hass, "lock", "parental_controls") == "locked", "back", 15)
 
 
 async def test_playguard_closed_for_a_day_then_opened(hass, mqtt_up, agent, state) -> None:
     """The agent notes PlayGuard's sessions (boreale-link#64) and keeps publishing while the app
     is closed: no repair (it is normal use), the sensors show when it closed and opened."""
     now = int(dt_util.utcnow().timestamp())
+    for key in ("app_last_launch", "app_last_close"):  # off by default
+        er.async_get(hass).async_get_or_create("sensor", DOMAIN, f"{CONSOLE_ID}_{key}", disabled_by=None)
     agent_publishes_everything(agent, state)
     await set_up(hass, console_entry())
     await until(hass, lambda: value(hass, "sensor", "shelf_pending") == "3", "start")
@@ -582,7 +584,7 @@ async def test_the_console_moves_from_the_old_tree_to_the_new_one(hass, mqtt_up,
         minor_version=3,
     )
     await set_up(hass, entry)
-    await until(hass, lambda: value(hass, "binary_sensor", "parental_controls_enabled") == "on", "old tree")
+    await until(hass, lambda: value(hass, "lock", "parental_controls") == "locked", "old tree")
     new = Agent(broker, TREE)
     agent_publishes_everything(new, state)
     await until(hass, lambda: entry.runtime_data.tree == 2, "the move")

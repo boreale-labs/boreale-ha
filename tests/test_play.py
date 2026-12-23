@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import copy
 
+from freezegun.api import FrozenDateTimeFactory
 from homeassistant.const import STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
+from pytest_homeassistant.common import async_fire_time_changed
 
 from custom_components.boreale.const import DOMAIN
+from custom_components.boreale.sensor import NAME_WAIT
 
 from .conftest import CONSOLE_ID, fixture, publish
 
@@ -110,7 +113,7 @@ async def test_accounts(hass: HomeAssistant, setup) -> None:
     assert hass.states.get(week).attributes["accounts"] == {"Léa": 50 + 64, TOM: 10}
 
 
-async def test_account_sensors(hass: HomeAssistant, setup) -> None:
+async def test_account_sensors(hass: HomeAssistant, freezer: FrozenDateTimeFactory, setup) -> None:
     """A pair of sensors per account, created as the console speaks of it,
     named after it once the names arrive."""
     registry = er.async_get(hass)
@@ -123,8 +126,13 @@ async def test_account_sensors(hass: HomeAssistant, setup) -> None:
     activity["per_account"] = [{"uid": TOM.lower(), "min": 10}]  # any case
     publish(hass, "activity", activity)
     await hass.async_block_till_done()
+    assert entity(TOM, "today") is None  # its name may still arrive: the entity id is made once
+    freezer.tick(NAME_WAIT)
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
     today = entity(TOM, "today")
     assert today and entity(TOM, "week") and entity(LEA, "today") is None
+    assert "ffeeddcc" in today
     state = hass.states.get(today)
     assert state.state == "10" and state.attributes["friendly_name"] == "Salon FFEEDDCC's play time today"
 

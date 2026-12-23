@@ -6,8 +6,10 @@ from typing import Any
 
 from homeassistant.const import EntityCategory
 from homeassistant.core import callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import Entity
 
+from .const import DOMAIN
 from .coordinator import PlayGuardConsole
 from .entities import EntityDef, dig
 
@@ -27,9 +29,21 @@ class PlayGuardEntity(Entity):
         self._attr_unique_id = f"{console.console_id}_{definition.key}"
         self._attr_translation_key = definition.key
         self._attr_device_info = console.device_info
-        self._attr_entity_registry_enabled_default = definition.enabled
-        if definition.category:
-            self._attr_entity_category = EntityCategory(definition.category)
+        self._attr_entity_registry_enabled_default = definition.enabled and not definition.rare
+        self._attr_entity_category = self._category()
+
+    def _category(self) -> EntityCategory | None:
+        """The section of the device page. An entity already registered stays
+        in its own: a section also decides what an area's actions and the
+        voice assistants reach."""
+        category = self.definition.category
+        if self.definition.section is None:
+            return EntityCategory(category) if category else None
+        registry = er.async_get(self.console.hass)
+        entity_id = registry.async_get_entity_id(self.definition.platform, DOMAIN, self._attr_unique_id or "")
+        if entity_id and (entry := registry.async_get(entity_id)):
+            return entry.entity_category
+        return EntityCategory(self.definition.section)
 
     async def async_added_to_hass(self) -> None:
         self.async_on_remove(self.console.async_add_listener(self._handle_update, clock=self.follows_clock))

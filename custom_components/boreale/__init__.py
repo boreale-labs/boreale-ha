@@ -250,7 +250,7 @@ async def async_merge_console(
     devices = dr.async_get(hass)
     if (device := devices.async_get_device_by_identifier((DOMAIN, old_id), entry.entry_id)) is not None:
         devices.async_update_device(device.id, new_identifiers={(DOMAIN, console_id)})
-    for key in ("newer_schema", "native_discovery", "agent_version", "functions_back"):
+    for key in ("newer_schema", "native_discovery", "agent_version", "functions_back", "account_ids"):
         ir.async_delete_issue(hass, DOMAIN, f"{key}_{old_id}")
     await async_move_statistics(hass, old_id, console_id)
     hass.config_entries.async_update_entry(

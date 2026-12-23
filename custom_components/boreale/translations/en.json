@@ -292,7 +292,7 @@
         "name": "Limit every day"
       },
       "max_screentime_today": {
-        "name": "Max screentime today"
+        "name": "Limit today"
       },
       "break_interval": {
         "name": "Break interval"
@@ -321,20 +321,20 @@
     },
     "sensor": {
       "used_screen_time": {
-        "name": "Used screen time"
+        "name": "Play time today (play timer)"
       },
       "used_screen_time_log": {
         "name": "Play time today"
       },
       "screen_time_remaining": {
-        "name": "Screen time remaining",
+        "name": "Play time left",
         "state": {
           "not_applicable": "Not applicable",
           "not_activated": "Not activated"
         }
       },
       "extended_screen_time": {
-        "name": "Extended screen time",
+        "name": "Extra time today",
         "state": {
           "not_applicable": "Not applicable",
           "not_activated": "Not activated"
@@ -362,7 +362,7 @@
         "name": "Last order"
       },
       "week_play_time": {
-        "name": "Play time this week"
+        "name": "Play time last 7 days"
       },
       "play_ends": {
         "name": "Play ends",
@@ -375,7 +375,7 @@
         "name": "{account}'s play time today"
       },
       "account_week": {
-        "name": "{account}'s play time this week"
+        "name": "{account}'s play time last 7 days"
       },
       "model": {
         "name": "Model",
@@ -567,14 +567,14 @@
         }
       },
       "week_played": {
-        "name": "Played this week",
+        "name": "Weekly limit: played",
         "state": {
           "not_applicable": "Not applicable",
           "not_activated": "Not activated"
         }
       },
       "week_left": {
-        "name": "Left this week",
+        "name": "Weekly limit: left",
         "state": {
           "not_applicable": "Not applicable",
           "not_activated": "Not activated"
@@ -829,6 +829,17 @@
               "enable": "Enable them",
               "ignore": "Leave them disabled"
             }
+          }
+        }
+      }
+    },
+    "account_ids": {
+      "title": "{name}: a code instead of a name in some entity ids",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Put the names in the ids",
+            "description": "These sensors were created before {name} said its accounts' names, so their ids have a code in them:\n\n{ids}\n\nSubmit to put the names there. Their history and statistics follow. Automations, scripts and dashboards that use the old ids are not changed: correct them afterwards. To keep the ids as they are, ignore this repair."
           }
         }
       }

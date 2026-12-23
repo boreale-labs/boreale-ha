@@ -11,15 +11,15 @@ publishes Home Assistant's MQTT discovery itself. The integration adds:
   for set-up, no id to type.
 - **The same entities** as the console's own MQTT device (names, units,
   options), replacing it (no duplicates; turn it back on in the options),
-  plus **Online**, **Agent running**, **Last seen**, **Play time this week**,
+  plus **Online**, **Agent running**, **Last seen**, **Play time last 7 days**,
   **Play ends**, **Activity**, **Homebrews**, **Forwarders** and **Homebrew
   notifications**, the **Play sessions** calendar, the **Current app icon**, the **Console** media player and a **PlayGuard** update
   entity (the console's version against PlayGuard's latest release).
-- **Game names** on *Now playing*, and each game's time today and this week as
+- **Game names** on *Now playing*, and each game's time today and over the last 7 days as
   attributes; every game on *Games installed* (`games`), with its play time:
   one entity for the games, not one per game.
 - **Each account's play time** (each child's): a sensor for today and one
-  for this week per account, named after the account on the console, and
+  for the last 7 days per account, named after the account on the console, and
   both as attributes of the console's play time.
 - **Long-term statistics**: every finished day's total, each game's and each
   account's, imported into the recorder (`playguard:<console id>_play_time`,

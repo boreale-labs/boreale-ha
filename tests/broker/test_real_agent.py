@@ -39,7 +39,7 @@ async def test_the_real_console_playguard_and_pulka(hass, mqtt_up, real_agent) -
     start_console(real_agent)
     await set_up(hass, console_entry())
     await until(hass, lambda: value(hass, "sensor", "shelf_pending") == "3", "Pulka's figures, relayed")
-    await until(hass, lambda: value(hass, "binary_sensor", "parental_controls_enabled") == "on", "PlayGuard's state")
+    await until(hass, lambda: value(hass, "lock", "parental_controls") == "locked", "PlayGuard's state")
     console = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
     await until(hass, lambda: console.online is True, "the agent online")
 

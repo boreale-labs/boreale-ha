@@ -19,6 +19,16 @@ from custom_components.boreale.pulka import SHELF_ENTITIES
 
 from .conftest import fixture
 
+# The names this integration changes from PlayGuard's table (which says "screen
+# time" and "play time" for the same thing). To empty once PlayGuard's follows.
+RENAMED = {
+    "used_screen_time": "Play time today (play timer)",
+    "screen_time_remaining": "Play time left",
+    "extended_screen_time": "Extra time today",
+    "max_screentime_today": "Limit today",
+    "week_played": "Weekly limit: played",
+    "week_left": "Weekly limit: left",
+}
 INTEGRATION = Path(__file__).parent.parent / "custom_components" / "boreale"
 STRINGS = INTEGRATION / "translations" / "en.json"
 ICONS = INTEGRATION / "icons.json"
@@ -66,7 +76,8 @@ def test_same_entities_as_playguard() -> None:
         assert d.publish == e["publish"], e["id"]
         assert _template(d) == e["value_template"], e["id"]
         assert _command_template(d) == extra.get("cmd_tpl"), e["id"]
-        assert names[e["platform"]][e["id"]]["name"] == e["name"], e["id"]
+        assert names[e["platform"]][e["id"]]["name"] == RENAMED.get(e["id"], e["name"]), e["id"]
+        assert RENAMED.get(e["id"]) != e["name"], f"{e['id']}: PlayGuard's name is the same now"
         assert icons.get(e["platform"], {}).get(e["id"], {}).get("default") == extra.get("ic"), e["id"]
         assert d.category == extra.get("ent_cat"), e["id"]
         assert d.enabled == extra.get("en", True), e["id"]
@@ -113,3 +124,19 @@ def test_icons_are_for_entities_and_actions() -> None:
             d = BY_KEY.get(key) or next((a for a in ACCOUNT_ENTITIES if a.key == key), None)
             assert d and str(d.platform) == platform, key
     assert set(icons["services"]) == set(load_yaml(INTEGRATION / "services.yaml"))
+
+
+def test_a_clear_device_page() -> None:
+    """What this integration does otherwise than the table is only taking away
+    or filing under a quieter section, and no two names are the same."""
+    for d in ENTITIES:
+        assert not d.rare or (d.enabled and d.section is None), d.key
+        assert d.section is None or d.category is None, d.key
+    texts = [json.loads(p.read_text(encoding="utf-8")) for p in STRINGS.parent.glob("*.json")]
+    for text in texts:
+        names = [
+            text["entity"][str(d.platform)][d.key]["name"]
+            for d in (*ENTITIES, *SHELF_ENTITIES)
+            if d.platform in ("sensor", "number", "binary_sensor") and getattr(d, "enabled", True) and not d.rare
+        ]
+        assert len(names) == len(set(names)), [n for n in names if names.count(n) > 1]

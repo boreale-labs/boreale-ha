@@ -8,12 +8,13 @@ from typing import Any, cast
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import entity_registry as er
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
 
 from . import PlayGuardConfigEntry, bridge, is_bridge, play, pulka
+from .accounts import account_ids, async_sync_issue, registered, short_id
 from .bridge import BridgeConfigEntry
 from .const import ACTIVITY_OPTIONS, APPLET_NAME, CLOCK_OPTIONS, EMPTY_OPTIONS, PUBLISH_ACTIVITY
 from .coordinator import PlayGuardConsole
@@ -23,6 +24,10 @@ from .reasons import clock_error, clock_reason, empty_reason
 from .statistics import day_start
 
 PARALLEL_UPDATES = 0
+
+# How long a new account waits for its name before its sensors are created without it: Home Assistant
+# makes their entity ids once, and the play log often arrives just before the names.
+NAME_WAIT = timedelta(minutes=1)
 
 
 async def async_setup_entry(
@@ -53,9 +58,10 @@ async def async_setup_entry(
         return
 
     # Each account's pair: the ones already in the registry at once, the
-    # others as the console speaks of them.
+    # others as the console speaks of them, once it said their name (or did
+    # not for a while).
     added: set[str] = set()
-    prefix = f"{console.console_id}_account_"
+    waiting: CALLBACK_TYPE | None = None
 
     @callback
     def add_accounts(uids: set[str]) -> None:
@@ -63,16 +69,33 @@ async def async_setup_entry(
         added.update(new)
         async_add_entities(AccountSensor(console, d, uid) for uid in new for d in ACCOUNT_ENTITIES)
 
-    registry = er.async_get(hass)
-    add_accounts(
-        {
-            e.unique_id.removeprefix(prefix).rsplit("_", 1)[0]
-            for e in er.async_entries_for_config_entry(registry, entry.entry_id)
-            if e.domain == Platform.SENSOR and e.unique_id.startswith(prefix)
-        }
-    )
-    add_accounts(_account_ids(console))
-    entry.async_on_unload(console.async_add_listener(lambda: add_accounts(_account_ids(console))))
+    @callback
+    def add_unnamed(_now: datetime) -> None:
+        nonlocal waiting
+        waiting = None
+        add_accounts(account_ids(console))
+
+    @callback
+    def follow_accounts() -> None:
+        nonlocal waiting
+        uids = account_ids(console)
+        add_accounts({uid for uid in uids if console.account_name(uid)})
+        if uids - added and waiting is None:
+            waiting = async_call_later(hass, NAME_WAIT, add_unnamed)
+        elif waiting is not None and not uids - added:
+            waiting()
+            waiting = None
+        async_sync_issue(hass, console)
+
+    @callback
+    def stop_waiting() -> None:
+        if waiting is not None:
+            waiting()
+
+    add_accounts({uid for uid, _ in registered(hass, console)})
+    follow_accounts()
+    entry.async_on_unload(console.async_add_listener(follow_accounts))
+    entry.async_on_unload(stop_waiting)
 
 
 def _posix(value: Any) -> int:
@@ -397,18 +420,8 @@ class GamesInstalledSensor(PlayGuardSensor):
         return {"games": rows}
 
 
-def _account_ids(console: PlayGuardConsole) -> set[str]:
-    """The accounts the console speaks of (upper case): named, or with play
-    time in the play log or the week."""
-    uids: set[Any] = set(console.names.get("accounts") or {})
-    for doc in [console.activity or {}, *console.finals.values()]:
-        uids |= {a.get("uid") for a in doc.get("per_account") or [] if isinstance(a, dict)}
-    uids |= {a.get("uid") for a in (console.week or {}).get("accounts") or [] if isinstance(a, dict)}
-    return {u.upper() for u in uids if isinstance(u, str) and len(u) == 32}
-
-
 class AccountSensor(PlayGuardSensor):
-    """One account's play time, today or this week, named after the account
+    """One account's play time, today or over the last seven days, named after the account
     (its nickname on the console, from the names PlayGuard publishes; the
     start of its id until then)."""
 
@@ -419,7 +432,7 @@ class AccountSensor(PlayGuardSensor):
         self._attr_translation_placeholders = self._placeholders()
 
     def _placeholders(self) -> dict[str, str]:
-        return {"account": self.console.account_name(self.uid) or self.uid[:8]}
+        return {"account": self.console.account_name(self.uid) or short_id(self.uid)}
 
     @callback
     def _handle_update(self) -> None:

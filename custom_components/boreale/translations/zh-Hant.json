@@ -292,7 +292,7 @@
         "name": "上限 每天"
       },
       "max_screentime_today": {
-        "name": "今天最長螢幕時間"
+        "name": "上限 今天"
       },
       "break_interval": {
         "name": "休息間隔"
@@ -321,20 +321,20 @@
     },
     "sensor": {
       "used_screen_time": {
-        "name": "已用螢幕時間"
+        "name": "今天的遊玩時間（計時器）"
       },
       "used_screen_time_log": {
         "name": "今天的遊玩時間"
       },
       "screen_time_remaining": {
-        "name": "剩餘螢幕時間",
+        "name": "剩餘遊玩時間",
         "state": {
           "not_applicable": "不適用",
           "not_activated": "未啟用"
         }
       },
       "extended_screen_time": {
-        "name": "延長的螢幕時間",
+        "name": "今天的延長時間",
         "state": {
           "not_applicable": "不適用",
           "not_activated": "未啟用"
@@ -362,7 +362,7 @@
         "name": "最後一條指令"
       },
       "week_play_time": {
-        "name": "本週遊玩時間"
+        "name": "最近 7 天的遊玩時間"
       },
       "play_ends": {
         "name": "遊玩結束時間",
@@ -375,7 +375,7 @@
         "name": "{account} 今天的遊玩時間"
       },
       "account_week": {
-        "name": "{account} 本週的遊玩時間"
+        "name": "{account} 最近 7 天的遊玩時間"
       },
       "model": {
         "name": "型號",
@@ -567,14 +567,14 @@
         }
       },
       "week_played": {
-        "name": "本週已玩時間",
+        "name": "每週限額：已玩",
         "state": {
           "not_applicable": "不適用",
           "not_activated": "未啟用"
         }
       },
       "week_left": {
-        "name": "本週剩餘時間",
+        "name": "每週限額：剩餘",
         "state": {
           "not_applicable": "不適用",
           "not_activated": "未啟用"
@@ -829,6 +829,17 @@
               "enable": "啟用",
               "ignore": "維持停用"
             }
+          }
+        }
+      }
+    },
+    "account_ids": {
+      "title": "{name}：部分實體 ID 中是代碼而不是名稱",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "在 ID 中使用名稱",
+            "description": "這些感測器是在 {name} 提供帳號名稱之前建立的，因此 ID 中含有代碼：\n\n{ids}\n\n提交後會換成名稱。歷史記錄和統計資料會一併保留。使用舊 ID 的自動化、腳本和儀表板不會被修改，請之後自行更正。若要保留現有 ID，請忽略此修復。"
           }
         }
       }

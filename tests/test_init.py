@@ -99,12 +99,12 @@ async def test_entities_from_the_state(hass: HomeAssistant, setup) -> None:
 
 
 async def test_what_few_dashboards_need_is_off(hass: HomeAssistant, setup_defaults) -> None:
-    """As in PlayGuard's own discovery: the rarely needed and the private are
+    """As in PlayGuard's own discovery, and a few more: the rarely needed and the private are
     off until turned on on the device page, the rest is on."""
     registry = er.async_get(hass)
     entries = er.async_entries_for_config_entry(registry, setup_defaults.entry_id)
     off = {e.unique_id.removeprefix(f"{CONSOLE_ID}_") for e in entries if e.disabled_by}
-    assert off == {d.key for d in ENTITIES if not d.enabled}
+    assert off == {d.key for d in ENTITIES if not d.enabled or d.rare}
     assert {"serial", "ssid", "agent", "model", "ip_address", "last_order", "used_screen_time", "limit_mon"} <= off
     assert not {"battery", "sd_free", "used_screen_time_log", "console_lock", "games_installed", "last_seen"} & off
     assert hass.states.get(_id("sensor", "battery", hass)) is not None
