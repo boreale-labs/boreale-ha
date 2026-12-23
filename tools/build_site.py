@@ -85,6 +85,9 @@ DAY = [
 # The release that brings the Lantern bridge: until it is the latest, the page
 # says "in the next version". The mark goes by itself at the first build after it.
 BRIDGE_SINCE = (0, 11, 0)
+# The questions (texts q1 to q7): those that decide are answered in plain sight,
+# the others are folded.
+ANSWERS, FOLDED = (7, 2, 4, 6), (1, 3, 5)
 # The screenshots (tools/capture_home_assistant.py), one set to each language
 # Home Assistant has; the site's other language takes its nearest.
 SHOTS = {"fr-CA": "fr"}
@@ -119,6 +122,22 @@ def versions() -> tuple:
         return latest, None
     latest[HA.key] = version
     return latest, (version, published, release["html_url"])
+
+
+def needed(release: tuple) -> str:
+    """The oldest Home Assistant the latest release takes (its hacs.json's),
+    as Home Assistant writes it: 2026.10. This tree's without a release."""
+    try:
+        if not release:
+            raise ValueError("no release")
+        at = f"https://raw.githubusercontent.com/{OWNER}/{REPO}/v{release[0]}/hacs.json"
+        oldest = fetch(at)["homeassistant"]
+    except Exception as error:
+        print(
+            f"build_site: the release's oldest Home Assistant not read, this tree's instead ({error})", file=sys.stderr
+        )
+        oldest = json.loads((ROOT / "hacs.json").read_text(encoding="utf-8"))["homeassistant"]
+    return ".".join(oldest.split(".")[:2])
 
 
 def status(release: tuple, language: str, catalog: dict) -> str:
@@ -168,7 +187,7 @@ def day(catalog: dict) -> str:
             f'<a class="button" id="i{n}" href="https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url={address}" '
             f'aria-labelledby="i{n} d{n}">{catalog["day_import"]}</a></li>'
         )
-    return f'<ol class="day">{"".join(items)}</ol>'
+    return f'<ol class="day swipe">{"".join(items)}</ol>'
 
 
 def home_pieces(language: str, catalog: dict, root: str, release: tuple) -> dict:
@@ -177,27 +196,33 @@ def home_pieces(language: str, catalog: dict, root: str, release: tuple) -> dict
     third = (
         catalog["m3_text_out"] if bridge else f'<span class="next">{catalog["next_version"]}</span>{catalog["m3_text"]}'
     )
+    answers = "".join(f"<div><dt>{catalog[f'q{n}']}</dt><dd>{catalog[f'a{n}']}</dd></div>" for n in ANSWERS)
     questions = "\n        ".join(
-        f"<details><summary>{catalog[f'q{n}']}</summary><p>{catalog[f'a{n}']}</p></details>" for n in range(1, 7)
+        f"<details><summary>{catalog[f'q{n}']}</summary><p>{catalog[f'a{n}']}</p></details>" for n in FOLDED
     )
     return {
         "scene": landscape.scene(house(), catalog["scene_label"]),
-        "facts": landscape.facts([(catalog[f"fact{n}"], catalog[f"fact{n}_text"]) for n in range(1, 5)]),
+        "facts": landscape.facts([(catalog[f"fact{n}"], catalog[f"fact{n}_text"]) for n in range(1, 4)]),
         "shot_dashboard": shot(
             "dashboard",
             language,
             catalog,
             root,
-            (1920, 882),
+            (1680, 1164),
             text="dash",
             caption=catalog["dash_caption"],
             phone=(780, 1164),
         ),
-        "shot_rules": shot("rules", language, catalog, root, (1040, 916), text="rules"),
+        # The same one on a phone, beside it on a computer.
+        "shot_phone": shot("dashboard-phone", language, catalog, root, (780, 1164), text="dash_phone"),
+        "shot_rules": shot("rules", language, catalog, root, (1040, 1000), text="rules"),
         "shot_history": shot("history", language, catalog, root, (1040, 764), text="stats"),
         "day": day(catalog),
-        "more": landscape.rows([(catalog[f"m{n}"], catalog[f"m{n}_text"]) for n in (1, 2)] + [(catalog["m3"], third)]),
+        "more": landscape.rows(
+            [(catalog[f"m{n}"], catalog[f"m{n}_text"]) for n in (1, 2)] + [(catalog["m3"], third)], phone="fold"
+        ),
         "steps": landscape.steps([(catalog[f"step{n}_title"], catalog[f"step{n}_text"]) for n in range(1, 4)]),
+        "answers": f'<dl class="answers">{answers}</dl>',
         "questions": questions,
     }
 
@@ -361,6 +386,7 @@ def page(
     title: str,
     latest: dict,
     release: tuple,
+    oldest: str,
     path: str = "",
     first_visit: bool = False,
     lost: bool = False,
@@ -375,6 +401,7 @@ def page(
     values["changelog"] = f"{MAIN}/CHANGELOG.md"
     values["bridge"] = f"https://bridge.lantern.boreale.dev/{folder(language)}"
     values["repairs_page"] = f"{root}{folder(language)}repairs/"
+    values["ha_version"] = oldest
     values["status"] = status(release, language, catalog)
     home = not path and not lost
     if home:
@@ -465,6 +492,7 @@ def main() -> None:
         sys.exit(__doc__)
     out = Path(sys.argv[1])
     latest, release = versions()
+    oldest = needed(release)
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(SITE / "assets", out / "assets")
@@ -495,13 +523,26 @@ def main() -> None:
                     catalog["title"] if home else catalog[f"{path.strip('/')}_page_title"],
                     latest,
                     release,
+                    oldest,
                     path=path,
                     first_visit=home and lang == CODES[0],
                 ),
                 encoding="utf-8",
             )
         (out / folder(lang) / "404.html").write_text(
-            page(lang, catalog, inner, lost, base, SITE_URL, catalog["lost_page_title"], latest, release, lost=True),
+            page(
+                lang,
+                catalog,
+                inner,
+                lost,
+                base,
+                SITE_URL,
+                catalog["lost_page_title"],
+                latest,
+                release,
+                oldest,
+                lost=True,
+            ),
             encoding="utf-8",
         )
     first = catalogs[CODES[0]]
