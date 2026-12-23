@@ -226,7 +226,9 @@ async def test_account_today_can_go_down(hass: HomeAssistant, mqtt_mock, entry, 
     day: Home Assistant's own statistics take it back too, and midnight alone
     starts a new day."""
     await hass.config.async_set_time_zone("Europe/Paris")
-    period = dt_util.utc_from_timestamp(dt_util.utcnow().timestamp() // 3600 * 3600)
+    # The hour to come: the recorder marks the five minutes before it started as
+    # compiled, which is this hour's first period from five to ten past.
+    period = dt_util.utc_from_timestamp((dt_util.utcnow().timestamp() // 3600 + 1) * 3600)
     freezer.move_to(period + timedelta(seconds=10))
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
