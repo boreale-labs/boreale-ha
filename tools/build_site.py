@@ -414,6 +414,7 @@ def page(
         f'<meta property="og:locale:alternate" content="{OG_LOCALES[code]}">' for code in CODES if code != language
     )
     values.update(root=root, site=SITE_URL, url=url, title=title)
+    values["share_image"] = HA.share_image(language, catalog["title"])
     values["audience"] = HA.audience(root)
     values["jsonld"] = structured(language, catalog, latest)
     values["repairs"] = repairs(language) if path == "repairs/" else ""

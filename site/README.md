@@ -55,9 +55,12 @@ here. After a clone: `git submodule update --init`.
   `versions.json`. `SITE_OFFLINE=1` builds without them; `GITHUB_TOKEN`
   lifts the API's anonymous limit; `SITE_URL` is the site's address.
 - `assets/`: this site's own, `site.css` (the house, the evening's
-  automations, the reading pages), `shots/` (below), the icons (`favicon.svg`, the mark; the PNGs and `favicon.ico`) and
-  the social preview, from Boréale's brand kit (`branding/ha/` in
-  boreale-labs/boreale, copied by its `tools/sync_branding.py`). boreale-site's assets (`landscape.css` and `chrome.js` among them) are copied
+  automations, the reading pages), `shots/` (below), the icons (`favicon.svg`, the mark; the PNGs and `favicon.ico`), from Boréale's brand kit (`branding/ha/` in
+  boreale-labs/boreale, copied by its `tools/sync_branding.py`), and
+  `social/`, the picture of a shared link in each language: `python3
+  library/boreale-site/tools/share_images.py build site/assets/social`
+  (Playwright for Python, and the package `fonts-noto-cjk`) draws them from the
+  built home pages, again when the house or the title changes. boreale-site's assets (`landscape.css` and `chrome.js` among them) are copied
   beside them at the build; one of them here too stops it.
 - `assets/shots/<language>/`: a real Home Assistant with this integration, in
   each language and both themes, on a computer and on a phone.
