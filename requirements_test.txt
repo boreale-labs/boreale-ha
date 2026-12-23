@@ -8,6 +8,8 @@ pytest-homeassistant==2026.12.3
 # What the mqtt integration (our dependency) imports and the harness leaves to its consumers.
 aiohasupervisor==0.11.0
 pytest-cov==7.1.0
+# Home Assistant's pages, which the integration's dashboard is loaded into (frontend is one of its dependencies).
+home-assistant-frontend==20261125.7
 # habluetooth 10.0.0 dropped util.recover_adapter, which the harness of Home Assistant 2026.12 patches
 # (it pins habluetooth>=4.0 only). Drop this line once the harness follows.
 habluetooth<10

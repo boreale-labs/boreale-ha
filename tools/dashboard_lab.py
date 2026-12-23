@@ -17,6 +17,7 @@ import asyncio
 import contextlib
 import copy
 import datetime
+import io
 import json
 import os
 from pathlib import Path
@@ -45,17 +46,19 @@ time.tzset()
 
 import capture_home_assistant as ha  # noqa: E402
 import fake_agent  # noqa: E402
+from PIL import Image  # noqa: E402
 
 LIVING, PLAYROOM, UPSTAIRS = ha.LIVING, ha.KIDS, "c9d0e1f2"
 GARDEN, KARTS = ha.GARDEN, ha.KARTS
 # The living room's day: a game, from and to, in minutes before now.
 PLAYED = ((KARTS, 330, 298), (GARDEN, 214, 176), (GARDEN, 25, 0))
 PLAYROOM_PLAYED = ((KARTS, 280, 240),)
+ROOMS = {"en": ("Living room", "Playroom", "Upstairs"), "fr": ("Salon", "Sous-sol", "Studio")}
 
 
-def living_room() -> dict[str, Any]:
+def living_room(name: str) -> dict[str, Any]:
     now = int(time.time())
-    docs = ha.documents(LIVING, "Living room", 95, 150, GARDEN, 0.56, "21:00:00")
+    docs = ha.documents(LIVING, name, 95, 150, GARDEN, 0.56, "21:00:00")
     state = docs["playguard/state"]
     state["activity_today"]["now_playing"]["since"] = now - 25 * 60
     state["timer"]["limits"] = dict.fromkeys(state["timer"]["limits"], 150)
@@ -65,8 +68,8 @@ def living_room() -> dict[str, Any]:
     return docs
 
 
-def playroom() -> dict[str, Any]:
-    docs = ha.documents(PLAYROOM, "Playroom", 40, 90, KARTS, 0.4, "20:30:00")
+def playroom(name: str) -> dict[str, Any]:
+    docs = ha.documents(PLAYROOM, name, 40, 90, KARTS, 0.4, "20:30:00")
     state = docs["playguard/state"]
     state["ts"] -= 95 * 60
     state["activity_today"]["now_playing"] = None
@@ -74,10 +77,10 @@ def playroom() -> dict[str, Any]:
     return docs
 
 
-def upstairs() -> dict[str, Any]:
+def upstairs(name: str) -> dict[str, Any]:
     system = fake_agent.fixture("system.json")
     system["ts"] = int(time.time())
-    system["hardware"]["nickname"] = "Upstairs"
+    system["hardware"]["nickname"] = name
     return {
         "capabilities": fake_agent.capabilities("pulka"),
         "pulka/state": {**copy.deepcopy(fake_agent.SHELF_STATE), "last_installed": "Comet Kart Racers"},
@@ -232,10 +235,11 @@ class Lab:
         sys.exit("lab: the recorder keeps nothing")
 
     def add_all(self) -> None:
-        self.add(LIVING, living_room(), PLAYED)
-        self.add(PLAYROOM, playroom(), PLAYROOM_PLAYED)
+        living, play, up = ROOMS.get(self.language, ROOMS["en"])
+        self.add(LIVING, living_room(living), PLAYED)
+        self.add(PLAYROOM, playroom(play), PLAYROOM_PLAYED)
         self.sleep(PLAYROOM)
-        self.add(UPSTAIRS, upstairs())
+        self.add(UPSTAIRS, upstairs(up))
 
     def dashboard(self, path: str = "boreale-lab", **options: Any) -> str:
         """The dashboard, as *Add dashboard* makes it."""
@@ -292,18 +296,20 @@ class Lab:
 async def pictures(lab: Lab, out: Path) -> None:
     from playwright.async_api import async_playwright
 
-    url = lab.dashboard()
+    url = await asyncio.to_thread(lab.dashboard)
     out.mkdir(parents=True, exist_ok=True)
     async with async_playwright() as playwright:
         browser = await playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM"))
         for theme in ("dark", "light"):
-            for name, width, height in (("phone", 390, 844), ("tablet", 1100, 700)):
+            for name, width, height in (("phone", 390, 844), ("tablet", 1180, 800)):
                 size = {"width": width, "height": height}
                 page = await lab.page(browser, viewport=size, color_scheme=theme, device_scale_factor=2)
                 await page.goto(url)
                 await page.locator("boreale-today .figure").first.wait_for(timeout=60000)
                 await page.wait_for_timeout(1500)
-                await page.screenshot(path=out / f"dashboard-{name}-{theme}.png")
+                language = "" if lab.language == "en" else f"-{lab.language}"
+                shot = Image.open(io.BytesIO(await page.screenshot()))
+                shot.convert("RGB").save(out / f"dashboard-{name}{language}-{theme}.webp", quality=86, method=6)
                 await page.context.close()
         await browser.close()
 
@@ -311,7 +317,9 @@ async def pictures(lab: Lab, out: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     parser.add_argument("--language", default="en")
-    parser.add_argument("--pictures", type=Path, help="takes the README's pictures into this folder, then stops")
+    parser.add_argument(
+        "--pictures", type=Path, help="takes the pictures (the README's are the tablet's) into this folder, then stops"
+    )
     args = parser.parse_args()
     with Lab(args.language) as lab:
         lab.add_all()

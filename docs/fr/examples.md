@@ -259,10 +259,8 @@ changez le texte dans l'automatisation (le message de *Time is up* est l'une
 de ses entrées), ou dans la copie du blueprint dans
 `blueprints/automation/boreale/`.
 
-Un tableau de bord tout prêt (aujourd'hui, temps en plus, coucher et les
-14 derniers jours, en sections) est dans
-[`dashboards/boreale.yaml`](../../dashboards/boreale.yaml) : collez-le dans l'éditeur
-de configuration brute d'un tableau de bord et changez le nom de la console.
+Un tableau de bord tout prêt vient avec l'intégration :
+[le tableau de bord Boréale](features.md#le-tableau-de-bord-boréale).
 
 ## 🏡 Cas d'usage
 

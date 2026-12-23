@@ -11,7 +11,7 @@ export class Format {
     this.texts = texts(this.language);
     const clock = hass.locale?.time_format;
     this.time = new Intl.DateTimeFormat(this.language, {
-      hour: "2-digit",
+      hour: "numeric",
       minute: "2-digit",
       timeZone: hass.config.time_zone,
       ...(clock === "12" && { hour12: true }),

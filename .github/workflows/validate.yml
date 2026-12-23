@@ -42,8 +42,8 @@ jobs:
         with:
           python-version: "3.14"
       - run: pip install ruff==0.17.0
-      - run: ruff check custom_components tests scripts tools
-      - run: ruff format --check custom_components tests scripts tools
+      - run: ruff check custom_components tests browser scripts tools
+      - run: ruff format --check custom_components tests browser scripts tools
 
   # The console's real agent (boreale-link's agent/host, built for Linux with the kit
   # it names), and the scenarios of tests/broker/test_real_agent.py played with it.
@@ -96,3 +96,27 @@ jobs:
       - run: python scripts/coverage_per_module.py coverage.json
       # What a release attaches for the Marketplace (release-please.yml), built the same way.
       - run: python scripts/package.py --out dist/boreale.zip
+
+  # The Boréale dashboard: its logic alone, then in a real Home Assistant with a real browser.
+  dashboard:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements_*.txt
+      - run: node --test tests/js/*.test.mjs
+      - run: pip install -r requirements_test.txt -r requirements_browser.txt
+      - run: sudo apt-get install -y --no-install-recommends mosquitto
+      - run: playwright install --with-deps chromium
+      - run: python -m pytest browser -q
+        env:
+          BROWSER_PICTURES: ${{ runner.temp }}/pictures
+      - if: failure()
+        uses: actions/upload-artifact@UPLOADSHA
+        with:
+          name: dashboard-pages
+          path: ${{ runner.temp }}/pictures

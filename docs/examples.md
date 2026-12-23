@@ -256,9 +256,8 @@ console. Their notifications and the spoken announcement are in English: change 
 automation (*Time is up*'s message is one of its inputs), or the blueprint's
 copy in `blueprints/automation/boreale/`.
 
-A ready-made dashboard (today, extra time, bedtime and the last 14 days, in
-sections) is in [`dashboards/boreale.yaml`](../dashboards/boreale.yaml): paste it
-in a dashboard's raw configuration editor and change the console's name.
+A ready-made dashboard comes with the integration:
+[the Boréale dashboard](features.md#the-boréale-dashboard).
 
 ## 🏡 Use cases
 
