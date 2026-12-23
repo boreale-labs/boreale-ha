@@ -29,7 +29,7 @@ jobs:
     permissions:
       contents: read
       pages: read   # asked by the reusable workflow (the site's address)
-    uses: boreale-labs/boreale-site/.github/workflows/site.yml@137becf8d257d5d3acaa49fe1028b1cc147a20c5 # main, with the landscape (library/boreale-site is at the same commit)
+    uses: boreale-labs/boreale-site/.github/workflows/site.yml@8b5d8af6aa1278b75678acb7b256bd0bbd644a57 # main, with the landscape (library/boreale-site is at the same commit)
     with:
       timeout_minutes: 15
       layout_timeout_minutes: 20   # both themes, in three browsers
