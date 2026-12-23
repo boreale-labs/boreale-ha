@@ -69,7 +69,7 @@
   "m1_text": "A game starts, time runs out, an order is refused: pick them as triggers in the editor.",
   "m2": "By voice or chat",
   "m2_text": "Ask your AI assistant how long they played today, or have it give thirty more minutes.",
-  "m3": "Your Lantern bridge",
+  "m3": "Your Lantern Bridge",
   "m3_text": "<a href=\"{{bridge}}\">Lantern Bridge</a> will be a device too: its health, its library, and a warning when a source stops answering.",
   "m3_text_out": "<a href=\"{{bridge}}\">Lantern Bridge</a> is a device too: its health, its library, and a warning when a source stops answering.",
   "more_title": "It fits the way you use Home Assistant",
