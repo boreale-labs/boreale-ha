@@ -134,7 +134,7 @@ async def test_the_marker_of_older_entries_is_dropped(hass: HomeAssistant, mqtt_
     )
     assert await hass.config_entries.async_setup(tree_entry.entry_id)
     await hass.async_block_till_done()
-    assert tree_entry.minor_version == 5
+    assert tree_entry.minor_version == 6
     assert tree_entry.data[CONF_UNPUBLISHED] == ["icons"]
     for platform, key in PLAYGUARD:
         if key != "now_playing_icon":
@@ -159,7 +159,7 @@ async def test_the_closed_alert_option_of_older_entries_is_dropped(hass: HomeAss
     )
     assert await hass.config_entries.async_setup(tree_entry.entry_id)
     await hass.async_block_till_done()
-    assert tree_entry.minor_version == 5
+    assert tree_entry.minor_version == 6
     assert tree_entry.options == {"take_over_discovery": False}
 
 

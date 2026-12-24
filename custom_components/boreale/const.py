@@ -39,6 +39,9 @@ CONF_PREFIX: Final = "topic_prefix"
 # goes with the release after PlayGuard's that moves to tree 2.
 CONF_TREE: Final = "tree"
 BOREALE_PREFIX: Final = "boreale"
+# The ids the console had before (a reset or a reinstall gives a new one): what
+# they left on the broker, retained, is not another console.
+CONF_FORMER_IDS: Final = "former_ids"
 MODULE: Final = "playguard"
 # The device's topics on tree 2 (and "icon/<APP_ID>"); the rest is the module's.
 # Pulka's module (the homebrew relays through the agent): its topics are

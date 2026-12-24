@@ -19,7 +19,7 @@ from typing import Any, cast
 from homeassistant.components import mqtt
 from homeassistant.config_entries import SOURCE_IGNORE, ConfigEntry, ConfigEntryState
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady, HomeAssistantError
 from homeassistant.helpers import (
     config_validation as cv,
@@ -35,12 +35,14 @@ from .alerts import Alerts
 from .const import (
     CONF_ALERTS,
     CONF_CONSOLE_ID,
+    CONF_FORMER_IDS,
     CONF_IMPORTED,
     CONF_KIND,
     CONF_PHONES,
     CONF_PREFIX,
     CONF_TREE,
     CONF_UNPUBLISHED,
+    CONSOLE_ID_RE,
     DOMAIN,
     KIND_BRIDGE,
     LEGACY_DOMAIN,
@@ -114,6 +116,10 @@ async def async_migrate_entry(hass: HomeAssistant, entry: PlayGuardConfigEntry) 
     1.4 to 1.5: no alert for PlayGuard closed for hours, nor its option
     (`app_closed_hours`): the key is dropped. Remove this step, and the key,
     once no entry below 1.5 is expected (a few months after the release).
+    1.5 to 1.6: the ids the console had before are kept in the entry
+    (CONF_FORMER_IDS), read once from the entity registry (former_ids). Remove
+    this step, and that reading, once no entry below 1.6 is expected (a few
+    months after the release).
     Returns nothing; a failure raises (Home Assistant then shows the entry as
     failed to migrate, with the error), as the core's own integrations do."""
     if not is_bridge(entry):
@@ -124,8 +130,10 @@ async def async_migrate_entry(hass: HomeAssistant, entry: PlayGuardConfigEntry) 
             if unpublished:
                 data[CONF_UNPUBLISHED] = unpublished
             hass.config_entries.async_update_entry(entry, data=data)
+        if former := former_ids(hass, entry):
+            hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_FORMER_IDS: former})
     options = {k: v for k, v in entry.options.items() if k != _APP_CLOSED_OPTION}
-    hass.config_entries.async_update_entry(entry, options=options, minor_version=5)
+    hass.config_entries.async_update_entry(entry, options=options, minor_version=6)
 
 
 def _retire(hass: HomeAssistant, entry: PlayGuardConfigEntry, minor_version: int) -> None:
@@ -233,6 +241,26 @@ async def _async_take_over(hass: HomeAssistant, entry: PlayGuardConfigEntry) -> 
     hass.config_entries.async_update_entry(entry, data=data)
 
 
+def former_ids(hass: HomeAssistant, entry: ConfigEntry) -> list[str]:
+    """The ids the console of `entry` had before its present one. An entry of
+    before 1.6 did not keep them: the entity registry has the last one, in the
+    unique ids its entities had (a flow may ask before the entry migrates)."""
+    if CONF_FORMER_IDS in entry.data or entry.minor_version >= 6:
+        return list(entry.data.get(CONF_FORMER_IDS, ()))
+    before = {
+        (reg.previous_unique_id or "").partition("_")[0]
+        for reg in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
+    }
+    return sorted(i for i in before if CONSOLE_ID_RE.match(i) and i != entry.data[CONF_CONSOLE_ID])
+
+
+@callback
+def async_add_former_id(hass: HomeAssistant, entry: ConfigEntry, console_id: str) -> None:
+    """`console_id` is one the console of `entry` had before."""
+    former = [*(i for i in former_ids(hass, entry) if i != console_id), console_id]
+    hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_FORMER_IDS: former})
+
+
 async def async_merge_console(
     hass: HomeAssistant, entry: PlayGuardConfigEntry, console_id: str, prefix: str, tree: int
 ) -> None:
@@ -240,9 +268,11 @@ async def async_merge_console(
     the id is new): the entry follows it. Its entities (entity ids, names,
     areas, history, dashboards) and its device are renamed to the new id and the
     entry reloads on the new topics. Its long-term statistics are copied under
-    the new id too, then cleared under the old one (statistics.py).
+    the new id too, then cleared under the old one (statistics.py). The old id
+    stays known (CONF_FORMER_IDS): what it left on the broker is not proposed.
     """
     old_id = entry.data[CONF_CONSOLE_ID]
+    former = [*(i for i in former_ids(hass, entry) if i not in (console_id, old_id)), old_id]
     if entry.state is ConfigEntryState.LOADED:
         await hass.config_entries.async_unload(entry.entry_id)
     entities = er.async_get(hass)
@@ -260,7 +290,13 @@ async def async_merge_console(
     hass.config_entries.async_update_entry(
         entry,
         unique_id=console_id,
-        data={**entry.data, CONF_CONSOLE_ID: console_id, CONF_PREFIX: prefix, CONF_TREE: tree},
+        data={
+            **entry.data,
+            CONF_CONSOLE_ID: console_id,
+            CONF_PREFIX: prefix,
+            CONF_TREE: tree,
+            CONF_FORMER_IDS: former,
+        },
     )
     _LOGGER.info("%s: its console is now %s (was %s): entities and device moved", entry.title, console_id, old_id)
     hass.config_entries.async_schedule_reload(entry.entry_id)

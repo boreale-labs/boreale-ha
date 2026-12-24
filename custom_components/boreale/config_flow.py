@@ -38,7 +38,7 @@ from homeassistant.helpers.service_info.mqtt import MqttServiceInfo, ReceivePayl
 from homeassistant.helpers.translation import async_get_translations
 import probatio
 
-from . import async_merge_console
+from . import async_add_former_id, async_merge_console, former_ids
 from .alerts import PHONE_DOMAIN, async_phones, async_say_hello
 from .bridge import bridge_of
 from .const import (
@@ -48,6 +48,7 @@ from .const import (
     CONF_BRIDGE_ID,
     CONF_BRIDGE_PREFIX,
     CONF_CONSOLE_ID,
+    CONF_FORMER_IDS,
     CONF_IMPORTED,
     CONF_KEEP_VALUES,
     CONF_KIND,
@@ -360,7 +361,8 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
     # 2: no sensor per game, nor its option (the migration in __init__.py).
     # 4: PlayGuard closed keeps its entities (the migration drops the marker it left).
     # 5: no alert for PlayGuard closed, nor its option (the migration drops it).
-    MINOR_VERSION = 5
+    # 6: the ids the console had before are kept in the entry (the migration reads the last one).
+    MINOR_VERSION = 6
 
     def __init__(self) -> None:
         self._console_id = ""
@@ -369,6 +371,7 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
         self._name = ""
         self._found: dict[str, tuple[str, str, int, int, bool]] = {}
         self._former: str | None = None
+        self._ts: int | None = None  # when the document that made the console found was built
         self._plays = True  # it has PlayGuard, as far as is known
         self._area: str | None = None
         self._alerts: dict[str, Any] | None = None  # as the options keep them, once asked
@@ -395,8 +398,17 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
             updates={CONF_PREFIX: self._prefix, CONF_TREE: self._tree} if moved else None
         )
         self._name = _name_of(doc)
+        self._ts = _posix(doc.get("ts"))
         self.context["title_placeholders"] = {"name": self._name}
         candidates = self._merge_candidates()
+        if (known := self._had_this_id(candidates)) is not None:
+            if (here := await self._async_lives_here(known)) is None:
+                return await self.async_step_same_console()
+            if not here:
+                return self.async_abort(reason="already_configured")
+            _LOGGER.info("%s: its console is back under %s, an id it had before", known.title, self._console_id)
+            await async_merge_console(self.hass, known, self._console_id, self._prefix, self._tree)
+            return self.async_abort(reason="merged", description_placeholders={"name": known.title})
         if (known := await self._left_behind_by(candidates)) is not None:
             _LOGGER.info(
                 "%s: what is left on the broker under %s, its console's former id, is not another console",
@@ -422,6 +434,34 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
         if self._tree != 2:
             return None
         return await _async_wait_for_system(self.hass, self._prefix, self._console_id)
+
+    def _had_this_id(self, candidates: dict[str, ConfigEntry]) -> ConfigEntry | None:
+        """The console already set up that had this id before, as its entry remembers it."""
+        return next((e for e in candidates.values() if self._console_id in former_ids(self.hass, e)), None)
+
+    async def _async_lives_here(self, entry: ConfigEntry) -> bool | None:
+        """The console of `entry` and the one found are the same: whether it
+        speaks under the id found (True) or still under the entry's, the id
+        found being only what it left on the broker (False). The one online,
+        else the one heard last (the entry's when it cannot be told: the id
+        found is asked about again once it is online). None: both are online,
+        so they are two."""
+        prefix, tree = entry.data.get(CONF_PREFIX, DEFAULT_PREFIX), entry.data.get(CONF_TREE, 1)
+        known_id = entry.data[CONF_CONSOLE_ID]
+        console = getattr(entry, "runtime_data", None) if entry.state is ConfigEntryState.LOADED else None
+        if (there := getattr(console, "online", None)) is None:  # not loaded, or not read yet
+            there = await _async_is_online(self.hass, prefix, known_id, tree)
+        here = await _async_is_online(self.hass, self._prefix, self._console_id, self._tree)
+        if here or there:
+            return None if here and there else here
+        docs = [console.state, console.system] if console is not None else []
+        if not any(docs):
+            topics = [tree_topic(prefix, known_id, tree, "state")]
+            if tree == 2:
+                topics.append(tree_topic(prefix, known_id, tree, "system"))
+            docs = await asyncio.gather(*(_async_wait_for_retained(self.hass, topic, _state) for topic in topics))
+        heard = max((_posix((doc or {}).get("ts")) or 0 for doc in docs), default=0)
+        return 0 < heard <= (self._ts or 0)
 
     async def _left_behind_by(self, candidates: dict[str, ConfigEntry]) -> ConfigEntry | None:
         """The console already set up that had this id before, if any: its
@@ -483,9 +523,15 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
     async def async_step_merge(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Which console is this one: its entry follows it, entities and history kept."""
+        """Which console is this one: its entry follows it, entities and history
+        kept. When the id found is only what the console left on the broker, the
+        entry stays on the living one and remembers the other."""
         candidates = self._merge_candidates()
         if user_input is not None and (entry := candidates.get(user_input[CONF_MERGE])) is not None:
+            if await self._async_lives_here(entry) is False:
+                _LOGGER.info("%s: %s is an id its console had before", entry.title, self._console_id)
+                async_add_former_id(self.hass, entry, self._console_id)
+                return self.async_abort(reason="already_configured")
             await async_merge_console(self.hass, entry, self._console_id, self._prefix, self._tree)
             return self.async_abort(reason="merged", description_placeholders={"name": entry.title})
         options = [SelectOptionDict(value=k, label=e.title) for k, e in candidates.items()]
@@ -614,6 +660,8 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
             self._prefix, self._name, _, self._tree, self._plays = self._found[console_id]
             return await self.async_step_confirm()
         configured = self._async_current_ids(include_ignore=False)
+        for entry in self._merge_candidates().values():
+            configured.update(former_ids(self.hass, entry))
         self._found = {k: v for k, v in (await _async_scan(self.hass)).items() if k not in configured}
         if not self._found:
             return await self.async_step_not_found()
@@ -740,6 +788,10 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
         self._abort_if_unique_id_configured()
         if (legacy := self._legacy_entry(self._console_id)) is not None:
             return self._import(legacy)
+        for entry in self._merge_candidates().values():  # a console of its own, the user says
+            if self._console_id in (former := former_ids(self.hass, entry)):
+                data = {**entry.data, CONF_FORMER_IDS: [i for i in former if i != self._console_id]}
+                self.hass.config_entries.async_update_entry(entry, data=data)
         return self.async_create_entry(
             title=self._name or "Nintendo Switch",
             description=await self._next_steps(),
