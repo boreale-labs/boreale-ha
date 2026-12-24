@@ -60,9 +60,11 @@ PlayGuard publie aussi lui-même la découverte MQTT de Home Assistant : la cons
 
 ## Captures
 
-Le tableau de bord que l'intégration ajoute, à partir de la version 0.11 :
+Le tableau de bord que l'intégration ajoute, à partir de la version 0.11. Ses cartes tournent aussi dans le navigateur, avec des données inventées, sur [ha.boreale.dev](https://ha.boreale.dev/fr/?utm_source=github&utm_medium=readme#live) :
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/.github/readme/dashboard-phone-fr-light.webp">
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/.github/readme/dashboard-phone-fr-dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/.github/readme/dashboard-tablet-fr-light.webp">
   <img src="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/.github/readme/dashboard-tablet-fr-dark.webp" alt="Le tableau de bord Boréale avec trois consoles : 55 minutes restantes aujourd'hui au salon avec les jeux de la journée sur une frise et des boutons de temps en plus, une console endormie, et les téléchargements de Pulka" width="100%">
 </picture>

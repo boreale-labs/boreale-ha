@@ -91,6 +91,10 @@ ANSWERS, FOLDED = (7, 2, 4, 6), (1, 3, 5)
 # The screenshots (tools/capture_home_assistant.py), one set to each language
 # Home Assistant has; the site's other language takes its nearest.
 SHOTS = {"fr-CA": "fr"}
+# The dashboard's own cards, live on the home page (site/assets/live.js), and
+# their texts: the integration's.
+CARDS = ROOT / "custom_components" / "boreale" / "www"
+VIEWS = ("today", "week", "rules")
 
 # The pages other than 404.html, by their path under each language's folder.
 PAGES = {"": "home.html", "repairs/": "repairs.html", "legal/": "legal.html"}
@@ -190,12 +194,29 @@ def day(catalog: dict) -> str:
     return f'<ol class="day swipe">{"".join(items)}</ol>'
 
 
+def live(language: str, catalog: dict) -> dict:
+    """The live cards' section: the views to choose from, in the cards' own
+    words, and the made-up console they show."""
+    source = (CARDS / "text.js").read_text(encoding="utf-8")
+    texts = json.loads(source.split("TEXT =", 1)[1].rstrip().removesuffix(";"))
+    words = next(texts[code] for code in (language, language.split("-")[0]) if code in texts)
+    views = "".join(
+        f'<button type="button" data-view="{view}" aria-pressed="{str(view == VIEWS[0]).lower()}">{words[view]}</button>'
+        for view in VIEWS
+    )
+    return {
+        "live_more": "+" + words["minutes"].replace("{m}", "30").replace(" ", "\N{NO-BREAK SPACE}"),
+        "live_views": f'<div class="live-views" role="group" aria-labelledby="live-title">{views}</div>',
+        "live_console": attribute(catalog["shot_living"]),
+        "live_profile": attribute(catalog["shot_school"]),
+    }
+
+
 def home_pieces(language: str, catalog: dict, root: str, release: tuple) -> dict:
     """The home page's blocks (boreale_site.landscape's)."""
     latest = release[0] if release else None
     soon = f'<span class="next">{catalog["next_version"]}</span>'
     bridge = catalog["m3_text_out"] if published_in(latest, BRIDGE_SINCE) else soon + catalog["m3_text"]
-    dashboard = ("" if published_in(latest, DASHBOARD_SINCE) else soon) + catalog["m4_text"]
     texts = {n: catalog[f"step{n}_text"] for n in range(1, 4)}
     if published_in(latest, SETUP_SINCE):
         texts[3] = catalog["step3_text_out"]
@@ -220,10 +241,11 @@ def home_pieces(language: str, catalog: dict, root: str, release: tuple) -> dict
         "shot_phone": shot("dashboard-phone", language, catalog, root, (780, 1164), text="dash_phone"),
         "shot_rules": shot("rules", language, catalog, root, (1040, 1000), text="rules"),
         "shot_history": shot("history", language, catalog, root, (1040, 764), text="stats"),
+        **live(language, catalog),
+        "live_next": "" if published_in(latest, DASHBOARD_SINCE) else soon,
         "day": day(catalog),
         "more": landscape.rows(
             [
-                (catalog["m4"], dashboard),
                 *((catalog[f"m{n}"], catalog[f"m{n}_text"]) for n in (1, 2)),
                 (catalog["m3"], bridge),
             ],
@@ -452,6 +474,7 @@ def page(
     values.update(root=root, site=SITE_URL, url=url, title=title)
     values["share_image"] = HA.share_image(language, catalog["title"])
     values["audience"] = HA.audience(root)
+    values["live_script"] = f'<script src="{root}assets/live.js" type="module"></script>' if home else ""
     values["jsonld"] = structured(language, catalog, latest)
     values["repairs"] = repairs(language) if path == "repairs/" else ""
     values["hero"] = fill(hero, values)
@@ -508,6 +531,8 @@ def main() -> None:
     # boreale-site's: the fonts, the marks, Umami's tracker, lang.js,
     # boreale.css and boreale.js.
     boreale.copy_assets(out)
+    # Sora is boreale-site's already (site.css names it for the cards).
+    shutil.copytree(CARDS, out / "assets" / "cards", ignore=shutil.ignore_patterns("*.woff2", "OFL-*"))
 
     hero = (SITE / "hero.html").read_text(encoding="utf-8")
     inner = (SITE / "inner.html").read_text(encoding="utf-8")

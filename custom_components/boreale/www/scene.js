@@ -199,7 +199,7 @@ button:disabled { opacity: .6; cursor: default; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: no-preference) {
   .light { transition: transform .6s cubic-bezier(.3, .7, .2, 1); }
-  .halo { animation: halo 6s ease-in-out infinite alternate; }
+  .halo { animation: halo 6s ease-in-out infinite alternate var(--boreale-motion, running); }
   @keyframes halo { from { opacity: .75; } to { opacity: 1; } }
 }
 `;

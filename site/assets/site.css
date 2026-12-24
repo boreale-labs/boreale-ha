@@ -43,6 +43,26 @@
 .screens { display: grid; grid-template-columns: minmax(0, 840fr) minmax(0, 390fr); gap: 24px; align-items: start; }
 @media (max-width: 900px) { .screens { grid-template-columns: minmax(0, 1fr); } .screens > :nth-child(2) { display: none; } }
 
+/* ---- The integration's own cards, live (live.js). Until they are there, their frame keeps their place;
+   without script there is nothing to try. They take the page's fonts and corners, and what moves by itself in them
+   stays still: the scene is the only one that does. */
+@font-face { font-family: "Boreale Sora"; src: url("fonts/sora.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+@media (scripting: none) { .live { display: none; } }
+.live-stage { margin: 0; }
+.live-frame {
+  --ha-card-border-radius: var(--round-card); --ha-font-family-body: var(--body); --ha-font-family-heading: var(--display); --boreale-motion: paused;
+  min-height: 396px; border-radius: var(--round-card); font-size: 16px;
+}
+.live-frame > * { border-radius: var(--round-card); box-shadow: 0 0 0 1px var(--edge), var(--shot-shadow); }
+.live-frame:empty { background: var(--surface); }
+@media (max-width: 600px) { .live-frame { min-height: 452px; } .live-stage figcaption { font-size: 15px; } }
+.live-views { display: flex; width: fit-content; max-width: 100%; margin-bottom: 14px; padding: 4px; border: 1px solid var(--edge); border-radius: 999px; background: var(--surface); }
+.live-views button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 600 15.5px var(--body); cursor: pointer; }
+.live-views button[aria-pressed="true"] { background: var(--action); color: var(--action-text); }
+.live-stage figcaption { max-width: 62ch; margin-top: 14px; color: var(--muted); font-size: 1rem; }
+.live em { font-style: normal; font-weight: 600; color: var(--text); }
+.live .next { margin: 0; }
+
 /* ---- What decides, answered in plain sight; the other questions are folded under it. */
 .answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 3.4vw, 44px) clamp(40px, 6vw, 88px); }
 .answers dt { font: 600 1.25rem/1.35 var(--display); letter-spacing: -0.02em; text-wrap: balance; }
