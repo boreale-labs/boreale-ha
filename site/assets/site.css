@@ -59,6 +59,7 @@
 .live-views { display: flex; width: fit-content; max-width: 100%; margin-bottom: 14px; padding: 4px; border: 1px solid var(--edge); border-radius: 999px; background: var(--surface); }
 .live-views button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 600 15.5px var(--body); cursor: pointer; }
 .live-views button[aria-pressed="true"] { background: var(--action); color: var(--action-text); }
+@media (max-width: 380px) { .live-views button { flex: 1 1 auto; padding: 0 10px; } }
 .live-stage figcaption { max-width: 62ch; margin-top: 14px; color: var(--muted); font-size: 1rem; }
 .live em { font-style: normal; font-weight: 600; color: var(--text); }
 .live .next { margin: 0; }
