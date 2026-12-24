@@ -112,12 +112,16 @@ agent actif) apparaît dans *Paramètres › Appareils et services › Découver
 1. *Ajoutez* la console, à son nom. Rien à saisir.
 2. Choisissez sa pièce (celle qui porte le nom de la console est déjà
    choisie). Laissez vide pour la choisir plus tard, sur la page de l'appareil.
-3. Le dernier écran propose la suite : le
+3. Choisissez les téléphones à prévenir quand le temps de jeu se termine
+   ([alertes](features.md#les-alertes-sur-votre-téléphone)). N'en choisissez
+   aucun pour passer cette étape ; elle n'apparaît pas tant qu'aucun téléphone
+   n'utilise l'application Home Assistant.
+4. Le dernier écran propose le
    [tableau de bord Boréale](features.md#le-tableau-de-bord-boréale), si vous
-   n'en avez pas, et le [blueprint](examples.md#-blueprints) *Play ends in X
-   minutes*, qui vous prévient avec un bouton pour donner du temps en plus.
+   n'en avez pas.
 
-La pièce et les propositions du dernier écran arrivent avec la version 0.11.
+La pièce, les alertes et les propositions du dernier écran arrivent avec la
+version 0.11.
 
 **À la main** (une console absente des *Découvertes*, ou un préfixe autre que
 `playguard`) :
@@ -199,7 +203,20 @@ que celui que lit cette intégration.
 
 ## 🔧 Options et reconfiguration
 
-*Paramètres › Appareils et services › Boréale › ⚙ (Configurer)* :
+*Paramètres › Appareils et services › Boréale › ⚙ (Configurer)*, sur la ligne de
+la console, ouvre deux choix (une console avec Pulka seul n'a que les réglages).
+
+***Alertes sur votre téléphone*** *(à partir de la version 0.11)*, ce qu'elles
+disent est dans [Fonctionnalités](features.md#les-alertes-sur-votre-téléphone) :
+
+| Option | Par défaut | Ce qu'elle fait |
+|---|---|---|
+| **Téléphones** | aucun | Les téléphones à prévenir, parmi ceux qui ont l'application Home Assistant et ses notifications autorisées. Chaque téléphone ajouté reçoit tout de suite une première notification. Aucun : pas d'alertes. |
+| **Me prévenir** | les trois | Quand le temps est bientôt écoulé, quand le temps est écoulé, quand un jeu est en cours à l'heure du coucher. |
+| **Combien de temps avant la fin** | 10 min | Pour « bientôt écoulé » : de 5 à 60 minutes avant la limite du jour ou le coucher, le premier des deux. |
+| **Temps en plus** | 15 min | Ce que donne le bouton de la notification, de 5 à 180 minutes. |
+
+***Réglages*** :
 
 | Option | Par défaut | Ce qu'elle fait |
 |---|---|---|

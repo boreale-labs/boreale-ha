@@ -127,7 +127,7 @@
   "step2_text": "Vul in PlayGuard bij <em>Console › Toegang op afstand</em> dezelfde broker in als die van Home Assistant. Moeten opdrachten werken zonder iemand bij de console, zet dan <em>Ontvangen opdrachten</em> op <em>Meteen uitvoeren</em> en installeer de <em>Boréale-agent</em>. <a href=\"{{guide}}\">De handleiding van PlayGuard</a> geeft de details.",
   "step2_title": "Koppel de console",
   "step3_text": "De console verschijnt onder <em>Instellingen › Apparaten &amp; diensten › Ontdekt</em>. Je hoeft niets te typen.",
-  "step3_text_out": "De console verschijnt onder <em>Instellingen › Apparaten &amp; diensten › Ontdekt</em>. Kies de kamer, je hoeft niets te typen. Het laatste scherm biedt het dashboard en een eerste melding aan.",
+  "step3_text_out": "De console verschijnt onder <em>Instellingen › Apparaten &amp; diensten › Ontdekt</em>. Kies de kamer, je hoeft niets te typen. Kies ook je telefoon: die waarschuwt je als de tijd bijna om is.",
   "step3_title": "Bevestig",
   "title": "Boréale voor Home Assistant — Je Switch-homebrews, thuis"
 }

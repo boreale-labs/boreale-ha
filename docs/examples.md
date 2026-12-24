@@ -233,6 +233,11 @@ actions:
 Ready-made automations: import one, then *Create automation* from it and pick
 the console's entities and the phone (the Home Assistant app).
 
+From version 0.11, the integration sends the usual alerts by itself (time almost up, time up,
+bedtime): [choose the phones](features.md#alerts-on-your-phone), nothing to import. The first
+two blueprints, *Still playing after bedtime* and *Play ends in X minutes* stay for those who
+want to change them; turn their automations off if you use the alerts, or you are told twice.
+
 | Blueprint | What it does | Import |
 |---|---|---|
 | **Time is up, extra time from the notification** | When the day's limit is reached (not at bedtime), a notification on the phone with a button that gives extra time (*+15 min*, or what you set). | [![Import the time is up blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fboreale-labs%2Fboreale-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboreale%2Ftime_is_up.yaml) |

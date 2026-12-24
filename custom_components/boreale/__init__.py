@@ -31,10 +31,13 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import IntegrationNotFound, async_get_integration
 
 from . import bridge, dashboard
+from .alerts import Alerts
 from .const import (
+    CONF_ALERTS,
     CONF_CONSOLE_ID,
     CONF_IMPORTED,
     CONF_KIND,
+    CONF_PHONES,
     CONF_PREFIX,
     CONF_TREE,
     CONF_UNPUBLISHED,
@@ -287,6 +290,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: PlayGuardConfigEntry) ->
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     # Undone on unload, and when a subscription fails half way.
     entry.async_on_unload(console.async_stop)
+    if (options := entry.options.get(CONF_ALERTS)) and options[CONF_PHONES]:
+        alerts = Alerts(console, options)
+        alerts.async_start()
+        entry.async_on_unload(alerts.async_stop)
     # After the platforms: the retained documents arrive at once.
     _LOGGER.debug("%s: platforms up in %.2f s (MQTT wait and take-over included)", entry.title, monotonic() - started)
     await _async_start(entry, console.async_start)

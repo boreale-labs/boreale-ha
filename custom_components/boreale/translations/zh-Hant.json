@@ -12,6 +12,21 @@
           "area": "主機所在的房間，之後可以變更。"
         }
       },
+      "alerts": {
+        "title": "手機提醒",
+        "description": "**{name}** 的遊玩時間快用完時，通知誰？不選擇手機即可略過此步驟。",
+        "data": {
+          "phones": "手機",
+          "when": "何時通知",
+          "before": "提前多久",
+          "minutes": "加時"
+        },
+        "data_description": {
+          "phones": "需安裝 Home Assistant 應用程式。每支新增的手機會立即收到第一則通知。",
+          "before": "用於「快用完」：在當天的時間限制或就寢時間（以先到者為準）之前通知。",
+          "minutes": "通知按鈕所增加的時間。"
+        }
+      },
       "user": {
         "title": "你想新增什麼？",
         "menu_options": {
@@ -113,7 +128,8 @@
       "invalid_console_id": "主機 ID 為 8 個字元，由 0 至 9 和 a 至 f 組成。",
       "invalid_prefix": "此前綴不能用於 MQTT 主題。",
       "no_state": "尚未收到此主機的消息。請檢查其 ID，並確認 PlayGuard › 主機 › 遠端存取中的狀態顯示線上。",
-      "no_bridge": "沒有橋接器在此前綴下發佈狀態。請檢查前綴、橋接器設定中是否有 MQTT 代理，以及它是否在執行。"
+      "no_bridge": "沒有橋接器在此前綴下發佈狀態。請檢查前綴、橋接器設定中是否有 MQTT 代理，以及它是否在執行。",
+      "phone_silent": "其中一支手機不接收通知。請在該手機上開啟 Home Assistant 應用程式並允許通知，然後再試一次。"
     },
     "abort": {
       "already_configured": "此主機已設定。",
@@ -123,10 +139,10 @@
       "merged": "{name} 重新跟隨其主機：實體與歷史紀錄已保留。"
     },
     "create_entry": {
-      "playguard": "**{name}** 已就緒。接下來可以：\n\n- {dashboards}新增 Boréale 儀表板{end}：剩餘時間、一週情況和規則。選擇*增加儀表板*，再選擇底部的 *Boréale*。\n- [在時間用完前收到通知]({alerts_url})，並可一鍵加時。",
-      "playguard_on_dashboard": "**{name}** 已就緒，並已顯示在你的 Boréale 儀表板上。\n\n- [在時間用完前收到通知]({alerts_url})，並可一鍵加時。",
-      "pulka": "**{name}** 已就緒。接下來可以：\n\n- {dashboards}新增 Boréale 儀表板{end}。選擇*增加儀表板*，再選擇底部的 *Boréale*。",
-      "pulka_on_dashboard": "**{name}** 已就緒，並已顯示在你的 Boréale 儀表板上。",
+      "playguard": "**{name}** 已就緒。接下來可以：\n\n- {dashboards}新增 Boréale 儀表板{end}：剩餘時間、一週情況和規則。選擇*增加儀表板*，再選擇底部的 *Boréale*。\n- [時間快用完時在手機上收到通知]({alerts_url})：點按*設定*（⚙），然後選擇*手機提醒*。",
+      "playguard_on_dashboard": "**{name}** 已就緒，並已顯示在你的 Boréale 儀表板上。\n\n- [時間快用完時在手機上收到通知]({alerts_url})：點按*設定*（⚙），然後選擇*手機提醒*。",
+      "ready": "**{name}** 已就緒。接下來可以：\n\n- {dashboards}新增 Boréale 儀表板{end}。選擇*增加儀表板*，再選擇底部的 *Boréale*。",
+      "ready_on_dashboard": "**{name}** 已就緒，並已顯示在你的 Boréale 儀表板上。",
       "bridge": "**{name}** 已就緒。如果它的某個來源不再回應，會顯示在*修復*中。",
       "taken_over": "**{name}** 現已歸入 Boréale，實體與歷史紀錄皆已保留。"
     }
@@ -134,6 +150,32 @@
   "options": {
     "step": {
       "init": {
+        "menu_options": {
+          "alerts": "手機提醒",
+          "settings": "設定"
+        },
+        "menu_option_descriptions": {
+          "alerts": "時間快用完、時間用完、就寢時間",
+          "settings": "重複裝置、休眠、被拒絕的指令"
+        }
+      },
+      "alerts": {
+        "title": "手機提醒",
+        "description": "每台主機一則通知，新通知會取代上一則。如果是當天的時間限制結束遊玩，通知上會有加時按鈕。{note}",
+        "data": {
+          "phones": "手機",
+          "when": "何時通知",
+          "before": "提前多久",
+          "minutes": "加時"
+        },
+        "data_description": {
+          "phones": "需安裝 Home Assistant 應用程式。每支新增的手機會立即收到第一則通知。",
+          "before": "用於「快用完」：在當天的時間限制或就寢時間（以先到者為準）之前通知。",
+          "minutes": "通知按鈕所增加的時間。"
+        }
+      },
+      "settings": {
+        "title": "設定",
         "data": {
           "take_over_discovery": "取代主機本身的 Home Assistant 裝置",
           "keep_values_asleep": "主機休眠時保留最後的值",
@@ -145,6 +187,9 @@
           "notify_refused": "主機休眠時傳送的指令，或正在等待 PlayGuard 確認的指令，會在其動作結束後才收到回覆：此時若遭拒絕，會發出一則通知，下一條被執行的指令會將其清除。若在動作等待回覆期間（最多 10 秒）遭拒絕，無論此選項為何，動作都會失敗並說明原因。"
         }
       }
+    },
+    "error": {
+      "phone_silent": "其中一支手機不接收通知。請在該手機上開啟 Home Assistant 應用程式並允許通知，然後再試一次。"
     }
   },
   "entity": {
@@ -753,6 +798,9 @@
     "reason_bedtime_off": {
       "message": "就寢鬧鐘已關閉"
     },
+    "reason_alarm_needed": {
+      "message": "時間到時主機僅提醒，因此必須保持開啟此鬧鐘"
+    },
     "reason_pctl_error": {
       "message": "主機拒絕了（結果代碼 {rc}）"
     },
@@ -833,6 +881,63 @@
     },
     "calendar_limit": {
       "message": "限制：{minutes} 分鐘"
+    },
+    "alert_channel": {
+      "message": "遊玩時間"
+    },
+    "alert_hello": {
+      "message": "遊玩時間快用完時，會通知這支手機。"
+    },
+    "alert_more": {
+      "message": "+{minutes} 分鐘"
+    },
+    "alert_left": {
+      "message": "{name}：還剩 {minutes} 分鐘"
+    },
+    "alert_left_limit": {
+      "message": "{time} 結束遊玩"
+    },
+    "alert_left_bedtime": {
+      "message": "就寢時間為 {time}"
+    },
+    "alert_up": {
+      "message": "{name}：時間已到"
+    },
+    "alert_up_text": {
+      "message": "已達當天的上限"
+    },
+    "alert_bedtime": {
+      "message": "{name}：該睡覺了"
+    },
+    "alert_bedtime_blocked": {
+      "message": "{time} 起可以再玩"
+    },
+    "alert_blocked": {
+      "message": "遊戲已被封鎖"
+    },
+    "alert_bedtime_playing": {
+      "message": "仍在遊玩"
+    },
+    "alert_given": {
+      "message": "{name}：已增加 {minutes} 分鐘"
+    },
+    "alert_given_text": {
+      "message": "可以繼續遊玩"
+    },
+    "alert_waiting": {
+      "message": "已傳送，請在主機上接受"
+    },
+    "alert_sent": {
+      "message": "已傳送，主機喚醒後生效"
+    },
+    "alert_old": {
+      "message": "此通知已過期：未增加時間"
+    },
+    "alert_no_phone": {
+      "message": "目前還沒有可通知的手機。請在你的手機上安裝 Home Assistant 應用程式，登入並允許通知，然後回到這裡。"
+    },
+    "alert_no_button": {
+      "message": "目前通知上沒有按鈕。"
     }
   },
   "issues": {
@@ -969,6 +1074,13 @@
         "thursday": "星期四",
         "friday": "星期五",
         "saturday": "星期六"
+      }
+    },
+    "alerts": {
+      "options": {
+        "time_left": "時間快用完時",
+        "time_up": "時間用完時",
+        "bedtime": "到了就寢時間仍在遊玩時"
       }
     }
   },

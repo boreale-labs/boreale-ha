@@ -235,6 +235,12 @@ Des automatisations toutes prêtes : importez-en une, puis *Créer une
 automatisation* depuis elle et choisissez les entités de la console et le
 téléphone (l'application Home Assistant).
 
+À partir de la version 0.11, l'intégration envoie elle-même les alertes courantes (temps
+bientôt écoulé, temps écoulé, coucher) : [choisissez les téléphones](features.md#les-alertes-sur-votre-téléphone),
+rien à importer. Les deux premiers blueprints, *Still playing after bedtime* et *Play ends in
+X minutes* restent pour qui veut les modifier ; désactivez leurs automatisations si vous
+utilisez les alertes, sinon vous êtes prévenu deux fois.
+
 | Blueprint | Ce qu'il fait | Importer |
 |---|---|---|
 | **Time is up, extra time from the notification** | Quand la limite du jour est atteinte (pas à l'heure du coucher), une notification sur le téléphone avec un bouton qui donne du temps en plus (*+15 min*, ou ce que vous choisissez). | [![Importer le blueprint de fin de temps](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fboreale-labs%2Fboreale-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboreale%2Ftime_is_up.yaml) |

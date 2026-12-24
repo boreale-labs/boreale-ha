@@ -127,7 +127,7 @@
   "step2_text": "在 PlayGuard 的<em>主机 › 远程访问</em>中，填写与 Home Assistant 相同的 MQTT 代理。要让指令在主机旁没有人时也能生效，请将<em>收到的指令</em>设为<em>立即执行</em>，并安装<em>Boréale 代理</em>。详情见 <a href=\"{{guide}}\">PlayGuard 指南</a>。",
   "step2_title": "连接主机",
   "step3_text": "主机会出现在<em>设置 › 设备与服务 › 已发现</em>中，无需输入任何内容。",
-  "step3_text_out": "主机会出现在<em>设置 › 设备与服务 › 已发现</em>中。选择它所在的房间即可，无需输入任何内容。最后一屏会提供仪表盘和第一条通知。",
+  "step3_text_out": "主机会出现在<em>设置 › 设备与服务 › 已发现</em>中。选择它所在的房间即可，无需输入任何内容。再选择你的手机，时间快用完时它会提醒你。",
   "step3_title": "确认",
   "title": "Boréale for Home Assistant — 把你的 Switch 自制软件带回家"
 }

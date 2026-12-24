@@ -127,7 +127,7 @@
   "step2_text": "In PlayGuard, <em>Console › Accesso remoto</em>, indica lo stesso broker di Home Assistant. Perché i comandi valgano senza nessuno davanti alla console, imposta <em>Comandi ricevuti</em> su <em>Eseguili subito</em> e installa l’<em>agente Boréale</em>. <a href=\"{{guide}}\">La guida di PlayGuard</a> spiega i dettagli.",
   "step2_title": "Collega la console",
   "step3_text": "La console compare in <em>Impostazioni › Dispositivi e servizi › Rilevati</em>. Non c’è niente da digitare.",
-  "step3_text_out": "La console compare in <em>Impostazioni › Dispositivi e servizi › Rilevati</em>. Scegli la stanza: non c’è niente da digitare. L’ultima schermata propone la plancia e una prima notifica.",
+  "step3_text_out": "La console compare in <em>Impostazioni › Dispositivi e servizi › Rilevati</em>. Scegli la stanza: non c’è niente da digitare. Scegli anche il tuo telefono: ti avviserà quando il tempo sta per finire.",
   "step3_title": "Conferma",
   "title": "Boréale per Home Assistant — I tuoi homebrew Switch, a casa"
 }

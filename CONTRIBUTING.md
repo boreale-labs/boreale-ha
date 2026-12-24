@@ -153,6 +153,7 @@ desktop and axe's accessibility checks ([`site/README.md`](site/README.md)).
 | `entities.py`, `const.py` | The entity table, mirrored from PlayGuard's; the topics, schema and option names |
 | `entity.py` and one module per platform | The entities (`binary_sensor`, `button`, `calendar`, `event`, `image`, `lock`, `number`, `select`, `sensor`, `switch`, `time`, `update`) |
 | `play.py` | Today's and the week's play time, per game and per account, as the sensors, `get_play_time` and Assist read them |
+| `alerts.py` | The alerts on the parents' phones: when each one is due, its text, the extra time button and its answer |
 | `trigger.py`, `condition.py`, `automation.py`, `triggers.yaml`, `conditions.yaml` | The console's own triggers and conditions in the automation editor |
 | `intent.py`, `llm.py` | The intents for Assist, and the same as tools of Home Assistant's LLM API |
 | `dashboard.py`, `www/` | The Boréale dashboard: the script's address (a hash of `www/`, so that an update never meets a browser's cache), the data it reads; plain JavaScript modules without a build step (`model.js` works the day out, `views.js` makes the views, `today.js`, `week.js`, `rules.js` and `pulka.js` draw), their texts in `text.js`. The landscapes, the font and the feasts are `library/boreale-site`'s: `node tools/feasts.mjs` makes `calendar.js` and `feasts/*.svg` from its scripts, run it again when the submodule moves (`tests/js/feasts.test.mjs` compares them) |

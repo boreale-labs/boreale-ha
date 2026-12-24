@@ -127,7 +127,7 @@
   "step2_text": "在 PlayGuard 的<em>主機 › 遠端存取</em>中，填寫與 Home Assistant 相同的 MQTT 代理。要讓指令在主機旁沒有人時也能生效，請將<em>收到的指令</em>設為<em>立即執行</em>，並安裝<em>Boréale 代理程式</em>。詳情見 <a href=\"{{guide}}\">PlayGuard 指南</a>。",
   "step2_title": "連接主機",
   "step3_text": "主機會出現在<em>設定 › 裝置與服務 › 已發現</em>中，無需輸入任何內容。",
-  "step3_text_out": "主機會出現在<em>設定 › 裝置與服務 › 已發現</em>中。選擇它所在的房間即可，無需輸入任何內容。最後一個畫面會提供儀表板和第一則通知。",
+  "step3_text_out": "主機會出現在<em>設定 › 裝置與服務 › 已發現</em>中。選擇它所在的房間即可，無需輸入任何內容。再選擇你的手機，時間快用完時它會提醒你。",
   "step3_title": "確認",
   "title": "Boréale for Home Assistant — 把你的 Switch 自製軟體帶回家"
 }

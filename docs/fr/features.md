@@ -66,10 +66,39 @@ publie elle-même la découverte MQTT de Home Assistant. L'intégration ajoute :
   refuse les ordres compris ; chacune renvoie à son [explication](https://ha.boreale.dev/fr/repairs/), dans la langue de Home Assistant ; elles appartiennent à l'entrée de leur console : un rechargement ne les fait pas disparaître puis revenir, une réparation ignorée le reste jusqu'à ce que le problème soit réglé, et elles sont masquées quand l'entrée est désactivée et supprimées avec elle), des **diagnostics** avec le dernier état de la
   console et son dernier rapport de diagnostic, l'état de Pulka quand il est annoncé, sans les noms (sur l'entrée et
   sur l'appareil), et les événements de la console dans le **journal**.
+- Des **[alertes](#les-alertes-sur-votre-téléphone)** sur le téléphone des parents
+  quand le temps de jeu se termine, avec un bouton pour donner du temps en plus.
 - Des **blueprints**, des automatisations toutes prêtes : temps écoulé ou
   bientôt écoulé avec du temps en plus depuis la notification, du temps en plus
   quand une entrée s'active, un rappel du coucher, une partie encore en cours
   après le coucher, un résumé du soir et un de la semaine.
+
+## Les alertes sur votre téléphone
+
+*À partir de la version 0.11.* Choisissez les téléphones en ajoutant la console, ou plus
+tard dans *Paramètres › Appareils et services › Boréale › ⚙ (Configurer) › Alertes sur
+votre téléphone* : aucune automatisation à écrire, et les messages sont dans la langue de
+Home Assistant. Les téléphones ont besoin de l'application Home Assistant, avec ses
+notifications autorisées.
+
+- **Temps bientôt écoulé** : 10 minutes (ou ce que vous réglez) avant la limite du jour ou
+  le coucher, le premier des deux, avec le jeu et l'heure de fin.
+- **Temps écoulé** : la limite du jour bloque le jeu en cours.
+- **Coucher** : il bloque le jeu en cours, ou un jeu tourne encore deux minutes après (quand
+  la console avertit seulement, ou que son minuteur est désactivé).
+
+Quand c'est la limite du jour qui arrête le jeu, la notification a un **bouton pour donner
+du temps en plus** (+15 min, ou ce que vous réglez). Le téléphone demande d'abord à être
+déverrouillé, et la réponse prend la place de la notification : la nouvelle heure de fin, ou
+la raison du refus de la console. Le bouton n'est pas là quand la console n'accepte pas de
+temps en plus depuis Home Assistant (*Les ordres peuvent changer le temps de jeu* est désactivé,
+par exemple) ; l'écran des alertes le dit. Il donne du temps une seule fois, et pendant une
+heure.
+
+Chaque console a une seule notification sur un téléphone : une nouvelle remplace la
+précédente, et elle disparaît quand elle n'est plus vraie (du temps donné depuis la console,
+le matin venu). Rien n'est envoyé quand personne ne joue. La toucher ouvre le tableau de
+bord Boréale, si vous en avez un.
 
 ## Le tableau de bord Boréale
 

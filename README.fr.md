@@ -54,7 +54,8 @@ PlayGuard publie aussi lui-même la découverte MQTT de Home Assistant : la cons
 - **Ordres en attente** : quand la console dort, les dernières valeurs restent et un ordre attend son réveil sur le broker.
 - **Déclencheurs, conditions et événements** : jeu lancé ou arrêté, temps bientôt écoulé, limite atteinte, ordre refusé.
 - **Assist** : des intentions pour le temps de jeu du jour et le temps en plus.
-- **Blueprints** : temps presque écoulé, encore en jeu après le coucher, résumés du soir et de la semaine… [Exemples](docs/fr/examples.md)
+- **Alertes** *(à partir de la 0.11)* : une notification sur les téléphones choisis quand le temps est bientôt écoulé, quand il est écoulé et au coucher, avec un bouton pour donner du temps en plus. [Alertes](docs/fr/features.md#les-alertes-sur-votre-téléphone)
+- **Blueprints** : du temps en plus quand une corvée est faite, une autre limite les jours de repos, résumés du soir et de la semaine… [Exemples](docs/fr/examples.md)
 - **Réparations, diagnostics et journal**, sans les noms dans les diagnostics.
 - 14 langues, avec les libellés de la console.
 

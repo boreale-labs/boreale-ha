@@ -3,6 +3,7 @@
   "name": "Boréale",
   "after_dependencies": [
     "lovelace",
+    "mobile_app",
     "recorder"
   ],
   "categories": [

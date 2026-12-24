@@ -12,6 +12,21 @@
           "area": "本体を置いている部屋です。後で変更できます。"
         }
       },
+      "alerts": {
+        "title": "スマートフォンへのお知らせ",
+        "description": "**{name}** のプレイ時間が終わるとき、どのスマートフォンに知らせますか？何も選ばなければ、この手順を飛ばせます。",
+        "data": {
+          "phones": "スマートフォン",
+          "when": "知らせるタイミング",
+          "before": "終了の何分前",
+          "minutes": "延長時間"
+        },
+        "data_description": {
+          "phones": "Home Assistant アプリが必要です。追加したスマートフォンには、すぐに最初の通知が届きます。",
+          "before": "「もうすぐ時間切れ」用：1日の制限時間とおやすみ時刻の、早いほうの前に知らせます。",
+          "minutes": "通知のボタンで追加される時間です。"
+        }
+      },
       "user": {
         "title": "何を追加しますか？",
         "menu_options": {
@@ -113,7 +128,8 @@
       "invalid_console_id": "本体 ID は 0〜9 と a〜f の8文字です。",
       "invalid_prefix": "このプレフィックスは MQTT トピックに使えません。",
       "no_state": "この本体からまだ何も届いていません。ID と、PlayGuard › 本体 › リモートアクセスの状態がオンラインであることを確認してください。",
-      "no_bridge": "このプレフィックスで状態を公開したブリッジはありません。プレフィックス、ブリッジの設定に MQTT ブローカーがあること、起動していることを確認してください。"
+      "no_bridge": "このプレフィックスで状態を公開したブリッジはありません。プレフィックス、ブリッジの設定に MQTT ブローカーがあること、起動していることを確認してください。",
+      "phone_silent": "通知を受け取れないスマートフォンがあります。その端末で Home Assistant アプリを開き、通知を許可してから、もう一度お試しください。"
     },
     "abort": {
       "already_configured": "この本体はすでに設定されています。",
@@ -123,10 +139,10 @@
       "merged": "{name}が本体に再び追従します。エンティティと履歴は保持されました。"
     },
     "create_entry": {
-      "playguard": "**{name}** の準備ができました。次におすすめ：\n\n- {dashboards}Boréale ダッシュボードを追加{end}：残り時間、1週間、ルールを表示します。*ダッシュボードを追加* を押し、一番下の *Boréale* を選んでください。\n- [時間切れの前に通知を受け取る]({alerts_url})：通知のボタンで時間を延長できます。",
-      "playguard_on_dashboard": "**{name}** の準備ができました。Boréale ダッシュボードにも表示されています。\n\n- [時間切れの前に通知を受け取る]({alerts_url})：通知のボタンで時間を延長できます。",
-      "pulka": "**{name}** の準備ができました。次におすすめ：\n\n- {dashboards}Boréale ダッシュボードを追加{end}。*ダッシュボードを追加* を押し、一番下の *Boréale* を選んでください。",
-      "pulka_on_dashboard": "**{name}** の準備ができました。Boréale ダッシュボードにも表示されています。",
+      "playguard": "**{name}** の準備ができました。次におすすめ：\n\n- {dashboards}Boréale ダッシュボードを追加{end}：残り時間、1週間、ルールを表示します。*ダッシュボードを追加* を押し、一番下の *Boréale* を選んでください。\n- [時間が終わるときにスマートフォンで通知を受け取る]({alerts_url})：*設定*（⚙）から*スマートフォンへのお知らせ*を選びます。",
+      "playguard_on_dashboard": "**{name}** の準備ができました。Boréale ダッシュボードにも表示されています。\n\n- [時間が終わるときにスマートフォンで通知を受け取る]({alerts_url})：*設定*（⚙）から*スマートフォンへのお知らせ*を選びます。",
+      "ready": "**{name}** の準備ができました。次におすすめ：\n\n- {dashboards}Boréale ダッシュボードを追加{end}。*ダッシュボードを追加* を押し、一番下の *Boréale* を選んでください。",
+      "ready_on_dashboard": "**{name}** の準備ができました。Boréale ダッシュボードにも表示されています。",
       "bridge": "**{name}** の準備ができました。ソースが応答しなくなると、*修復* に表示されます。",
       "taken_over": "**{name}** は、エンティティと履歴とともに Boréale に移りました。"
     }
@@ -134,6 +150,32 @@
   "options": {
     "step": {
       "init": {
+        "menu_options": {
+          "alerts": "スマートフォンへのお知らせ",
+          "settings": "設定"
+        },
+        "menu_option_descriptions": {
+          "alerts": "もうすぐ時間切れ、時間切れ、おやすみ時刻",
+          "settings": "重複、スリープ、拒否された指示"
+        }
+      },
+      "alerts": {
+        "title": "スマートフォンへのお知らせ",
+        "description": "通知は本体ごとに1件で、新しい通知が前の通知と入れ替わります。1日の制限時間で終わる場合は、通知のボタンで時間を延長できます。{note}",
+        "data": {
+          "phones": "スマートフォン",
+          "when": "知らせるタイミング",
+          "before": "終了の何分前",
+          "minutes": "延長時間"
+        },
+        "data_description": {
+          "phones": "Home Assistant アプリが必要です。追加したスマートフォンには、すぐに最初の通知が届きます。",
+          "before": "「もうすぐ時間切れ」用：1日の制限時間とおやすみ時刻の、早いほうの前に知らせます。",
+          "minutes": "通知のボタンで追加される時間です。"
+        }
+      },
+      "settings": {
+        "title": "設定",
         "data": {
           "take_over_discovery": "本体自身の Home Assistant デバイスを置き換える",
           "keep_values_asleep": "本体のスリープ中も最後の値を保持する",
@@ -145,6 +187,9 @@
           "notify_refused": "本体のスリープ中に送った指示や、PlayGuard の確認待ちの指示は、アクションが終わった後に結果が届きます。そのとき拒否されると通知が表示され、次に指示が実行されると消えます。アクションが結果を待っている間（最大10秒）に拒否された場合は、このオプションに関係なく、理由を示してアクションが失敗します。"
         }
       }
+    },
+    "error": {
+      "phone_silent": "通知を受け取れないスマートフォンがあります。その端末で Home Assistant アプリを開き、通知を許可してから、もう一度お試しください。"
     }
   },
   "entity": {
@@ -753,6 +798,9 @@
     "reason_bedtime_off": {
       "message": "おやすみアラームがオフ"
     },
+    "reason_alarm_needed": {
+      "message": "本体は時間になっても知らせるだけなので、このアラームはオンのままにする必要があります"
+    },
     "reason_pctl_error": {
       "message": "本体が拒否した（結果コード {rc}）"
     },
@@ -833,6 +881,63 @@
     },
     "calendar_limit": {
       "message": "制限：{minutes}分"
+    },
+    "alert_channel": {
+      "message": "プレイ時間"
+    },
+    "alert_hello": {
+      "message": "プレイ時間が終わるとき、このスマートフォンにお知らせします。"
+    },
+    "alert_more": {
+      "message": "+{minutes}分"
+    },
+    "alert_left": {
+      "message": "{name}：残り{minutes}分"
+    },
+    "alert_left_limit": {
+      "message": "{time} に終了します"
+    },
+    "alert_left_bedtime": {
+      "message": "おやすみ時刻は {time} です"
+    },
+    "alert_up": {
+      "message": "{name}：時間切れ"
+    },
+    "alert_up_text": {
+      "message": "1日の上限に達しました"
+    },
+    "alert_bedtime": {
+      "message": "{name}：おやすみの時間です"
+    },
+    "alert_bedtime_blocked": {
+      "message": "{time}からまた遊べます"
+    },
+    "alert_blocked": {
+      "message": "ゲームはブロック中です"
+    },
+    "alert_bedtime_playing": {
+      "message": "まだ遊んでいます"
+    },
+    "alert_given": {
+      "message": "{name}：{minutes}分追加しました"
+    },
+    "alert_given_text": {
+      "message": "続けて遊べます"
+    },
+    "alert_waiting": {
+      "message": "送信しました。本体で承認してください"
+    },
+    "alert_sent": {
+      "message": "送信しました。スリープ解除後に反映されます"
+    },
+    "alert_old": {
+      "message": "この通知は古いため、時間は追加されませんでした"
+    },
+    "alert_no_phone": {
+      "message": "通知を送れるスマートフォンがまだありません。お使いのスマートフォンに Home Assistant アプリを入れてサインインし、通知を許可してから、ここに戻ってください。"
+    },
+    "alert_no_button": {
+      "message": "今のところ、通知にボタンは付きません。"
     }
   },
   "issues": {
@@ -969,6 +1074,13 @@
         "thursday": "木曜日",
         "friday": "金曜日",
         "saturday": "土曜日"
+      }
+    },
+    "alerts": {
+      "options": {
+        "time_left": "もうすぐ時間切れのとき",
+        "time_up": "時間切れになったとき",
+        "bedtime": "おやすみ時刻にまだ遊んでいるとき"
       }
     }
   },

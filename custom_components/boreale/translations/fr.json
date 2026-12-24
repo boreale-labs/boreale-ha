@@ -12,6 +12,21 @@
           "area": "La pièce où se trouve la console. Vous pourrez la changer plus tard."
         }
       },
+      "alerts": {
+        "title": "Alertes sur votre téléphone",
+        "description": "Qui prévenir quand le temps de jeu de **{name}** se termine ? Ne choisissez aucun téléphone pour passer cette étape.",
+        "data": {
+          "phones": "Téléphones",
+          "when": "Me prévenir",
+          "before": "Combien de temps avant la fin",
+          "minutes": "Temps en plus"
+        },
+        "data_description": {
+          "phones": "Avec l'application Home Assistant. Chaque téléphone ajouté reçoit tout de suite une première notification.",
+          "before": "Pour « bientôt écoulé » : avant la limite du jour ou le coucher, le premier des deux.",
+          "minutes": "Ce que donne le bouton de la notification."
+        }
+      },
       "user": {
         "title": "Que voulez-vous ajouter ?",
         "menu_options": {
@@ -113,7 +128,8 @@
       "invalid_console_id": "Un identifiant de console fait 8 caractères, de 0 à 9 et de a à f.",
       "invalid_prefix": "Ce préfixe ne peut pas faire partie d'un topic MQTT.",
       "no_state": "Aucune nouvelle de cette console pour l'instant. Vérifiez son identifiant, et que l'État affiche En ligne dans PlayGuard › Console › Accès à distance.",
-      "no_bridge": "Aucun pont n'a publié son état sous ce préfixe. Vérifiez le préfixe, que le pont a un broker MQTT dans ses réglages, et qu'il tourne."
+      "no_bridge": "Aucun pont n'a publié son état sous ce préfixe. Vérifiez le préfixe, que le pont a un broker MQTT dans ses réglages, et qu'il tourne.",
+      "phone_silent": "L'un de ces téléphones n'accepte pas les notifications. Ouvrez-y l'application Home Assistant, autorisez-les, puis réessayez."
     },
     "abort": {
       "already_configured": "Cette console est déjà configurée.",
@@ -123,10 +139,10 @@
       "merged": "{name} suit de nouveau sa console : entités et historique conservés."
     },
     "create_entry": {
-      "playguard": "**{name}** est prête. Pour aller plus loin :\n\n- {dashboards}Ajouter le tableau de bord Boréale{end} : le temps restant, la semaine et les règles. Choisissez *Ajouter un tableau de bord*, puis *Boréale*, tout en bas.\n- [Recevoir une notification avant la fin du temps]({alerts_url}), avec un bouton pour en donner plus.",
-      "playguard_on_dashboard": "**{name}** est prête, et déjà sur votre tableau de bord Boréale.\n\n- [Recevoir une notification avant la fin du temps]({alerts_url}), avec un bouton pour en donner plus.",
-      "pulka": "**{name}** est prête. Pour aller plus loin :\n\n- {dashboards}Ajouter le tableau de bord Boréale{end}. Choisissez *Ajouter un tableau de bord*, puis *Boréale*, tout en bas.",
-      "pulka_on_dashboard": "**{name}** est prête, et déjà sur votre tableau de bord Boréale.",
+      "playguard": "**{name}** est prête. Pour aller plus loin :\n\n- {dashboards}Ajouter le tableau de bord Boréale{end} : le temps restant, la semaine et les règles. Choisissez *Ajouter un tableau de bord*, puis *Boréale*, tout en bas.\n- [Être prévenu sur votre téléphone quand le temps se termine]({alerts_url}) : *Configurer* (⚙), puis *Alertes sur votre téléphone*.",
+      "playguard_on_dashboard": "**{name}** est prête, et déjà sur votre tableau de bord Boréale.\n\n- [Être prévenu sur votre téléphone quand le temps se termine]({alerts_url}) : *Configurer* (⚙), puis *Alertes sur votre téléphone*.",
+      "ready": "**{name}** est prête. Pour aller plus loin :\n\n- {dashboards}Ajouter le tableau de bord Boréale{end}. Choisissez *Ajouter un tableau de bord*, puis *Boréale*, tout en bas.",
+      "ready_on_dashboard": "**{name}** est prête, et déjà sur votre tableau de bord Boréale.",
       "bridge": "**{name}** est prêt. Si l'une de ses sources ne répond plus, les *Corrections* le diront.",
       "taken_over": "**{name}** est maintenant dans Boréale, avec ses entités et son historique."
     }
@@ -134,6 +150,32 @@
   "options": {
     "step": {
       "init": {
+        "menu_options": {
+          "alerts": "Alertes sur votre téléphone",
+          "settings": "Réglages"
+        },
+        "menu_option_descriptions": {
+          "alerts": "Temps bientôt écoulé, temps écoulé, coucher",
+          "settings": "Doublons, veille, ordres refusés"
+        }
+      },
+      "alerts": {
+        "title": "Alertes sur votre téléphone",
+        "description": "Une notification par console : la nouvelle remplace la précédente. Quand c'est la limite du jour qui arrête le jeu, un bouton donne du temps en plus.{note}",
+        "data": {
+          "phones": "Téléphones",
+          "when": "Me prévenir",
+          "before": "Combien de temps avant la fin",
+          "minutes": "Temps en plus"
+        },
+        "data_description": {
+          "phones": "Avec l'application Home Assistant. Chaque téléphone ajouté reçoit tout de suite une première notification.",
+          "before": "Pour « bientôt écoulé » : avant la limite du jour ou le coucher, le premier des deux.",
+          "minutes": "Ce que donne le bouton de la notification."
+        }
+      },
+      "settings": {
+        "title": "Réglages",
         "data": {
           "take_over_discovery": "Remplacer l'appareil Home Assistant d'origine de la console",
           "keep_values_asleep": "Garder les dernières valeurs pendant la veille",
@@ -145,6 +187,9 @@
           "notify_refused": "Un ordre envoyé pendant la veille de la console, ou qui attend la confirmation de PlayGuard, reçoit sa réponse après la fin de son action : un refus crée alors une notification, que le prochain ordre appliqué retire. Un refus pendant que l'action attend la réponse (jusqu'à 10 secondes) fait échouer l'action, en disant pourquoi, quelle que soit cette option."
         }
       }
+    },
+    "error": {
+      "phone_silent": "L'un de ces téléphones n'accepte pas les notifications. Ouvrez-y l'application Home Assistant, autorisez-les, puis réessayez."
     }
   },
   "entity": {
@@ -753,6 +798,9 @@
     "reason_bedtime_off": {
       "message": "l'alarme du coucher est désactivée"
     },
+    "reason_alarm_needed": {
+      "message": "la console avertit seulement quand le temps est écoulé, donc cette alarme doit rester activée"
+    },
     "reason_pctl_error": {
       "message": "la console a refusé (code {rc})"
     },
@@ -833,6 +881,63 @@
     },
     "calendar_limit": {
       "message": "Limite : {minutes} min"
+    },
+    "alert_channel": {
+      "message": "Temps de jeu"
+    },
+    "alert_hello": {
+      "message": "Ce téléphone sera prévenu quand le temps de jeu se termine."
+    },
+    "alert_more": {
+      "message": "+{minutes} min"
+    },
+    "alert_left": {
+      "message": "{name} : encore {minutes} min"
+    },
+    "alert_left_limit": {
+      "message": "Fin du jeu à {time}"
+    },
+    "alert_left_bedtime": {
+      "message": "Coucher à {time}"
+    },
+    "alert_up": {
+      "message": "{name} : temps écoulé"
+    },
+    "alert_up_text": {
+      "message": "La limite du jour est atteinte"
+    },
+    "alert_bedtime": {
+      "message": "{name} : c'est l'heure du coucher"
+    },
+    "alert_bedtime_blocked": {
+      "message": "Jeux à nouveau à {time}"
+    },
+    "alert_blocked": {
+      "message": "Les jeux sont bloqués"
+    },
+    "alert_bedtime_playing": {
+      "message": "Le jeu est toujours en cours"
+    },
+    "alert_given": {
+      "message": "{name} : {minutes} min de plus"
+    },
+    "alert_given_text": {
+      "message": "Le jeu peut continuer"
+    },
+    "alert_waiting": {
+      "message": "Envoyé, à accepter sur la console"
+    },
+    "alert_sent": {
+      "message": "Envoyé, appliqué au réveil de la console"
+    },
+    "alert_old": {
+      "message": "Cette notification est trop ancienne : aucun temps n'a été ajouté"
+    },
+    "alert_no_phone": {
+      "message": "Aucun téléphone ne peut encore être prévenu. Installez l'application Home Assistant sur le vôtre, connectez-vous, autorisez les notifications, puis revenez ici."
+    },
+    "alert_no_button": {
+      "message": "Pour l'instant, la notification n'a pas de bouton."
     }
   },
   "issues": {
@@ -969,6 +1074,13 @@
         "thursday": "Jeudi",
         "friday": "Vendredi",
         "saturday": "Samedi"
+      }
+    },
+    "alerts": {
+      "options": {
+        "time_left": "Quand le temps est bientôt écoulé",
+        "time_up": "Quand le temps est écoulé",
+        "bedtime": "Quand un jeu est en cours à l'heure du coucher"
       }
     }
   },
