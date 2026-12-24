@@ -3,26 +3,45 @@
     "flow_title": "{name}",
     "step": {
       "confirm": {
-        "title": "PlayGuard-console gevonden",
-        "description": "**{name}** (console-ID `{console_id}`) toevoegen? Het eigen Home Assistant-apparaat van de console (MQTT-discovery) wordt vervangen door dat van deze integratie, met dezelfde entiteiten, de namen van de games, de speeltijd van de week en langetermijnstatistieken."
+        "title": "Console gevonden",
+        "description": "**{name}** toevoegen aan Home Assistant?\n\nAls MQTT er al een apparaat voor toont, neemt dit de plaats ervan in.",
+        "data": {
+          "area": "Ruimte"
+        },
+        "data_description": {
+          "area": "De kamer waar de console staat. Je kunt dit later wijzigen."
+        }
       },
       "user": {
-        "title": "Een apparaat toevoegen",
+        "title": "Wat wil je toevoegen?",
         "menu_options": {
-          "console": "Een PlayGuard-console",
+          "console": "Een Nintendo Switch",
           "bridge": "Een Lantern-bridge"
+        },
+        "menu_option_descriptions": {
+          "console": "Met PlayGuard of Pulka",
+          "bridge": "Draait op een computer of server"
         }
       },
       "manual": {
-        "title": "Een PlayGuard-console toevoegen via zijn ID",
-        "description": "De ID staat in PlayGuard › Console › Toegang op afstand › Console-ID. De integratie wacht daarna maximaal 10 seconden op de status van de console op de broker.",
+        "title": "Toevoegen via ID",
+        "description": "De ID staat op de console, in *PlayGuard › Console › Toegang op afstand › Console-ID*.",
         "data": {
-          "console_id": "Console-ID",
-          "topic_prefix": "Topicvoorvoegsel"
+          "console_id": "Console-ID"
         },
         "data_description": {
-          "console_id": "8 tekens, zoals 5a0c3e11.",
-          "topic_prefix": "playguard, tenzij sync.conf iets anders zegt."
+          "console_id": "8 tekens, zoals 5a0c3e11."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Geavanceerd",
+            "data": {
+              "topic_prefix": "Topicvoorvoegsel"
+            },
+            "data_description": {
+              "topic_prefix": "Laat playguard staan, tenzij je topic_prefix in de sync.conf van de console hebt gewijzigd."
+            }
+          }
         }
       },
       "reconfigure": {
@@ -36,13 +55,18 @@
         }
       },
       "console": {
-        "title": "Een PlayGuard-console toevoegen",
-        "description": "De consoles waarvan de status op de broker staat en die nog niet zijn ingesteld. Kies er een, of een andere console om die via zijn ID toe te voegen.",
+        "title": "Welke console?",
+        "description": "Kies de console die je wilt toevoegen.",
         "data": {
           "console": "Console"
-        },
-        "data_description": {
-          "console": "De naam en ID, en het topicvoorvoegsel als dat niet playguard is."
+        }
+      },
+      "not_found": {
+        "title": "Geen nieuwe console",
+        "description": "Open op de console *PlayGuard › Console › Toegang op afstand* en controleer of:\n\n1. de broker die van Home Assistant is: `{broker}`;\n2. *Verbinding op afstand* aan staat;\n3. *Status* *Verbonden* toont.\n\nZoek daarna opnieuw.",
+        "menu_options": {
+          "console": "Opnieuw zoeken",
+          "manual": "De console-ID invoeren"
         }
       },
       "bridge": {
@@ -70,8 +94,8 @@
         }
       },
       "same_console": {
-        "title": "Een nieuwe console of een al ingestelde?",
-        "description": "**{name}** (console-id `{console_id}`) is nog niet bekend. Na een reset of herinstallatie krijgt een console een nieuw id: is het een van je consoles, dan kunnen de entiteiten en de geschiedenis meeverhuizen.",
+        "title": "Een nieuwe console?",
+        "description": "**{name}** is hier nieuw. Na een reset of herinstallatie krijgt een console een nieuwe ID: is het een van jouw consoles, dan kan die zijn entiteiten en geschiedenis terugkrijgen.",
         "menu_options": {
           "confirm": "Toevoegen als nieuwe console",
           "merge": "Het is een console die ik al heb"
@@ -79,7 +103,7 @@
       },
       "merge": {
         "title": "Welke console is het?",
-        "description": "Kies de console die als **{name}** (id `{console_id}`) is teruggekomen. Apparaat, entiteiten (id's, namen, gebieden, geschiedenis) en instellingen gaan naar het nieuwe id, zonder dubbele. De langetermijnstatistieken gaan mee.",
+        "description": "Kies de console die als **{name}** is teruggekomen. Die krijgt zijn apparaat, entiteiten, instellingen, geschiedenis en statistieken terug, zonder dubbele.",
         "data": {
           "merge": "Welke console is het?"
         }
@@ -88,14 +112,23 @@
     "error": {
       "invalid_console_id": "Een console-ID heeft 8 tekens, 0 tot 9 en a tot f.",
       "invalid_prefix": "Dit voorvoegsel kan geen deel zijn van een MQTT-topic.",
-      "no_state": "Deze console heeft onder dit voorvoegsel niets op de broker gepubliceerd. Controleer de console-ID en het voorvoegsel, en of de verbinding van de console één keer actief is geweest (PlayGuard › Console › Toegang op afstand › Status).",
+      "no_state": "Nog niets gehoord van deze console. Controleer de ID, en of Status Verbonden toont in PlayGuard › Console › Toegang op afstand.",
       "no_bridge": "Geen bridge heeft onder dit voorvoegsel zijn status gepubliceerd. Controleer het voorvoegsel, of de bridge een MQTT-broker in de instellingen heeft en of hij draait."
     },
     "abort": {
       "already_configured": "Deze console is al ingesteld.",
       "invalid_discovery_info": "Dit bericht is geen PlayGuard-status.",
-      "mqtt_not_ready": "De MQTT-integratie is nog niet ingesteld: PlayGuard praat via die integratie met Home Assistant. Stel die eerst in, op dezelfde broker als de console.",
+      "mqtt_missing": "Boréale praat via MQTT met de console, en MQTT is nog niet ingesteld. [Stel MQTT in]({mqtt_url}) en voeg Boréale daarna opnieuw toe.",
+      "mqtt_not_ready": "De MQTT-broker antwoordt niet. [Controleer MQTT]({mqtt_url}) en probeer het opnieuw.",
       "merged": "{name} volgt zijn console weer: entiteiten en geschiedenis blijven behouden."
+    },
+    "create_entry": {
+      "playguard": "**{name}** is klaar. Hoe nu verder:\n\n- {dashboards}Het Boréale-dashboard toevoegen{end}: de resterende tijd, de week en de regels. Kies *Dashboard toevoegen* en dan *Boréale*, onderaan.\n- [Een melding krijgen voordat de tijd om is]({alerts_url}), met een knop voor extra tijd.",
+      "playguard_on_dashboard": "**{name}** is klaar en staat al op je Boréale-dashboard.\n\n- [Een melding krijgen voordat de tijd om is]({alerts_url}), met een knop voor extra tijd.",
+      "pulka": "**{name}** is klaar. Hoe nu verder:\n\n- {dashboards}Het Boréale-dashboard toevoegen{end}. Kies *Dashboard toevoegen* en dan *Boréale*, onderaan.",
+      "pulka_on_dashboard": "**{name}** is klaar en staat al op je Boréale-dashboard.",
+      "bridge": "**{name}** is klaar. Als een van de bronnen niet meer antwoordt, zie je dat bij *Reparaties*.",
+      "taken_over": "**{name}** staat nu in Boréale, met zijn entiteiten en geschiedenis."
     }
   },
   "options": {

@@ -3,26 +3,45 @@
     "flow_title": "{name}",
     "step": {
       "confirm": {
-        "title": "Consola PlayGuard encontrada",
-        "description": "¿Añadir **{name}** (ID de la consola `{console_id}`)? Su propio dispositivo de Home Assistant (descubrimiento MQTT) se sustituye por el de esta integración, con las mismas entidades, los nombres de los juegos, el tiempo de juego de la semana y las estadísticas a largo plazo."
+        "title": "Consola encontrada",
+        "description": "¿Añadir **{name}** a Home Assistant?\n\nSi MQTT ya muestra un dispositivo para ella, este ocupa su lugar.",
+        "data": {
+          "area": "Área"
+        },
+        "data_description": {
+          "area": "La habitación donde está la consola. Puedes cambiarla más tarde."
+        }
       },
       "user": {
-        "title": "Añadir un dispositivo",
+        "title": "¿Qué quieres añadir?",
         "menu_options": {
-          "console": "Una consola PlayGuard",
+          "console": "Una Nintendo Switch",
           "bridge": "Un puente Lantern"
+        },
+        "menu_option_descriptions": {
+          "console": "Con PlayGuard o Pulka",
+          "bridge": "Funciona en un ordenador o un servidor"
         }
       },
       "manual": {
-        "title": "Añadir una consola PlayGuard por su ID",
-        "description": "Su ID está en PlayGuard › Consola › Acceso remoto › ID de la consola. La integración espera entonces hasta 10 segundos el estado de la consola en el broker.",
+        "title": "Añadir por su ID",
+        "description": "El ID está en la consola, en *PlayGuard › Consola › Acceso remoto › ID de la consola*.",
         "data": {
-          "console_id": "ID de la consola",
-          "topic_prefix": "Prefijo de tema"
+          "console_id": "ID de la consola"
         },
         "data_description": {
-          "console_id": "8 caracteres, como 5a0c3e11.",
-          "topic_prefix": "playguard, salvo que sync.conf indique otra cosa."
+          "console_id": "8 caracteres, como 5a0c3e11."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Avanzado",
+            "data": {
+              "topic_prefix": "Prefijo de tema"
+            },
+            "data_description": {
+              "topic_prefix": "Deja playguard, salvo que hayas cambiado topic_prefix en el sync.conf de la consola."
+            }
+          }
         }
       },
       "reconfigure": {
@@ -36,13 +55,18 @@
         }
       },
       "console": {
-        "title": "Añadir una consola PlayGuard",
-        "description": "Las consolas cuyo estado está en el broker y que aún no están configuradas. Elige una, u otra consola para añadirla por su ID.",
+        "title": "¿Qué consola?",
+        "description": "Elige la que quieres añadir.",
         "data": {
           "console": "Consola"
-        },
-        "data_description": {
-          "console": "Su nombre y su ID, y su prefijo de tema cuando no es playguard."
+        }
+      },
+      "not_found": {
+        "title": "No hay consolas nuevas",
+        "description": "En la consola, abre *PlayGuard › Consola › Acceso remoto* y comprueba que:\n\n1. el broker es el de Home Assistant: `{broker}`;\n2. *Enlace remoto* está activado;\n3. *Estado* muestra *Conectado*.\n\nLuego busca de nuevo.",
+        "menu_options": {
+          "console": "Buscar de nuevo",
+          "manual": "Introducir el ID de la consola"
         }
       },
       "bridge": {
@@ -70,8 +94,8 @@
         }
       },
       "same_console": {
-        "title": "¿Una consola nueva o una ya configurada?",
-        "description": "**{name}** (id de consola `{console_id}`) aún no se conoce. Tras un reinicio o una reinstalación, una consola recibe un id nuevo: si es una de tus consolas, sus entidades y su historial pueden seguirla.",
+        "title": "¿Es una consola nueva?",
+        "description": "**{name}** es nueva aquí. Tras un restablecimiento o una reinstalación, una consola recibe un ID nuevo: si es una de las tuyas, puede recuperar sus entidades y su historial.",
         "menu_options": {
           "confirm": "Añadirla como consola nueva",
           "merge": "Es una consola que ya tengo"
@@ -79,7 +103,7 @@
       },
       "merge": {
         "title": "¿Qué consola es?",
-        "description": "Elige la consola que ha vuelto como **{name}** (id `{console_id}`). Su dispositivo, sus entidades (ids, nombres, áreas, historial) y sus ajustes pasan al id nuevo, sin duplicados. Sus estadísticas a largo plazo la siguen.",
+        "description": "Elige la consola que ha vuelto como **{name}**. Recupera su dispositivo, sus entidades, sus ajustes, su historial y sus estadísticas, sin duplicados.",
         "data": {
           "merge": "¿Qué consola es?"
         }
@@ -88,14 +112,23 @@
     "error": {
       "invalid_console_id": "Un ID de consola tiene 8 caracteres, de 0 a 9 y de a a f.",
       "invalid_prefix": "Este prefijo no puede formar parte de un tema MQTT.",
-      "no_state": "Esta consola no ha publicado nada en el broker con este prefijo. Comprueba el ID de la consola y el prefijo, y que el enlace de la consola haya estado activo al menos una vez (PlayGuard › Consola › Acceso remoto › Estado).",
+      "no_state": "Aún no se sabe nada de esta consola. Comprueba su ID y que Estado muestre Conectado en PlayGuard › Consola › Acceso remoto.",
       "no_bridge": "Ningún puente ha publicado su estado bajo este prefijo. Comprueba el prefijo, que el puente tenga un broker MQTT en sus ajustes y que esté en marcha."
     },
     "abort": {
       "already_configured": "Esta consola ya está configurada.",
       "invalid_discovery_info": "Este mensaje no es un estado de PlayGuard.",
-      "mqtt_not_ready": "La integración MQTT aún no está configurada: PlayGuard se comunica con Home Assistant a través de ella. Configúrala primero, en el mismo broker que la consola.",
+      "mqtt_missing": "Boréale habla con la consola por MQTT, que aún no está configurado. [Configura MQTT]({mqtt_url}) y vuelve a añadir Boréale.",
+      "mqtt_not_ready": "El broker MQTT no responde. [Revisa MQTT]({mqtt_url}) e inténtalo de nuevo.",
       "merged": "{name} vuelve a seguir a su consola: entidades e historial conservados."
+    },
+    "create_entry": {
+      "playguard": "**{name}** está lista. Para seguir:\n\n- {dashboards}Añadir el panel de Boréale{end}: el tiempo restante, la semana y las reglas. Elige *Añadir panel de control* y luego *Boréale*, al final de la lista.\n- [Recibir un aviso antes de que se acabe el tiempo]({alerts_url}), con un botón para dar más.",
+      "playguard_on_dashboard": "**{name}** está lista, y ya aparece en tu panel de Boréale.\n\n- [Recibir un aviso antes de que se acabe el tiempo]({alerts_url}), con un botón para dar más.",
+      "pulka": "**{name}** está lista. Para seguir:\n\n- {dashboards}Añadir el panel de Boréale{end}. Elige *Añadir panel de control* y luego *Boréale*, al final de la lista.",
+      "pulka_on_dashboard": "**{name}** está lista, y ya aparece en tu panel de Boréale.",
+      "bridge": "**{name}** está listo. Si una de sus fuentes deja de responder, lo verás en *Reparaciones*.",
+      "taken_over": "**{name}** ya está en Boréale, con sus entidades y su historial."
     }
   },
   "options": {

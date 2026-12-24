@@ -46,7 +46,7 @@ listée (un préfixe d'un ou deux niveaux) ou ajoutée par son identifiant.
 </details>
 
 <details>
-<summary>« Cette console n'a rien publié sur le broker sous ce préfixe. »</summary>
+<summary>« Aucune nouvelle de cette console pour l'instant. »</summary>
 
 Lors d'un ajout à la main ou d'une reconfiguration, aucun état n'est venu de cet
 identifiant de console sous ce préfixe. Vérifiez l'identifiant (*Accès à
@@ -56,10 +56,10 @@ console a été en ligne au moins une fois sur ce broker.
 </details>
 
 <details>
-<summary>« L'intégration MQTT n'est pas encore configurée »</summary>
+<summary>« Boréale parle à la console par MQTT, qui n'est pas encore configuré. »</summary>
 
-PlayGuard parle à Home Assistant par l'intégration MQTT : configurez-la
-d'abord, sur le même broker que la console, puis ajoutez PlayGuard.
+Configurez d'abord l'intégration MQTT (le message y mène), sur le même broker
+que la console, puis ajoutez de nouveau Boréale.
 </details>
 
 <details>

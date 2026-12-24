@@ -2,6 +2,7 @@
   "domain": "boreale",
   "name": "Boréale",
   "after_dependencies": [
+    "lovelace",
     "recorder"
   ],
   "categories": [

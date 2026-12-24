@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 
 from homeassistant import config_entries
@@ -13,6 +14,7 @@ import pytest
 from pytest_homeassistant.common import (
     MockConfigEntry,
     MockModule,
+    async_fire_mqtt_message,
     mock_config_flow,
     mock_integration,
     mock_platform,
@@ -28,7 +30,7 @@ from custom_components.boreale.const import (
     LEGACY_DOMAIN,
 )
 
-from .conftest import BASE, CONSOLE_ID, fixture, publish, start_console_flow
+from .conftest import BASE, CONSOLE_ID, fixture, publish, start_by_id_flow, typed_id
 
 
 @pytest.fixture
@@ -147,22 +149,21 @@ async def _true() -> bool:
 
 
 async def test_taken_over_when_added_by_hand(hass: HomeAssistant, mqtt_mock, legacy: MockConfigEntry) -> None:
-    """Confirmed from Discovered, or added by hand: the same."""
-    state = fixture("state.json")
-    flow = hass.config_entries.flow
-    result = await start_console_flow(hass)
-    assert result["step_id"] == "manual"
-    flow_id = result["flow_id"]
+    """Under a prefix that is not discovered, added by hand: the same, with
+    nothing more to ask (it has its area)."""
+    result = await start_by_id_flow(hass)
+    topic = f"home/playguard/{CONSOLE_ID}/state"
     task = hass.async_create_task(
-        flow.async_configure(flow_id, {CONF_CONSOLE_ID: CONSOLE_ID, CONF_PREFIX: "playguard"})
+        hass.config_entries.flow.async_configure(result["flow_id"], typed_id(CONSOLE_ID, "home/playguard"))
     )
     for _ in range(100):
-        if any(c.args[0] == f"{BASE}/state" for c in mqtt_mock.async_subscribe.call_args_list):
+        if any(c.args[0] == topic for c in mqtt_mock.async_subscribe.call_args_list):
             break
-        await hass.async_block_till_done()
-    publish(hass, "state", state, retain=True)
+        await asyncio.sleep(0.01)
+    async_fire_mqtt_message(hass, topic, json.dumps(fixture("state.json")), retain=True)
     result = await task
     assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["description"] == "taken_over"
     await hass.async_block_till_done()
     assert hass.config_entries.async_get_entry(legacy.entry_id) is None
 

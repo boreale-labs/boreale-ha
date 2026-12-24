@@ -3,26 +3,45 @@
     "flow_title": "{name}",
     "step": {
       "confirm": {
-        "title": "PlayGuard 본체를 찾았습니다",
-        "description": "**{name}**(본체 ID `{console_id}`)을(를) 추가할까요? 본체 자체의 Home Assistant 기기(MQTT 자동 검색)는 이 통합구성요소의 기기로 대체되며, 엔티티, 소프트웨어 이름, 이번 주 플레이 시간과 장기 통계는 그대로 유지됩니다."
+        "title": "본체를 찾았습니다",
+        "description": "**{name}**을(를) Home Assistant에 추가할까요?\n\nMQTT에 이미 이 본체의 기기가 있으면 새 기기가 그 자리를 대신합니다.",
+        "data": {
+          "area": "영역"
+        },
+        "data_description": {
+          "area": "본체가 있는 방입니다. 나중에 바꿀 수 있습니다."
+        }
       },
       "user": {
-        "title": "기기 추가",
+        "title": "무엇을 추가할까요?",
         "menu_options": {
-          "console": "PlayGuard 콘솔",
+          "console": "Nintendo Switch",
           "bridge": "Lantern 브리지"
+        },
+        "menu_option_descriptions": {
+          "console": "PlayGuard 또는 Pulka 사용",
+          "bridge": "컴퓨터나 서버에서 실행됩니다"
         }
       },
       "manual": {
-        "title": "ID로 PlayGuard 본체 추가",
-        "description": "ID는 PlayGuard › 본체 › 원격 접속 › 본체 ID에 있습니다. 이후 통합구성요소가 브로커에서 본체 상태를 최대 10초 동안 기다립니다.",
+        "title": "ID로 본체 추가",
+        "description": "ID는 본체의 *PlayGuard › 본체 › 원격 접속 › 본체 ID*에 있습니다.",
         "data": {
-          "console_id": "본체 ID",
-          "topic_prefix": "토픽 접두사"
+          "console_id": "본체 ID"
         },
         "data_description": {
-          "console_id": "8자. 예: 5a0c3e11.",
-          "topic_prefix": "sync.conf에서 따로 정하지 않았다면 playguard."
+          "console_id": "8자. 예: 5a0c3e11."
+        },
+        "sections": {
+          "advanced": {
+            "name": "고급",
+            "data": {
+              "topic_prefix": "토픽 접두사"
+            },
+            "data_description": {
+              "topic_prefix": "본체의 sync.conf에서 topic_prefix를 바꾸지 않았다면 playguard로 두세요."
+            }
+          }
         }
       },
       "reconfigure": {
@@ -36,13 +55,18 @@
         }
       },
       "console": {
-        "title": "PlayGuard 본체 추가",
-        "description": "브로커에 상태가 있고 아직 설정되지 않은 본체입니다. 하나를 선택하거나, 다른 본체를 선택해 ID로 추가하세요.",
+        "title": "어느 본체인가요?",
+        "description": "추가할 본체를 선택하세요.",
         "data": {
           "console": "본체"
-        },
-        "data_description": {
-          "console": "이름과 ID, 그리고 토픽 접두사가 playguard가 아닐 때는 그 접두사."
+        }
+      },
+      "not_found": {
+        "title": "새 본체를 찾지 못했습니다",
+        "description": "본체에서 *PlayGuard › 본체 › 원격 접속*을 열고 다음을 확인하세요.\n\n1. 브로커가 Home Assistant와 같은지: `{broker}`\n2. *원격 연결*이 켜져 있는지\n3. *상태*가 *온라인*인지\n\n그런 다음 다시 검색하세요.",
+        "menu_options": {
+          "console": "다시 검색",
+          "manual": "본체 ID 입력"
         }
       },
       "bridge": {
@@ -71,7 +95,7 @@
       },
       "same_console": {
         "title": "새 본체인가요, 이미 설정된 본체인가요?",
-        "description": "**{name}**(본체 ID `{console_id}`)은(는) 아직 알려지지 않았습니다. 초기화나 재설치 후에는 본체에 새 ID가 부여됩니다. 가지고 있는 본체라면 엔터티와 기록을 그대로 옮길 수 있습니다.",
+        "description": "**{name}**은(는) 처음 보는 본체입니다. 초기화나 재설치 후에는 본체에 새 ID가 부여됩니다. 가지고 있던 본체라면 엔터티와 기록을 되찾을 수 있습니다.",
         "menu_options": {
           "confirm": "새 본체로 추가",
           "merge": "이미 가지고 있는 본체입니다"
@@ -79,7 +103,7 @@
       },
       "merge": {
         "title": "어느 본체인가요?",
-        "description": "**{name}**(ID `{console_id}`)(으)로 돌아온 본체를 고르세요. 기기, 엔터티(ID, 이름, 영역, 기록)와 설정이 중복 없이 새 ID로 옮겨집니다. 장기 통계도 함께 옮겨집니다.",
+        "description": "**{name}**(으)로 돌아온 본체를 선택하세요. 기기, 엔터티, 설정, 기록, 통계를 중복 없이 되찾습니다.",
         "data": {
           "merge": "어느 본체인가요?"
         }
@@ -88,14 +112,23 @@
     "error": {
       "invalid_console_id": "본체 ID는 0~9와 a~f로 된 8자입니다.",
       "invalid_prefix": "이 접두사는 MQTT 토픽에 사용할 수 없습니다.",
-      "no_state": "이 본체는 이 접두사로 브로커에 아무것도 게시하지 않았습니다. 본체 ID와 접두사를 확인하고, 본체 연결이 한 번은 이루어졌는지 확인하세요(PlayGuard › 본체 › 원격 접속 › 상태).",
+      "no_state": "이 본체에서 아직 아무것도 오지 않았습니다. ID를 확인하고, PlayGuard › 본체 › 원격 접속의 상태가 온라인인지 확인하세요.",
       "no_bridge": "이 접두사로 상태를 게시한 브리지가 없습니다. 접두사, 브리지 설정에 MQTT 브로커가 있는지, 실행 중인지 확인하세요."
     },
     "abort": {
       "already_configured": "이 본체는 이미 설정되어 있습니다.",
       "invalid_discovery_info": "이 메시지는 PlayGuard 상태가 아닙니다.",
-      "mqtt_not_ready": "MQTT 통합구성요소가 아직 설정되지 않았습니다. PlayGuard는 이를 통해 Home Assistant와 통신합니다. 본체와 같은 브로커로 먼저 설정하세요.",
+      "mqtt_missing": "Boréale은 MQTT를 통해 본체와 통신하는데, MQTT가 아직 설정되지 않았습니다. [MQTT를 설정]({mqtt_url})한 다음 Boréale을 다시 추가하세요.",
+      "mqtt_not_ready": "MQTT 브로커가 응답하지 않습니다. [MQTT를 확인]({mqtt_url})한 다음 다시 시도하세요.",
       "merged": "{name}이(가) 다시 본체를 따릅니다. 엔터티와 기록이 유지되었습니다."
+    },
+    "create_entry": {
+      "playguard": "**{name}** 준비가 끝났습니다. 다음 단계:\n\n- {dashboards}Boréale 대시보드 추가{end}: 남은 시간, 일주일, 규칙을 보여 줍니다. *대시보드 추가*를 누른 다음 맨 아래의 *Boréale*을 선택하세요.\n- [시간이 끝나기 전에 알림 받기]({alerts_url}): 알림의 버튼으로 시간을 더 줄 수 있습니다.",
+      "playguard_on_dashboard": "**{name}** 준비가 끝났습니다. Boréale 대시보드에도 이미 표시됩니다.\n\n- [시간이 끝나기 전에 알림 받기]({alerts_url}): 알림의 버튼으로 시간을 더 줄 수 있습니다.",
+      "pulka": "**{name}** 준비가 끝났습니다. 다음 단계:\n\n- {dashboards}Boréale 대시보드 추가{end}. *대시보드 추가*를 누른 다음 맨 아래의 *Boréale*을 선택하세요.",
+      "pulka_on_dashboard": "**{name}** 준비가 끝났습니다. Boréale 대시보드에도 이미 표시됩니다.",
+      "bridge": "**{name}** 준비가 끝났습니다. 소스가 응답하지 않으면 *문제 해결*에 표시됩니다.",
+      "taken_over": "**{name}**이(가) 엔터티와 기록을 그대로 가지고 Boréale로 옮겨졌습니다."
     }
   },
   "options": {

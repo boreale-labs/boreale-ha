@@ -37,6 +37,21 @@ async def start_console_flow(hass: HomeAssistant) -> Any:
     return await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "console"})
 
 
+async def start_by_id_flow(hass: HomeAssistant) -> Any:
+    """No console on the broker: the flow says what to check on it, and offers its id."""
+    result = await start_console_flow(hass)
+    assert result["type"] == "menu" and result["step_id"] == "not_found"
+    assert result["menu_options"] == ["console", "manual"]
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "manual"})
+    assert result["step_id"] == "manual"
+    return result
+
+
+def typed_id(console_id: str, prefix: str = "playguard") -> dict[str, Any]:
+    """The form of that step, filled in."""
+    return {"console_id": console_id, "advanced": {"topic_prefix": prefix}}
+
+
 @pytest.fixture(autouse=True)
 def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
     """Loads custom_components/."""

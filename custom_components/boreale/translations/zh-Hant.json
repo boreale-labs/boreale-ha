@@ -3,26 +3,45 @@
     "flow_title": "{name}",
     "step": {
       "confirm": {
-        "title": "找到 PlayGuard 主機",
-        "description": "要新增 **{name}**（主機 ID `{console_id}`）嗎？主機本身的 Home Assistant 裝置（MQTT 探索）將由本整合的裝置取代，實體、遊戲名稱、本週遊玩時間和長期統計都會保留。"
+        "title": "找到主機",
+        "description": "要將 **{name}** 新增到 Home Assistant 嗎？\n\n如果 MQTT 中已有它的裝置，將由此裝置取代。",
+        "data": {
+          "area": "分區"
+        },
+        "data_description": {
+          "area": "主機所在的房間，之後可以變更。"
+        }
       },
       "user": {
-        "title": "新增裝置",
+        "title": "你想新增什麼？",
         "menu_options": {
-          "console": "PlayGuard 主機",
+          "console": "Nintendo Switch",
           "bridge": "Lantern 橋接器"
+        },
+        "menu_option_descriptions": {
+          "console": "使用 PlayGuard 或 Pulka",
+          "bridge": "在電腦或伺服器上執行"
         }
       },
       "manual": {
-        "title": "以 ID 新增 PlayGuard 主機",
-        "description": "ID 位於 PlayGuard › 主機 › 遠端存取 › 主機 ID。之後整合會在 Broker 上等待主機狀態，最多 10 秒。",
+        "title": "以 ID 新增主機",
+        "description": "ID 位於主機上的 *PlayGuard › 主機 › 遠端存取 › 主機 ID*。",
         "data": {
-          "console_id": "主機 ID",
-          "topic_prefix": "主題前綴"
+          "console_id": "主機 ID"
         },
         "data_description": {
-          "console_id": "8 個字元，例如 5a0c3e11。",
-          "topic_prefix": "除非 sync.conf 另有設定，否則為 playguard。"
+          "console_id": "8 個字元，例如 5a0c3e11。"
+        },
+        "sections": {
+          "advanced": {
+            "name": "進階",
+            "data": {
+              "topic_prefix": "主題前綴"
+            },
+            "data_description": {
+              "topic_prefix": "除非你在主機的 sync.conf 中改過 topic_prefix，否則保留 playguard。"
+            }
+          }
         }
       },
       "reconfigure": {
@@ -36,13 +55,18 @@
         }
       },
       "console": {
-        "title": "新增 PlayGuard 主機",
-        "description": "以下主機的狀態已在 Broker 上，但尚未設定。請選擇一台，或選擇其他主機並以 ID 新增。",
+        "title": "哪一台主機？",
+        "description": "選擇要新增的主機。",
         "data": {
           "console": "主機"
-        },
-        "data_description": {
-          "console": "名稱和 ID；主題前綴不是 playguard 時也會顯示。"
+        }
+      },
+      "not_found": {
+        "title": "找不到新主機",
+        "description": "在主機上開啟 *PlayGuard › 主機 › 遠端存取*，並確認：\n\n1. Broker 與 Home Assistant 使用的相同：`{broker}`；\n2. *遠端連線*已開啟；\n3. *狀態*顯示*線上*。\n\n然後重新搜尋。",
+        "menu_options": {
+          "console": "重新搜尋",
+          "manual": "輸入主機 ID"
         }
       },
       "bridge": {
@@ -71,7 +95,7 @@
       },
       "same_console": {
         "title": "是新主機，還是已設定的主機？",
-        "description": "**{name}**（主機 ID `{console_id}`）尚未登錄。重設或重新安裝後，主機會取得新的 ID：如果它是你已有的主機，其實體與歷史紀錄可以跟過來。",
+        "description": "**{name}** 是新出現的主機。重設或重新安裝後，主機會取得新的 ID：如果它是你已有的主機，可以取回其實體與歷史紀錄。",
         "menu_options": {
           "confirm": "新增為新主機",
           "merge": "這是我已有的主機"
@@ -79,7 +103,7 @@
       },
       "merge": {
         "title": "是哪台主機？",
-        "description": "選擇以 **{name}**（ID `{console_id}`）回來的主機。其裝置、實體（ID、名稱、區域、歷史紀錄）與設定將移到新 ID，不會重複。長期統計也會一併移過去。",
+        "description": "選擇以 **{name}** 回來的主機。它會取回自己的裝置、實體、設定、歷史紀錄與統計，不會重複。",
         "data": {
           "merge": "是哪台主機？"
         }
@@ -88,14 +112,23 @@
     "error": {
       "invalid_console_id": "主機 ID 為 8 個字元，由 0 至 9 和 a 至 f 組成。",
       "invalid_prefix": "此前綴不能用於 MQTT 主題。",
-      "no_state": "此主機未在 Broker 上以此前綴發布任何內容。請檢查主機 ID 和前綴，並確認主機的連線至少建立過一次（PlayGuard › 主機 › 遠端存取 › 狀態）。",
+      "no_state": "尚未收到此主機的消息。請檢查其 ID，並確認 PlayGuard › 主機 › 遠端存取中的狀態顯示線上。",
       "no_bridge": "沒有橋接器在此前綴下發佈狀態。請檢查前綴、橋接器設定中是否有 MQTT 代理，以及它是否在執行。"
     },
     "abort": {
       "already_configured": "此主機已設定。",
       "invalid_discovery_info": "此訊息不是 PlayGuard 狀態。",
-      "mqtt_not_ready": "MQTT 整合尚未設定：PlayGuard 透過它與 Home Assistant 溝通。請先設定它，並使用與主機相同的 Broker。",
+      "mqtt_missing": "Boréale 透過 MQTT 與主機溝通，但 MQTT 尚未設定。請先[設定 MQTT]({mqtt_url})，再重新新增 Boréale。",
+      "mqtt_not_ready": "MQTT Broker 沒有回應。請[檢查 MQTT]({mqtt_url})，然後再試一次。",
       "merged": "{name} 重新跟隨其主機：實體與歷史紀錄已保留。"
+    },
+    "create_entry": {
+      "playguard": "**{name}** 已就緒。接下來可以：\n\n- {dashboards}新增 Boréale 儀表板{end}：剩餘時間、一週情況和規則。選擇*增加儀表板*，再選擇底部的 *Boréale*。\n- [在時間用完前收到通知]({alerts_url})，並可一鍵加時。",
+      "playguard_on_dashboard": "**{name}** 已就緒，並已顯示在你的 Boréale 儀表板上。\n\n- [在時間用完前收到通知]({alerts_url})，並可一鍵加時。",
+      "pulka": "**{name}** 已就緒。接下來可以：\n\n- {dashboards}新增 Boréale 儀表板{end}。選擇*增加儀表板*，再選擇底部的 *Boréale*。",
+      "pulka_on_dashboard": "**{name}** 已就緒，並已顯示在你的 Boréale 儀表板上。",
+      "bridge": "**{name}** 已就緒。如果它的某個來源不再回應，會顯示在*修復*中。",
+      "taken_over": "**{name}** 現已歸入 Boréale，實體與歷史紀錄皆已保留。"
     }
   },
   "options": {

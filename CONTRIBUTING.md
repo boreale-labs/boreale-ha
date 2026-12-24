@@ -34,8 +34,8 @@ integration mounted from the working tree, a Mosquitto that enforces the ACL of
 `lantern-bridge`, password `dev`, port 1883 on `127.0.0.1` only), and two made-up agents
 (`tools/fake_agent.py`): a console with PlayGuard and Pulka, and a Lantern bridge.
 Once, in Home Assistant: create the user, add the *MQTT* integration (broker `mosquitto`,
-port 1883, user `homeassistant`, password `dev`), then *Boréale* (*Console*, id `a1b2c3d4`,
-then *Bridge*). The entities appear; blueprints are mounted too.
+port 1883, user `homeassistant`, password `dev`), then *Boréale* (*A Nintendo Switch*, id `a1b2c3d4`,
+then *A Lantern bridge*). The entities appear; blueprints are mounted too.
 
 | Command | |
 |---|---|
@@ -60,7 +60,7 @@ python3 tools/fake_agent.py --host <broker> [--username … --password …] --sc
 ```
 
 `--scenario` is `playguard`, `pulka`, `both` (a console with the two, the default) or
-`bridge`. Add the integration in Home Assistant (*Console*, its id is `a1b2c3d4`; *Bridge*
+`bridge`. Add the integration in Home Assistant (*A Nintendo Switch*, its id is `a1b2c3d4`; *A Lantern bridge*
 for the bridge) and its entities appear. While it runs, type `bump` (the figures move),
 `crash` then `return` (the last will, then the agent back), `leave` (a clean goodbye),
 `online` (publishes everything again), `reject` (the next order is refused) or `quit`;

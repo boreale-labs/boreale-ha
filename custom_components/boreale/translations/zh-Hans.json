@@ -3,26 +3,45 @@
     "flow_title": "{name}",
     "step": {
       "confirm": {
-        "title": "发现 PlayGuard 主机",
-        "description": "添加 **{name}**（主机 ID `{console_id}`）？主机自身的 Home Assistant 设备（MQTT 发现）将由本集成的设备取代，实体、游戏名称、本周游戏时间和长期统计数据都会保留。"
+        "title": "发现主机",
+        "description": "将 **{name}** 添加到 Home Assistant？\n\n如果 MQTT 中已有它的设备，将由此设备取代。",
+        "data": {
+          "area": "区域"
+        },
+        "data_description": {
+          "area": "主机所在的房间，以后可以更改。"
+        }
       },
       "user": {
-        "title": "添加设备",
+        "title": "你想添加什么？",
         "menu_options": {
-          "console": "PlayGuard 主机",
+          "console": "Nintendo Switch",
           "bridge": "Lantern 桥"
+        },
+        "menu_option_descriptions": {
+          "console": "使用 PlayGuard 或 Pulka",
+          "bridge": "在电脑或服务器上运行"
         }
       },
       "manual": {
-        "title": "通过 ID 添加 PlayGuard 主机",
-        "description": "ID 位于 PlayGuard › 主机 › 远程访问 › 主机 ID。之后集成会在代理服务器上等待主机状态，最多 10 秒。",
+        "title": "通过 ID 添加主机",
+        "description": "ID 在主机上的 *PlayGuard › 主机 › 远程访问 › 主机 ID* 中。",
         "data": {
-          "console_id": "主机 ID",
-          "topic_prefix": "主题前缀"
+          "console_id": "主机 ID"
         },
         "data_description": {
-          "console_id": "8 个字符，例如 5a0c3e11。",
-          "topic_prefix": "除非 sync.conf 另有设置，否则为 playguard。"
+          "console_id": "8 个字符，例如 5a0c3e11。"
+        },
+        "sections": {
+          "advanced": {
+            "name": "高级",
+            "data": {
+              "topic_prefix": "主题前缀"
+            },
+            "data_description": {
+              "topic_prefix": "除非你在主机的 sync.conf 中改过 topic_prefix，否则保留 playguard。"
+            }
+          }
         }
       },
       "reconfigure": {
@@ -36,13 +55,18 @@
         }
       },
       "console": {
-        "title": "添加 PlayGuard 主机",
-        "description": "以下主机的状态已在代理服务器上，但尚未设置。选择一台，或选择其他主机并通过 ID 添加。",
+        "title": "哪一台主机？",
+        "description": "选择要添加的主机。",
         "data": {
           "console": "主机"
-        },
-        "data_description": {
-          "console": "名称和 ID；主题前缀不是 playguard 时也会显示。"
+        }
+      },
+      "not_found": {
+        "title": "未发现新主机",
+        "description": "在主机上打开 *PlayGuard › 主机 › 远程访问*，并确认：\n\n1. 代理服务器与 Home Assistant 使用的相同：`{broker}`；\n2. *远程连接*已开启；\n3. *状态*显示*在线*。\n\n然后重新搜索。",
+        "menu_options": {
+          "console": "重新搜索",
+          "manual": "输入主机 ID"
         }
       },
       "bridge": {
@@ -71,7 +95,7 @@
       },
       "same_console": {
         "title": "是新主机，还是已设置的主机？",
-        "description": "**{name}**（主机 ID `{console_id}`）尚未登记。重置或重装后，主机会获得新的 ID：如果它是你已有的主机，其实体和历史记录可以跟随过来。",
+        "description": "**{name}** 是新出现的主机。重置或重装后，主机会获得新的 ID：如果它是你已有的主机，可以找回其实体和历史记录。",
         "menu_options": {
           "confirm": "添加为新主机",
           "merge": "这是我已有的主机"
@@ -79,7 +103,7 @@
       },
       "merge": {
         "title": "是哪台主机？",
-        "description": "选择以 **{name}**（ID `{console_id}`）回来的主机。其设备、实体（ID、名称、区域、历史记录）和设置将迁移到新 ID，不会重复。长期统计也会一并迁移。",
+        "description": "选择以 **{name}** 回来的主机。它会找回自己的设备、实体、设置、历史记录和统计，不会重复。",
         "data": {
           "merge": "是哪台主机？"
         }
@@ -88,14 +112,23 @@
     "error": {
       "invalid_console_id": "主机 ID 为 8 个字符，由 0 至 9 和 a 至 f 组成。",
       "invalid_prefix": "此前缀不能用于 MQTT 主题。",
-      "no_state": "此主机未在代理服务器上以此前缀发布任何内容。请检查主机 ID 和前缀，并确认主机的连接至少建立过一次（PlayGuard › 主机 › 远程访问 › 状态）。",
+      "no_state": "尚未收到此主机的消息。请检查其 ID，并确认 PlayGuard › 主机 › 远程访问中的状态显示在线。",
       "no_bridge": "没有桥在此前缀下发布状态。请检查前缀、桥的设置中是否配置了 MQTT 代理，以及它是否在运行。"
     },
     "abort": {
       "already_configured": "此主机已设置。",
       "invalid_discovery_info": "此消息不是 PlayGuard 状态。",
-      "mqtt_not_ready": "MQTT 集成尚未设置：PlayGuard 通过它与 Home Assistant 通信。请先设置它，并使用与主机相同的代理服务器。",
+      "mqtt_missing": "Boréale 通过 MQTT 与主机通信，但 MQTT 尚未设置。请先[设置 MQTT]({mqtt_url})，再重新添加 Boréale。",
+      "mqtt_not_ready": "MQTT 代理服务器没有响应。请[检查 MQTT]({mqtt_url})，然后重试。",
       "merged": "{name} 重新跟随其主机：实体和历史记录已保留。"
+    },
+    "create_entry": {
+      "playguard": "**{name}** 已就绪。接下来可以：\n\n- {dashboards}添加 Boréale 仪表盘{end}：剩余时间、一周情况和规则。选择*添加仪表盘*，再选择底部的 *Boréale*。\n- [在时间用完前收到通知]({alerts_url})，并可一键加时。",
+      "playguard_on_dashboard": "**{name}** 已就绪，并已显示在你的 Boréale 仪表盘上。\n\n- [在时间用完前收到通知]({alerts_url})，并可一键加时。",
+      "pulka": "**{name}** 已就绪。接下来可以：\n\n- {dashboards}添加 Boréale 仪表盘{end}。选择*添加仪表盘*，再选择底部的 *Boréale*。",
+      "pulka_on_dashboard": "**{name}** 已就绪，并已显示在你的 Boréale 仪表盘上。",
+      "bridge": "**{name}** 已就绪。如果它的某个来源不再响应，会显示在*修复*中。",
+      "taken_over": "**{name}** 现已归入 Boréale，实体和历史记录均已保留。"
     }
   },
   "options": {

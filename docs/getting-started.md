@@ -103,26 +103,37 @@ asking. A repair then says what is left to you:
 **Found on the broker.** Each console that publishes (PlayGuard open, or its
 agent running) shows up in *Settings › Devices & services › Discovered*:
 
-1. Select **Boréale** under *Discovered*.
-2. Confirm the console (its name and id are shown). Nothing to type.
+1. *Add* the console, by its name. Nothing to type.
+2. Pick its area (the one that has the console's name is already chosen).
+   Leave it empty to choose later, on the device's page.
+3. The last screen offers what comes next: the
+   [Boréale dashboard](features.md#the-boréale-dashboard), unless you have
+   one, and the *Play ends in X minutes* [blueprint](examples.md#-blueprints),
+   which notifies you with a button for extra time.
 
-**By hand** (a console that is not found, or a prefix other than
+The area and the last screen's offers come with version 0.11.
+
+**By hand** (a console that is not in *Discovered*, or a prefix other than
 `playguard`):
 
-1. *Settings › Devices & services › Add integration › Boréale*.
+1. *Settings › Devices & services › Add integration › Boréale › A Nintendo
+   Switch*.
 2. The integration listens to the broker for a few seconds, and lists the
-   consoles whose state is there and that are not set up yet (their name, id,
-   and prefix when it is not `playguard`; under a prefix of one or two
-   levels). Pick one: it is added.
-3. None found, or *Another console, by its id*: fill in the fields below,
-   then *Submit*. The integration waits up to 10 seconds for the console's
-   state on the broker, and creates the entry with the console's name;
-   nothing there, it says so and lets you correct the fields.
+   consoles whose state is there and that are not set up yet, by name (with
+   the id when two have the same one; under a prefix of one or two levels).
+   Pick one, then its area.
+3. None found: it says what to check on the console, with the broker's
+   address to type there, and searches again when you ask. When MQTT is not
+   set up or does not answer, it says so instead, with a link to it.
+4. *Enter the console's id*, or *Another console, by its id* in the list:
+   fill in the fields below, then *Submit*. The integration waits up to 10
+   seconds for the console's state on the broker; nothing there, it says so
+   and keeps what you typed, to correct it.
 
 | Field | What to put |
 |---|---|
 | **Console id** | The console's 8 characters (0 to 9, a to f), from PlayGuard › *Console › Remote access › Console id*. |
-| **Topic prefix** | `playguard`, unless `topic_prefix` in the console's `sync.conf` says otherwise. |
+| **Advanced › Topic prefix** | `playguard`, unless `topic_prefix` in the console's `sync.conf` says otherwise. |
 
 Each console is one entry and one device; the same console cannot be added
 twice.
@@ -131,7 +142,7 @@ twice.
 broker*, on the same broker as Home Assistant's). It then publishes under
 `lantern-bridge/<its id>`, and shows up in *Settings › Devices & services ›
 Discovered* like a console: confirm it. By hand: *Add integration › Boréale
-for Nintendo Switch › A Lantern bridge*, and the topic prefix (`lantern-bridge`
+› A Lantern bridge*, and the topic prefix (`lantern-bridge`
 unless its settings say otherwise); the first bridge on the broker not set up
 yet is added. It is one entry and one device, known by the bridge's own id: if
 its prefix changes, it follows by discovery, or *Reconfigure* gives it.

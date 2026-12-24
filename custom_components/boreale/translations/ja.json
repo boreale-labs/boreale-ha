@@ -3,26 +3,45 @@
     "flow_title": "{name}",
     "step": {
       "confirm": {
-        "title": "PlayGuard の本体が見つかりました",
-        "description": "**{name}**（本体 ID `{console_id}`）を追加しますか？本体自身の Home Assistant デバイス（MQTT 自動検出）は、このインテグレーションのデバイスに置き換わります。エンティティ、ソフト名、今週のプレイ時間、長期統計はそのまま引き継がれます。"
+        "title": "本体が見つかりました",
+        "description": "**{name}** を Home Assistant に追加しますか？\n\nMQTT にすでにこの本体のデバイスがある場合は、このデバイスに置き換わります。",
+        "data": {
+          "area": "エリア"
+        },
+        "data_description": {
+          "area": "本体を置いている部屋です。後で変更できます。"
+        }
       },
       "user": {
-        "title": "デバイスを追加",
+        "title": "何を追加しますか？",
         "menu_options": {
-          "console": "PlayGuard コンソール",
+          "console": "Nintendo Switch",
           "bridge": "Lantern ブリッジ"
+        },
+        "menu_option_descriptions": {
+          "console": "PlayGuard または Pulka を使用中のもの",
+          "bridge": "パソコンやサーバーで動作します"
         }
       },
       "manual": {
-        "title": "ID で PlayGuard の本体を追加",
-        "description": "ID は PlayGuard › 本体 › リモートアクセス › 本体 ID にあります。追加後、ブローカー上の本体の状態を最大10秒待ちます。",
+        "title": "ID で本体を追加",
+        "description": "ID は本体の *PlayGuard › 本体 › リモートアクセス › 本体 ID* にあります。",
         "data": {
-          "console_id": "本体 ID",
-          "topic_prefix": "トピックのプレフィックス"
+          "console_id": "本体 ID"
         },
         "data_description": {
-          "console_id": "8文字（例：5a0c3e11）。",
-          "topic_prefix": "sync.conf で別の値にしていなければ playguard。"
+          "console_id": "8文字（例：5a0c3e11）。"
+        },
+        "sections": {
+          "advanced": {
+            "name": "詳細設定",
+            "data": {
+              "topic_prefix": "トピックのプレフィックス"
+            },
+            "data_description": {
+              "topic_prefix": "本体の sync.conf で topic_prefix を変更していなければ、playguard のままにしてください。"
+            }
+          }
         }
       },
       "reconfigure": {
@@ -36,13 +55,18 @@
         }
       },
       "console": {
-        "title": "PlayGuard の本体を追加",
-        "description": "状態がブローカーにあり、まだ設定されていない本体です。1台選ぶか、「別の本体」を選んで ID で追加してください。",
+        "title": "どの本体ですか？",
+        "description": "追加する本体を選んでください。",
         "data": {
           "console": "本体"
-        },
-        "data_description": {
-          "console": "名前と ID。トピックのプレフィックスが playguard 以外ならそれも表示します。"
+        }
+      },
+      "not_found": {
+        "title": "新しい本体が見つかりません",
+        "description": "本体で *PlayGuard › 本体 › リモートアクセス* を開き、次の点を確認してください。\n\n1. ブローカーが Home Assistant と同じ（`{broker}`）\n2. *リモート接続* がオン\n3. *状態* が *オンライン*\n\nその後、もう一度検索してください。",
+        "menu_options": {
+          "console": "もう一度検索",
+          "manual": "本体 ID を入力"
         }
       },
       "bridge": {
@@ -71,7 +95,7 @@
       },
       "same_console": {
         "title": "新しい本体ですか、設定済みの本体ですか？",
-        "description": "**{name}**（本体ID `{console_id}`）はまだ登録されていません。リセットや再インストールの後は本体に新しいIDが付きます。お持ちの本体であれば、エンティティと履歴を引き継げます。",
+        "description": "**{name}** は新しい本体です。リセットや再インストールの後は、本体に新しい ID が付きます。お持ちの本体であれば、エンティティと履歴を引き継げます。",
         "menu_options": {
           "confirm": "新しい本体として追加",
           "merge": "すでに持っている本体です"
@@ -79,7 +103,7 @@
       },
       "merge": {
         "title": "どの本体ですか？",
-        "description": "**{name}**（ID `{console_id}`）として戻ってきた本体を選んでください。デバイス、エンティティ（ID、名前、エリア、履歴）、設定が新しいIDに移り、重複しません。長期統計も一緒に移ります。",
+        "description": "**{name}** として戻ってきた本体を選んでください。デバイス、エンティティ、設定、履歴、統計を重複なく引き継ぎます。",
         "data": {
           "merge": "どの本体ですか？"
         }
@@ -88,14 +112,23 @@
     "error": {
       "invalid_console_id": "本体 ID は 0〜9 と a〜f の8文字です。",
       "invalid_prefix": "このプレフィックスは MQTT トピックに使えません。",
-      "no_state": "この本体は、このプレフィックスでブローカーに何も送信していません。本体 ID とプレフィックスを確認し、本体の接続が一度確立されていることを確認してください（PlayGuard › 本体 › リモートアクセス › 状態）。",
+      "no_state": "この本体からまだ何も届いていません。ID と、PlayGuard › 本体 › リモートアクセスの状態がオンラインであることを確認してください。",
       "no_bridge": "このプレフィックスで状態を公開したブリッジはありません。プレフィックス、ブリッジの設定に MQTT ブローカーがあること、起動していることを確認してください。"
     },
     "abort": {
       "already_configured": "この本体はすでに設定されています。",
       "invalid_discovery_info": "このメッセージは PlayGuard の状態ではありません。",
-      "mqtt_not_ready": "MQTT インテグレーションがまだ設定されていません。PlayGuard はこれを通じて Home Assistant とやり取りします。先に、本体と同じブローカーで設定してください。",
+      "mqtt_missing": "Boréale は MQTT を通じて本体とやり取りしますが、MQTT がまだ設定されていません。[MQTT を設定]({mqtt_url})してから、もう一度 Boréale を追加してください。",
+      "mqtt_not_ready": "MQTT ブローカーが応答しません。[MQTT を確認]({mqtt_url})してから、もう一度お試しください。",
       "merged": "{name}が本体に再び追従します。エンティティと履歴は保持されました。"
+    },
+    "create_entry": {
+      "playguard": "**{name}** の準備ができました。次におすすめ：\n\n- {dashboards}Boréale ダッシュボードを追加{end}：残り時間、1週間、ルールを表示します。*ダッシュボードを追加* を押し、一番下の *Boréale* を選んでください。\n- [時間切れの前に通知を受け取る]({alerts_url})：通知のボタンで時間を延長できます。",
+      "playguard_on_dashboard": "**{name}** の準備ができました。Boréale ダッシュボードにも表示されています。\n\n- [時間切れの前に通知を受け取る]({alerts_url})：通知のボタンで時間を延長できます。",
+      "pulka": "**{name}** の準備ができました。次におすすめ：\n\n- {dashboards}Boréale ダッシュボードを追加{end}。*ダッシュボードを追加* を押し、一番下の *Boréale* を選んでください。",
+      "pulka_on_dashboard": "**{name}** の準備ができました。Boréale ダッシュボードにも表示されています。",
+      "bridge": "**{name}** の準備ができました。ソースが応答しなくなると、*修復* に表示されます。",
+      "taken_over": "**{name}** は、エンティティと履歴とともに Boréale に移りました。"
     }
   },
   "options": {

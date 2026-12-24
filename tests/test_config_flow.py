@@ -5,17 +5,21 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Awaitable
 import json
-from unittest.mock import patch
+from pathlib import Path
+from unittest.mock import AsyncMock, Mock, patch
 
 from homeassistant import config_entries
+from homeassistant.components.lovelace.const import LOVELACE_DATA, ConfigNotFound
 from homeassistant.const import STATE_ON
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er
 from homeassistant.helpers.service_info.mqtt import MqttServiceInfo
+from homeassistant.setup import async_setup_component
 import pytest
 from pytest_homeassistant.common import MockConfigEntry, async_fire_mqtt_message
 
+from custom_components.boreale.config_flow import ALERTS_URL, _broker
 from custom_components.boreale.const import (
     CONF_CONSOLE_ID,
     CONF_KEEP_VALUES,
@@ -26,7 +30,7 @@ from custom_components.boreale.const import (
     DOMAIN,
 )
 
-from .conftest import CONSOLE_ID, fixture, publish, start_console_flow
+from .conftest import CONSOLE_ID, fixture, publish, start_by_id_flow, start_console_flow, typed_id
 
 
 def _info(topic: str, payload: str) -> MqttServiceInfo:
@@ -107,9 +111,10 @@ async def test_discovered(hass: HomeAssistant) -> None:
     )
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "confirm"
-    assert result["description_placeholders"] == {"name": "Salon", "console_id": CONSOLE_ID}
+    assert result["description_placeholders"] == {"name": "Salon"}
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["description"] == "playguard"  # what comes next: the dashboard, an alert
     assert result["title"] == "Salon"
     assert result["data"] == {CONF_CONSOLE_ID: CONSOLE_ID, CONF_PREFIX: "playguard", CONF_TREE: 1}
     assert result["options"] == {CONF_TAKE_OVER: True}
@@ -225,12 +230,14 @@ async def test_found_on_the_broker(hass: HomeAssistant, mqtt_mock) -> None:
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "console"
     assert _choices(result) == [
-        ("0badc0de", "Chambre (0badc0de), home/playguard"),
-        ("0000abcd", "Nintendo Switch (0000abcd)"),
-        (CONSOLE_ID, f"Salon ({CONSOLE_ID})"),
+        ("0badc0de", "Chambre"),
+        ("0000abcd", "Nintendo Switch"),
+        (CONSOLE_ID, "Salon"),
         ("manual", "Another console, by its id"),
     ]
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"console": "0badc0de"})
+    assert result["step_id"] == "confirm" and result["description_placeholders"] == {"name": "Chambre"}
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Chambre"
     assert result["data"] == {CONF_CONSOLE_ID: "0badc0de", CONF_PREFIX: "home/playguard", CONF_TREE: 1}
@@ -248,41 +255,80 @@ async def test_found_but_set_up_meanwhile(hass: HomeAssistant, mqtt_mock) -> Non
     result = await _scanned(hass, mqtt_mock, [(f"playguard/{CONSOLE_ID}/state", _state_of("Salon", 1))])
     MockConfigEntry(domain=DOMAIN, unique_id=CONSOLE_ID, data={CONF_CONSOLE_ID: CONSOLE_ID}).add_to_hass(hass)
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"console": CONSOLE_ID})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"
 
 
 async def test_found_already_set_up(hass: HomeAssistant, setup, mqtt_mock) -> None:
-    """A console set up already is not offered: none left, its id is asked."""
+    """A console set up already is not offered: none left, the flow says so."""
     result = await _scanned(hass, mqtt_mock, [(f"playguard/{CONSOLE_ID}/state", _state_of("Salon", 1))])
-    assert result["type"] is FlowResultType.FORM
-    assert result["step_id"] == "manual"
+    assert result["type"] is FlowResultType.MENU
+    assert result["step_id"] == "not_found"
+
+
+async def test_two_consoles_of_one_name_are_told_apart(hass: HomeAssistant, mqtt_mock) -> None:
+    result = await _scanned(
+        hass,
+        mqtt_mock,
+        [
+            (f"playguard/{CONSOLE_ID}/state", _state_of("Salon", 1)),
+            ("playguard/0badc0de/state", _state_of("Salon", 1)),
+            ("playguard/0000abcd/state", _state_of("Chambre", 1)),
+        ],
+    )
+    assert [label for _, label in _choices(result)[:-1]] == ["Chambre", "Salon (0badc0de)", f"Salon ({CONSOLE_ID})"]
+
+
+async def test_search_again(hass: HomeAssistant, mqtt_mock) -> None:
+    """The console is set right meanwhile: searching again finds it."""
+    result = await start_console_flow(hass)
+    found = {CONSOLE_ID: ("playguard", "Salon", 1, 1, True)}
+    with patch("custom_components.boreale.config_flow._async_scan", return_value=found):
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "console"})
+    assert result["step_id"] == "console" and _choices(result)[0] == (CONSOLE_ID, "Salon")
+
+
+@pytest.mark.parametrize(
+    ("broker", "shown"),
+    [
+        ({"broker": "192.168.1.5", "port": 1883}, "192.168.1.5:1883"),
+        ({"broker": "mqtt.example.org"}, "mqtt.example.org:1883"),
+        # Only Home Assistant reaches these: the console is told its address.
+        ({"broker": "core-mosquitto", "port": 1883}, "192.168.1.2:1883"),
+        ({"broker": "a0d7b954-emqx", "port": 1884}, "192.168.1.2:1884"),
+        ({"broker": "127.0.0.1", "port": 1883}, "192.168.1.2:1883"),
+        # Websockets have a port of their own: the console's is not known.
+        ({"broker": "localhost", "port": 9001, "transport": "websockets"}, "192.168.1.2"),
+    ],
+)
+async def test_the_broker_to_type_on_the_console(hass: HomeAssistant, broker: dict, shown: str) -> None:
+    # (An ignored discovery of the broker, before the entry in use, has no address.)
+    MockConfigEntry(domain="mqtt", source=config_entries.SOURCE_IGNORE).add_to_hass(hass)
+    MockConfigEntry(domain="mqtt", data=broker).add_to_hass(hass)
+    hass.config.api = Mock(local_ip="192.168.1.2")
+    assert _broker(hass) == shown
 
 
 async def test_by_hand(hass: HomeAssistant, mqtt_mock, no_wait) -> None:
-    # No console on the broker: its id is asked at once.
-    result = await start_console_flow(hass)
-    assert result["step_id"] == "manual"
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {CONF_CONSOLE_ID: "nope", CONF_PREFIX: "playguard"}
-    )
+    result = await start_by_id_flow(hass)
+    configure = hass.config_entries.flow.async_configure
+    result = await configure(result["flow_id"], typed_id("nope"))
     assert result["errors"] == {CONF_CONSOLE_ID: "invalid_console_id"}
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {CONF_CONSOLE_ID: "A1B2C3D4", CONF_PREFIX: "bad/+/prefix"}
-    )
-    assert result["errors"] == {CONF_PREFIX: "invalid_prefix"}
+    [typed, _] = result["data_schema"].schema
+    assert typed.description == {"suggested_value": "nope"}  # to correct, not to type again
+    result = await configure(result["flow_id"], typed_id("A1B2C3D4", "bad/+/prefix"))
+    assert result["errors"] == {"base": "invalid_prefix"}
     # Nothing from this console under that prefix.
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {CONF_CONSOLE_ID: "A1B2C3D4", CONF_PREFIX: "elsewhere"}
-    )
+    result = await configure(result["flow_id"], typed_id("A1B2C3D4", "elsewhere"))
     assert result["errors"] == {"base": "no_state"}
     # It answers under the right one.
-    step = hass.config_entries.flow.async_configure(
-        result["flow_id"], {CONF_CONSOLE_ID: " A1B2C3D4 ", CONF_PREFIX: "home/playguard/"}
-    )
+    step = configure(result["flow_id"], typed_id(" A1B2C3D4 ", "home/playguard/"))
     topic = f"home/playguard/{CONSOLE_ID}/state"
     with patch("custom_components.boreale.config_flow.STATE_TIMEOUT", 5):
         result = await _answered(hass, mqtt_mock, step, topic, json.dumps(fixture("state.json")))
+    assert result["step_id"] == "confirm" and result["description_placeholders"] == {"name": "Salon"}
+    result = await configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Salon"  # the console's name
     assert result["data"] == {CONF_CONSOLE_ID: CONSOLE_ID, CONF_PREFIX: "home/playguard", CONF_TREE: 1}
@@ -290,35 +336,118 @@ async def test_by_hand(hass: HomeAssistant, mqtt_mock, no_wait) -> None:
 
 
 async def test_by_hand_while_discovered(hass: HomeAssistant, mqtt_mock) -> None:
-    """The console waits in Discovered: adding it by hand still works."""
+    """The console waits in Discovered: adding it by hand still works, and it no longer waits."""
     info = _info(f"playguard/{CONSOLE_ID}/state", json.dumps(fixture("state.json")))
     discovered = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": config_entries.SOURCE_MQTT}, data=info
     )
     assert discovered["step_id"] == "confirm"
-    result = await start_console_flow(hass)
+    result = await start_by_id_flow(hass)
     topic = f"playguard/{CONSOLE_ID}/state"
-    step = hass.config_entries.flow.async_configure(
-        result["flow_id"], {CONF_CONSOLE_ID: CONSOLE_ID, CONF_PREFIX: "playguard"}
-    )
+    step = hass.config_entries.flow.async_configure(result["flow_id"], typed_id(CONSOLE_ID))
     result = await _answered(hass, mqtt_mock, step, topic, json.dumps(fixture("state.json")))
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["result"].unique_id == CONSOLE_ID
+    assert not hass.config_entries.flow.async_progress()
+
+
+async def test_a_flow_left_open_does_not_hide_the_console(hass: HomeAssistant, mqtt_mock, no_wait) -> None:
+    """Its id typed before the console was connected, then the page closed: it
+    is discovered all the same."""
+    result = await start_by_id_flow(hass)
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], typed_id(CONSOLE_ID))
+    assert result["errors"] == {"base": "no_state"}
+    info = _info(f"playguard/{CONSOLE_ID}/state", json.dumps(fixture("state.json")))
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_MQTT}, data=info
+    )
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "confirm"
 
 
 async def test_by_hand_already_configured(hass: HomeAssistant, setup) -> None:
-    result = await start_console_flow(hass)
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {CONF_CONSOLE_ID: CONSOLE_ID, CONF_PREFIX: "playguard"}
-    )
+    result = await start_by_id_flow(hass)
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], typed_id(CONSOLE_ID))
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"
 
 
-async def test_by_hand_without_mqtt(hass: HomeAssistant) -> None:
+async def test_mqtt_not_set_up(hass: HomeAssistant) -> None:
+    """MQTT is not set up: the flow says so, and leads there."""
     result = await start_console_flow(hass)
     assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "mqtt_missing"
+    assert result["description_placeholders"]["mqtt_url"].endswith("/add?domain=mqtt")
+
+
+async def test_with_a_broker_that_does_not_answer(hass: HomeAssistant, mqtt_mock) -> None:
+    with patch("custom_components.boreale.config_flow.mqtt.is_connected", return_value=False):
+        result = await start_console_flow(hass)
+    assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "mqtt_not_ready"
+    assert result["description_placeholders"]["mqtt_url"].endswith("/integration/mqtt")
+
+
+async def _discover(hass: HomeAssistant, area: str | None = None, **console: str) -> tuple[dict, dict]:
+    """The console discovered then added: its form, and what the flow ends with."""
+    doc = fixture("state.json")
+    doc["console"] = {**doc["console"], **console}
+    form = await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={"source": config_entries.SOURCE_MQTT},
+        data=_info(f"playguard/{CONSOLE_ID}/state", json.dumps(doc)),
+    )
+    done = await hass.config_entries.flow.async_configure(form["flow_id"], {"area": area} if area else {})
+    assert done["type"] is FlowResultType.CREATE_ENTRY
+    return form, done
+
+
+def _area_of(hass: HomeAssistant, entry: MockConfigEntry) -> str | None:
+    return dr.async_get(hass).async_get_device_by_identifier((DOMAIN, CONSOLE_ID), entry.entry_id).area_id
+
+
+async def test_the_area_chosen_is_the_devices(hass: HomeAssistant, mqtt_mock) -> None:
+    area = ar.async_get(hass).async_create("Bibliothèque")
+    form, done = await _discover(hass, area.id)
+    [asked] = form["data_schema"].schema
+    assert asked == "area" and asked.description == {"suggested_value": None}  # no area is called "Salon"
+    assert _area_of(hass, done["result"]) == area.id
+
+
+async def test_no_area_chosen(hass: HomeAssistant, mqtt_mock) -> None:
+    _, done = await _discover(hass)
+    assert _area_of(hass, done["result"]) is None
+
+
+@pytest.mark.parametrize("names", [("Salon", set()), ("Séjour", {"Salon"})])
+async def test_the_area_named_like_the_console_is_proposed(hass: HomeAssistant, mqtt_mock, names: tuple) -> None:
+    area = ar.async_get(hass).async_create(names[0], aliases=names[1])
+    form, _ = await _discover(hass)
+    [asked] = form["data_schema"].schema
+    assert asked.description == {"suggested_value": area.id}
+
+
+async def test_next_steps_with_a_dashboard_already(hass: HomeAssistant, mqtt_mock) -> None:
+    """The dashboard is offered until there is one; other dashboards do not count."""
+    assert await async_setup_component(hass, "lovelace", {})
+    dashboards = hass.data[LOVELACE_DATA].dashboards
+    empty = Mock(async_load=AsyncMock(side_effect=ConfigNotFound))
+    other = Mock(async_load=AsyncMock(return_value={"views": []}))
+    ours = Mock(async_load=AsyncMock(return_value={"strategy": {"type": "custom:boreale"}}))
+    dashboards.update({"empty": empty, "other": other})
+    _, done = await _discover(hass)
+    assert done["description"] == "playguard"
+    links = done["description_placeholders"]
+    assert 'target="_self"' in links["dashboards"]  # a full load, or Boréale is not in the list
+    assert await hass.config_entries.async_remove(done["result"].entry_id)
+    dashboards["ours"] = ours
+    _, done = await _discover(hass)
+    assert done["description"] == "playguard_on_dashboard"
+
+
+def test_the_alerts_link_is_a_blueprint_of_the_repository() -> None:
+    path = ALERTS_URL.split("/blob/main/")[1]
+    assert (Path(__file__).parents[1] / path).is_file()
 
 
 async def test_reconfigure(hass: HomeAssistant, setup, mqtt_mock, no_wait) -> None:
@@ -354,7 +483,7 @@ async def test_reconfigure_without_mqtt(hass: HomeAssistant, entry) -> None:
     await hass.async_block_till_done()
     result = await entry.start_reconfigure_flow(hass)
     assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "mqtt_not_ready"
+    assert result["reason"] == "mqtt_missing"
 
 
 async def test_options(hass: HomeAssistant, setup) -> None:
@@ -373,7 +502,7 @@ async def test_options(hass: HomeAssistant, setup) -> None:
     }
 
 
-async def test_discovered_without_playguard(hass: HomeAssistant) -> None:
+async def test_discovered_without_playguard(hass: HomeAssistant, mqtt_mock) -> None:
     """A console that runs without PlayGuard's module says nothing on `state`:
     its system document is enough, and its nickname names it."""
     info = _info(f"boreale/{CONSOLE_ID}/system", json.dumps(fixture("system.json")))
@@ -381,10 +510,11 @@ async def test_discovered_without_playguard(hass: HomeAssistant) -> None:
         DOMAIN, context={"source": config_entries.SOURCE_MQTT}, data=info
     )
     assert result["type"] is FlowResultType.FORM and result["step_id"] == "confirm"
-    assert result["description_placeholders"] == {"name": "Switch de Léa", "console_id": CONSOLE_ID}
+    assert result["description_placeholders"] == {"name": "Switch de Léa"}
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.CREATE_ENTRY and result["title"] == "Switch de Léa"
     assert result["data"] == {CONF_CONSOLE_ID: CONSOLE_ID, CONF_PREFIX: "boreale", CONF_TREE: 2}
+    assert result["description"] == "pulka"  # no time limit there: no alert to offer
 
     # Not a document of ours, or a topic that is not a console's: ignored.
     for topic, payload in (
@@ -452,8 +582,6 @@ async def test_new_id_of_a_known_console_asks(hass: HomeAssistant, setup) -> Non
 
 
 async def test_merge_moves_the_entities_and_the_device(hass: HomeAssistant, setup) -> None:
-    from homeassistant.helpers import device_registry as dr
-
     registry = er.async_get(hass)
     old = registry.async_get_entity_id("sensor", DOMAIN, f"{CONSOLE_ID}_console_name") or next(
         r.entity_id for r in er.async_entries_for_config_entry(registry, setup.entry_id)
@@ -592,7 +720,7 @@ async def _discover_left_behind(hass: HomeAssistant, mqtt_mock, availability: st
             for _ in range(100):
                 if any(c.args[0] == topic for c in mqtt_mock.async_subscribe.call_args_list[before:]):
                     break
-                await asyncio.sleep(0)
+                await asyncio.sleep(0.01)
             else:
                 pytest.fail(f"nothing subscribed to {topic}")
             async_fire_mqtt_message(hass, topic, availability)
