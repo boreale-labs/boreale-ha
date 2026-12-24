@@ -67,7 +67,7 @@ export class BorealeCard extends HTMLElement {
       const width = Math.round(entry.contentRect.width);
       if (width && width !== this.width) {
         this.width = width;
-        this.draw();
+        this.#request(); // not here: a drawing changes the card's height, which this observer watches
       }
     });
     this.#observer.observe(this);
