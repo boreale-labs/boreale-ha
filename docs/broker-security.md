@@ -14,7 +14,7 @@ its state. Without them, any client that can log in can do both.
 
 | Client | Reads | Writes |
 |---|---|---|
-| **Home Assistant** (the integration) | everything the console publishes: `state`, `system`, `games`, `availability`, `activity`, `activity/<date>`, `names`, `week`, `event`, `report`, `capabilities`, `icon/+` | the orders `<id>/<order>/set` (retained), `<id>/pulka/<order>/set` (Pulka, not retained), its version on `<id>/integration` (retained, emptied when the entry is removed), and an empty message on `<id>/playshelf/state` (Pulka's former name) once the console runs Pulka |
+| **Home Assistant** (the integration) | everything the console publishes: `state`, `system`, `games`, `availability`, `activity`, `activity/<date>`, `names`, `week`, `event`, `report`, `capabilities`, `icon/+`; also the orders `<id>/<order>/set`, to show which limits still wait | the orders `<id>/<order>/set` (retained), `<id>/pulka/<order>/set` (Pulka, not retained), its version on `<id>/integration` (retained, emptied when the entry is removed), and an empty message on `<id>/playshelf/state` (Pulka's former name) once the console runs Pulka |
 | **The console** (PlayGuard, Pulka, or their agent) | the orders `<order>/set`, and `integration` | its documents (everything above), its last will on `availability`, the MQTT discovery under `homeassistant/`; it empties each order once handled (an empty retained message on `<order>/set`) |
 | **A Lantern bridge** | `<id>/order/+` (the rescan button) | `<id>/state`, `availability`, `event` (its journal, with the names of accounts and devices, never the text of a message) |
 

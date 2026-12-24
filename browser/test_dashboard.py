@@ -159,6 +159,171 @@ async def test_the_page_follows_the_consoles(lab: dashboard_lab.Lab, opened: Any
     await expect(playroom).to_contain_text("Asleep")
 
 
+def days(where: Any) -> Any:
+    return where.locator(".days button")
+
+
+async def test_the_week_is_everyone_s_or_one_player_s(opened: Any) -> None:
+    page = await opened("/week")
+    living = card(page, "Living room", "week")
+    await expect(living.locator(".title")).to_have_text("11 h 54 in 7 days")
+    await expect(living.locator(".games li")).to_have_count(2)
+    await days(living).nth(4).click()
+    await expect(living.locator(".detail").first).to_contain_text("3 h 12 of 2 h 30 · 42 min over")
+    await expect(living.locator(".games li").first).to_contain_text("2 h")
+    await days(living).nth(4).click()
+    await expect(living.locator(".detail").first).to_have_text("1 h 42 a day on average")
+
+    await button(living, "Léa").click()
+    await expect(living.locator(".title")).to_have_text("6 h 14 in 7 days")
+    await expect(living.locator(".games")).to_be_hidden()  # the console does not say whose games they were
+    # Each console has its own choice, kept from one view to the other.
+    await expect(card(page, "Playroom", "week").get_by_role("button", name="Everyone")).to_have_class("chosen")
+    await page.get_by_role("tab", name="Rules").click()
+    await page.get_by_role("tab", name="Week").click()
+    await expect(living.locator(".title")).to_have_text("6 h 14 in 7 days")
+    await button(living, "Everyone").click()
+
+
+async def test_a_limit_is_shown_before_it_is_sent(lab: dashboard_lab.Lab, opened: Any) -> None:
+    living = card(await opened("/rules"), "Living room", "rules")
+    status = living.get_by_role("status")
+    await expect(living.locator(".title")).to_have_text("2 h 30 on weekdays ·3 h at weekends")
+    before = len(lab.agents[LIVING].orders)
+    await living.get_by_role("button", name="Tuesday").click()
+    await expect(living.get_by_role("button", name="Set 2 h 30")).to_be_disabled()
+    await button(living, "+15 min").click()
+    await expect(status).to_have_text("Tuesday: 2 h 30 → 2 h 45")
+    await button(living, "Cancel").click()
+    await expect(status).to_have_text("Tap a day to change its limit")
+    assert len(lab.agents[LIVING].orders) == before
+
+    await living.get_by_role("button", name="Tuesday").click()
+    await button(living, "−15 min").click()
+    await button(living, "Set 2 h 15").click()
+    assert await ordered(lab, before) == ("limit_tue", 135)
+    await expect(status).to_have_text("Sent")
+    await expect(living.get_by_role("button", name="Tuesday: 2 h 15")).to_be_visible()
+    await expect(living.locator(".title")).to_have_text("Each day’s limit")
+    await living.get_by_role("button", name="Tuesday").click()
+    await button(living, "No limit").click()
+    await living.locator(".confirm .chosen").click()
+    await expect(living.get_by_role("button", name="Tuesday: No limit")).to_be_visible()
+    await living.get_by_role("button", name="Tuesday").click()
+    for _ in range(7):  # from no limit, four hours, then down
+        await button(living, "−15 min").click()
+    await button(living, "Set 2 h 30").click()
+    await expect(living.get_by_role("button", name="Tuesday: 2 h 30")).to_be_visible()
+
+
+async def test_a_sleeping_console_gets_its_limit_when_it_wakes_up(lab: dashboard_lab.Lab, opened: Any) -> None:
+    page = await opened("/rules")
+    playroom = card(page, "Playroom", "rules")
+    waits = "When the console wakes up: Saturday: 1 h 45"
+    await playroom.get_by_role("button", name="Saturday").click()
+    await button(playroom, "+15 min").click()
+    await expect(playroom.get_by_role("status")).to_contain_text("The console gets it when it wakes up")
+    await button(playroom, "Set 1 h 45").click()
+    await expect(playroom.get_by_role("status")).to_have_text("Sent, applied when the console wakes up")
+    await expect(playroom.get_by_role("status")).to_have_text(waits, timeout=10000)
+    await page.reload()  # it is the broker that says so, not the page
+    await expect(playroom.get_by_role("status")).to_have_text(waits)
+    await expect(playroom.get_by_role("button", name="Saturday: 1 h 30")).to_be_visible()
+    await asyncio.to_thread(lab.wake, PLAYROOM)
+    await expect(playroom.get_by_role("button", name="Saturday: 1 h 45")).to_be_visible()
+    await expect(playroom.get_by_role("status")).to_have_text("Tap a day to change its limit")
+    await asyncio.to_thread(lab.sleep, PLAYROOM)
+
+
+async def test_a_limit_the_console_refuses(lab: dashboard_lab.Lab, opened: Any) -> None:
+    living = card(await opened("/rules"), "Living room", "rules")
+    lab.agents[LIVING].reject_next = True
+    await living.get_by_role("button", name="Friday").click()
+    await button(living, "+15 min").click()
+    await button(living, "Set 2 h 45").click()
+    await expect(living.get_by_role("status")).to_contain_text("refused this order")
+    await expect(living.get_by_role("button", name="Friday: 2 h 30")).to_be_visible()
+
+
+async def test_a_limit_that_would_stop_today_s_play(opened: Any) -> None:
+    living = card(await opened("/rules"), "Living room", "rules")
+    today = datetime.datetime.now().strftime("%A")
+    await living.get_by_role("button", name=today).click()
+    for _ in range(8):
+        await button(living, "−15 min").click()
+    await expect(living.get_by_role("status")).to_contain_text("Today’s time would be up: 1 h 35 already played")
+    await button(living, "Cancel").click()
+
+
+async def test_who_may_only_look_changes_no_rule(lab: dashboard_lab.Lab, opened: Any) -> None:
+    page = await opened("/rules", user="reader")
+    living = card(page, "Living room", "rules")
+    await expect(living.get_by_role("status")).to_contain_text("account may look, not change")
+    for i in range(7):
+        await expect(days(living).nth(i)).to_be_disabled()
+    await expect(living.locator(".under").get_by_role("button")).to_have_count(0)
+    # Nor by asking Home Assistant without the card.
+    before = len(lab.agents[LIVING].orders)
+    said = await page.evaluate(
+        """() => {
+          const { hass } = document.querySelector("home-assistant");
+          const device_id = Object.values(hass.devices).find((d) => d.name === "Living room").id;
+          return hass.callService("boreale", "set_limits", { day: "mon", minutes: 600 }, { device_id }, false)
+            .then(() => "sent", (error) => error.message);
+        }"""
+    )
+    assert said == "Unauthorized"
+    assert len(lab.agents[LIVING].orders) == before
+
+
+async def test_a_card_and_a_section_for_a_dashboard_of_one_s_own(lab: dashboard_lab.Lab, opened: Any) -> None:
+    device = await asyncio.to_thread(lab.device, PLAYROOM)
+    config = {
+        "views": [
+            {
+                "type": "sections",
+                "path": "home",
+                "sections": [
+                    {"strategy": {"type": "custom:boreale-console", "device_id": device}},
+                    {"type": "grid", "cards": [{"type": "custom:boreale-rules"}]},
+                ],
+            }
+        ]
+    }
+    await asyncio.to_thread(lab.save, "boreale-own", config)
+    page = await opened("/../boreale-own/home")
+    await expect(page.locator("boreale-today .name, boreale-week .name")).to_have_text(["Playroom", "Playroom"])
+    await expect(page.locator("boreale-rules .name")).to_have_text("Living room")  # the first one
+
+
+async def test_the_card_picker_shows_the_cards(lab: dashboard_lab.Lab, opened: Any) -> None:
+    views = [{"type": "sections", "path": "home", "sections": [{"type": "grid", "cards": []}]}]
+    await asyncio.to_thread(lab.save, "boreale-picker", {"views": views})
+    page = await opened("/../boreale-picker/home?edit=1", viewport={"width": 1280, "height": 900})
+    await page.locator("hui-grid-section .add").last.click()
+    await page.get_by_role("tab", name="By card").click()
+    picker = page.locator("hui-card-picker")
+    await picker.get_by_role("textbox").first.fill("Boréale")
+    for kind, says in (("today", "Living room"), ("week", "in 7 days"), ("rules", "on weekdays"), ("pulka", "Pulka")):
+        await expect(picker.locator(f"boreale-{kind}")).to_contain_text(says)
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+async def test_the_week_and_the_rules_fit_a_small_phone(opened: Any, language: str) -> None:
+    page = await opened("/week", language=language, viewport={"width": 320, "height": 800})
+    cut = """all => all.filter((e) => e.clientWidth && (e.scrollWidth > e.clientWidth + 1
+      || e.getBoundingClientRect().right > innerWidth - 8)).map((e) => e.textContent)"""
+    week = card(page, "Living room", "week")
+    await days(week).nth(4).click()
+    assert await week.locator(".title, .detail, .chips button").evaluate_all(cut) == []
+    await page.goto(page.url.replace("/week", "/rules"))
+    rules = card(page, "Living room", "rules")
+    await days(rules).nth(3).click()
+    await rules.locator(".stepper button").nth(1).click()
+    parts = rules.locator(".title, .title span, .detail, .value, button, .note")
+    assert await parts.evaluate_all(cut) == []
+
+
 @pytest.mark.parametrize("language", LANGUAGES)
 async def test_every_language_fits_a_small_phone(opened: Any, language: str) -> None:
     page = await opened(language=language, viewport={"width": 320, "height": 800})

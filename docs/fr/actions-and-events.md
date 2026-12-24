@@ -16,7 +16,9 @@ exécuté quand elle sort de veille ; un ordre ponctuel (temps en plus, appui, v
 est effacé par le broker au bout d'un jour si aucune console ne l'a pris. Un ordre que la console refuserait est refusé
 aussitôt, avec la raison (mode lecture seule, ordres refusés, écriture du
 minuteur désactivée, profil inconnu, appareil qui n'est pas une console
-PlayGuard chargée).
+PlayGuard chargée). Un compte qui ne peut pas commander les entités de la console
+(droits en lecture seule) est refusé aussi ; une automatisation qui part d'elle-même
+n'est pas concernée.
 
 Une automatisation qui boucle ne peut pas inonder le broker ni la console : la
 même valeur renvoyée dans la seconde est ignorée (sauf le temps bonus, qui

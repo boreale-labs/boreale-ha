@@ -52,8 +52,29 @@ LIVING, PLAYROOM, UPSTAIRS = ha.LIVING, ha.KIDS, "c9d0e1f2"
 GARDEN, KARTS = ha.GARDEN, ha.KARTS
 # The living room's day: a game, from and to, in minutes before now.
 PLAYED = ((KARTS, 330, 298), (GARDEN, 214, 176), (GARDEN, 25, 0))
+# Its days before, the last one first: minutes of each game, and Léa's share.
+WEEK = ((70, 35, 60), (120, 72, 96), (0, 0, 0), (64, 48, 40), (90, 55, 100), (45, 20, 25))
 PLAYROOM_PLAYED = ((KARTS, 280, 240),)
 ROOMS = {"en": ("Living room", "Playroom", "Upstairs"), "fr": ("Salon", "Sous-sol", "Studio")}
+
+
+def usual_limits(school: int, weekend: int) -> dict[str, int]:
+    """Each day's limit."""
+    days = fake_agent.fixture("state.json")["timer"]["limits"]
+    return {day: weekend if day in ("sat", "sun") else school for day in days}
+
+
+def played_before(docs: dict[str, Any]) -> None:
+    """The living room's six days before today: two games, a day off, a day too long."""
+    today = datetime.date.today()
+    for back, (garden, karts, lea) in enumerate(WEEK, 1):
+        doc = docs[f"playguard/activity/{today - datetime.timedelta(days=back)}"]
+        total = garden + karts
+        doc.update(total_s=total * 60, total_min=total)
+        doc["per_app"] = [{"app_id": g, "s": m * 60, "min": m} for g, m in ((GARDEN, garden), (KARTS, karts)) if m]
+        doc["per_account"] = [
+            {"uid": uid, "s": m * 60, "min": m} for uid, m in ((ha.LEA, lea), (ha.TOM, total - lea)) if m
+        ]
 
 
 def living_room(name: str) -> dict[str, Any]:
@@ -61,8 +82,10 @@ def living_room(name: str) -> dict[str, Any]:
     docs = ha.documents(LIVING, name, 95, 150, GARDEN, 0.56, "21:00:00")
     state = docs["playguard/state"]
     state["activity_today"]["now_playing"]["since"] = now - 25 * 60
-    state["timer"]["limits"] = dict.fromkeys(state["timer"]["limits"], 150)
+    state["timer"]["limits"] = usual_limits(150, 180)
+    state["timer"]["profile"] = "School week"
     state["link"]["policy"] = "auto"
+    played_before(docs)
     docs["capabilities"] = fake_agent.capabilities("playguard", "pulka")
     docs["pulka/state"] = {**copy.deepcopy(fake_agent.SHELF_STATE), "last_installed": "Moonhop Odyssey"}
     return docs
@@ -73,7 +96,7 @@ def playroom(name: str) -> dict[str, Any]:
     state = docs["playguard/state"]
     state["ts"] -= 95 * 60
     state["activity_today"]["now_playing"] = None
-    state["timer"]["limits"] = dict.fromkeys(state["timer"]["limits"], 90)
+    state["timer"]["limits"] = usual_limits(90, 90)
     return docs
 
 
@@ -188,6 +211,7 @@ class Lab:
     def add(self, console: str, docs: dict[str, Any], played: tuple = (), icons: tuple = (GARDEN, KARTS)) -> None:
         """A console comes on the broker and is added; `played` goes to the recorder as its day."""
         agent = fake_agent.FakeAgent(f"boreale/{console}", docs, "127.0.0.1", ha.BROKER, None)
+        agent.obeys = True
         agent.connect()
         for game in icons:
             agent._client.publish(f"{agent.base}/icon/{game}", ha.icon(game), qos=1, retain=True)
@@ -253,15 +277,22 @@ class Lab:
 
     def dashboard(self, path: str = "boreale-lab", **options: Any) -> str:
         """The dashboard, as *Add dashboard* makes it."""
+        return self.save(path, {"strategy": {"type": "custom:boreale", **options}})
+
+    def save(self, path: str, config: dict[str, Any]) -> str:
+        """A dashboard with a configuration of its own."""
         self.command(
             {"type": "lovelace/dashboards/create", "url_path": path, "title": "Boréale", "mode": "storage"},
-            {
-                "type": "lovelace/config/save",
-                "url_path": path,
-                "config": {"strategy": {"type": "custom:boreale", **options}},
-            },
+            {"type": "lovelace/config/save", "url_path": path, "config": config},
         )
         return f"{ha.URL}/{path}"
+
+    def device(self, console: str) -> str:
+        """A console's device, by its id."""
+        for device in self.command({"type": "config/device_registry/list"})[0]:
+            if self.entries[console] in device["config_entries"]:
+                return device["id"]
+        sys.exit(f"lab: no device for {console}")
 
     # -- the consoles' side --
 
@@ -285,6 +316,9 @@ class Lab:
 
     def _available(self, console: str, value: str) -> None:
         agent = self.agents[console]
+        agent.asleep = value == "offline"
+        if not agent.asleep:
+            agent.carry_out()
         agent._client.publish(f"{agent.base}/availability", value, qos=1, retain=True).wait_for_publish(5)
 
     # -- the browser's side --
@@ -301,6 +335,27 @@ class Lab:
             "localStorage.dockedSidebar='\"always_hidden\"'"
         )
         return await opened.new_page()
+
+
+async def views(lab: Lab, browser: Any, url: str, theme: str) -> Image.Image:
+    """The first console's week and rules, side by side."""
+    page = await lab.page(browser, viewport={"width": 1180, "height": 900}, color_scheme=theme, device_scale_factor=2)
+    cards = []
+    for view in ("week", "rules"):
+        await page.goto(f"{url}/{view}")
+        card = page.locator(f"boreale-{view}").first
+        await card.locator(".title").wait_for(timeout=60000)
+        await page.wait_for_timeout(1500)
+        cards.append(Image.open(io.BytesIO(await card.screenshot())).convert("RGB"))
+    await page.context.close()
+    gap = 48
+    size = (sum(card.width for card in cards) + 3 * gap, max(card.height for card in cards) + 2 * gap)
+    both = Image.new("RGB", size, cards[0].getpixel((0, 0)))
+    left = gap
+    for card in cards:
+        both.paste(card, (left, gap))
+        left += card.width + gap
+    return both
 
 
 async def pictures(lab: Lab, out: Path) -> None:
@@ -321,6 +376,8 @@ async def pictures(lab: Lab, out: Path) -> None:
                 shot = Image.open(io.BytesIO(await page.screenshot()))
                 shot.convert("RGB").save(out / f"dashboard-{name}{language}-{theme}.webp", quality=86, method=6)
                 await page.context.close()
+            both = await views(lab, browser, url, theme)
+            both.save(out / f"dashboard-views{language}-{theme}.webp", quality=86, method=6)
         await browser.close()
 
 

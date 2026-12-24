@@ -131,6 +131,8 @@ ONE_SHOT_ORDERS: Final = frozenset(
         "export_report",
     }
 )
+# The orders that set the days' limits.
+LIMIT_ORDERS: Final = (*(f"limit_{day}" for day in DAYS), "limit_uniform", "limits_week")
 ORDER_SCHEMA: Final = 1
 # A retained one-shot order that no console collects is dropped by the broker
 # after this long (MQTT 5 message expiry). A ceiling for a console whose clock

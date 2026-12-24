@@ -265,19 +265,12 @@ export class TodayCard extends BorealeCard {
   }
 
   async #send(action, data = {}) {
-    const c = this.console;
-    const { format } = this;
     clearTimeout(this.#undo);
     this.#clear();
     this.#busy = true;
-    this.#answer = { text: format.t("sending") };
+    this.#answer = { text: this.format.t("sending") };
     this.draw();
-    try {
-      await this.hass.callService("boreale", action, data, { device_id: c.device_id }, false);
-      this.#answer = { text: format.t(!c.online ? "sent_waits" : c.playguard.asks ? "sent_asks" : "sent") };
-    } catch (error) {
-      this.#answer = { text: error?.message || format.t("failed"), strong: true };
-    }
+    this.#answer = await this.order(this.console, action, data);
     this.#busy = false;
     this.#later(this.#answer.strong ? 2 * ANSWER : ANSWER);
     this.draw();

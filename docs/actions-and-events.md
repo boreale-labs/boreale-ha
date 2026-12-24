@@ -15,7 +15,9 @@ order: when the console is asleep, it waits on the broker and is carried out
 when the console wakes up; a one-shot order (extra time, a press, a lock) is
 dropped by the broker after a day if no console collected it. An order the console would refuse is refused at
 once, with the reason (read-only mode, orders refused, timer writes off, an
-unknown profile, a device that is not a loaded PlayGuard console).
+unknown profile, a device that is not a loaded PlayGuard console). An account
+that may not control the console's entities (read-only rights) is refused too;
+an automation that runs by itself is not concerned.
 
 An automation that loops cannot flood the broker and the console: the same value
 sent again within a second is ignored (except bonus time, which adds up), and a

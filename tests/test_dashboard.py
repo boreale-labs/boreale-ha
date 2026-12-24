@@ -13,10 +13,13 @@ from unittest.mock import patch
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.auth.models import User
 from homeassistant.auth.permissions import PolicyPermissions
+from homeassistant.components import mqtt
 from homeassistant.components.calendar import CalendarEvent
 from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Context, HomeAssistant
+from homeassistant.exceptions import Unauthorized, UnknownUser
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util import dt as dt_util
 import pytest
 from pytest_homeassistant.common import MockConfigEntry, async_fire_mqtt_message, async_fire_time_changed
@@ -84,6 +87,9 @@ async def test_what_a_card_reads(hass: HomeAssistant, setup, hass_ws_client) -> 
     [session] = day.pop("sessions")
     assert (session["name"], session["start"], session["end"]) == ("Moonhop Odyssey", TS - 1500, TS)
     del day["playing"]
+    week, rules = day.pop("week"), day.pop("rules")
+    assert (week["days"][0], week["days"][-1], week["minutes"][-1]) == ("2026-09-29", "2026-10-05", 75)
+    assert rules["limits"]["sun"] == 180 and rules["limits"]["sat"] is None
     midnight = TS - 16 * 3600
     assert day == {
         "status": "ok",
@@ -186,6 +192,118 @@ async def test_asleep_with_its_values_hidden(hass: HomeAssistant, setup, hass_ad
     await hass.async_block_till_done()
     publish(hass, "availability", "offline")
     assert (await _consoles(hass, setup, hass_admin_user))["playguard"] == {"status": "hidden"}
+
+
+def _finished(hass: HomeAssistant, day: str, accounts: dict[str, int], games: dict[str, int]) -> None:
+    total = sum(games.values())
+    publish(
+        hass,
+        f"activity/{day}",
+        {
+            "schema": 1,
+            "local_date": day,
+            "final": True,
+            "total_min": total,
+            "per_app": [{"app_id": app_id, "s": m * 60, "min": m} for app_id, m in games.items()],
+            "per_account": [{"uid": uid, "s": m * 60, "min": m} for uid, m in accounts.items()],
+        },
+    )
+
+
+async def test_the_week(hass: HomeAssistant, freezer, setup, hass_admin_user: User) -> None:
+    """Seven days up to today: everyone's, each account's, each game's."""
+    lea, tom, kart = "A1" * 16, "B2" * 16, "01000A10041EA000"
+    publish(hass, "names", {"schema": 1, "games": {GAME: "Moonhop Odyssey"}, "accounts": {lea: "Léa"}})
+    _finished(hass, "2026-10-03", {lea: 60, tom: 30}, {GAME: 90})
+    _finished(hass, "2026-10-04", {tom: 20}, {kart: 20})
+    await hass.async_block_till_done()
+    week = (await _consoles(hass, setup, hass_admin_user))["playguard"]["week"]
+    assert week["days"][-3:] == ["2026-10-03", "2026-10-04", "2026-10-05"]
+    assert week["minutes"] == [0, 0, 0, 0, 90, 20, 75]
+    assert week["people"] == [
+        {"id": lea, "name": "Léa", "minutes": [0, 0, 0, 0, 60, 0, 0]},
+        {"id": tom, "name": "B2B2B2B2", "minutes": [0, 0, 0, 0, 30, 20, 0]},
+    ]
+    assert {game["app_id"]: game["minutes"][4:] for game in week["games"]} == {GAME: [90, 0, 60], kart: [0, 20, 14]}
+
+    # Asleep for two days: nobody played since, and its week goes on.
+    publish(hass, "availability", "offline")
+    freezer.move_to(NOW + timedelta(days=2))
+    week = (await _consoles(hass, setup, hass_admin_user))["playguard"]["week"]
+    assert week["days"][-1] == "2026-10-07"
+    assert week["minutes"] == [0, 0, 90, 20, 74, 0, 0]
+
+
+async def test_the_rules_and_what_waits(hass: HomeAssistant, setup, state: dict, hass_admin_user: User) -> None:
+    """A limit asked for waits as long as the broker keeps its order."""
+
+    async def rules() -> dict[str, Any]:
+        await hass.async_block_till_done()
+        return (await _consoles(hass, setup, hass_admin_user))["playguard"]["rules"]
+
+    said = await rules()
+    assert (said["on"], said["bed"], said["profile"], said["waiting"]) == (True, ["21:30:00", "06:00:00"], None, {})
+    assert said["entities"]["bedtime_alarm"].startswith("time.")
+
+    async_fire_mqtt_message(hass, f"{BASE}/limit_mon/set", "90", retain=True)
+    async_fire_mqtt_message(hass, f"{BASE}/limit_tue/set", "120", retain=True)  # what it is already
+    async_fire_mqtt_message(hass, f"{BASE}/limit_wed/set", "a lot", retain=True)
+    async_fire_mqtt_message(hass, f"{BASE}/stop_today/set", "PRESS", retain=True)
+    assert (await rules())["waiting"] == {"mon": 90}
+    async_fire_mqtt_message(hass, f"{BASE}/limits_week/set", "60,60,60,60,60,60,1440", retain=True)
+    assert (await rules())["waiting"] == dict.fromkeys(("sun", "mon", "tue", "wed", "thu", "fri"), 60)
+    async_fire_mqtt_message(hass, f"{BASE}/limits_week/set", "60,60")
+    assert (await rules())["waiting"] == {"mon": 90}
+    async_fire_mqtt_message(hass, f"{BASE}/limits_week/set", "")
+    async_fire_mqtt_message(hass, f"{BASE}/limit_uniform/set", "1440", retain=True)
+    assert (await rules())["waiting"] == dict.fromkeys(("sun", "mon", "tue", "wed", "thu", "fri"))
+
+    # Said again by the broker once it is back, if it still waits.
+    async_dispatcher_send(hass, mqtt.MQTT_CONNECTION_STATE, False)
+    assert (await rules())["waiting"] == {}
+    async_fire_mqtt_message(hass, f"{BASE}/limit_mon/set", "90")
+    assert (await rules())["waiting"] == {"mon": 90}
+
+    # The console empties each order once handled.
+    for key in ("limit_mon", "limit_uniform", "limit_wed"):
+        async_fire_mqtt_message(hass, f"{BASE}/{key}/set", "")
+    state["timer"] |= {"bedtime": {"enabled": False}, "profile": "School week", "enabled": False}
+    publish(hass, "state", state)
+    said = await rules()
+    assert (said["on"], said["bed"], said["profile"], said["waiting"]) == (False, None, "School week", {})
+
+
+async def test_who_may_not_control_a_console_orders_nothing(
+    hass: HomeAssistant, setup, state: dict, mqtt_mock, hass_read_only_user: User, hass_admin_user: User
+) -> None:
+    """The actions refuse what the cards do not offer."""
+    state["link"]["remote_timer_writes"] = True
+    publish(hass, "state", state)
+    await hass.async_block_till_done()
+    device = er.async_get(hass).async_get(setup.runtime_data.online_entity).device_id
+    orders = {"set_limits": {"day": "mon", "minutes": 90}, "add_bonus_time": {"minutes": 15}, "stop_today": {}}
+
+    async def order(action: str, user_id: str | None) -> None:
+        data = {**orders[action], "device_id": device}
+        with patch("custom_components.boreale.coordinator.ORDER_TIMEOUT", 0):
+            await hass.services.async_call(DOMAIN, action, data, blocking=True, context=Context(user_id=user_id))
+
+    mqtt_mock.async_publish.reset_mock()
+    for action in orders:
+        with pytest.raises(Unauthorized):
+            await order(action, hass_read_only_user.id)
+    with pytest.raises(UnknownUser):
+        await order("set_limits", "nobody")
+    mqtt_mock.async_publish.assert_not_called()
+    await order("set_limits", hass_admin_user.id)
+    await order("stop_today", None)  # an automation's
+    assert mqtt_mock.async_publish.call_count == 2
+    # Looking is still allowed.
+    ask = {"device_id": device}
+    context = Context(user_id=hass_read_only_user.id)
+    assert await hass.services.async_call(
+        DOMAIN, "get_play_time", ask, blocking=True, return_response=True, context=context
+    )
 
 
 async def test_a_timer_off_counts_but_does_not_stop(

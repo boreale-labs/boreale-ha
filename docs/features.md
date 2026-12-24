@@ -74,6 +74,14 @@ install, nothing to write. It shows every console you added, and each new one by
 - **More time** (+15 min, +30 min, +1 h) and **Done for today**: a first press shows what it
   changes, a second one sends it. A console that sleeps gets it when it wakes up: extra time
   waits as long as [the agent keeps it](#-features).
+- **Week**, for a console with PlayGuard: the last seven days, each one's limit as a dotted
+  line and what went over it in amber. A day pressed shows its games; a name, that account's
+  play time. PlayGuard keeps no older limits: past days are drawn against today's settings.
+- **Rules**: the limit of each day of the week. Press a day, choose a limit in steps of 15
+  minutes or *No limit*, check what changes, then send it. Until the console has it, the
+  day stays dotted with the value it will take, also after a restart of Home Assistant
+  and for an order sent from elsewhere; a value that would stop today's play says so first.
+  Bedtime and the profile open the entity that sets them.
 - **Pulka**: the downloads coming home, the space left and *Pause*. Beside PlayGuard's day, its
   card shows while Pulka is open.
 
@@ -83,17 +91,29 @@ colours** instead, for a theme of your own.
 Who presses: anybody whose Home Assistant account may control the console's entities. A
 child with an account can give themselves more time: keep the dashboard for administrators
 (*Administrators only*, in its settings), or give that account read-only rights, and the
-buttons go.
+buttons go. [The actions](actions-and-events.md#-actions) refuse such an account too.
+
+![The Week and Rules cards: seven days of play with the limits and two games, and the limit of each day of the week](../.github/readme/dashboard-views-dark.webp)
 
 The cards also go in a dashboard of yours. `device_id` is the console's (without it, the
 first one), `look: theme` is optional:
 
 ```yaml
-type: custom:boreale-today      # or custom:boreale-pulka
+type: custom:boreale-today      # or custom:boreale-week, custom:boreale-rules, custom:boreale-pulka
 device_id: 0123456789abcdef0123456789abcdef
 ```
 
+The card picker lists them with a preview. A whole section, with the cards that suit the
+console, goes in a view of type *Sections*:
+
+```yaml
+strategy:
+  type: custom:boreale-console
+  device_id: 0123456789abcdef0123456789abcdef
+```
+
 They read the console's documents, not its entities: renaming or disabling an entity does
-not change them. The only exception is Pulka's: *Pause downloads* presses its button, and the
+not change them. The exceptions are the bedtime and profile buttons of *Rules*, which open their
+entities, and Pulka's: *Pause downloads* presses its button, and the
 card beside PlayGuard's day follows *Download progress*. Your existing dashboards and
 automations stay as they are.

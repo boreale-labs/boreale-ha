@@ -73,7 +73,7 @@
   "m3_text": "O <a href=\"{{bridge}}\">Lantern Bridge</a> também será um dispositivo: o seu estado, a sua biblioteca e um aviso quando uma fonte deixar de responder.",
   "m3_text_out": "O <a href=\"{{bridge}}\">Lantern Bridge</a> também é um dispositivo: o seu estado, a sua biblioteca e um aviso quando uma fonte deixa de responder.",
   "m4": "Um painel só seu",
-  "m4_text": "Adicione-o em <em>Configuração › Painéis</em>: o tempo que resta e os jogos do dia, desenhados na margem, e mais tempo com dois toques. Cada consola adicionada tem o seu cartão.",
+  "m4_text": "Adicione-o em <em>Configuração › Painéis</em>: o tempo que resta e os jogos do dia, desenhados na margem, e mais tempo com dois toques. Mais duas vistas: a semana de cada jogador e o limite de cada dia, ajustado ali mesmo. Cada consola adicionada tem o seu cartão.",
   "more_title": "Adapta-se ao seu Home Assistant",
   "nav_dashboard": "Painel",
   "nav_day": "Automatizações",

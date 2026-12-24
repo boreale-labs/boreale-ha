@@ -21,7 +21,7 @@ from typing import Any
 from homeassistant.components import mqtt, persistent_notification
 from homeassistant.components.mqtt import ReceiveMessage
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import __version__ as HA_VERSION
+from homeassistant.const import Platform, __version__ as HA_VERSION
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
@@ -45,6 +45,7 @@ from .const import (
     DOMAIN,
     EVENT_PLAYGUARD,
     EVENT_TYPES,
+    LIMIT_ORDERS,
     MANUFACTURER,
     MODEL,
     MODEL_NAMES,
@@ -189,8 +190,11 @@ class PlayGuardConsole:
         self._listeners: list[tuple[Callable[[], None], bool]] = []  # (listener, follows the clock)
         self._event_listeners: list[Callable[[dict[str, Any]], None]] = []
         self._shelf_event_listeners: list[Callable[[dict[str, Any]], None]] = []
-        # The orders whose action waits for the console's answer: (order, payload, answer).
+        # The limits' orders the broker keeps until the console has handled them (it empties each one then):
+        # what was asked for and is not in force yet, whoever sent it, over a restart too.
+        self.limits_waiting: dict[str, str] = {}
         self._order_log: dict[str, list[tuple[str, float]]] = {}  # key -> (payload, when sent) of the last orders
+        # The orders whose action waits for the console's answer: (order, payload, answer).
         self._waiters: list[tuple[str, str, asyncio.Future[dict[str, Any] | None]]] = []
         self._unsubscribe: list[CALLBACK_TYPE] = []
         self._statistics_timer: CALLBACK_TYPE | None = None
@@ -216,6 +220,7 @@ class PlayGuardConsole:
         the other that is the longest part of the set-up on a small machine. The
         version goes out in the background."""
         started = time.monotonic()
+        self._unsubscribe.append(mqtt.async_subscribe_connection_status(self.hass, self._on_broker))
         async with asyncio.TaskGroup() as group:
             group.create_task(self._async_subscribe(self.tree, self.prefix))
             if self.tree == 1:
@@ -252,6 +257,11 @@ class PlayGuardConsole:
             )
             for sub, handler in topics.items()
         ]
+        subscriptions.append(
+            mqtt.async_subscribe(
+                self.hass, tree_topic(prefix, self.console_id, tree, "+/set"), partial(self._on_order, tree), qos=1
+            )
+        )
         # The games' icons: raw JPEG, not text.
         subscriptions.append(
             mqtt.async_subscribe(
@@ -293,6 +303,7 @@ class PlayGuardConsole:
         prefix = tree_prefix(self.prefix)
         _LOGGER.info("%s moved to Boréale's topic tree (%s/%s/)", self.name, prefix, self.console_id)
         self.tree, self.prefix = tree, prefix
+        self.limits_waiting.clear()  # the console clears the older tree's orders
         self.base = f"{prefix}/{self.console_id}"
         self.hass.config_entries.async_update_entry(
             self.entry, data={**self.entry.data, CONF_PREFIX: prefix, CONF_TREE: tree}
@@ -616,6 +627,14 @@ class PlayGuardConsole:
         self._changed()
 
     @property
+    def online_entity(self) -> str:
+        """The entity that says whether the console is there: the one whose
+        permissions stand for the whole console (the dashboard, the actions)."""
+        unique_id = f"{self.console_id}_online"
+        found = er.async_get(self.hass).async_get_entity_id(Platform.BINARY_SENSOR, DOMAIN, unique_id)
+        return found or f"{Platform.BINARY_SENSOR}.{unique_id}"
+
+    @property
     def reachable(self) -> bool:
         """On the broker, as its availability topic says (not known yet: yes)."""
         return self.online is not False
@@ -634,6 +653,27 @@ class PlayGuardConsole:
             return
         self.activity = doc
         self._changed()
+
+    @callback
+    def _on_order(self, tree: int, msg: ReceiveMessage) -> None:
+        """An order as the broker keeps it: its value while it waits, empty
+        once the console has handled it. Says nothing of the console itself:
+        not a sign of life, and no reason to move to a newer tree."""
+        key, value = msg.topic.split("/")[-2], str(msg.payload)
+        if tree != self.tree or key not in LIMIT_ORDERS or value == self.limits_waiting.get(key, ""):
+            return
+        self.limits_waiting.pop(key, None)  # the last one sent comes last
+        if value:
+            self.limits_waiting[key] = value
+        self._changed()
+
+    @callback
+    def _on_broker(self, connected: bool) -> None:
+        """An order emptied while the broker was away is not told: what still
+        waits is said again once it is back."""
+        if not connected and self.limits_waiting:
+            self.limits_waiting.clear()
+            self._changed()
 
     @callback
     def _on_final(self, msg: ReceiveMessage) -> None:

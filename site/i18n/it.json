@@ -73,7 +73,7 @@
   "m3_text": "Anche <a href=\"{{bridge}}\">Lantern Bridge</a> sarà un dispositivo: il suo stato, la sua libreria e un avviso quando una fonte non risponde più.",
   "m3_text_out": "Anche <a href=\"{{bridge}}\">Lantern Bridge</a> è un dispositivo: il suo stato, la sua libreria e un avviso quando una fonte non risponde più.",
   "m4": "Una plancia tutta sua",
-  "m4_text": "Aggiungila da <em>Impostazioni › Plance</em>: il tempo rimasto e i giochi della giornata, disegnati sulla riva, e altro tempo con due tocchi. Ogni console aggiunta ha la sua scheda.",
+  "m4_text": "Aggiungila da <em>Impostazioni › Plance</em>: il tempo rimasto e i giochi della giornata, disegnati sulla riva, e altro tempo con due tocchi. Altre due viste: la settimana di ogni giocatore e il limite di ogni giorno, da impostare lì. Ogni console aggiunta ha la sua scheda.",
   "more_title": "Si adatta al tuo Home Assistant",
   "nav_dashboard": "Plancia",
   "nav_day": "Automazioni",

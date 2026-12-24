@@ -83,6 +83,15 @@ suivantes d'elles-mêmes.
 - **Du temps en plus** (+15 min, +30 min, +1 h) et **Fini pour aujourd'hui** : un premier appui
   montre ce que cela change, un second l'envoie. Une console endormie le reçoit à son réveil :
   le temps en plus attend aussi longtemps que [l'agent le garde](#-fonctionnalités).
+- **Semaine**, pour une console avec PlayGuard : les sept derniers jours, la limite de chacun en
+  pointillés et ce qui l'a dépassée en ambre. Un appui sur un jour montre ses jeux ; sur un nom,
+  le temps de jeu de ce compte. PlayGuard ne garde pas les anciennes limites : les jours passés
+  sont dessinés avec les réglages d'aujourd'hui.
+- **Règles** : la limite de chaque jour de la semaine. Appuyez sur un jour, choisissez une limite
+  par pas de 15 minutes ou *Sans limite*, vérifiez ce qui change, puis envoyez. Tant que la console
+  ne l'a pas reçue, le jour reste en pointillés avec la valeur à venir, y compris après un
+  redémarrage de Home Assistant et pour un ordre envoyé d'ailleurs ; une valeur qui arrêterait le
+  jeu aujourd'hui le dit avant. Le coucher et le profil ouvrent l'entité qui les règle.
 - **Pulka** : les téléchargements qui arrivent, l'espace libre et *Mettre en pause*. À côté de
   la journée de PlayGuard, sa carte s'affiche quand Pulka est ouvert.
 
@@ -92,17 +101,30 @@ bord* propose à la place les **couleurs du thème**, pour un thème à vous.
 Qui peut appuyer : toute personne dont le compte Home Assistant peut commander les entités de
 la console. Un enfant qui a un compte peut donc se donner du temps : réservez le tableau de
 bord aux administrateurs (*Administrateur uniquement*, dans ses réglages), ou donnez à ce compte
-des droits en lecture seule, et les boutons disparaissent.
+des droits en lecture seule, et les boutons disparaissent. [Les actions](actions-and-events.md#-actions)
+refusent aussi ce compte.
+
+![Les cartes Semaine et Règles : sept jours de jeu avec les limites et deux jeux, et la limite de chaque jour de la semaine](../../.github/readme/dashboard-views-fr-dark.webp)
 
 Les cartes vont aussi dans un tableau de bord à vous. `device_id` est celui de la console (sans
 lui, la première), `look: theme` est facultatif :
 
 ```yaml
-type: custom:boreale-today      # ou custom:boreale-pulka
+type: custom:boreale-today      # ou custom:boreale-week, custom:boreale-rules, custom:boreale-pulka
 device_id: 0123456789abcdef0123456789abcdef
 ```
 
+Le sélecteur de cartes les propose avec un aperçu. Une section entière, avec les cartes qui vont à
+la console, se place dans une vue de type *Sections* :
+
+```yaml
+strategy:
+  type: custom:boreale-console
+  device_id: 0123456789abcdef0123456789abcdef
+```
+
 Elles lisent les documents de la console, pas ses entités : renommer ou désactiver une entité ne
-les change pas. Seule exception, celle de Pulka : *Mettre en pause* appuie sur son bouton, et la
+les change pas. Les exceptions : les boutons du coucher et du profil de *Règles*, qui ouvrent leurs
+entités, et ceux de Pulka : *Mettre en pause* appuie sur son bouton, et la
 carte à côté de la journée de PlayGuard suit la progression des téléchargements. Vos tableaux de
 bord et vos automatisations restent comme ils sont.
