@@ -186,7 +186,9 @@ async def test_what_pulka_brought_home(lab: dashboard_lab.Lab, opened: Any) -> N
         await expect(button(alone, "Resume")).to_be_hidden()
         await expect(alone.locator(".detail.short")).to_have_text("Lantern Valley")
         await newer(failed=1, failure={"title": "Sky Fort", "cause": "no_space"})
-        await expect(alone.get_by_role("status")).to_have_text("Not downloaded: Sky Fort · not enough free space")
+        # "Sent" keeps the line for a few seconds.
+        why = "Not downloaded: Sky Fort · not enough free space"
+        await expect(alone.get_by_role("status")).to_have_text(why, timeout=15000)
         await newer(failed=1, failure={"title": "Sky Fort", "cause": "a_newer_one"})
         await expect(alone.get_by_role("status")).to_have_text("Not downloaded: Sky Fort")
     finally:
