@@ -150,6 +150,35 @@ async def test_pause_button(hass: HomeAssistant, mqtt_mock, tree_entry, state: d
     ]
 
 
+async def test_resume_button(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict) -> None:
+    """Only with a Pulka that takes the order: its state lists it."""
+    await _start(hass, tree_entry, state)
+    async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps(STATE), retain=True)
+    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "pulka"), retain=True)
+    await hass.async_block_till_done()
+    pause = _id(hass, Platform.BUTTON, "shelf_pause")
+    assert _id(hass, Platform.BUTTON, "shelf_resume") is None
+    assert hass.states.get(pause).state != STATE_UNAVAILABLE
+
+    # Updated: it takes both.
+    newer = {**STATE, "orders": ["pause_downloads", "resume_downloads"]}
+    async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps(newer))
+    await hass.async_block_till_done()
+    resume = _id(hass, Platform.BUTTON, "shelf_resume")
+    assert hass.states.get(resume).state != STATE_UNAVAILABLE
+    mqtt_mock.async_publish.reset_mock()
+    await hass.services.async_call("button", SERVICE_PRESS, {ATTR_ENTITY_ID: resume}, blocking=True)
+    assert [c.args for c in mqtt_mock.async_publish.call_args_list] == [
+        (f"{SHELF}/resume_downloads/set", "PRESS", 1, False)
+    ]
+
+    # The older one put back: the button stays, unavailable.
+    async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps(STATE))
+    await hass.async_block_till_done()
+    assert hass.states.get(resume).state == STATE_UNAVAILABLE
+    assert hass.states.get(pause).state != STATE_UNAVAILABLE
+
+
 async def _announced(hass: HomeAssistant, entry: MockConfigEntry, state: dict) -> str:
     """Pulka announced, its state read: the id of its events entity."""
     await _start(hass, entry, state)
@@ -189,11 +218,13 @@ async def test_events(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict) -
     async_fire_mqtt_message(
         hass,
         f"{SHELF}/event",
-        json.dumps({"event_type": "download_failed", "title": "Pixel Cats", "reason": "no space left", "pending": 1}),
+        json.dumps(
+            {"event_type": "download_failed", "title": "Pixel Cats", "reason": "no space left", "cause": "no_space"}
+        ),
     )
     await hass.async_block_till_done()
     kind, attributes = _event(hass, entity_id)
-    assert (kind, attributes["reason"]) == ("download_failed", "no space left")
+    assert (kind, attributes["reason"], attributes["cause"]) == ("download_failed", "no space left", "no_space")
 
     async_fire_mqtt_message(hass, f"{SHELF}/event", json.dumps({"event_type": "queue_empty", "pending": 0}))
     await hass.async_block_till_done()

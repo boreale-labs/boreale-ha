@@ -386,13 +386,26 @@ async def test_pulka(hass: HomeAssistant, freezer: FrozenDateTimeFactory, mqtt_m
         "paused": 0,
         "failed": 0,
         "progress": 42,
+        "current": None,
         "last_installed": "Pixel Cats",
         "arrived": [],
         "missed": None,
+        "cause": None,
         "free": 5368709120,
         "entity": registry.async_get_entity_id("sensor", DOMAIN, f"{CONSOLE_ID}_shelf_progress"),
         "pause": registry.async_get_entity_id("button", DOMAIN, f"{CONSOLE_ID}_shelf_pause"),
+        "resume": None,
     }
+    # A newer Pulka: the game on its way, why the last one failed, and the order to take the downloads up again.
+    pulka["orders"] = ["pause_downloads", "resume_downloads"]
+    pulka["downloads"] |= {"current": "Tiny Farm", "failure": {"title": "Sky Fort", "cause": "no_space"}}
+    said = (await say("pulka/state", pulka, False))["pulka"]
+    assert (said["current"], said["missed"], said["cause"]) == ("Tiny Farm", "Sky Fort", "no_space")
+    assert said["resume"] == registry.async_get_entity_id("button", DOMAIN, f"{CONSOLE_ID}_shelf_resume") is not None
+    # Back to an older one: the button is left out, and the failures are those of its events.
+    del pulka["orders"], pulka["downloads"]["current"], pulka["downloads"]["failure"]
+    said = (await say("pulka/state", pulka, False))["pulka"]
+    assert (said["current"], said["missed"], said["cause"], said["resume"]) == (None, None, None, None)
 
     # What it says as it does it: the games that came, each one once, then the one that did not.
     async def event(kind: str, title: str) -> dict[str, Any]:

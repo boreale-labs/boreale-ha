@@ -279,6 +279,9 @@
       },
       "shelf_pause": {
         "name": "Metti in pausa i download Pulka"
+      },
+      "shelf_resume": {
+        "name": "Riprendi i download Pulka"
       }
     },
     "calendar": {

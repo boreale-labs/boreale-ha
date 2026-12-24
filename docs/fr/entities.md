@@ -224,13 +224,18 @@ restants* (le nombre non terminés), *Progression du téléchargement Pulka*
 de sa file), *Espace libre de la carte SD (Pulka)*
 (désactivé sur une nouvelle console¹), *Pulka télécharge* et
 *Problème de téléchargement Pulka* (actif quand un téléchargement tourne, ou
-qu'un a échoué), et le bouton *Mettre en pause les téléchargements Pulka*, qui
-met la file en pause tant que Pulka est ouvert (pressé quand il est fermé,
-il ne fait rien ; reprenez depuis la console).
+qu'un a échoué), et les boutons *Mettre en pause les téléchargements Pulka* et
+*Reprendre les téléchargements Pulka*, qui mettent la file en pause et la font
+reprendre tant que Pulka est ouvert (pressés quand il est fermé, ils ne font
+rien). *Reprendre les téléchargements Pulka* demande un Pulka qui accepte cet
+ordre : avec un plus ancien, le bouton n'est pas créé et la reprise se fait depuis
+la console.
 
 *Événements Pulka* dit ce que Pulka fait au moment où il le fait :
 *Téléchargement terminé*, *Téléchargement en échec* et *File vide*, avec le titre du
-jeu (`title`), la raison d'un échec (`reason`) et les téléchargements restants
+jeu (`title`), la raison d'un échec (`reason`, technique et en anglais ; `cause`,
+l'un de `network`, `server`, `auth`, `gone`, `certificate`, `no_space`, `corrupt`,
+`unsigned`, `server_gone` ou `other`, vide avec un Pulka plus ancien) et les téléchargements restants
 (`pending`) en attributs. Un événement dit pendant que Home Assistant était éteint
 n'est pas redit ensuite. Il demande un Pulka qui les publie ; avec un plus
 ancien, l'entité reste sans valeur. Le blueprint *Pulka : un téléchargement

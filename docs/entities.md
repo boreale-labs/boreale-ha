@@ -208,13 +208,17 @@ finished), *Pulka download progress* (the running one, in %), *Pulka last
 installed* (the last game finished in its queue), *Pulka SD card free space*
 (off on a new console¹),
 *Pulka downloading* and *Pulka download problem* (on when a download runs,
-or one failed), and the button *Pause Pulka downloads*, which pauses the
-queue while Pulka is open (pressed while it is closed, it does nothing; resume
-from the console).
+or one failed), and the buttons *Pause Pulka downloads* and *Resume Pulka
+downloads*, which pause the queue and take it up again while Pulka is open
+(pressed while it is closed, they do nothing). *Resume Pulka downloads* needs a
+Pulka that takes this order: with an older one the button is not created, and you
+resume from the console.
 
 *Pulka events* says what Pulka does as it does it: *Download finished*,
 *Download failed* and *Queue empty*, with the game's title (`title`), the reason of a
-failure (`reason`) and the downloads left (`pending`) as attributes. One that was
+failure (`reason`, technical and in English; `cause`, one of `network`, `server`,
+`auth`, `gone`, `certificate`, `no_space`, `corrupt`, `unsigned`, `server_gone` or
+`other`, empty with an older Pulka) and the downloads left (`pending`) as attributes. One that was
 said while Home Assistant was off is not told again afterwards. It needs a Pulka
 that publishes them; with an older one, the entity stays without a value. The
 blueprint *Pulka: a download finished* uses them.

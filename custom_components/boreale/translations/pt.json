@@ -279,6 +279,9 @@
       },
       "shelf_pause": {
         "name": "Pausar as transferências do Pulka"
+      },
+      "shelf_resume": {
+        "name": "Retomar as transferências do Pulka"
       }
     },
     "calendar": {

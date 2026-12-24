@@ -67,6 +67,7 @@ from .const import (
     REFUSAL_REASONS,
     SCHEMA,
     SHELF_EVENT_TYPES,
+    SHELF_PAUSE,
     STATISTICS_DELAY,
     TOPIC_INTEGRATION,
     WRITE_NONE,
@@ -546,6 +547,12 @@ class PlayGuardConsole:
         if module := self.pulka_module:
             return self._pulka_states.get(module)
         return next((doc for module in PULKA_MODULES if (doc := self._pulka_states.get(module))), None)
+
+    def pulka_takes(self, order: str) -> bool:
+        """Whether this Pulka takes `order`: its state lists them in `orders`.
+        A build from before the list takes the pause, and nothing else."""
+        orders = (self.pulka or {}).get("orders")
+        return order in orders if isinstance(orders, list) else order == SHELF_PAUSE
 
     @callback
     def _clear_former_pulka(self) -> None:

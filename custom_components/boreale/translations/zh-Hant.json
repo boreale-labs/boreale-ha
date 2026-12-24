@@ -279,6 +279,9 @@
       },
       "shelf_pause": {
         "name": "暫停 Pulka 下載"
+      },
+      "shelf_resume": {
+        "name": "繼續 Pulka 下載"
       }
     },
     "calendar": {

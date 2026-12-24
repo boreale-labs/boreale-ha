@@ -44,7 +44,7 @@ import probatio
 
 from . import play
 from .arrivals import arrivals, async_told, missed
-from .const import CONF_CONSOLE_ID, DAYS, DOMAIN
+from .const import CONF_CONSOLE_ID, DAYS, DOMAIN, SHELF_RESUME
 from .coordinator import SETTINGS_REFUSING, PlayGuardConsole
 
 _LOGGER = logging.getLogger(__name__)
@@ -299,6 +299,10 @@ def _rules(console: PlayGuardConsole, ids: dict[str, str]) -> dict[str, Any]:
     }
 
 
+def _text(value: Any) -> str | None:
+    return value if isinstance(value, str) and value else None
+
+
 async def _async_pulka(
     hass: HomeAssistant, console: PlayGuardConsole, ids: dict[str, str], known: bool, now: datetime
 ) -> dict[str, Any] | None:
@@ -307,7 +311,9 @@ async def _async_pulka(
         return None
     doc = console.pulka or {}
     downloads, storage = doc.get("downloads") or {}, doc.get("storage") or {}
-    installed = doc.get("last_installed")
+    failure = downloads.get("failure")
+    if not isinstance(failure, dict):
+        failure = {}
     told = await async_told(hass, console, now - ARRIVED_WITHIN)
     app_ids = {name: app_id for app_id, name in (console.names.get("games") or {}).items()}
     midnight = dt_util.start_of_local_day(now)
@@ -318,15 +324,19 @@ async def _async_pulka(
         "paused": play.as_minutes(downloads.get("paused")) or 0,
         "failed": play.as_minutes(downloads.get("failed")) or 0,
         "progress": play.as_minutes(downloads.get("progress")),
-        "last_installed": installed if isinstance(installed, str) and installed else None,
+        "current": _text(downloads.get("current")),
+        "last_installed": _text(doc.get("last_installed")),
         "arrived": [
             {**_game(console, app_ids.get(title), title), "at": int(when.timestamp()), "today": when >= midnight}
             for title, when in arrivals(told)[:ARRIVED]
         ],
-        "missed": missed(told),
+        # A build from before `failure` only tells it in its events, without a cause.
+        "missed": _text(failure.get("title")) or missed(told),
+        "cause": _text(failure.get("cause")),
         "free": play.as_minutes(storage.get("free")),
         "entity": ids.get("shelf_progress"),  # unavailable while Pulka is closed
         "pause": ids.get("shelf_pause"),
+        "resume": ids.get("shelf_resume") if console.pulka_takes(SHELF_RESUME) else None,
     }
 
 

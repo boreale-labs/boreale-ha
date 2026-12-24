@@ -43,10 +43,10 @@ def value(order: tuple[str, str]) -> tuple[str, Any]:
     return name, read["value"] if isinstance(read, dict) else read
 
 
-async def ordered(lab: dashboard_lab.Lab, before: int) -> tuple[str, Any]:
-    """The order the living room received after `before` others."""
+async def ordered(lab: dashboard_lab.Lab, before: int, console: str = LIVING) -> tuple[str, Any]:
+    """The order the console (the living room) received after `before` others."""
     for _ in range(100):
-        if len(orders := lab.agents[LIVING].orders) > before:
+        if len(orders := lab.agents[console].orders) > before:
             return value(orders[before])
         await asyncio.sleep(0.1)
     raise AssertionError("no order came")
@@ -165,10 +165,30 @@ async def test_what_pulka_brought_home(lab: dashboard_lab.Lab, opened: Any) -> N
         await expect(alone.locator(".title")).to_have_text("Downloads are paused")
         await expect(alone).to_contain_text("To resume: in Pulka, on the console")
         await expect(button(alone, "Pause")).to_be_hidden()
+        await expect(button(alone, "Resume")).to_be_hidden()
         await downloads(running=0, paused=0, pending=0, failed=1)
         await expect(alone).to_contain_text("Failed: 1")
         await asyncio.to_thread(lab.download, UPSTAIRS, "Lantern Valley", "download_failed", 0)
         await expect(alone).to_contain_text("Not downloaded: Lantern Valley")
+
+        # A Pulka that says more, and takes the order to go on.
+        async def newer(**changes: Any) -> None:
+            orders = ["pause_downloads", "resume_downloads"]
+            await asyncio.to_thread(lab.publish, UPSTAIRS, "pulka/state", downloads=changes, orders=orders)
+
+        await newer(running=0, paused=3, progress=None)
+        await expect(button(alone, "Resume")).to_be_visible()
+        await expect(alone).not_to_contain_text("To resume: in Pulka")
+        before = len(lab.agents[UPSTAIRS].orders)
+        await button(alone, "Resume").click()
+        assert await ordered(lab, before, UPSTAIRS) == ("resume_downloads", "PRESS")
+        await newer(progress=12, current="Lantern Valley")
+        await expect(button(alone, "Resume")).to_be_hidden()
+        await expect(alone.locator(".detail.short")).to_have_text("Lantern Valley")
+        await newer(failed=1, failure={"title": "Sky Fort", "cause": "no_space"})
+        await expect(alone.get_by_role("status")).to_have_text("Not downloaded: Sky Fort · not enough free space")
+        await newer(failed=1, failure={"title": "Sky Fort", "cause": "a_newer_one"})
+        await expect(alone.get_by_role("status")).to_have_text("Not downloaded: Sky Fort")
     finally:
         await asyncio.to_thread(lab.publish, UPSTAIRS, "pulka/state", **lab.agents[LIVING].docs["pulka/state"])
 
