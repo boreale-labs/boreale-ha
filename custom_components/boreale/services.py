@@ -8,9 +8,10 @@ from collections.abc import Awaitable, Callable
 import logging
 from typing import cast
 
+from homeassistant.auth.permissions.const import POLICY_CONTROL
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse, callback
-from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError, Unauthorized, UnknownUser
 from homeassistant.helpers import config_validation as cv, service
 from homeassistant.util.json import JsonValueType
 import probatio
@@ -110,6 +111,21 @@ async def _consoles(hass: HomeAssistant, call: ServiceCall) -> list[PlayGuardCon
     return consoles
 
 
+async def _to_order(hass: HomeAssistant, call: ServiceCall) -> list[PlayGuardConsole]:
+    """The same, for an action that changes something: refused to a user who may
+    not control one of them, as Home Assistant refuses its entities' own actions
+    (a call without a user is an automation's)."""
+    consoles = await _consoles(hass, call)
+    if (user_id := call.context.user_id) is not None:
+        user = await hass.auth.async_get_user(user_id)
+        if user is None:
+            raise UnknownUser(context=call.context, permission=POLICY_CONTROL)
+        for entity_id in (console.online_entity for console in consoles):
+            if not user.permissions.check_entity(entity_id, POLICY_CONTROL):
+                raise Unauthorized(context=call.context, entity_id=entity_id, permission=POLICY_CONTROL)
+    return consoles
+
+
 async def _each(consoles: list[PlayGuardConsole], act: Callable[[PlayGuardConsole], Awaitable[None]]) -> None:
     """Runs the action on each console: one that refuses does not keep the
     others from being reached, and the first refusal is raised at the end."""
@@ -129,7 +145,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
     """Registers the services."""
 
     async def set_limits(call: ServiceCall) -> None:
-        consoles = await _consoles(hass, call)
+        consoles = await _to_order(hass, call)
         if ATTR_WEEK in call.data:
             value = ",".join(str(m) for m in call.data[ATTR_WEEK])
             await _each(consoles, lambda console: console.async_order("limits_week", WRITE_TIMER, value))
@@ -141,7 +157,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
     async def update_daily_restrictions(call: ServiceCall) -> None:
         # Unlike the native action, an omitted field is left as it is, and the
         # bedtime is the console's one, for every day (it has no per-day bedtime).
-        consoles = await _consoles(hass, call)
+        consoles = await _to_order(hass, call)
         start, end = call.data.get(ATTR_BEDTIME_START), call.data.get(ATTR_BEDTIME_END)
         if (start is None) != (end is None):
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="bedtime_both")
@@ -160,11 +176,11 @@ def async_setup_services(hass: HomeAssistant) -> None:
     async def add_bonus_time(call: ServiceCall) -> None:
         minutes = str(call.data[ATTR_MINUTES])
         await _each(
-            await _consoles(hass, call), lambda console: console.async_order("add_bonus_time", WRITE_TIMER, minutes)
+            await _to_order(hass, call), lambda console: console.async_order("add_bonus_time", WRITE_TIMER, minutes)
         )
 
     async def apply_profile(call: ServiceCall) -> None:
-        consoles = await _consoles(hass, call)
+        consoles = await _to_order(hass, call)
         profile = call.data[ATTR_PROFILE]
         # Every console is checked before any is changed: a profile one of them
         # does not know leaves them all as they were.
@@ -180,7 +196,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
     async def press(call: ServiceCall) -> None:
         key, write = PRESS[call.service]
-        await _each(await _consoles(hass, call), lambda console: console.async_order(key, write, "PRESS"))
+        await _each(await _to_order(hass, call), lambda console: console.async_order(key, write, "PRESS"))
 
     async def get_play_time(call: ServiceCall) -> ServiceResponse:
         consoles = await _consoles(hass, call)

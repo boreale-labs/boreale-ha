@@ -98,6 +98,9 @@ class FakeAgent:
         self.host, self.port = host, port
         self.orders: list[tuple[str, str]] = []
         self.reject_next = False
+        self.obeys = False  # carries the limits' orders out, and clears each order as the agent does
+        self.asleep = False  # its orders wait on the broker
+        self._kept: dict[str, str] = {}
         self.up = False
         self._client = self._new_client(auth)
         self._auth = auth
@@ -125,6 +128,8 @@ class FakeAgent:
 
     def _on_message(self, _c: paho.Client, _u: Any, msg: paho.MQTTMessage) -> None:
         payload = msg.payload.decode(errors="replace")
+        if self.obeys and not payload:
+            return  # its own clearing
         self.orders.append((msg.topic, payload))
         log(f"order {msg.topic[len(self.base) + 1 :]} = {payload!r}")
         if self.reject_next and msg.topic.endswith("/set") and "/playguard/" in msg.topic:
@@ -132,15 +137,34 @@ class FakeAgent:
             entity = msg.topic.removesuffix("/set").rsplit("/", 1)[-1]
             self.event("playguard/event", entity, payload, reason="busy")
             log(f"  refused ({entity})")
+            if self.obeys:
+                self._client.publish(msg.topic, "", qos=1, retain=True)
+        elif self.obeys and "/playguard/" in msg.topic:
+            self._kept[msg.topic] = payload
+            if not self.asleep:
+                self.carry_out()
 
-    def event(self, sub: str, entity: str, payload: str, reason: str) -> None:
+    def carry_out(self) -> None:
+        """The orders that waited, one by one."""
+        while self._kept:
+            topic, payload = self._kept.popitem()
+            entity = topic.removesuffix("/set").rsplit("/", 1)[-1]
+            timer = self.docs["playguard/state"]["timer"]
+            if (day := entity.removeprefix("limit_")) in timer["limits"]:
+                timer["limits"][day] = int(payload)
+                self.docs["playguard/state"]["ts"] = int(time.time())
+                self.publish("playguard/state", self.docs["playguard/state"])
+            self.event("playguard/event", entity, payload)
+            self._client.publish(topic, "", qos=1, retain=True)
+
+    def event(self, sub: str, entity: str, payload: str, reason: str | None = None) -> None:
         self.publish(
             sub,
             {
                 "schema": 1,
                 "source": "agent",
                 "ts": int(time.time()),
-                "event_type": "command_rejected",
+                "event_type": "command_rejected" if reason else "command_applied",
                 "entity": entity,
                 "payload": payload,
                 "reason": reason,
@@ -247,6 +271,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parse(argv)
     agents = build(args)
     for agent in agents:
+        agent.obeys = True
         agent.connect()
     log("commands: crash, return, leave, online, bump, reject, quit")
     try:

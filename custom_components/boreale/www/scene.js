@@ -102,7 +102,7 @@ export const STYLE = `
   --bg: #f4f7fd; --panel: rgb(251 253 255 / .9); --text: #0e1a33; --muted: #2f3d5a; --accent: #00866c; --warn: #7a3f00;
   --action: #0e1a33; --on-action: #fff; --edge: rgb(14 26 51 / .16); --land: #2c4470; --build: #22375f; --build-2: #3a5688;
   --window: #ffe0a3; --dark: #2c4470; --glow: #ffc987; --glow-strength: .75; --track: rgb(255 255 255 / .8);
-  --soon: rgb(0 134 108 / .42); --more: #b35c00; --light: #fff; --path: rgb(34 55 95 / .6); --sled: #22375f; --veil: 243 246 253; --veil-strength: .6;
+  --soon: rgb(0 134 108 / .42); --more: #8f4a00; --late: #f0a13c; --light: #fff; --path: rgb(34 55 95 / .6); --sled: #22375f; --veil: 243 246 253; --veil-strength: .6;
   position: relative; isolation: isolate; overflow: hidden; box-sizing: border-box; background: var(--bg); color: var(--text);
   border-radius: var(--ha-card-border-radius, var(--ha-border-radius-lg, 12px));
   font: 400 15px/1.35 var(--ha-font-family-body, Roboto, sans-serif); -webkit-font-smoothing: antialiased;
@@ -111,7 +111,7 @@ export const STYLE = `
   --bg: #0b1423; --panel: rgb(20 34 60 / .92); --text: #eef3fb; --muted: #c3cfe2; --accent: #3fe0bd; --warn: #ffc56b;
   --action: #f3f7fc; --on-action: #0b1424; --edge: rgb(232 238 247 / .18); --land: #040916; --build: #050b18; --build-2: #19325a;
   --window: #ffc983; --dark: #0c1a33; --glow: #ffb45e; --glow-strength: .55; --track: rgb(232 238 247 / .24);
-  --soon: rgb(63 224 189 / .4); --more: #ffc56b; --light: #eef3fb; --path: #eef3fb; --sled: #c3cfe2; --veil: 8 16 32; --veil-strength: .5;
+  --soon: rgb(63 224 189 / .4); --more: #ffc56b; --late: #ffc56b; --light: #eef3fb; --path: #eef3fb; --sled: #c3cfe2; --veil: 8 16 32; --veil-strength: .5;
 }
 .card.plain {
   --bg: var(--ha-card-background, var(--card-background-color)); --text: var(--primary-text-color);
@@ -147,6 +147,36 @@ export const STYLE = `
 .title.large { font-size: 38px; margin: 6px 0 2px; }
 .line { font-weight: 600; font-size: 16px; }
 .detail { color: var(--muted); font-size: 14px; }
+.days { position: absolute; left: 0; top: 0; }
+.days button { position: absolute; box-sizing: border-box; padding: 0; background: none; box-shadow: none; border-radius: 14px; }
+.days button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--action); }
+.days button:disabled { opacity: 1; }
+.scene .number { font-weight: 700; } .scene .today { fill: var(--accent); font-weight: 700; }
+.chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 3px 20px; }
+.chips button { flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; }
+.games { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px 28px; }
+.wide .games { grid-template-columns: 1fr 1fr; }
+.games li { display: grid; grid-template-columns: 34px 1fr auto; gap: 4px 10px; align-items: center; font-size: 14px; }
+.games img, .games i { width: 34px; height: 34px; border-radius: 9px; grid-row: span 2; background: var(--track); }
+.games b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.games span { font-weight: 600; white-space: nowrap; }
+.games div { grid-column: 2 / 4; height: 4px; border-radius: 4px; background: var(--track); overflow: hidden; }
+.games div div { background: var(--accent); }
+.editor { display: grid; gap: 10px; }
+.stepper, .confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.stepper button { width: 48px; padding: 0; font-size: 22px; flex: none; }
+.stepper button.free { width: auto; flex: 0 1 auto; padding: 0 17px; font-size: 15px; margin-left: auto; }
+.stepper .value {
+  flex: 0 0 auto; min-width: 112px; text-align: center; white-space: nowrap; color: var(--more);
+  font: 600 22px/1.1 "${SORA}", var(--ha-font-family-heading, sans-serif); letter-spacing: -.03em;
+}
+.confirm .chosen { flex: 1 1 auto; }
+.title.split { font-size: 24px; line-height: 1.2; }
+.title.split span { display: inline-block; margin-right: .25em; }
+.facts { margin-top: 12px; }
+.facts button, .facts span { font-size: 14px; height: 40px; padding: 0 14px; }
+.facts span { display: inline-flex; align-items: center; font-weight: 600; height: 24px; padding: 0 12px 0 0; }
+.over { color: var(--more); font-weight: 600; }
 .bare { padding-bottom: 14px; }
 .short { max-width: calc(100% - 96px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .under { position: relative; padding: 10px 20px 18px; }

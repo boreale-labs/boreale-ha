@@ -1,5 +1,5 @@
 // What the cards share: Home Assistant's calls, the data, when to draw, the frame.
-import { Format } from "./format.js";
+import { Format, texts } from "./format.js";
 import { STYLE, WIDE, definitions, h, place, s } from "./scene.js";
 import { join, leave, store } from "./store.js";
 
@@ -14,6 +14,24 @@ export class BorealeCard extends HTMLElement {
   config = {};
   width = 0;
   connectedWhileHidden = true; // Home Assistant keeps the card in the page: it is told when there is something again
+
+  /** The card's settings, as Home Assistant's own form. */
+  static getConfigForm() {
+    const words = texts(document.documentElement.lang);
+    const looks = ["landscape", "theme"].map((value) => ({ value, label: words[`look_${value}`] }));
+    return {
+      schema: [
+        { name: "device_id", selector: { device: { integration: "boreale", manufacturer: "Nintendo" } } },
+        { name: "look", default: "landscape", selector: { select: { mode: "list", options: looks } } },
+      ],
+      computeLabel: ({ name }) => words[name === "look" ? "look" : "console"],
+    };
+  }
+
+  /** What the picker shows and starts with: the first console this card can show. */
+  static getStubConfig() {
+    return {};
+  }
 
   setConfig(config) {
     if (config.device_id != null && typeof config.device_id !== "string") throw new Error("device_id: a device's id");
@@ -123,6 +141,7 @@ export class BorealeCard extends HTMLElement {
     if (this.card.hidden) return;
     this.card.classList.toggle("night", this.dark);
     this.card.classList.toggle("plain", this.config.look === "theme");
+    this.card.classList.toggle("wide", this.wide);
     const shown = !!c && this.shows(c);
     this.controls.hidden = !shown;
     this.reload.hidden = !store.outdated;
@@ -148,6 +167,18 @@ export class BorealeCard extends HTMLElement {
       this.scene.setAttribute(name, value);
     }
     this.scene.replaceChildren(definitions(this.width, shore), this.back, this.light, this.front);
+  }
+
+  /** Sends an order to `c`; what became of it, in words: {text, strong}. */
+  async order(c, action, data) {
+    const { format } = this;
+    try {
+      await this.hass.callService("boreale", action, data, { device_id: c.device_id }, false);
+      return { text: format.t(!c.online ? "sent_waits" : c.playguard.asks ? "sent_asks" : "sent") };
+    } catch (error) {
+      const said = error?.message === "Unauthorized" ? format.t("read_only") : error?.message;
+      return { text: said || format.t("failed"), strong: true };
+    }
   }
 
   /** The integration was updated under an open page, or the card's console is gone. */

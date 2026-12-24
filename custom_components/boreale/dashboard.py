@@ -32,7 +32,6 @@ from homeassistant.components import websocket_api
 from homeassistant.components.frontend import add_extra_js_url, remove_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import SIGNAL_CONFIG_ENTRY_CHANGED, ConfigEntry, ConfigEntryChange, ConfigEntryState
-from homeassistant.const import Platform
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.debounce import Debouncer
@@ -216,6 +215,71 @@ async def _async_played(
     return out
 
 
+def _week(console: PlayGuardConsole, now: datetime, minutes: int | None) -> dict[str, Any]:
+    """The seven days up to today: each one's minutes, all together, by account and by game.
+    `minutes` is today's, as the day's card says it."""
+    known = play.window(console)
+    last = play.parse_date(known[-1]) if known else None
+    today = now.date()
+    if last is not None and console.reachable:
+        today = last  # its own date, while it is there to say it
+    days = [(today - timedelta(days=back)).isoformat() for back in range(6, -1, -1)]
+
+    def spread(row: list[int]) -> list[int]:
+        said = dict(zip(known, row, strict=False))
+        return [said.get(day, 0) for day in days]
+
+    totals = spread(list(play.week_days(console).values()))
+    if minutes is not None:
+        totals[-1] = minutes
+    people = play.table(console, "accounts", "uid", "per_account")
+    games = ((app_id, spread(row)) for app_id, row in play.week_games(console).items())
+    return {
+        "days": days,
+        "minutes": totals,
+        "people": [
+            {"id": uid, "name": console.account_name(uid) or uid[:8], "minutes": spread(row)}
+            for uid, row in (people or {}).items()
+        ],
+        "games": [
+            {**_game(console, app_id, console.game_name(app_id)), "minutes": row} for app_id, row in games if any(row)
+        ],
+    }
+
+
+def _limit(value: Any) -> int | None:
+    """A limit in minutes; None for none (a whole day)."""
+    minutes = play.as_minutes(value)
+    return minutes if minutes is not None and minutes < NO_LIMIT else None
+
+
+def _rules(console: PlayGuardConsole, ids: dict[str, str]) -> dict[str, Any]:
+    """The days' limits, those the console has not applied yet, and what else says when to stop."""
+    timer = (console.state or {}).get("timer") or {}
+    said = timer.get("limits") or {}
+    limits = {day: _limit(said[day]) for day in DAYS if play.as_minutes(said.get(day)) is not None}
+    waiting: dict[str, int | None] = {}
+    for key, value in console.limits_waiting.items():
+        values = value.split(",") if key == "limits_week" else [value]
+        if not all(v.strip().isdecimal() for v in values):
+            continue  # the console will refuse it
+        minutes = [_limit(int(v)) for v in values]
+        if key == "limits_week":
+            if len(minutes) == len(DAYS):
+                waiting |= dict(zip(DAYS, minutes, strict=True))
+        else:
+            waiting |= dict.fromkeys(DAYS if key == "limit_uniform" else [key.removeprefix("limit_")], minutes[0])
+    bedtime, profile = timer.get("bedtime") or {}, timer.get("profile")
+    return {
+        "on": timer.get("enabled") is not False,
+        "limits": limits,
+        "waiting": {day: m for day, m in waiting.items() if day not in limits or limits[day] != m},
+        "bed": [bedtime.get("start"), bedtime.get("end")] if bedtime.get("enabled") else None,
+        "profile": profile if isinstance(profile, str) and profile else None,
+        "entities": {key: ids.get(key) for key in ("bedtime_enabled", "bedtime_alarm", "bedtime_end_time", "profile")},
+    }
+
+
 def _pulka(console: PlayGuardConsole, ids: dict[str, str], known: bool) -> dict[str, Any] | None:
     """Pulka's side; None for a console that never had it."""
     if not known and not console.has_pulka:
@@ -243,11 +307,13 @@ async def async_console(hass: HomeAssistant, console: PlayGuardConsole, user: Us
     known = {e.unique_id.removeprefix(prefix): e for e in entities if e.unique_id.startswith(prefix)}
     ids = {key: e.entity_id for key, e in known.items() if e.disabled_by is None}
     # What says whether it is there stands for the whole console.
-    may = user.permissions.check_entity
-    online = known["online"].entity_id if "online" in known else f"{Platform.BINARY_SENSOR}.{prefix}online"
+    may, online = user.permissions.check_entity, console.online_entity
     if not may(online, POLICY_READ):
         return None
     now = dt_util.now()
+    day = await _async_day(hass, console, now)
+    if day is not None and day["status"] == "ok":
+        day |= {"week": _week(console, now, day["minutes"]), "rules": _rules(console, ids)}
     device = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, console.console_id), console.entry.entry_id)
     spoke = (console.state or {}).get("ts")
     return {
@@ -257,7 +323,7 @@ async def async_console(hass: HomeAssistant, console: PlayGuardConsole, user: Us
         "online": console.reachable,
         "seen": spoke if isinstance(spoke, int) and 0 < spoke <= now.timestamp() + AHEAD else None,
         "control": may(online, POLICY_CONTROL),
-        "playguard": await _async_day(hass, console, now),
+        "playguard": day,
         "pulka": _pulka(console, ids, any(key.startswith("shelf_") for key in known)),
     }
 

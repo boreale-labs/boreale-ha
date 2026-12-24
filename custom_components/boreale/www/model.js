@@ -58,6 +58,76 @@ export function today(console, now, add = 0) {
   };
 }
 
+const KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+const sum = (list) => list.reduce((a, b) => a + b, 0);
+
+/** The day of the week of a "YYYY-MM-DD" date, by the console's names. */
+export const weekday = (date) => KEYS[new Date(`${date}T12:00:00Z`).getUTCDay()];
+
+/** The seven days up to today, for everyone or for the account `who` (its id).
+ *
+ * The limit is the console's: an account's days have none, and stand in everyone's (`all`). */
+export function week(console, who = null) {
+  const { week: w, rules, limit } = console.playguard;
+  const person = w.people.find((p) => p.id === who) ?? null;
+  const mine = person ? person.minutes : w.minutes;
+  const days = w.days.map((date, i) => {
+    const today = i === w.days.length - 1;
+    const usual = today ? limit : rules.limits[weekday(date)];
+    const max = person || !rules.on ? null : (usual ?? null);
+    const over = max == null ? 0 : Math.max(0, mine[i] - max);
+    return { date, today, minutes: mine[i], all: Math.max(w.minutes[i], mine[i]), limit: max, over };
+  });
+  const total = sum(mine);
+  return { person, days, total, average: total / 7, top: Math.max(60, ...days.map((d) => Math.max(d.all, d.limit ?? 0))) };
+}
+
+/** The games most played on the day `i` of the week, or in all of it: [{...game, played}]. */
+export function played(console, i = null, count = 4) {
+  return console.playguard.week.games
+    .map((game) => ({ ...game, played: i == null ? sum(game.minutes) : game.minutes[i] }))
+    .filter((game) => game.played > 0)
+    .sort((a, b) => b.played - a.played)
+    .slice(0, count);
+}
+
+/** The week's limits from the day `first` (0 is Sunday) on.
+ *
+ * `minutes`: a number, null without a limit, undefined when the console does not say. `waiting`: the same for what it
+ * was asked and has not applied. `able`: whether this user may ask, on a console that takes orders. */
+export function rules(console, first = 1) {
+  const { rules: r, week: w, refused, limit, minutes: spent } = console.playguard;
+  const now = weekday(w.days.at(-1));
+  const days = KEYS.map((_, i) => KEYS[(first + i) % 7]).map((key) => {
+    const day = { key, today: key === now, minutes: r.limits[key], waits: key in r.waiting, waiting: r.waiting[key] };
+    return day;
+  });
+  const same = (keys) => (keys.every((k) => k in r.limits && r.limits[k] === r.limits[keys[0]]) ? { minutes: r.limits[keys[0]] } : null);
+  const usual = r.limits[now];
+  return {
+    days,
+    all: same(KEYS),
+    split: [same(KEYS.slice(1, 6)), same(["sat", "sun"])],
+    able: console.control && !refused,
+    // The minutes added to today's limit stay added when the day's limit changes.
+    extra: limit != null && usual != null ? Math.max(0, limit - usual) : 0,
+    spent: spent ?? 0,
+  };
+}
+
+/** Whether today's play would stop with `minutes` as today's limit. */
+export const stops = (r, day, minutes) => day.today && minutes != null && r.spent > 0 && r.spent >= minutes + r.extra;
+
+export const STEP = 15;
+const MOST = 1440 - STEP;
+
+/** A limit one step up or down, on the quarter hours; from no limit, down to four hours. */
+export function step(minutes, by) {
+  if (minutes == null) return by < 0 ? 240 : null;
+  const next = by < 0 ? Math.ceil(minutes / STEP) - 1 : Math.floor(minutes / STEP) + 1;
+  return Math.min(MOST, Math.max(0, next * STEP));
+}
+
 /** The consoles in the order of the dashboard: by name, so that each keeps its place whoever plays. */
 export function order(consoles, language) {
   return [...consoles].sort((a, b) => a.name.localeCompare(b.name, language));

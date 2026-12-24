@@ -81,7 +81,7 @@ async def _scanned(hass: HomeAssistant, mqtt_mock, retained: list[tuple[str, str
             subscribed = {c.args[0] for c in mqtt_mock.async_subscribe.call_args_list}
             if {"+/+/state", "+/+/+/state"} <= subscribed:
                 break
-            await asyncio.sleep(0)
+            await asyncio.sleep(0.01)
         else:
             pytest.fail("the flow did not listen")
         for topic, payload in retained:

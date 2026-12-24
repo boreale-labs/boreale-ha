@@ -49,7 +49,7 @@ PlayGuard publie aussi lui-même la découverte MQTT de Home Assistant : la cons
 
 - **Entités** : temps de jeu (console et chaque compte), temps restant, jeu en cours et son icône, limites, coucher, profil, jeux installés, parties dans un calendrier, mises à jour de PlayGuard. [Liste](docs/fr/entities.md)
 - **Statistiques à long terme** : chaque jour terminé, par jeu et par compte, dans l'enregistreur. La console, elle, garde 14 jours.
-- **Tableau de bord** *(à partir de la 0.11)* : une carte par console avec le temps restant, les jeux de la journée sur une frise et des boutons de temps en plus, générée depuis les consoles ajoutées. [Tableau de bord](docs/fr/features.md#le-tableau-de-bord-boréale)
+- **Tableau de bord** *(à partir de la 0.11)* : une carte par console avec le temps restant, les jeux de la journée sur une frise et des boutons de temps en plus, les sept derniers jours par compte et la limite de chaque jour, générée depuis les consoles ajoutées. Les cartes sont aussi dans le sélecteur de cartes. [Tableau de bord](docs/fr/features.md#le-tableau-de-bord-boréale)
 - **Actions** : `set_limits`, `add_bonus_time`, `apply_profile`, `stop_today`, `lock_now`, `get_play_time`… Un ordre refusé par la console échoue avec sa raison. [Actions](docs/fr/actions-and-events.md)
 - **Ordres en attente** : quand la console dort, les dernières valeurs restent et un ordre attend son réveil sur le broker.
 - **Déclencheurs, conditions et événements** : jeu lancé ou arrêté, temps bientôt écoulé, limite atteinte, ordre refusé.
@@ -65,6 +65,13 @@ Le tableau de bord que l'intégration ajoute, à partir de la version 0.11 :
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/.github/readme/dashboard-tablet-fr-light.webp">
   <img src="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/.github/readme/dashboard-tablet-fr-dark.webp" alt="Le tableau de bord Boréale avec trois consoles : 55 minutes restantes aujourd'hui au salon avec les jeux de la journée sur une frise et des boutons de temps en plus, une console endormie, et les téléchargements de Pulka" width="100%">
+</picture>
+
+Ses vues *Semaine* et *Règles* :
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/.github/readme/dashboard-views-fr-light.webp">
+  <img src="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/.github/readme/dashboard-views-fr-dark.webp" alt="La carte Semaine : sept jours de jeu face aux limites et les jeux joués ; la carte Règles : la limite de chaque jour de la semaine, le coucher et le profil" width="100%">
 </picture>
 
 Les entités sur les cartes standard de Home Assistant :
