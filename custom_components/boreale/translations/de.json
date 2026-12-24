@@ -12,6 +12,21 @@
           "area": "Der Raum, in dem die Konsole steht. Sie können ihn später ändern."
         }
       },
+      "alerts": {
+        "title": "Hinweise auf Ihrem Handy",
+        "description": "Wer soll Bescheid bekommen, wenn die Spielzeit von **{name}** zu Ende geht? Wählen Sie kein Handy aus, um dies zu überspringen.",
+        "data": {
+          "phones": "Handys",
+          "when": "Bescheid geben",
+          "before": "Wie lange vor dem Ende",
+          "minutes": "Extrazeit"
+        },
+        "data_description": {
+          "phones": "Mit der Home Assistant-App. Jedes neue Handy bekommt sofort eine erste Benachrichtigung.",
+          "before": "Für „fast um“: vor dem Tageslimit oder der Schlafenszeit, je nachdem, was zuerst kommt.",
+          "minutes": "So viel gibt die Schaltfläche der Benachrichtigung."
+        }
+      },
       "user": {
         "title": "Was möchten Sie hinzufügen?",
         "menu_options": {
@@ -113,7 +128,8 @@
       "invalid_console_id": "Eine Konsolen-ID hat 8 Zeichen, 0 bis 9 und a bis f.",
       "invalid_prefix": "Dieses Präfix kann nicht Teil eines MQTT-Topics sein.",
       "no_state": "Von dieser Konsole kam noch nichts an. Prüfen Sie die ID und ob der Status unter PlayGuard › Konsole › Fernzugriff Verbunden zeigt.",
-      "no_bridge": "Keine Bridge hat unter diesem Präfix ihren Zustand veröffentlicht. Prüfe das Präfix, ob die Bridge in ihren Einstellungen einen MQTT-Broker hat und ob sie läuft."
+      "no_bridge": "Keine Bridge hat unter diesem Präfix ihren Zustand veröffentlicht. Prüfe das Präfix, ob die Bridge in ihren Einstellungen einen MQTT-Broker hat und ob sie läuft.",
+      "phone_silent": "Eines dieser Handys nimmt keine Benachrichtigungen an. Öffnen Sie dort die Home Assistant-App, erlauben Sie sie und versuchen Sie es erneut."
     },
     "abort": {
       "already_configured": "Diese Konsole ist bereits eingerichtet.",
@@ -123,10 +139,10 @@
       "merged": "{name} folgt wieder ihrer Konsole: Entitäten und Verlauf bleiben erhalten."
     },
     "create_entry": {
-      "playguard": "**{name}** ist bereit. So geht es weiter:\n\n- {dashboards}Das Boréale-Dashboard hinzufügen{end}: die Restzeit, die Woche und die Regeln. Wählen Sie *Dashboard hinzufügen*, dann ganz unten *Boréale*.\n- [Vor Ablauf der Zeit benachrichtigt werden]({alerts_url}), mit einer Schaltfläche für Extrazeit.",
-      "playguard_on_dashboard": "**{name}** ist bereit und schon auf Ihrem Boréale-Dashboard.\n\n- [Vor Ablauf der Zeit benachrichtigt werden]({alerts_url}), mit einer Schaltfläche für Extrazeit.",
-      "pulka": "**{name}** ist bereit. So geht es weiter:\n\n- {dashboards}Das Boréale-Dashboard hinzufügen{end}. Wählen Sie *Dashboard hinzufügen*, dann ganz unten *Boréale*.",
-      "pulka_on_dashboard": "**{name}** ist bereit und schon auf Ihrem Boréale-Dashboard.",
+      "playguard": "**{name}** ist bereit. So geht es weiter:\n\n- {dashboards}Das Boréale-Dashboard hinzufügen{end}: die Restzeit, die Woche und die Regeln. Wählen Sie *Dashboard hinzufügen*, dann ganz unten *Boréale*.\n- [Auf dem Handy erfahren, wenn die Zeit zu Ende geht]({alerts_url}): *Konfigurieren* (⚙), dann *Hinweise auf Ihrem Handy*.",
+      "playguard_on_dashboard": "**{name}** ist bereit und schon auf Ihrem Boréale-Dashboard.\n\n- [Auf dem Handy erfahren, wenn die Zeit zu Ende geht]({alerts_url}): *Konfigurieren* (⚙), dann *Hinweise auf Ihrem Handy*.",
+      "ready": "**{name}** ist bereit. So geht es weiter:\n\n- {dashboards}Das Boréale-Dashboard hinzufügen{end}. Wählen Sie *Dashboard hinzufügen*, dann ganz unten *Boréale*.",
+      "ready_on_dashboard": "**{name}** ist bereit und schon auf Ihrem Boréale-Dashboard.",
       "bridge": "**{name}** ist bereit. Antwortet eine der Quellen nicht mehr, steht es unter *Reparaturen*.",
       "taken_over": "**{name}** ist jetzt in Boréale, mit Entitäten und Verlauf."
     }
@@ -134,6 +150,32 @@
   "options": {
     "step": {
       "init": {
+        "menu_options": {
+          "alerts": "Hinweise auf Ihrem Handy",
+          "settings": "Einstellungen"
+        },
+        "menu_option_descriptions": {
+          "alerts": "Zeit fast um, Zeit um, Schlafenszeit",
+          "settings": "Doppelte Einträge, Ruhezustand, abgelehnte Befehle"
+        }
+      },
+      "alerts": {
+        "title": "Hinweise auf Ihrem Handy",
+        "description": "Eine Benachrichtigung pro Konsole: Eine neue ersetzt die vorige. Beendet das Tageslimit das Spiel, gibt eine Schaltfläche Extrazeit.{note}",
+        "data": {
+          "phones": "Handys",
+          "when": "Bescheid geben",
+          "before": "Wie lange vor dem Ende",
+          "minutes": "Extrazeit"
+        },
+        "data_description": {
+          "phones": "Mit der Home Assistant-App. Jedes neue Handy bekommt sofort eine erste Benachrichtigung.",
+          "before": "Für „fast um“: vor dem Tageslimit oder der Schlafenszeit, je nachdem, was zuerst kommt.",
+          "minutes": "So viel gibt die Schaltfläche der Benachrichtigung."
+        }
+      },
+      "settings": {
+        "title": "Einstellungen",
         "data": {
           "take_over_discovery": "Das eigene Home-Assistant-Gerät der Konsole ersetzen",
           "keep_values_asleep": "Letzte Werte im Standby-Modus der Konsole behalten",
@@ -145,6 +187,9 @@
           "notify_refused": "Ein Befehl, der im Standby-Modus der Konsole gesendet wird oder auf die Bestätigung von PlayGuard wartet, erhält seine Antwort erst nach dem Ende seiner Aktion: Eine Ablehnung erzeugt dann eine Benachrichtigung, die der nächste ausgeführte Befehl entfernt. Eine Ablehnung, während die Aktion auf die Antwort wartet (bis zu 10 Sekunden), lässt die Aktion mit Angabe des Grunds fehlschlagen, unabhängig von dieser Option."
         }
       }
+    },
+    "error": {
+      "phone_silent": "Eines dieser Handys nimmt keine Benachrichtigungen an. Öffnen Sie dort die Home Assistant-App, erlauben Sie sie und versuchen Sie es erneut."
     }
   },
   "entity": {
@@ -753,6 +798,9 @@
     "reason_bedtime_off": {
       "message": "der Gute-Nacht-Alarm ist aus"
     },
+    "reason_alarm_needed": {
+      "message": "die Konsole warnt nur, wenn die Zeit um ist, daher muss dieser Alarm an bleiben"
+    },
     "reason_pctl_error": {
       "message": "die Konsole hat abgelehnt (Ergebniscode {rc})"
     },
@@ -833,6 +881,63 @@
     },
     "calendar_limit": {
       "message": "Limit: {minutes} Min."
+    },
+    "alert_channel": {
+      "message": "Spielzeit"
+    },
+    "alert_hello": {
+      "message": "Dieses Handy bekommt Bescheid, wenn die Spielzeit zu Ende geht."
+    },
+    "alert_more": {
+      "message": "+{minutes} Min."
+    },
+    "alert_left": {
+      "message": "{name}: noch {minutes} Min."
+    },
+    "alert_left_limit": {
+      "message": "Spielende um {time}"
+    },
+    "alert_left_bedtime": {
+      "message": "Schlafenszeit um {time}"
+    },
+    "alert_up": {
+      "message": "{name}: Zeit abgelaufen"
+    },
+    "alert_up_text": {
+      "message": "Das Tageslimit ist erreicht"
+    },
+    "alert_bedtime": {
+      "message": "{name}: Schlafenszeit"
+    },
+    "alert_bedtime_blocked": {
+      "message": "Spiele wieder ab {time}"
+    },
+    "alert_blocked": {
+      "message": "Spiele sind gesperrt"
+    },
+    "alert_bedtime_playing": {
+      "message": "Es wird noch gespielt"
+    },
+    "alert_given": {
+      "message": "{name}: {minutes} Min. mehr"
+    },
+    "alert_given_text": {
+      "message": "Es kann weitergespielt werden"
+    },
+    "alert_waiting": {
+      "message": "Gesendet, auf der Konsole zu bestätigen"
+    },
+    "alert_sent": {
+      "message": "Gesendet, gilt sobald die Konsole aufwacht"
+    },
+    "alert_old": {
+      "message": "Diese Benachrichtigung ist zu alt: Es wurde keine Zeit hinzugefügt"
+    },
+    "alert_no_phone": {
+      "message": "Noch kann kein Handy benachrichtigt werden. Installieren Sie die Home Assistant-App auf Ihrem Handy, melden Sie sich an, erlauben Sie Benachrichtigungen und kommen Sie dann hierher zurück."
+    },
+    "alert_no_button": {
+      "message": "Im Moment hat die Benachrichtigung keine Schaltfläche."
     }
   },
   "issues": {
@@ -969,6 +1074,13 @@
         "thursday": "Donnerstag",
         "friday": "Freitag",
         "saturday": "Samstag"
+      }
+    },
+    "alerts": {
+      "options": {
+        "time_left": "Wenn die Zeit fast um ist",
+        "time_up": "Wenn die Zeit um ist",
+        "bedtime": "Wenn zur Schlafenszeit noch gespielt wird"
       }
     }
   },

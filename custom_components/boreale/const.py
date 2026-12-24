@@ -72,6 +72,19 @@ CONF_UNPUBLISHED: Final = "unpublished"
 CONF_AUTO_DISABLED: Final = "auto_disabled"
 CONF_AUTO_HANDLED: Final = "auto_handled"
 
+# The alerts on the parents' phones (alerts.py), in one key of the options:
+# the phones (device ids), which alerts, how many minutes before play ends the
+# first one comes, and what its button gives.
+CONF_ALERTS: Final = "alerts"
+CONF_PHONES: Final = "phones"
+CONF_WHEN: Final = "when"
+CONF_BEFORE: Final = "before"
+CONF_MINUTES: Final = "minutes"
+ALERT_TIME_LEFT: Final = "time_left"
+ALERT_TIME_UP: Final = "time_up"
+ALERT_BEDTIME: Final = "bedtime"
+ALERTS: Final = (ALERT_TIME_LEFT, ALERT_TIME_UP, ALERT_BEDTIME)
+
 CONSOLE_ID_RE: Final = re.compile(r"^[0-9a-f]{8}$")
 
 DAYS: Final = ("sun", "mon", "tue", "wed", "thu", "fri", "sat")
@@ -157,6 +170,7 @@ REFUSAL_REASONS: Final = (
     "console_locked",
     "unsupported",
     "bedtime_off",
+    "alarm_needed",
     "pctl_error",
     "busy",
     "expired",

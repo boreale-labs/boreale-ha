@@ -127,7 +127,7 @@
   "step2_text": "Geben Sie in PlayGuard unter <em>Konsole › Fernzugriff</em> denselben Broker an wie in Home Assistant. Damit Befehle gelten, ohne dass jemand an der Konsole sitzt, stellen Sie <em>Empfangene Befehle</em> auf <em>Sofort ausführen</em> und installieren Sie den <em>Boréale-Agenten</em>. <a href=\"{{guide}}\">Die Anleitung von PlayGuard</a> erklärt die Details.",
   "step2_title": "Konsole verbinden",
   "step3_text": "Die Konsole erscheint unter <em>Einstellungen › Geräte &amp; Dienste › Entdeckt</em>. Sie müssen nichts eintippen.",
-  "step3_text_out": "Die Konsole erscheint unter <em>Einstellungen › Geräte &amp; Dienste › Entdeckt</em>. Wählen Sie ihren Raum, einzutippen ist nichts. Der letzte Bildschirm bietet das Dashboard und eine erste Benachrichtigung an.",
+  "step3_text_out": "Die Konsole erscheint unter <em>Einstellungen › Geräte &amp; Dienste › Entdeckt</em>. Wählen Sie ihren Raum, einzutippen ist nichts. Wählen Sie auch Ihr Handy: Es meldet sich, wenn die Spielzeit zu Ende geht.",
   "step3_title": "Bestätigen",
   "title": "Boréale für Home Assistant — Ihre Switch-Homebrews, zu Hause"
 }

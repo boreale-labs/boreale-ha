@@ -12,6 +12,21 @@
           "area": "La habitación donde está la consola. Puedes cambiarla más tarde."
         }
       },
+      "alerts": {
+        "title": "Avisos en tu teléfono",
+        "description": "¿A quién avisar cuando se acabe el tiempo de juego de **{name}**? No elijas ningún teléfono para saltarte este paso.",
+        "data": {
+          "phones": "Teléfonos",
+          "when": "Avisarme",
+          "before": "Cuánto antes del final",
+          "minutes": "Tiempo extra"
+        },
+        "data_description": {
+          "phones": "Con la aplicación de Home Assistant. Cada teléfono que agregues recibe enseguida una primera notificación.",
+          "before": "Para “a punto de acabarse”: antes del límite del día o de la hora de dormir, lo que llegue primero.",
+          "minutes": "Lo que da el botón de la notificación."
+        }
+      },
       "user": {
         "title": "¿Qué quieres agregar?",
         "menu_options": {
@@ -113,7 +128,8 @@
       "invalid_console_id": "Un ID de consola tiene 8 caracteres, de 0 a 9 y de a a f.",
       "invalid_prefix": "Este prefijo no puede formar parte de un tema MQTT.",
       "no_state": "Aún no se sabe nada de esta consola. Verifica su ID y que Estado muestre Conectado en PlayGuard › Consola › Acceso remoto.",
-      "no_bridge": "Ningún puente ha publicado su estado bajo este prefijo. Comprueba el prefijo, que el puente tenga un broker MQTT en sus ajustes y que esté en marcha."
+      "no_bridge": "Ningún puente ha publicado su estado bajo este prefijo. Comprueba el prefijo, que el puente tenga un broker MQTT en sus ajustes y que esté en marcha.",
+      "phone_silent": "Uno de estos teléfonos no acepta notificaciones. Abre en él la aplicación de Home Assistant, permítelas y vuelve a intentarlo."
     },
     "abort": {
       "already_configured": "Esta consola ya está configurada.",
@@ -123,10 +139,10 @@
       "merged": "{name} vuelve a seguir a su consola: entidades e historial conservados."
     },
     "create_entry": {
-      "playguard": "**{name}** está lista. Para seguir:\n\n- {dashboards}Agregar el tablero de Boréale{end}: el tiempo restante, la semana y las reglas. Elige *Agregar tablero* y luego *Boréale*, al final de la lista.\n- [Recibir un aviso antes de que se acabe el tiempo]({alerts_url}), con un botón para dar más.",
-      "playguard_on_dashboard": "**{name}** está lista, y ya aparece en tu tablero de Boréale.\n\n- [Recibir un aviso antes de que se acabe el tiempo]({alerts_url}), con un botón para dar más.",
-      "pulka": "**{name}** está lista. Para seguir:\n\n- {dashboards}Agregar el tablero de Boréale{end}. Elige *Agregar tablero* y luego *Boréale*, al final de la lista.",
-      "pulka_on_dashboard": "**{name}** está lista, y ya aparece en tu tablero de Boréale.",
+      "playguard": "**{name}** está lista. Para seguir:\n\n- {dashboards}Agregar el tablero de Boréale{end}: el tiempo restante, la semana y las reglas. Elige *Agregar tablero* y luego *Boréale*, al final de la lista.\n- [Recibir un aviso en tu teléfono cuando se acabe el tiempo]({alerts_url}): *Configurar* (⚙) y luego *Avisos en tu teléfono*.",
+      "playguard_on_dashboard": "**{name}** está lista, y ya aparece en tu tablero de Boréale.\n\n- [Recibir un aviso en tu teléfono cuando se acabe el tiempo]({alerts_url}): *Configurar* (⚙) y luego *Avisos en tu teléfono*.",
+      "ready": "**{name}** está lista. Para seguir:\n\n- {dashboards}Agregar el tablero de Boréale{end}. Elige *Agregar tablero* y luego *Boréale*, al final de la lista.",
+      "ready_on_dashboard": "**{name}** está lista, y ya aparece en tu tablero de Boréale.",
       "bridge": "**{name}** está listo. Si una de sus fuentes deja de responder, lo verás en *Reparaciones*.",
       "taken_over": "**{name}** ya está en Boréale, con sus entidades y su historial."
     }
@@ -134,6 +150,32 @@
   "options": {
     "step": {
       "init": {
+        "menu_options": {
+          "alerts": "Avisos en tu teléfono",
+          "settings": "Configuración"
+        },
+        "menu_option_descriptions": {
+          "alerts": "Tiempo a punto de acabarse, tiempo acabado, hora de dormir",
+          "settings": "Duplicados, reposo, órdenes rechazadas"
+        }
+      },
+      "alerts": {
+        "title": "Avisos en tu teléfono",
+        "description": "Una notificación por consola: la nueva reemplaza a la anterior. Cuando es el límite del día el que termina el juego, un botón da más tiempo.{note}",
+        "data": {
+          "phones": "Teléfonos",
+          "when": "Avisarme",
+          "before": "Cuánto antes del final",
+          "minutes": "Tiempo extra"
+        },
+        "data_description": {
+          "phones": "Con la aplicación de Home Assistant. Cada teléfono que agregues recibe enseguida una primera notificación.",
+          "before": "Para “a punto de acabarse”: antes del límite del día o de la hora de dormir, lo que llegue primero.",
+          "minutes": "Lo que da el botón de la notificación."
+        }
+      },
+      "settings": {
+        "title": "Configuración",
         "data": {
           "take_over_discovery": "Sustituir el dispositivo de Home Assistant propio de la consola",
           "keep_values_asleep": "Conservar los últimos valores mientras la consola está en suspensión",
@@ -145,6 +187,9 @@
           "notify_refused": "Una orden enviada mientras la consola está en suspensión, o que espera la confirmación de PlayGuard, recibe su respuesta después de que su acción haya terminado: un rechazo genera entonces una notificación, que la siguiente orden aplicada retira. Un rechazo mientras la acción espera la respuesta (hasta 10 segundos) hace fallar la acción, indicando el motivo, sea cual sea esta opción."
         }
       }
+    },
+    "error": {
+      "phone_silent": "Uno de estos teléfonos no acepta notificaciones. Abre en él la aplicación de Home Assistant, permítelas y vuelve a intentarlo."
     }
   },
   "entity": {
@@ -753,6 +798,9 @@
     "reason_bedtime_off": {
       "message": "la alarma de hora de dormir está desactivada"
     },
+    "reason_alarm_needed": {
+      "message": "la consola solo avisa cuando se acaba el tiempo, así que esta alarma debe seguir activada"
+    },
     "reason_pctl_error": {
       "message": "la consola lo rechazó (código de resultado {rc})"
     },
@@ -833,6 +881,63 @@
     },
     "calendar_limit": {
       "message": "Límite: {minutes} min"
+    },
+    "alert_channel": {
+      "message": "Tiempo de juego"
+    },
+    "alert_hello": {
+      "message": "Este teléfono recibirá un aviso cuando se acabe el tiempo de juego."
+    },
+    "alert_more": {
+      "message": "+{minutes} min"
+    },
+    "alert_left": {
+      "message": "{name}: quedan {minutes} min"
+    },
+    "alert_left_limit": {
+      "message": "Fin del juego a las {time}"
+    },
+    "alert_left_bedtime": {
+      "message": "Hora de dormir a las {time}"
+    },
+    "alert_up": {
+      "message": "{name}: se acabó el tiempo"
+    },
+    "alert_up_text": {
+      "message": "Se alcanzó el límite del día"
+    },
+    "alert_bedtime": {
+      "message": "{name}: es hora de dormir"
+    },
+    "alert_bedtime_blocked": {
+      "message": "Juegos de nuevo a las {time}"
+    },
+    "alert_blocked": {
+      "message": "Los juegos están bloqueados"
+    },
+    "alert_bedtime_playing": {
+      "message": "El juego sigue en curso"
+    },
+    "alert_given": {
+      "message": "{name}: {minutes} min más"
+    },
+    "alert_given_text": {
+      "message": "Se puede seguir jugando"
+    },
+    "alert_waiting": {
+      "message": "Enviado, por aceptar en la consola"
+    },
+    "alert_sent": {
+      "message": "Enviado, se aplica al despertar la consola"
+    },
+    "alert_old": {
+      "message": "Esta notificación es demasiado antigua: no se agregó tiempo"
+    },
+    "alert_no_phone": {
+      "message": "Todavía no se puede avisar a ningún teléfono. Instala la aplicación de Home Assistant en el tuyo, inicia sesión, permite las notificaciones y vuelve aquí."
+    },
+    "alert_no_button": {
+      "message": "Por ahora, la notificación no tiene botón."
     }
   },
   "issues": {
@@ -969,6 +1074,13 @@
         "thursday": "Jueves",
         "friday": "Viernes",
         "saturday": "Sábado"
+      }
+    },
+    "alerts": {
+      "options": {
+        "time_left": "Cuando el tiempo está a punto de acabarse",
+        "time_up": "Cuando se acaba el tiempo",
+        "bedtime": "Cuando hay un juego en curso a la hora de dormir"
       }
     }
   },

@@ -126,7 +126,7 @@ async def _to_order(hass: HomeAssistant, call: ServiceCall) -> list[PlayGuardCon
     return consoles
 
 
-async def _each(consoles: list[PlayGuardConsole], act: Callable[[PlayGuardConsole], Awaitable[None]]) -> None:
+async def _each(consoles: list[PlayGuardConsole], act: Callable[[PlayGuardConsole], Awaitable[object]]) -> None:
     """Runs the action on each console: one that refuses does not keep the
     others from being reached, and the first refusal is raised at the end."""
     first: HomeAssistantError | None = None

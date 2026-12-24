@@ -225,7 +225,7 @@ class PlayGuardConsole:
             group.create_task(self._async_subscribe(self.tree, self.prefix))
             if self.tree == 1:
                 group.create_task(self._async_subscribe(2, tree_prefix(self.prefix)))
-            group.create_task(self._async_texts())  # loaded for the logbook, which reads them from the cache
+            group.create_task(self.async_texts())  # loaded for the logbook, which reads them from the cache
         # The version is told in the background: the broker's acknowledgement is no reason to hold the set-up.
         self.entry.async_create_background_task(
             self.hass, self.async_publish_version(), f"{DOMAIN} {self.console_id} version"
@@ -1121,6 +1121,14 @@ class PlayGuardConsole:
                 self._refusal_issue(reason)
                 raise ServiceValidationError(translation_domain=DOMAIN, translation_key=reason)
 
+    @property
+    def timer_refusal(self) -> str | None:
+        """Why the console would refuse any order that changes the play timer (a
+        setting's refusal, `SETTINGS_REFUSING`), None when it takes them or is not known yet."""
+        if self.state is None:
+            return None
+        return next((reason for reason, refusing in SETTINGS_REFUSING.items() if refusing(self.state)), None)
+
     @staticmethod
     def wire_payload(key: str, payload: str, now: float) -> str:
         """What goes on the broker for an order: a one-shot order says when it
@@ -1145,11 +1153,12 @@ class PlayGuardConsole:
             message_expiry_interval=ORDER_EXPIRY_S if one_shot else None,
         )
 
-    async def async_order(self, key: str, write: str, payload: str) -> None:
+    async def async_order(self, key: str, write: str, payload: str) -> str | None:
         """Checks, then sends an order. While the console is on the broker, waits
         for its answer: refused, the action fails, saying why. Applied, waiting
         for PlayGuard, or no answer in time: the action returns (the order
-        waits on the broker; a later refusal raises a notification)."""
+        waits on the broker; a later refusal raises a notification). Returns the
+        answer (APPLIED or WAITING), None without one."""
         self.check_order(key, write, payload)
         now = order_clock()
         sent = [(p, t) for p, t in self._order_log.get(key, []) if now - t < ORDER_WINDOW]
@@ -1166,7 +1175,7 @@ class PlayGuardConsole:
                 payload,
                 now - sent[-1][1],
             )
-            return
+            return None
         if len(sent) >= ORDER_BURST:
             _LOGGER.warning(
                 "%s: order %s %s refused: %d orders in %.0f s, too fast (an automation looping?)",
@@ -1180,7 +1189,7 @@ class PlayGuardConsole:
         self._order_log[key] = [*sent, (payload, now)]
         if self.online is not True:
             await self.async_send(key, payload)
-            return
+            return None
         waiter = (key, payload.casefold(), self.hass.loop.create_future())
         self._waiters.append(waiter)
         try:
@@ -1189,7 +1198,7 @@ class PlayGuardConsole:
                 doc = await waiter[2]
         except TimeoutError:
             _LOGGER.debug("%s: no answer to %s yet, it waits on the broker", self.base, key)
-            return
+            return None
         finally:
             self._waiters.remove(waiter)
         if doc is not None and doc.get("event_type") == REFUSED:
@@ -1199,6 +1208,7 @@ class PlayGuardConsole:
                 translation_key="refused",
                 translation_placeholders={"name": self.name, "reason": await self._async_reason(doc)},
             )
+        return str(doc["event_type"]) if doc is not None else None
 
     @property
     def orders_waiting(self) -> int:
@@ -1261,12 +1271,12 @@ class PlayGuardConsole:
             if self.state is not None and not refusing(self.state):
                 ir.async_delete_issue(self.hass, DOMAIN, self._issue_refused(reason))
 
-    async def _async_texts(self) -> dict[str, str]:
+    async def async_texts(self) -> dict[str, str]:
         """The integration's messages, in Home Assistant's language."""
         return await async_get_translations(self.hass, self.hass.config.language, "exceptions", [DOMAIN])
 
     async def _async_reason(self, doc: dict[str, Any]) -> str:
-        return self.reason_text(doc, await self._async_texts())
+        return self.reason_text(doc, await self.async_texts())
 
     def reason_text(self, doc: dict[str, Any], texts: dict[str, str]) -> str:
         """Why the console refused, in words."""
@@ -1297,7 +1307,7 @@ class PlayGuardConsole:
 
     async def _async_notify(self, doc: dict[str, Any]) -> None:
         """A refusal no action waited for, as a notification."""
-        texts = await self._async_texts()
+        texts = await self.async_texts()
         prefix = f"component.{DOMAIN}.exceptions"
         values = {"name": self.name, "order": self.order_text(doc), "reason": self.reason_text(doc, texts)}
         title = texts.get(f"{prefix}.refused_title.message", "{name}").format(**values)

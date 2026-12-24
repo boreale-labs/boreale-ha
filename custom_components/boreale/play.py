@@ -3,9 +3,12 @@ days and the week table. Shared by the sensors, the actions and the intents."""
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 
+from homeassistant.util import dt as dt_util
+
+from .const import NO_LIMIT
 from .coordinator import PlayGuardConsole
 
 
@@ -16,6 +19,41 @@ def games(console: PlayGuardConsole, per_app: list[Any] | None) -> dict[str, int
         if isinstance(app, dict) and isinstance(app.get("app_id"), str):
             out[console.game_name(app["app_id"]) or app["app_id"]] = app.get("min") or 0
     return out
+
+
+def now_playing(console: PlayGuardConsole) -> str | None:
+    """The application id of the game being played, else None."""
+    playing = ((console.state or {}).get("activity_today") or {}).get("now_playing") or {}
+    app_id = playing.get("app_id")
+    return app_id if isinstance(app_id, str) and app_id else None
+
+
+def play_ends(console: PlayGuardConsole) -> tuple[datetime, str] | None:
+    """When play has to stop and what ends it (`limit` or `bedtime`, whichever
+    comes first), while a game is played (the sensor Play ends says when it is unknown)."""
+    state = console.state or {}
+    timer = state.get("timer") or {}
+    if now_playing(console) is None or not timer.get("supported") or timer.get("limit_reached"):
+        return None
+    if timer.get("enabled") is False:  # the play timer off: neither its limit nor its bedtime blocks
+        return None
+    ts = as_minutes(state.get("ts"))
+    base = dt_util.utc_from_timestamp(ts) if ts else console.last_seen
+    if base is None:
+        return None
+    ends: list[tuple[datetime, str]] = []
+    limit, remaining = as_minutes(timer.get("limit_today_min")), as_minutes(timer.get("remaining_min"))
+    if limit is not None and remaining is not None and 0 <= limit < NO_LIMIT and remaining >= 0:
+        ends.append((base + timedelta(minutes=remaining), "limit"))
+    bedtime = timer.get("bedtime") or {}
+    start = dt_util.parse_time(bedtime.get("start") or "") if bedtime.get("enabled") else None
+    if start is not None:
+        local = dt_util.as_local(base)
+        alarm = local.replace(hour=start.hour, minute=start.minute, second=start.second, microsecond=0)
+        if alarm <= local:
+            alarm += timedelta(days=1)
+        ends.append((dt_util.as_utc(alarm), "bedtime"))
+    return min(ends) if ends else None
 
 
 def as_minutes(value: Any) -> int | None:

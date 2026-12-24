@@ -59,9 +59,35 @@ publishes Home Assistant's MQTT discovery itself. The integration adds:
   the orders included; each one links to its [explanation](https://ha.boreale.dev/repairs/), in Home Assistant's language; they belong to their console's entry, so a reload does not make them disappear and come back, an ignored one stays ignored until the problem is gone, and they are hidden while the entry is disabled and removed with it), **diagnostics** with the console's last state and its
   last diagnostic report, Pulka's state when it is announced, names left out (on the entry and on the device), and
   the console's events in the **logbook**.
+- **[Alerts](#alerts-on-your-phone)** on the parents' phones when play time runs
+  out, with a button for extra time.
 - **Blueprints**, ready-made automations: time is up or almost up with extra
   time from the notification, extra time when a helper turns on, a bedtime
   reminder, still playing after bedtime, an evening and a weekly summary.
+
+## Alerts on your phone
+
+*From version 0.11.* Choose the phones when you add the console, or later in
+*Settings › Devices & services › Boréale › ⚙ (Configure) › Alerts on your phone*:
+no automation to write, and the messages are in Home Assistant's language. The phones
+need the Home Assistant app, with its notifications allowed.
+
+- **Time is almost up**: 10 minutes (or what you set) before the day's limit or bedtime,
+  whichever comes first, with the game and the time play ends.
+- **Time is up**: the day's limit blocks the game being played.
+- **Bedtime**: it blocks the game being played, or a game is still on two minutes later (when
+  the console only warns, or its play timer is off).
+
+When the day's limit is what ends play, the notification has a **button for extra time**
+(+15 min, or what you set). The phone asks to be unlocked first, and the answer takes the
+notification's place: the new time play ends, or why the console refused. The button is not
+there when the console does not take extra time from Home Assistant (*Orders may change the
+play timer* is off, for example); the alerts' screen says so. It gives time once, and for an
+hour.
+
+Each console has one notification on a phone: a new one replaces the last, and it goes
+away when it is no longer true (time given from the console, a game back in the morning).
+Nothing is sent when nobody plays. Tapping it opens the Boréale dashboard, if you have one.
 
 ## The Boréale dashboard
 

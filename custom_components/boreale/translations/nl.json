@@ -12,6 +12,21 @@
           "area": "De kamer waar de console staat. Je kunt dit later wijzigen."
         }
       },
+      "alerts": {
+        "title": "Meldingen op je telefoon",
+        "description": "Wie moet het weten als de speeltijd van **{name}** bijna om is? Kies geen telefoon om dit over te slaan.",
+        "data": {
+          "phones": "Telefoons",
+          "when": "Laat het me weten",
+          "before": "Hoelang voor het einde",
+          "minutes": "Extra tijd"
+        },
+        "data_description": {
+          "phones": "Met de Home Assistant-app. Elke telefoon die je toevoegt, krijgt meteen een eerste melding.",
+          "before": "Voor \"bijna om\": voor de daglimiet of bedtijd, wat het eerst komt.",
+          "minutes": "Wat de knop in de melding geeft."
+        }
+      },
       "user": {
         "title": "Wat wil je toevoegen?",
         "menu_options": {
@@ -113,7 +128,8 @@
       "invalid_console_id": "Een console-ID heeft 8 tekens, 0 tot 9 en a tot f.",
       "invalid_prefix": "Dit voorvoegsel kan geen deel zijn van een MQTT-topic.",
       "no_state": "Nog niets gehoord van deze console. Controleer de ID, en of Status Verbonden toont in PlayGuard › Console › Toegang op afstand.",
-      "no_bridge": "Geen bridge heeft onder dit voorvoegsel zijn status gepubliceerd. Controleer het voorvoegsel, of de bridge een MQTT-broker in de instellingen heeft en of hij draait."
+      "no_bridge": "Geen bridge heeft onder dit voorvoegsel zijn status gepubliceerd. Controleer het voorvoegsel, of de bridge een MQTT-broker in de instellingen heeft en of hij draait.",
+      "phone_silent": "Een van deze telefoons ontvangt geen meldingen. Open daar de Home Assistant-app, sta ze toe en probeer het opnieuw."
     },
     "abort": {
       "already_configured": "Deze console is al ingesteld.",
@@ -123,10 +139,10 @@
       "merged": "{name} volgt zijn console weer: entiteiten en geschiedenis blijven behouden."
     },
     "create_entry": {
-      "playguard": "**{name}** is klaar. Hoe nu verder:\n\n- {dashboards}Het Boréale-dashboard toevoegen{end}: de resterende tijd, de week en de regels. Kies *Dashboard toevoegen* en dan *Boréale*, onderaan.\n- [Een melding krijgen voordat de tijd om is]({alerts_url}), met een knop voor extra tijd.",
-      "playguard_on_dashboard": "**{name}** is klaar en staat al op je Boréale-dashboard.\n\n- [Een melding krijgen voordat de tijd om is]({alerts_url}), met een knop voor extra tijd.",
-      "pulka": "**{name}** is klaar. Hoe nu verder:\n\n- {dashboards}Het Boréale-dashboard toevoegen{end}. Kies *Dashboard toevoegen* en dan *Boréale*, onderaan.",
-      "pulka_on_dashboard": "**{name}** is klaar en staat al op je Boréale-dashboard.",
+      "playguard": "**{name}** is klaar. Hoe nu verder:\n\n- {dashboards}Het Boréale-dashboard toevoegen{end}: de resterende tijd, de week en de regels. Kies *Dashboard toevoegen* en dan *Boréale*, onderaan.\n- [Een melding op je telefoon krijgen als de tijd bijna om is]({alerts_url}): *Configureer* (⚙), dan *Meldingen op je telefoon*.",
+      "playguard_on_dashboard": "**{name}** is klaar en staat al op je Boréale-dashboard.\n\n- [Een melding op je telefoon krijgen als de tijd bijna om is]({alerts_url}): *Configureer* (⚙), dan *Meldingen op je telefoon*.",
+      "ready": "**{name}** is klaar. Hoe nu verder:\n\n- {dashboards}Het Boréale-dashboard toevoegen{end}. Kies *Dashboard toevoegen* en dan *Boréale*, onderaan.",
+      "ready_on_dashboard": "**{name}** is klaar en staat al op je Boréale-dashboard.",
       "bridge": "**{name}** is klaar. Als een van de bronnen niet meer antwoordt, zie je dat bij *Reparaties*.",
       "taken_over": "**{name}** staat nu in Boréale, met zijn entiteiten en geschiedenis."
     }
@@ -134,6 +150,32 @@
   "options": {
     "step": {
       "init": {
+        "menu_options": {
+          "alerts": "Meldingen op je telefoon",
+          "settings": "Instellingen"
+        },
+        "menu_option_descriptions": {
+          "alerts": "Tijd bijna om, tijd om, bedtijd",
+          "settings": "Dubbele apparaten, slaapstand, geweigerde opdrachten"
+        }
+      },
+      "alerts": {
+        "title": "Meldingen op je telefoon",
+        "description": "Eén melding per console: een nieuwe vervangt de vorige. Als de daglimiet het spelen stopt, geeft een knop extra tijd.{note}",
+        "data": {
+          "phones": "Telefoons",
+          "when": "Laat het me weten",
+          "before": "Hoelang voor het einde",
+          "minutes": "Extra tijd"
+        },
+        "data_description": {
+          "phones": "Met de Home Assistant-app. Elke telefoon die je toevoegt, krijgt meteen een eerste melding.",
+          "before": "Voor \"bijna om\": voor de daglimiet of bedtijd, wat het eerst komt.",
+          "minutes": "Wat de knop in de melding geeft."
+        }
+      },
+      "settings": {
+        "title": "Instellingen",
         "data": {
           "take_over_discovery": "Het eigen Home Assistant-apparaat van de console vervangen",
           "keep_values_asleep": "De laatste waarden bewaren terwijl de console in de slaapstand staat",
@@ -145,6 +187,9 @@
           "notify_refused": "Een opdracht die wordt verstuurd terwijl de console in de slaapstand staat, of die wacht op de bevestiging van PlayGuard, krijgt pas antwoord nadat de actie is afgelopen: een weigering geeft dan een melding, die de volgende uitgevoerde opdracht weghaalt. Een weigering terwijl de actie op het antwoord wacht (maximaal 10 seconden) laat de actie mislukken, met de reden, ongeacht deze optie."
         }
       }
+    },
+    "error": {
+      "phone_silent": "Een van deze telefoons ontvangt geen meldingen. Open daar de Home Assistant-app, sta ze toe en probeer het opnieuw."
     }
   },
   "entity": {
@@ -753,6 +798,9 @@
     "reason_bedtime_off": {
       "message": "het bedtijdalarm staat uit"
     },
+    "reason_alarm_needed": {
+      "message": "de console waarschuwt alleen als de tijd om is, dus dit alarm moet aan blijven"
+    },
     "reason_pctl_error": {
       "message": "de console weigerde (resultaatcode {rc})"
     },
@@ -833,6 +881,63 @@
     },
     "calendar_limit": {
       "message": "Limiet: {minutes} min"
+    },
+    "alert_channel": {
+      "message": "Speeltijd"
+    },
+    "alert_hello": {
+      "message": "Deze telefoon krijgt een melding als de speeltijd bijna om is."
+    },
+    "alert_more": {
+      "message": "+{minutes} min"
+    },
+    "alert_left": {
+      "message": "{name}: nog {minutes} min"
+    },
+    "alert_left_limit": {
+      "message": "Spelen stopt om {time}"
+    },
+    "alert_left_bedtime": {
+      "message": "Bedtijd om {time}"
+    },
+    "alert_up": {
+      "message": "{name}: de tijd is om"
+    },
+    "alert_up_text": {
+      "message": "De daglimiet is bereikt"
+    },
+    "alert_bedtime": {
+      "message": "{name}: het is bedtijd"
+    },
+    "alert_bedtime_blocked": {
+      "message": "Weer spelen vanaf {time}"
+    },
+    "alert_blocked": {
+      "message": "Spellen zijn geblokkeerd"
+    },
+    "alert_bedtime_playing": {
+      "message": "Er wordt nog gespeeld"
+    },
+    "alert_given": {
+      "message": "{name}: {minutes} min extra"
+    },
+    "alert_given_text": {
+      "message": "Er kan verder worden gespeeld"
+    },
+    "alert_waiting": {
+      "message": "Verzonden, te accepteren op de console"
+    },
+    "alert_sent": {
+      "message": "Verzonden, geldt zodra de console wakker wordt"
+    },
+    "alert_old": {
+      "message": "Deze melding is te oud: er is geen tijd toegevoegd"
+    },
+    "alert_no_phone": {
+      "message": "Er kan nog geen telefoon een melding krijgen. Installeer de Home Assistant-app op je telefoon, log in, sta meldingen toe en kom dan hier terug."
+    },
+    "alert_no_button": {
+      "message": "Voorlopig heeft de melding geen knop."
     }
   },
   "issues": {
@@ -969,6 +1074,13 @@
         "thursday": "Donderdag",
         "friday": "Vrijdag",
         "saturday": "Zaterdag"
+      }
+    },
+    "alerts": {
+      "options": {
+        "time_left": "Als de tijd bijna om is",
+        "time_up": "Als de tijd om is",
+        "bedtime": "Als er op bedtijd nog wordt gespeeld"
       }
     }
   },

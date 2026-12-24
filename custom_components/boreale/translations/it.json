@@ -12,6 +12,21 @@
           "area": "La stanza in cui si trova la console. Puoi cambiarla in seguito."
         }
       },
+      "alerts": {
+        "title": "Avvisi sul tuo telefono",
+        "description": "Chi avvisare quando il tempo di gioco di **{name}** sta per finire? Non scegliere nessun telefono per saltare questo passaggio.",
+        "data": {
+          "phones": "Telefoni",
+          "when": "Avvisami",
+          "before": "Quanto prima della fine",
+          "minutes": "Tempo extra"
+        },
+        "data_description": {
+          "phones": "Con l'app Home Assistant. Ogni telefono aggiunto riceve subito una prima notifica.",
+          "before": "Per \"sta per finire\": prima del limite del giorno o dell'ora di dormire, quello che arriva prima.",
+          "minutes": "Quello che dà il pulsante della notifica."
+        }
+      },
       "user": {
         "title": "Che cosa vuoi aggiungere?",
         "menu_options": {
@@ -113,7 +128,8 @@
       "invalid_console_id": "Un ID console ha 8 caratteri, da 0 a 9 e da a a f.",
       "invalid_prefix": "Questo prefisso non può far parte di un topic MQTT.",
       "no_state": "Ancora nessuna notizia da questa console. Controlla il suo ID e che Stato mostri Connesso in PlayGuard › Console › Accesso remoto.",
-      "no_bridge": "Nessun bridge ha pubblicato il suo stato con questo prefisso. Controlla il prefisso, che il bridge abbia un broker MQTT nelle impostazioni e che sia in esecuzione."
+      "no_bridge": "Nessun bridge ha pubblicato il suo stato con questo prefisso. Controlla il prefisso, che il bridge abbia un broker MQTT nelle impostazioni e che sia in esecuzione.",
+      "phone_silent": "Uno di questi telefoni non accetta notifiche. Apri lì l'app Home Assistant, consentile e riprova."
     },
     "abort": {
       "already_configured": "Questa console è già configurata.",
@@ -123,10 +139,10 @@
       "merged": "{name} segue di nuovo la sua console: entità e cronologia conservate."
     },
     "create_entry": {
-      "playguard": "**{name}** è pronta. Per continuare:\n\n- {dashboards}Aggiungi la plancia Boréale{end}: il tempo rimasto, la settimana e le regole. Scegli *Aggiungi plancia*, poi *Boréale*, in fondo.\n- [Ricevi una notifica prima che il tempo finisca]({alerts_url}), con un pulsante per darne altro.",
-      "playguard_on_dashboard": "**{name}** è pronta, e già nella tua plancia Boréale.\n\n- [Ricevi una notifica prima che il tempo finisca]({alerts_url}), con un pulsante per darne altro.",
-      "pulka": "**{name}** è pronta. Per continuare:\n\n- {dashboards}Aggiungi la plancia Boréale{end}. Scegli *Aggiungi plancia*, poi *Boréale*, in fondo.",
-      "pulka_on_dashboard": "**{name}** è pronta, e già nella tua plancia Boréale.",
+      "playguard": "**{name}** è pronta. Per continuare:\n\n- {dashboards}Aggiungi la plancia Boréale{end}: il tempo rimasto, la settimana e le regole. Scegli *Aggiungi plancia*, poi *Boréale*, in fondo.\n- [Ricevi un avviso sul telefono quando il tempo sta per finire]({alerts_url}): *Configura* (⚙), poi *Avvisi sul tuo telefono*.",
+      "playguard_on_dashboard": "**{name}** è pronta, e già nella tua plancia Boréale.\n\n- [Ricevi un avviso sul telefono quando il tempo sta per finire]({alerts_url}): *Configura* (⚙), poi *Avvisi sul tuo telefono*.",
+      "ready": "**{name}** è pronta. Per continuare:\n\n- {dashboards}Aggiungi la plancia Boréale{end}. Scegli *Aggiungi plancia*, poi *Boréale*, in fondo.",
+      "ready_on_dashboard": "**{name}** è pronta, e già nella tua plancia Boréale.",
       "bridge": "**{name}** è pronto. Se una delle sue sorgenti non risponde più, lo vedrai in *Riparazioni*.",
       "taken_over": "**{name}** è ora in Boréale, con le sue entità e la sua cronologia."
     }
@@ -134,6 +150,32 @@
   "options": {
     "step": {
       "init": {
+        "menu_options": {
+          "alerts": "Avvisi sul tuo telefono",
+          "settings": "Impostazioni"
+        },
+        "menu_option_descriptions": {
+          "alerts": "Tempo quasi finito, tempo scaduto, ora di dormire",
+          "settings": "Doppioni, riposo, comandi rifiutati"
+        }
+      },
+      "alerts": {
+        "title": "Avvisi sul tuo telefono",
+        "description": "Una notifica per console: la nuova sostituisce la precedente. Quando è il limite del giorno a fermare il gioco, un pulsante dà altro tempo.{note}",
+        "data": {
+          "phones": "Telefoni",
+          "when": "Avvisami",
+          "before": "Quanto prima della fine",
+          "minutes": "Tempo extra"
+        },
+        "data_description": {
+          "phones": "Con l'app Home Assistant. Ogni telefono aggiunto riceve subito una prima notifica.",
+          "before": "Per \"sta per finire\": prima del limite del giorno o dell'ora di dormire, quello che arriva prima.",
+          "minutes": "Quello che dà il pulsante della notifica."
+        }
+      },
+      "settings": {
+        "title": "Impostazioni",
         "data": {
           "take_over_discovery": "Sostituisci il dispositivo Home Assistant della console",
           "keep_values_asleep": "Mantieni gli ultimi valori mentre la console è in modalità riposo",
@@ -145,6 +187,9 @@
           "notify_refused": "Un comando inviato mentre la console è in modalità riposo, o in attesa della conferma di PlayGuard, riceve la risposta dopo la fine della sua azione: un rifiuto crea allora una notifica, che il comando eseguito successivo rimuove. Un rifiuto mentre l'azione attende la risposta (fino a 10 secondi) fa fallire l'azione, indicandone il motivo, qualunque sia questa opzione."
         }
       }
+    },
+    "error": {
+      "phone_silent": "Uno di questi telefoni non accetta notifiche. Apri lì l'app Home Assistant, consentile e riprova."
     }
   },
   "entity": {
@@ -753,6 +798,9 @@
     "reason_bedtime_off": {
       "message": "Sogni d'oro è disattivato"
     },
+    "reason_alarm_needed": {
+      "message": "la console avvisa soltanto quando il tempo è scaduto, quindi questo avviso deve restare attivo"
+    },
     "reason_pctl_error": {
       "message": "la console ha rifiutato (codice {rc})"
     },
@@ -833,6 +881,63 @@
     },
     "calendar_limit": {
       "message": "Limite: {minutes} min"
+    },
+    "alert_channel": {
+      "message": "Tempo di gioco"
+    },
+    "alert_hello": {
+      "message": "Questo telefono verrà avvisato quando il tempo di gioco sta per finire."
+    },
+    "alert_more": {
+      "message": "+{minutes} min"
+    },
+    "alert_left": {
+      "message": "{name}: ancora {minutes} min"
+    },
+    "alert_left_limit": {
+      "message": "Fine del gioco alle {time}"
+    },
+    "alert_left_bedtime": {
+      "message": "Ora di dormire alle {time}"
+    },
+    "alert_up": {
+      "message": "{name}: tempo scaduto"
+    },
+    "alert_up_text": {
+      "message": "Il limite del giorno è raggiunto"
+    },
+    "alert_bedtime": {
+      "message": "{name}: è ora di dormire"
+    },
+    "alert_bedtime_blocked": {
+      "message": "Di nuovo giochi alle {time}"
+    },
+    "alert_blocked": {
+      "message": "I giochi sono bloccati"
+    },
+    "alert_bedtime_playing": {
+      "message": "Il gioco è ancora in corso"
+    },
+    "alert_given": {
+      "message": "{name}: {minutes} min in più"
+    },
+    "alert_given_text": {
+      "message": "Si può continuare a giocare"
+    },
+    "alert_waiting": {
+      "message": "Inviato, da accettare sulla console"
+    },
+    "alert_sent": {
+      "message": "Inviato, applicato al risveglio della console"
+    },
+    "alert_old": {
+      "message": "Questa notifica è troppo vecchia: nessun tempo aggiunto"
+    },
+    "alert_no_phone": {
+      "message": "Nessun telefono può ancora essere avvisato. Installa l'app Home Assistant sul tuo, accedi, consenti le notifiche, poi torna qui."
+    },
+    "alert_no_button": {
+      "message": "Per ora la notifica non ha pulsanti."
     }
   },
   "issues": {
@@ -969,6 +1074,13 @@
         "thursday": "Giovedì",
         "friday": "Venerdì",
         "saturday": "Sabato"
+      }
+    },
+    "alerts": {
+      "options": {
+        "time_left": "Quando il tempo sta per finire",
+        "time_up": "Quando il tempo è scaduto",
+        "bedtime": "Quando si gioca ancora all'ora di dormire"
       }
     }
   },

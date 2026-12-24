@@ -106,12 +106,13 @@ agent running) shows up in *Settings › Devices & services › Discovered*:
 1. *Add* the console, by its name. Nothing to type.
 2. Pick its area (the one that has the console's name is already chosen).
    Leave it empty to choose later, on the device's page.
-3. The last screen offers what comes next: the
-   [Boréale dashboard](features.md#the-boréale-dashboard), unless you have
-   one, and the *Play ends in X minutes* [blueprint](examples.md#-blueprints),
-   which notifies you with a button for extra time.
+3. Pick the phones to tell when play time runs out
+   ([alerts](features.md#alerts-on-your-phone)). Leave them empty to skip this;
+   it is not asked when no phone uses the Home Assistant app yet.
+4. The last screen offers the
+   [Boréale dashboard](features.md#the-boréale-dashboard), unless you have one.
 
-The area and the last screen's offers come with version 0.11.
+The area, the alerts and the last screen's offers come with version 0.11.
 
 **By hand** (a console that is not in *Discovered*, or a prefix other than
 `playguard`):
@@ -190,7 +191,20 @@ one), and the bridge speaks a newer protocol than this integration reads.
 
 ## 🔧 Options and reconfiguration
 
-*Settings › Devices & services › Boréale › ⚙ (Configure)*:
+*Settings › Devices & services › Boréale › ⚙ (Configure)*, on the console's line,
+opens two choices (a console with Pulka alone has only the settings).
+
+***Alerts on your phone*** *(from version 0.11)*, what they say is in
+[Features](features.md#alerts-on-your-phone):
+
+| Option | Default | What it does |
+|---|---|---|
+| **Phones** | none | The phones to tell, among those with the Home Assistant app and its notifications allowed. Each one you add gets a first notification right away. None: no alerts. |
+| **Tell me** | all three | When time is almost up, when time is up, when a game is on at bedtime. |
+| **How long before the end** | 10 min | For "almost up": 5 to 60 minutes before the day's limit or bedtime, whichever comes first. |
+| **Extra time** | 15 min | What the notification's button gives, 5 to 180 minutes. |
+
+***Settings***:
 
 | Option | Default | What it does |
 |---|---|---|

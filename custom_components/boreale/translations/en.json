@@ -12,6 +12,21 @@
           "area": "The room the console is in. You can change it later."
         }
       },
+      "alerts": {
+        "title": "Alerts on your phone",
+        "description": "Who should be told when **{name}** runs out of play time? Leave the phones empty to skip this.",
+        "data": {
+          "phones": "Phones",
+          "when": "Tell me",
+          "before": "How long before the end",
+          "minutes": "Extra time"
+        },
+        "data_description": {
+          "phones": "With the Home Assistant app. Each phone you add gets a first notification right away.",
+          "before": "For \"almost up\": before the day's limit or bedtime, whichever comes first.",
+          "minutes": "What the notification's button gives."
+        }
+      },
       "user": {
         "title": "What would you like to add?",
         "menu_options": {
@@ -113,7 +128,8 @@
       "invalid_console_id": "A console id is 8 characters, 0 to 9 and a to f.",
       "invalid_prefix": "This prefix cannot be part of an MQTT topic.",
       "no_state": "Nothing heard from this console yet. Check its id, and that Status reads Online in PlayGuard › Console › Remote access.",
-      "no_bridge": "No bridge has published its state under this prefix. Check the prefix, that the bridge has an MQTT broker in its settings, and that it runs."
+      "no_bridge": "No bridge has published its state under this prefix. Check the prefix, that the bridge has an MQTT broker in its settings, and that it runs.",
+      "phone_silent": "One of these phones does not take notifications. Open the Home Assistant app on it, allow them, then try again."
     },
     "abort": {
       "already_configured": "This console is already set up.",
@@ -123,10 +139,10 @@
       "merged": "{name} follows its console again: entities and history kept."
     },
     "create_entry": {
-      "playguard": "**{name}** is ready. To go further:\n\n- {dashboards}Add the Boréale dashboard{end}: the time left, the week and the rules. Choose *Add dashboard*, then *Boréale*, at the bottom.\n- [Get a notification before time runs out]({alerts_url}), with a button for extra time.",
-      "playguard_on_dashboard": "**{name}** is ready, and already on your Boréale dashboard.\n\n- [Get a notification before time runs out]({alerts_url}), with a button for extra time.",
-      "pulka": "**{name}** is ready. To go further:\n\n- {dashboards}Add the Boréale dashboard{end}. Choose *Add dashboard*, then *Boréale*, at the bottom.",
-      "pulka_on_dashboard": "**{name}** is ready, and already on your Boréale dashboard.",
+      "playguard": "**{name}** is ready. To go further:\n\n- {dashboards}Add the Boréale dashboard{end}: the time left, the week and the rules. Choose *Add dashboard*, then *Boréale*, at the bottom.\n- [Be told on your phone when time runs out]({alerts_url}): *Configure* (⚙), then *Alerts on your phone*.",
+      "playguard_on_dashboard": "**{name}** is ready, and already on your Boréale dashboard.\n\n- [Be told on your phone when time runs out]({alerts_url}): *Configure* (⚙), then *Alerts on your phone*.",
+      "ready": "**{name}** is ready. To go further:\n\n- {dashboards}Add the Boréale dashboard{end}. Choose *Add dashboard*, then *Boréale*, at the bottom.",
+      "ready_on_dashboard": "**{name}** is ready, and already on your Boréale dashboard.",
       "bridge": "**{name}** is ready. If one of its sources stops answering, *Repairs* will say so.",
       "taken_over": "**{name}** is now in Boréale, with its entities and its history."
     }
@@ -134,6 +150,32 @@
   "options": {
     "step": {
       "init": {
+        "menu_options": {
+          "alerts": "Alerts on your phone",
+          "settings": "Settings"
+        },
+        "menu_option_descriptions": {
+          "alerts": "Time almost up, time up, bedtime",
+          "settings": "Duplicates, sleep, refused orders"
+        }
+      },
+      "alerts": {
+        "title": "Alerts on your phone",
+        "description": "One notification per console: a new one takes the place of the last. When the day's limit is what ends play, it has a button that gives extra time.{note}",
+        "data": {
+          "phones": "Phones",
+          "when": "Tell me",
+          "before": "How long before the end",
+          "minutes": "Extra time"
+        },
+        "data_description": {
+          "phones": "With the Home Assistant app. Each phone you add gets a first notification right away.",
+          "before": "For \"almost up\": before the day's limit or bedtime, whichever comes first.",
+          "minutes": "What the notification's button gives."
+        }
+      },
+      "settings": {
+        "title": "Settings",
         "data": {
           "take_over_discovery": "Replace the console's own Home Assistant device",
           "keep_values_asleep": "Keep the last values while the console sleeps",
@@ -145,6 +187,9 @@
           "notify_refused": "An order sent while the console sleeps, or one waiting for PlayGuard's confirmation, gets its answer after its action returned: a refusal then raises a notification, which the next order applied takes away. A refusal while the action waits for the answer (up to 10 seconds) makes the action fail, saying why, whatever this option."
         }
       }
+    },
+    "error": {
+      "phone_silent": "One of these phones does not take notifications. Open the Home Assistant app on it, allow them, then try again."
     }
   },
   "entity": {
@@ -753,6 +798,9 @@
     "reason_bedtime_off": {
       "message": "the bedtime alarm is off"
     },
+    "reason_alarm_needed": {
+      "message": "the console only warns when the time is up, so this alarm has to stay on"
+    },
     "reason_pctl_error": {
       "message": "the console refused (result code {rc})"
     },
@@ -833,6 +881,63 @@
     },
     "calendar_limit": {
       "message": "Limit: {minutes} min"
+    },
+    "alert_channel": {
+      "message": "Play time"
+    },
+    "alert_hello": {
+      "message": "This phone will be told when play time runs out."
+    },
+    "alert_more": {
+      "message": "+{minutes} min"
+    },
+    "alert_left": {
+      "message": "{name}: {minutes} min left"
+    },
+    "alert_left_limit": {
+      "message": "Play ends at {time}"
+    },
+    "alert_left_bedtime": {
+      "message": "Bedtime is at {time}"
+    },
+    "alert_up": {
+      "message": "{name}: time is up"
+    },
+    "alert_up_text": {
+      "message": "The day's limit is reached"
+    },
+    "alert_bedtime": {
+      "message": "{name}: it is bedtime"
+    },
+    "alert_bedtime_blocked": {
+      "message": "Games again at {time}"
+    },
+    "alert_blocked": {
+      "message": "Games are blocked"
+    },
+    "alert_bedtime_playing": {
+      "message": "The game is still on"
+    },
+    "alert_given": {
+      "message": "{name}: {minutes} min more"
+    },
+    "alert_given_text": {
+      "message": "Play can go on"
+    },
+    "alert_waiting": {
+      "message": "Sent, to be accepted on the console"
+    },
+    "alert_sent": {
+      "message": "Sent, applied when the console wakes up"
+    },
+    "alert_old": {
+      "message": "This notification is too old: no time was added"
+    },
+    "alert_no_phone": {
+      "message": "No phone can be told yet. Install the Home Assistant app on yours, sign in, allow notifications, then come back here."
+    },
+    "alert_no_button": {
+      "message": "For now, the notification has no button."
     }
   },
   "issues": {
@@ -969,6 +1074,13 @@
         "thursday": "Thursday",
         "friday": "Friday",
         "saturday": "Saturday"
+      }
+    },
+    "alerts": {
+      "options": {
+        "time_left": "When time is almost up",
+        "time_up": "When time is up",
+        "bedtime": "When a game is on at bedtime"
       }
     }
   },

@@ -331,35 +331,7 @@ class PlayEndsSensor(PlayGuardSensor):
         return None if self._end() else empty_reason(self.definition.key, self.console.state)
 
     def _end(self) -> tuple[datetime, str] | None:
-        state = self.console.state or {}
-        timer = state.get("timer") or {}
-        playing = (state.get("activity_today") or {}).get("now_playing") or {}
-        if not playing.get("app_id") or not timer.get("supported") or timer.get("limit_reached"):
-            return None
-        if timer.get("enabled") is False:  # the play timer off: neither its limit nor its bedtime blocks
-            return None
-        base = _timestamp(state.get("ts")) or self.console.last_seen
-        if base is None:
-            return None
-        ends: list[tuple[datetime, str]] = []
-        limit, remaining = timer.get("limit_today_min"), timer.get("remaining_min")
-        if (
-            isinstance(limit, int)
-            and isinstance(remaining, int)
-            and not isinstance(remaining, bool)
-            and 0 <= limit < 1440
-            and remaining >= 0
-        ):
-            ends.append((base + timedelta(minutes=remaining), "limit"))
-        bedtime = timer.get("bedtime") or {}
-        start = dt_util.parse_time(bedtime.get("start") or "") if bedtime.get("enabled") else None
-        if start is not None:
-            local = dt_util.as_local(base)
-            alarm = local.replace(hour=start.hour, minute=start.minute, second=start.second, microsecond=0)
-            if alarm <= local:
-                alarm += timedelta(days=1)
-            ends.append((dt_util.as_utc(alarm), "bedtime"))
-        return min(ends) if ends else None
+        return play.play_ends(self.console)
 
     @property
     def native_value(self) -> datetime | str | None:

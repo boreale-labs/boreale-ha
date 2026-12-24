@@ -54,7 +54,8 @@ PlayGuard also publishes Home Assistant's MQTT discovery by itself, so the conso
 - **Queued orders**: while the console sleeps, the last values stay and an order waits on the broker until it wakes up.
 - **Triggers, conditions and events**: game started or stopped, time running out, limit reached, order refused.
 - **Assist**: intents for today's play time and extra time.
-- **Blueprints**: time almost up, still playing after bedtime, evening and weekly summaries… [Examples](docs/examples.md)
+- **Alerts** *(from 0.11)*: a notification on the phones you choose when time is almost up, when it is up and at bedtime, with a button for extra time. [Alerts](docs/features.md#alerts-on-your-phone)
+- **Blueprints**: extra time when a chore is done, another limit on days off, evening and weekly summaries… [Examples](docs/examples.md)
 - **Repairs, diagnostics and logbook**, with names left out of the diagnostics.
 - 14 languages, with the console's own labels.
 

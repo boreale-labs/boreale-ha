@@ -9,7 +9,6 @@ import re
 from typing import Any
 
 from homeassistant.components import mqtt
-from homeassistant.components.lovelace.const import LOVELACE_DATA, ConfigNotFound
 from homeassistant.components.mqtt import ReceiveMessage, valid_publish_topic
 from homeassistant.components.mqtt.const import CONF_BROKER, CONF_TRANSPORT, DOMAIN as MQTT_DOMAIN, TRANSPORT_WEBSOCKETS
 from homeassistant.config_entries import (
@@ -26,27 +25,39 @@ from homeassistant.data_entry_flow import section
 from homeassistant.helpers import area_registry as ar, device_registry as dr
 from homeassistant.helpers.selector import (
     AreaSelector,
+    DeviceSelector,
+    DeviceSelectorConfig,
+    NumberSelector,
+    NumberSelectorConfig,
     SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
 )
 from homeassistant.helpers.service_info.mqtt import MqttServiceInfo, ReceivePayloadType
+from homeassistant.helpers.translation import async_get_translations
 import probatio
 
 from . import async_merge_console
+from .alerts import PHONE_DOMAIN, async_phones, async_say_hello
 from .bridge import bridge_of
 from .const import (
+    ALERTS,
+    CONF_ALERTS,
+    CONF_BEFORE,
     CONF_BRIDGE_ID,
     CONF_BRIDGE_PREFIX,
     CONF_CONSOLE_ID,
     CONF_IMPORTED,
     CONF_KEEP_VALUES,
     CONF_KIND,
+    CONF_MINUTES,
     CONF_NOTIFY_REFUSED,
+    CONF_PHONES,
     CONF_PREFIX,
     CONF_TAKE_OVER,
     CONF_TREE,
+    CONF_WHEN,
     CONSOLE_ID_RE,
     DEFAULT_BRIDGE_PREFIX,
     DEFAULT_PREFIX,
@@ -57,7 +68,8 @@ from .const import (
     tree_prefix,
     tree_topic,
 )
-from .coordinator import _json
+from .coordinator import PlayGuardConsole, _json
+from .dashboard import async_dashboard_path
 
 _LOGGER = logging.getLogger(__name__)
 # How long a flow waits for the console's state on the broker. Retained, it
@@ -76,14 +88,10 @@ CONF_MERGE = "merge"
 MANUAL = "manual"  # the list's last choice: another console, by its id
 
 # Where the first steps after a console lead, in Home Assistant itself.
-DASHBOARD_STRATEGY = "custom:boreale"
 # (`target`: the page is loaded again. One opened before the first console does not have the dashboard's
 # script, and Home Assistant would not offer Boréale; the pages' own links do not load anything.)
 DASHBOARDS_LINK = '<a href="/config/lovelace/dashboards" target="_self">'
-ALERTS_URL = (
-    "/config/blueprint/dashboard/import?blueprint_url="
-    "https://github.com/boreale-labs/boreale-ha/blob/main/blueprints/automation/boreale/time_left.yaml"
-)
+ALERTS_URL = "/config/integrations/integration/boreale"
 ADD_MQTT_URL = "/config/integrations/dashboard/add?domain=mqtt"
 MQTT_URL = "/config/integrations/integration/mqtt"
 # A broker only Home Assistant reaches by this name: itself, or one of its apps (core-mosquitto, a0d7b954-emqx).
@@ -100,6 +108,24 @@ MANUAL_SCHEMA = probatio.Schema(
 )
 CONFIRM_SCHEMA = probatio.Schema({probatio.Optional(CONF_AREA): AreaSelector()})
 RECONFIGURE_SCHEMA = probatio.Schema({probatio.Required(CONF_PREFIX): str})
+ALERTS_SCHEMA = probatio.Schema(
+    {
+        probatio.Optional(CONF_PHONES, default=list): DeviceSelector(
+            DeviceSelectorConfig(filter=[{"integration": PHONE_DOMAIN}], multiple=True)
+        ),
+        probatio.Optional(CONF_WHEN, default=lambda: list(ALERTS)): SelectSelector(
+            SelectSelectorConfig(
+                options=list(ALERTS), multiple=True, mode=SelectSelectorMode.LIST, translation_key="alerts"
+            )
+        ),
+        probatio.Required(CONF_BEFORE, default=10): NumberSelector(
+            NumberSelectorConfig(min=5, max=60, step=5, unit_of_measurement="min")
+        ),
+        probatio.Required(CONF_MINUTES, default=15): NumberSelector(
+            NumberSelectorConfig(min=5, max=180, step=5, unit_of_measurement="min")
+        ),
+    }
+)
 OPTIONS_SCHEMA = probatio.Schema(
     {
         probatio.Required(CONF_TAKE_OVER, default=True): bool,
@@ -164,18 +190,17 @@ def _area_named(hass: HomeAssistant, name: str) -> str | None:
     return area.id if area is not None else None
 
 
-async def _async_has_dashboard(hass: HomeAssistant) -> bool:
-    """Whether a Boréale dashboard is there already."""
-    if (lovelace := hass.data.get(LOVELACE_DATA)) is None:
-        return False
-    for dashboard in lovelace.dashboards.values():
-        try:
-            config = await dashboard.async_load(False)
-        except ConfigNotFound:
-            continue
-        if (config.get("strategy") or {}).get("type") == DASHBOARD_STRATEGY:
-            return True
-    return False
+async def _async_alerts(hass: HomeAssistant, user_input: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
+    """The alerts' form as the options keep it, and its errors: a phone chosen must take notifications."""
+    phones = user_input[CONF_PHONES]
+    alerts = {
+        CONF_PHONES: phones,
+        CONF_WHEN: [alert for alert in ALERTS if alert in user_input[CONF_WHEN]],
+        CONF_BEFORE: int(user_input[CONF_BEFORE]),
+        CONF_MINUTES: int(user_input[CONF_MINUTES]),
+    }
+    reached = await async_phones(hass, phones)
+    return alerts, {} if len(reached) == len(phones) else {CONF_PHONES: "phone_silent"}
 
 
 def _posix(value: Any) -> int | None:
@@ -346,6 +371,7 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
         self._former: str | None = None
         self._plays = True  # it has PlayGuard, as far as is known
         self._area: str | None = None
+        self._alerts: dict[str, Any] | None = None  # as the options keep them, once asked
         self._bridge = (DEFAULT_BRIDGE_PREFIX, "", "Lantern bridge")
 
     async def async_step_mqtt(self, discovery_info: MqttServiceInfo) -> ConfigFlowResult:
@@ -475,11 +501,10 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is None and self._legacy_entry(self._console_id) is not None:
             user_input = {}  # taken over as it is, its area too: nothing to ask
         if user_input is not None:
-            # Only now: a flow that holds the id keeps the console out of Discovered, and one
-            # left open (a page closed) would hold it until the next start of Home Assistant.
-            await self.async_set_unique_id(self._console_id, raise_on_progress=False)
-            self._abort_if_unique_id_configured()
             self._area = user_input.get(CONF_AREA)
+            if self._legacy_entry(self._console_id) is None and await self._has_playguard():
+                if await async_phones(self.hass):
+                    return await self.async_step_alerts()
             return await self._create()
         self._set_confirm_only()
         return self.async_show_form(
@@ -490,8 +515,28 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
             description_placeholders={"name": self._name},
         )
 
+    async def async_step_alerts(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Who is told that time runs out: asked when a phone has the Home Assistant app."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            alerts, errors = await _async_alerts(self.hass, user_input)
+            if not errors:
+                self._alerts = alerts
+                return await self._create()
+        else:  # as for the consoles already there
+            entries = self._async_current_entries(include_ignore=False)
+            user_input = next((e.options[CONF_ALERTS] for e in entries if CONF_ALERTS in e.options), {})
+        return self.async_show_form(
+            step_id="alerts",
+            data_schema=self.add_suggested_values_to_schema(ALERTS_SCHEMA, user_input),
+            description_placeholders={"name": self._name},
+            errors=errors,
+        )
+
     async def async_on_create_entry(self, result: ConfigFlowResult) -> ConfigFlowResult:
-        """The console's device is there: put it in the area chosen."""
+        """The console's device is there: put it in the area chosen. The phones chosen say they work."""
+        if self._alerts and (phones := self._alerts[CONF_PHONES]):
+            await async_say_hello(self.hass, self._console_id, result["title"], phones)
         if self._area is not None:
             devices = dr.async_get(self.hass)
             device = devices.async_get_device_by_identifier((DOMAIN, self._console_id), result["result"].entry_id)
@@ -689,6 +734,10 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
     async def _create(self) -> ConfigFlowResult:
+        # Only now: a flow that holds the id keeps the console out of Discovered, and one
+        # left open (a page closed) would hold it until the next start of Home Assistant.
+        await self.async_set_unique_id(self._console_id, raise_on_progress=False)
+        self._abort_if_unique_id_configured()
         if (legacy := self._legacy_entry(self._console_id)) is not None:
             return self._import(legacy)
         return self.async_create_entry(
@@ -696,20 +745,30 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
             description=await self._next_steps(),
             description_placeholders=self._links(),
             data={CONF_CONSOLE_ID: self._console_id, CONF_PREFIX: self._prefix, CONF_TREE: self._tree},
-            options={CONF_TAKE_OVER: True},
+            options={CONF_TAKE_OVER: True} | ({CONF_ALERTS: self._alerts} if self._alerts else {}),
         )
 
     def _links(self) -> dict[str, str]:
         return {"name": self._name, "dashboards": DASHBOARDS_LINK, "end": "</a>", "alerts_url": ALERTS_URL}
 
-    async def _next_steps(self) -> str:
-        """The text that ends the set-up: the dashboard unless it is there
-        already, and the alerts for a console with PlayGuard."""
+    async def _has_playguard(self) -> bool:
         if not self._plays:  # known by its system document, which may have come before PlayGuard's state
             topic = tree_topic(self._prefix, self._console_id, self._tree, "state")
             self._plays = await _async_wait_for_retained(self.hass, topic, _state) is not None
-        key = "playguard" if self._plays else "pulka"
-        return f"{key}_on_dashboard" if await _async_has_dashboard(self.hass) else key
+        return self._plays
+
+    async def _next_steps(self) -> str:
+        """The text that ends the set-up: the dashboard unless it is there already,
+        and the alerts for a console with PlayGuard, unless a phone was chosen."""
+        told = self._alerts is not None and self._alerts[CONF_PHONES]
+        key = "playguard" if not told and await self._has_playguard() else "ready"
+        return key if await async_dashboard_path(self.hass) is None else f"{key}_on_dashboard"
+
+    @classmethod
+    @callback
+    def async_supports_options_flow(cls, config_entry: ConfigEntry) -> bool:
+        """A bridge has nothing to set."""
+        return config_entry.data.get(CONF_KIND) != KIND_BRIDGE
 
     @staticmethod
     @callback
@@ -718,15 +777,56 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class PlayGuardOptionsFlow(OptionsFlowWithReload):
-    """Whether the console's own discovery stays off, whether the sensors
-    keep their last values while the console sleeps, whether a late
-    refusal raises a notification, which games get a sensor (the entry
-    reloads when one changes)."""
+    """The alerts on the parents' phones; and how the integration behaves:
+    whether the console's own discovery stays off, whether the sensors keep
+    their last values while the console sleeps, whether a late refusal raises
+    a notification (the entry reloads when one changes)."""
+
+    @property
+    def _console(self) -> PlayGuardConsole | None:
+        loaded = self.config_entry.state is ConfigEntryState.LOADED
+        return self.config_entry.runtime_data if loaded else None
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        console = self._console
+        if console is not None and console.state is None and console.playguard_absent:
+            return await self.async_step_settings()  # Pulka alone: no play time to tell about
+        return self.async_show_menu(step_id="init", menu_options=["alerts", "settings"])
+
+    async def async_step_alerts(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Which phones are told, and when."""
+        known = self.config_entry.options.get(CONF_ALERTS, {})
+        errors: dict[str, str] = {}
         if user_input is not None:
-            return self.async_create_entry(data=user_input)
+            alerts, errors = await _async_alerts(self.hass, user_input)
+            if not errors:
+                if new := [phone for phone in alerts[CONF_PHONES] if phone not in known.get(CONF_PHONES, ())]:
+                    name = (console := self._console) and console.name or self.config_entry.title
+                    await async_say_hello(self.hass, self.config_entry.data[CONF_CONSOLE_ID], name, new)
+                return self.async_create_entry(data={**self.config_entry.options, CONF_ALERTS: alerts})
+        elif known:  # a phone removed since is no longer there to choose
+            user_input = {**known, CONF_PHONES: await async_phones(self.hass, known[CONF_PHONES])}
         return self.async_show_form(
-            step_id="init",
+            step_id="alerts",
+            data_schema=self.add_suggested_values_to_schema(ALERTS_SCHEMA, user_input or {}),
+            description_placeholders={"note": await self._note()},
+            errors=errors,
+        )
+
+    async def _note(self) -> str:
+        """What keeps the alerts, or their button, from working; empty when nothing does."""
+        texts = await async_get_translations(self.hass, self.hass.config.language, "exceptions", [DOMAIN])
+        prefix = f"component.{DOMAIN}.exceptions"
+        if not await async_phones(self.hass):
+            return "\n\n" + texts[f"{prefix}.alert_no_phone.message"]
+        if (console := self._console) is not None and (refusal := console.timer_refusal) is not None:
+            return "\n\n" + texts[f"{prefix}.alert_no_button.message"] + " " + texts[f"{prefix}.{refusal}.message"]
+        return ""
+
+    async def async_step_settings(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            return self.async_create_entry(data={**self.config_entry.options, **user_input})
+        return self.async_show_form(
+            step_id="settings",
             data_schema=self.add_suggested_values_to_schema(OPTIONS_SCHEMA, self.config_entry.options),
         )

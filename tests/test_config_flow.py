@@ -5,7 +5,6 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Awaitable
 import json
-from pathlib import Path
 from unittest.mock import AsyncMock, Mock, patch
 
 from homeassistant import config_entries
@@ -19,7 +18,7 @@ from homeassistant.setup import async_setup_component
 import pytest
 from pytest_homeassistant.common import MockConfigEntry, async_fire_mqtt_message
 
-from custom_components.boreale.config_flow import ALERTS_URL, _broker
+from custom_components.boreale.config_flow import _broker
 from custom_components.boreale.const import (
     CONF_CONSOLE_ID,
     CONF_KEEP_VALUES,
@@ -445,11 +444,6 @@ async def test_next_steps_with_a_dashboard_already(hass: HomeAssistant, mqtt_moc
     assert done["description"] == "playguard_on_dashboard"
 
 
-def test_the_alerts_link_is_a_blueprint_of_the_repository() -> None:
-    path = ALERTS_URL.split("/blob/main/")[1]
-    assert (Path(__file__).parents[1] / path).is_file()
-
-
 async def test_reconfigure(hass: HomeAssistant, setup, mqtt_mock, no_wait) -> None:
     result = await setup.start_reconfigure_flow(hass)
     assert result["step_id"] == "reconfigure"
@@ -488,7 +482,9 @@ async def test_reconfigure_without_mqtt(hass: HomeAssistant, entry) -> None:
 
 async def test_options(hass: HomeAssistant, setup) -> None:
     result = await hass.config_entries.options.async_init(setup.entry_id)
-    assert result["step_id"] == "init"
+    assert result["type"] is FlowResultType.MENU and result["menu_options"] == ["alerts", "settings"]
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "settings"})
+    assert result["step_id"] == "settings"
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
         {CONF_TAKE_OVER: False, CONF_KEEP_VALUES: False, CONF_NOTIFY_REFUSED: False},
@@ -514,7 +510,7 @@ async def test_discovered_without_playguard(hass: HomeAssistant, mqtt_mock) -> N
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.CREATE_ENTRY and result["title"] == "Switch de Léa"
     assert result["data"] == {CONF_CONSOLE_ID: CONSOLE_ID, CONF_PREFIX: "boreale", CONF_TREE: 2}
-    assert result["description"] == "pulka"  # no time limit there: no alert to offer
+    assert result["description"] == "ready"  # no time limit there: no alert to offer
 
     # Not a document of ours, or a topic that is not a console's: ignored.
     for topic, payload in (

@@ -12,6 +12,21 @@
           "area": "본체가 있는 방입니다. 나중에 바꿀 수 있습니다."
         }
       },
+      "alerts": {
+        "title": "휴대전화 알림",
+        "description": "**{name}**의 플레이 시간이 끝나 갈 때 누구에게 알릴까요? 휴대전화를 선택하지 않으면 이 단계를 건너뜁니다.",
+        "data": {
+          "phones": "휴대전화",
+          "when": "알릴 때",
+          "before": "끝나기 몇 분 전",
+          "minutes": "추가 시간"
+        },
+        "data_description": {
+          "phones": "Home Assistant 앱이 필요합니다. 추가한 휴대전화에는 바로 첫 알림이 갑니다.",
+          "before": "\"거의 끝났을 때\"용: 하루 제한 시간과 취침 시간 중 먼저 오는 것 이전에 알립니다.",
+          "minutes": "알림의 버튼이 주는 시간입니다."
+        }
+      },
       "user": {
         "title": "무엇을 추가할까요?",
         "menu_options": {
@@ -113,7 +128,8 @@
       "invalid_console_id": "본체 ID는 0~9와 a~f로 된 8자입니다.",
       "invalid_prefix": "이 접두사는 MQTT 토픽에 사용할 수 없습니다.",
       "no_state": "이 본체에서 아직 아무것도 오지 않았습니다. ID를 확인하고, PlayGuard › 본체 › 원격 접속의 상태가 온라인인지 확인하세요.",
-      "no_bridge": "이 접두사로 상태를 게시한 브리지가 없습니다. 접두사, 브리지 설정에 MQTT 브로커가 있는지, 실행 중인지 확인하세요."
+      "no_bridge": "이 접두사로 상태를 게시한 브리지가 없습니다. 접두사, 브리지 설정에 MQTT 브로커가 있는지, 실행 중인지 확인하세요.",
+      "phone_silent": "알림을 받지 않는 휴대전화가 있습니다. 그 휴대전화에서 Home Assistant 앱을 열어 알림을 허용한 다음 다시 시도하세요."
     },
     "abort": {
       "already_configured": "이 본체는 이미 설정되어 있습니다.",
@@ -123,10 +139,10 @@
       "merged": "{name}이(가) 다시 본체를 따릅니다. 엔터티와 기록이 유지되었습니다."
     },
     "create_entry": {
-      "playguard": "**{name}** 준비가 끝났습니다. 다음 단계:\n\n- {dashboards}Boréale 대시보드 추가{end}: 남은 시간, 일주일, 규칙을 보여 줍니다. *대시보드 추가*를 누른 다음 맨 아래의 *Boréale*을 선택하세요.\n- [시간이 끝나기 전에 알림 받기]({alerts_url}): 알림의 버튼으로 시간을 더 줄 수 있습니다.",
-      "playguard_on_dashboard": "**{name}** 준비가 끝났습니다. Boréale 대시보드에도 이미 표시됩니다.\n\n- [시간이 끝나기 전에 알림 받기]({alerts_url}): 알림의 버튼으로 시간을 더 줄 수 있습니다.",
-      "pulka": "**{name}** 준비가 끝났습니다. 다음 단계:\n\n- {dashboards}Boréale 대시보드 추가{end}. *대시보드 추가*를 누른 다음 맨 아래의 *Boréale*을 선택하세요.",
-      "pulka_on_dashboard": "**{name}** 준비가 끝났습니다. Boréale 대시보드에도 이미 표시됩니다.",
+      "playguard": "**{name}** 준비가 끝났습니다. 다음 단계:\n\n- {dashboards}Boréale 대시보드 추가{end}: 남은 시간, 일주일, 규칙을 보여 줍니다. *대시보드 추가*를 누른 다음 맨 아래의 *Boréale*을 선택하세요.\n- [시간이 끝나 갈 때 휴대전화로 알림 받기]({alerts_url}): *구성*(⚙)에서 *휴대전화 알림*을 선택하세요.",
+      "playguard_on_dashboard": "**{name}** 준비가 끝났습니다. Boréale 대시보드에도 이미 표시됩니다.\n\n- [시간이 끝나 갈 때 휴대전화로 알림 받기]({alerts_url}): *구성*(⚙)에서 *휴대전화 알림*을 선택하세요.",
+      "ready": "**{name}** 준비가 끝났습니다. 다음 단계:\n\n- {dashboards}Boréale 대시보드 추가{end}. *대시보드 추가*를 누른 다음 맨 아래의 *Boréale*을 선택하세요.",
+      "ready_on_dashboard": "**{name}** 준비가 끝났습니다. Boréale 대시보드에도 이미 표시됩니다.",
       "bridge": "**{name}** 준비가 끝났습니다. 소스가 응답하지 않으면 *문제 해결*에 표시됩니다.",
       "taken_over": "**{name}**이(가) 엔터티와 기록을 그대로 가지고 Boréale로 옮겨졌습니다."
     }
@@ -134,6 +150,32 @@
   "options": {
     "step": {
       "init": {
+        "menu_options": {
+          "alerts": "휴대전화 알림",
+          "settings": "설정"
+        },
+        "menu_option_descriptions": {
+          "alerts": "시간이 거의 끝남, 시간 종료, 취침 시간",
+          "settings": "중복, 절전, 거부된 명령"
+        }
+      },
+      "alerts": {
+        "title": "휴대전화 알림",
+        "description": "알림은 본체마다 하나이며, 새 알림이 이전 알림을 대신합니다. 하루 제한 시간 때문에 끝나는 경우, 알림의 버튼으로 시간을 더 줄 수 있습니다.{note}",
+        "data": {
+          "phones": "휴대전화",
+          "when": "알릴 때",
+          "before": "끝나기 몇 분 전",
+          "minutes": "추가 시간"
+        },
+        "data_description": {
+          "phones": "Home Assistant 앱이 필요합니다. 추가한 휴대전화에는 바로 첫 알림이 갑니다.",
+          "before": "\"거의 끝났을 때\"용: 하루 제한 시간과 취침 시간 중 먼저 오는 것 이전에 알립니다.",
+          "minutes": "알림의 버튼이 주는 시간입니다."
+        }
+      },
+      "settings": {
+        "title": "설정",
         "data": {
           "take_over_discovery": "본체 자체의 Home Assistant 기기 대체",
           "keep_values_asleep": "본체가 절전 중일 때 마지막 값 유지",
@@ -145,6 +187,9 @@
           "notify_refused": "본체가 절전 중일 때 보낸 명령이나 PlayGuard의 확인을 기다리는 명령은 작업이 끝난 뒤에 응답을 받습니다. 이때 거부되면 알림이 표시되며, 다음 명령이 적용되면 사라집니다. 작업이 응답을 기다리는 동안(최대 10초) 거부되면 이 옵션과 관계없이 이유와 함께 작업이 실패합니다."
         }
       }
+    },
+    "error": {
+      "phone_silent": "알림을 받지 않는 휴대전화가 있습니다. 그 휴대전화에서 Home Assistant 앱을 열어 알림을 허용한 다음 다시 시도하세요."
     }
   },
   "entity": {
@@ -753,6 +798,9 @@
     "reason_bedtime_off": {
       "message": "취침 알람이 꺼져 있음"
     },
+    "reason_alarm_needed": {
+      "message": "시간이 다 되면 본체가 알리기만 하므로 이 알람은 켜져 있어야 합니다"
+    },
     "reason_pctl_error": {
       "message": "본체가 거부함 (결과 코드 {rc})"
     },
@@ -833,6 +881,63 @@
     },
     "calendar_limit": {
       "message": "제한: {minutes}분"
+    },
+    "alert_channel": {
+      "message": "플레이 시간"
+    },
+    "alert_hello": {
+      "message": "플레이 시간이 끝나 갈 때 이 휴대전화로 알려 드립니다."
+    },
+    "alert_more": {
+      "message": "+{minutes}분"
+    },
+    "alert_left": {
+      "message": "{name}: {minutes}분 남음"
+    },
+    "alert_left_limit": {
+      "message": "{time}에 플레이 종료"
+    },
+    "alert_left_bedtime": {
+      "message": "취침 시간은 {time}"
+    },
+    "alert_up": {
+      "message": "{name}: 시간 종료"
+    },
+    "alert_up_text": {
+      "message": "하루 제한에 도달함"
+    },
+    "alert_bedtime": {
+      "message": "{name}: 취침 시간입니다"
+    },
+    "alert_bedtime_blocked": {
+      "message": "{time}부터 다시 플레이 가능"
+    },
+    "alert_blocked": {
+      "message": "게임이 차단되었습니다"
+    },
+    "alert_bedtime_playing": {
+      "message": "아직 플레이 중입니다"
+    },
+    "alert_given": {
+      "message": "{name}: {minutes}분 추가됨"
+    },
+    "alert_given_text": {
+      "message": "계속 플레이할 수 있습니다"
+    },
+    "alert_waiting": {
+      "message": "보냈습니다. 본체에서 수락하세요"
+    },
+    "alert_sent": {
+      "message": "보냈습니다. 본체가 깨어나면 적용됩니다"
+    },
+    "alert_old": {
+      "message": "너무 오래된 알림이라 시간이 추가되지 않았습니다"
+    },
+    "alert_no_phone": {
+      "message": "아직 알림을 보낼 수 있는 휴대전화가 없습니다. 휴대전화에 Home Assistant 앱을 설치하고 로그인하여 알림을 허용한 다음 여기로 돌아오세요."
+    },
+    "alert_no_button": {
+      "message": "지금은 알림에 버튼이 없습니다."
     }
   },
   "issues": {
@@ -969,6 +1074,13 @@
         "thursday": "목요일",
         "friday": "금요일",
         "saturday": "토요일"
+      }
+    },
+    "alerts": {
+      "options": {
+        "time_left": "시간이 거의 끝났을 때",
+        "time_up": "시간이 끝났을 때",
+        "bedtime": "취침 시간에 아직 플레이 중일 때"
       }
     }
   },

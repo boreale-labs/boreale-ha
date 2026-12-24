@@ -31,6 +31,7 @@ from homeassistant.auth.permissions.const import POLICY_CONTROL, POLICY_READ
 from homeassistant.components import websocket_api
 from homeassistant.components.frontend import add_extra_js_url, remove_extra_js_url
 from homeassistant.components.http import StaticPathConfig
+from homeassistant.components.lovelace.const import LOVELACE_DATA, ConfigNotFound
 from homeassistant.config_entries import SIGNAL_CONFIG_ENTRY_CHANGED, ConfigEntry, ConfigEntryChange, ConfigEntryState
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr, entity_registry as er
@@ -50,12 +51,27 @@ _LOGGER = logging.getLogger(__name__)
 SCHEMA: Final = 1
 FOLDER: Final = Path(__file__).parent / "www"
 STATIC: Final = "/boreale_static"
+STRATEGY: Final = "custom:boreale"
 SCRIPT: HassKey[str] = HassKey(f"{DOMAIN}_script")
 
 NO_LIMIT: Final = 1440  # minutes: a limit of a whole day is no limit
 COOLDOWN: Final = 1.0  # seconds: a console's documents come in bursts
 REFRESH: Final = timedelta(minutes=1)  # bedtime and midnight come without news from the console
 AHEAD: Final = 60  # seconds a console's clock may be ahead of Home Assistant's
+
+
+async def async_dashboard_path(hass: HomeAssistant) -> str | None:
+    """Where a Boréale dashboard is, when there is one."""
+    if (lovelace := hass.data.get(LOVELACE_DATA)) is None:
+        return None
+    for path, dashboard in lovelace.dashboards.items():
+        try:
+            config = await dashboard.async_load(False)
+        except ConfigNotFound:
+            continue
+        if (config.get("strategy") or {}).get("type") == STRATEGY:
+            return f"/{path or 'lovelace'}"
+    return None
 
 
 def fingerprint(folder: Path) -> str:
