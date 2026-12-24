@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Awaitable
+from collections.abc import Awaitable, Callable
 import json
+from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
 
 from homeassistant import config_entries
@@ -21,6 +22,7 @@ from pytest_homeassistant.common import MockConfigEntry, async_fire_mqtt_message
 from custom_components.boreale.config_flow import _broker
 from custom_components.boreale.const import (
     CONF_CONSOLE_ID,
+    CONF_FORMER_IDS,
     CONF_KEEP_VALUES,
     CONF_NOTIFY_REFUSED,
     CONF_PREFIX,
@@ -118,7 +120,7 @@ async def test_discovered(hass: HomeAssistant) -> None:
     assert result["data"] == {CONF_CONSOLE_ID: CONSOLE_ID, CONF_PREFIX: "playguard", CONF_TREE: 1}
     assert result["options"] == {CONF_TAKE_OVER: True}
     assert result["result"].unique_id == CONSOLE_ID
-    assert (result["result"].version, result["result"].minor_version) == (1, 5)  # nothing to migrate
+    assert (result["result"].version, result["result"].minor_version) == (1, 6)  # nothing to migrate
 
     # The retained state comes again at every start: already set up.
     result = await hass.config_entries.flow.async_init(
@@ -584,6 +586,8 @@ async def test_merge_moves_the_entities_and_the_device(hass: HomeAssistant, setu
     )
     unique = registry.async_get(old).unique_id
     count = len(er.async_entries_for_config_entry(registry, setup.entry_id))
+    publish(hass, "availability", "offline")  # its console no longer speaks under the former id
+    await hass.async_block_till_done()
 
     result = await _discover_new(hass)
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "merge"})
@@ -778,3 +782,155 @@ async def test_a_former_id_is_read_on_the_broker_before_the_entry_loads(hass: Ho
     read.assert_awaited_once_with(hass, "boreale", CONSOLE_ID)
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"
+
+
+# A console that changed ids: what it left on the broker under the former ones is never proposed again.
+
+EARLIER, LATER = 1_797_373_422, 1_798_100_000  # when the former id last spoke, and the new one
+
+
+async def _discover_id(hass: HomeAssistant, console_id: str, ts: int, on_broker: dict[str, str] | None = None) -> dict:
+    """The system document of `console_id` is found; `on_broker` is what the other topics hold."""
+
+    async def _retained(_hass: HomeAssistant, topic: str, read: Callable) -> Any:
+        payload = (on_broker or {}).get(topic)
+        return None if payload is None else read(payload)
+
+    with patch("custom_components.boreale.config_flow._async_wait_for_retained", _retained):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN,
+            context={"source": config_entries.SOURCE_MQTT},
+            data=_info(f"boreale/{console_id}/system", json.dumps({**_system_with(None), "ts": ts})),
+        )
+        await hass.async_block_till_done()
+        return result
+
+
+async def _on_tree_2(hass: HomeAssistant, console_id: str, availability: str, ts: int) -> MockConfigEntry:
+    """A console set up on Boréale's tree, its documents read."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Salon",
+        unique_id=console_id,
+        data={CONF_CONSOLE_ID: console_id, CONF_PREFIX: "boreale", CONF_TREE: 2},
+        minor_version=5,
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    async_fire_mqtt_message(hass, f"boreale/{console_id}/availability", availability)
+    async_fire_mqtt_message(hass, f"boreale/{console_id}/system", json.dumps({**_system_with(None), "ts": ts}))
+    await hass.async_block_till_done()
+    return entry
+
+
+async def _it_is_the_same(hass: HomeAssistant, result: dict, entry: MockConfigEntry, online: str | None) -> dict:
+    """The user answers "a console I already have"; `online` is the discovered id's availability."""
+    configure = hass.config_entries.flow.async_configure
+    result = await configure(result["flow_id"], {"next_step_id": "merge"})
+    with patch("custom_components.boreale.config_flow._async_is_online", return_value=online == "online"):
+        result = await configure(result["flow_id"], {"merge": entry.entry_id})
+        await hass.async_block_till_done()
+    return result
+
+
+async def test_a_left_id_said_to_be_the_same_console_is_not_proposed_again(hass: HomeAssistant, mqtt_mock) -> None:
+    """The console speaks under its id; what an earlier id left is proposed once,
+    and the entry does not leave the living id for the dead one."""
+    entry = await _on_tree_2(hass, CONSOLE_ID, "online", LATER)
+    result = await _discover_id(hass, OLD_ID, EARLIER)
+    assert result["step_id"] == "same_console"
+    result = await _it_is_the_same(hass, result, entry, "offline")
+    assert (result["type"], result["reason"]) == (FlowResultType.ABORT, "already_configured")
+    assert entry.unique_id == entry.data[CONF_CONSOLE_ID] == CONSOLE_ID
+
+    result = await _discover_id(hass, OLD_ID, EARLIER)
+    assert (result["type"], result["reason"]) == (FlowResultType.ABORT, "already_configured")
+    assert entry.unique_id == CONSOLE_ID
+
+
+async def test_the_id_left_by_a_merge_is_not_proposed_again(hass: HomeAssistant, mqtt_mock) -> None:
+    entry = await _on_tree_2(hass, OLD_ID, "offline", EARLIER)
+    result = await _discover_id(hass, CONSOLE_ID, LATER)
+    result = await _it_is_the_same(hass, result, entry, "online")
+    assert result["reason"] == "merged" and entry.unique_id == CONSOLE_ID
+
+    result = await _discover_id(hass, OLD_ID, EARLIER)
+    assert (result["type"], result["reason"]) == (FlowResultType.ABORT, "already_configured")
+    assert entry.unique_id == CONSOLE_ID
+
+
+@pytest.fixture
+async def misled(hass: HomeAssistant, mqtt_mock) -> MockConfigEntry:
+    """An entry of an earlier version, moved from the console's living id
+    (CONSOLE_ID) to what it left under OLD_ID: only the entity registry
+    remembers the id before."""
+    entry = await _on_tree_2(hass, CONSOLE_ID, "offline", LATER)
+    await hass.config_entries.async_unload(entry.entry_id)
+    registry = er.async_get(hass)
+    for reg in er.async_entries_for_config_entry(registry, entry.entry_id):
+        registry.async_update_entity(reg.entity_id, new_unique_id=reg.unique_id.replace(CONSOLE_ID, OLD_ID, 1))
+    [device] = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    dr.async_get(hass).async_update_device(device.id, new_identifiers={(DOMAIN, OLD_ID)})
+    data = {CONF_CONSOLE_ID: OLD_ID, CONF_PREFIX: "boreale", CONF_TREE: 2}
+    hass.config_entries.async_update_entry(entry, unique_id=OLD_ID, data=data, minor_version=5)
+    return entry
+
+
+@pytest.mark.parametrize("loaded", [True, False])
+@pytest.mark.parametrize("availability", ["online", "offline"])
+async def test_a_misled_entry_goes_back_to_its_console(
+    hass: HomeAssistant, misled, availability: str, loaded: bool
+) -> None:
+    """Without asking, whether or not the console is awake, and before the
+    entry loads too (Home Assistant starts); then nothing is proposed."""
+    left = json.dumps({**_system_with(None), "ts": EARLIER})
+    if loaded:
+        assert await hass.config_entries.async_setup(misled.entry_id)
+        await hass.async_block_till_done()
+        async_fire_mqtt_message(hass, f"boreale/{OLD_ID}/availability", "offline")
+        async_fire_mqtt_message(hass, f"boreale/{OLD_ID}/system", left)
+        await hass.async_block_till_done()
+    broker = {f"boreale/{CONSOLE_ID}/availability": availability, f"boreale/{OLD_ID}/system": left}
+    result = await _discover_id(hass, CONSOLE_ID, LATER, broker)
+    assert (result["type"], result["reason"]) == (FlowResultType.ABORT, "merged")
+    assert misled.unique_id == misled.data[CONF_CONSOLE_ID] == CONSOLE_ID
+    registry = er.async_get(hass)
+    assert not [r for r in registry.entities.values() if r.unique_id.startswith(OLD_ID)]
+
+    result = await _discover_id(hass, OLD_ID, EARLIER)
+    assert (result["type"], result["reason"]) == (FlowResultType.ABORT, "already_configured")
+    assert len(hass.config_entries.async_entries(DOMAIN)) == 1
+
+
+async def test_a_former_id_online_next_to_its_console_asks(hass: HomeAssistant, mqtt_mock) -> None:
+    """Both speak: there are two consoles (an SD card copied over). Added as a
+    new one, it is no longer an id of the first."""
+    entry = await _on_tree_2(hass, CONSOLE_ID, "online", LATER)
+    hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_FORMER_IDS: [OLD_ID]})
+    result = await _discover_id(hass, OLD_ID, LATER, {f"boreale/{OLD_ID}/availability": "online"})
+    assert result["step_id"] == "same_console"
+    configure = hass.config_entries.flow.async_configure
+    result = await configure(result["flow_id"], {"next_step_id": "confirm"})
+    result = await configure(result["flow_id"], {})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.data[CONF_FORMER_IDS] == []
+    assert {e.unique_id for e in hass.config_entries.async_entries(DOMAIN)} == {CONSOLE_ID, OLD_ID}
+
+
+async def test_a_former_id_is_not_listed(hass: HomeAssistant, mqtt_mock) -> None:
+    entry = await _on_tree_2(hass, CONSOLE_ID, "offline", LATER)
+    hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_FORMER_IDS: [OLD_ID]})
+    found = {OLD_ID: ("boreale", "Salon", EARLIER, 2, True), NEW_ID: ("boreale", "Chambre", LATER, 2, True)}
+    with patch("custom_components.boreale.config_flow._async_scan", return_value=found):
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "console"})
+    [selector] = result["data_schema"].schema.values()
+    assert [o["value"] for o in selector.config["options"]] == [NEW_ID, "manual"]
+
+
+async def test_the_former_ids_are_read_once_from_the_registry(hass: HomeAssistant, misled) -> None:
+    assert await hass.config_entries.async_setup(misled.entry_id)
+    await hass.async_block_till_done()
+    assert misled.minor_version == 6
+    assert misled.data[CONF_FORMER_IDS] == [CONSOLE_ID]

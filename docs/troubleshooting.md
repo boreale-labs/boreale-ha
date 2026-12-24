@@ -171,6 +171,11 @@ console by itself, with the same move of entities, device and statistics:
 nothing to choose. It does so only when the former console is off the broker
 (offline). If it is still online, the new id may be a second console (an SD card
 copied over): the flow asks, as above.
+
+What the console left on the broker under a former id is not proposed again:
+the integration remembers the ids a console had. If it is proposed once all the
+same, choose *It is a console I already have*: the device stays with the id
+the console uses now.
 </details>
 
 For anything else, download the diagnostics (*Settings › Devices & services

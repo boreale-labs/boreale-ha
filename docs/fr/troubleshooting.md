@@ -184,6 +184,11 @@ statistiques : rien à choisir. Il ne le fait que si l'ancienne console est
 hors du broker (hors ligne). Si elle est encore en ligne, le nouvel
 identifiant peut être une seconde console (carte SD copiée) : le parcours
 demande, comme ci-dessus.
+
+Ce que la console a laissé sur le broker sous un ancien identifiant n'est plus
+proposé : l'intégration retient les identifiants qu'une console a eus. S'il est
+quand même proposé une fois, choisissez *C'est une console que j'ai déjà* :
+l'appareil reste sur l'identifiant que la console utilise maintenant.
 </details>
 
 Pour tout le reste, téléchargez les diagnostics (*Paramètres › Appareils et
