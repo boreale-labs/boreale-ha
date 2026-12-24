@@ -14,7 +14,7 @@ its state. Without them, any client that can log in can do both.
 
 | Client | Reads | Writes |
 |---|---|---|
-| **Home Assistant** (the integration) | everything the console publishes: `state`, `system`, `games`, `availability`, `activity`, `activity/<date>`, `names`, `week`, `event`, `report`, `capabilities`, `icon/+`; also the orders `<id>/<order>/set`, to show which limits still wait | the orders `<id>/<order>/set` (retained), `<id>/pulka/<order>/set` (Pulka, not retained), its version on `<id>/integration` (retained, emptied when the entry is removed), and an empty message on `<id>/playshelf/state` (Pulka's former name) once the console runs Pulka |
+| **Home Assistant** (the integration) | everything the console publishes: `state`, `system`, `games`, `availability`, `activity`, `activity/<date>`, `names`, `week`, `event`, `report`, `capabilities`, `icon/+`; also the orders `<id>/<order>/set`, to show which limits still wait | the orders `<id>/<order>/set` (retained), `<id>/pulka/<order>/set` (Pulka, not retained), its version on `<id>/integration` (retained, emptied when the entry is removed), and an empty message on `<id>/playshelf/state` (Pulka's former name) once the console runs Pulka; empty messages under an id the console had before a reset, once it speaks under its new one |
 | **The console** (PlayGuard, Pulka, or their agent) | the orders `<order>/set`, and `integration` | its documents (everything above), its last will on `availability`, the MQTT discovery under `homeassistant/`; it empties each order once handled (an empty retained message on `<order>/set`) |
 | **A Lantern bridge** | `<id>/order/+` (the rescan button) | `<id>/state`, `availability`, `event` (its journal, with the names of accounts and devices, never the text of a message) |
 
@@ -96,6 +96,10 @@ Notes:
 - The console clears an order by publishing on `<order>/set`, so it needs to write there: it can
   therefore send itself an order, which is harmless. What the console must not do is lend its
   user to anything else.
+- After a reset gave a console a new id, Home Assistant empties what the console left under the
+  former one. The rules above do not let it: nothing breaks (what is left is no longer proposed), it
+  only stays on the broker. To have it emptied, add `topic write boreale/<former id>/#` for `homeassistant`,
+  restart Home Assistant with the console on, then remove the line.
 - With the Mosquitto app of Home Assistant, the app's own settings (users, ACL) replace the files above; the
   rules are the same.
 - With TLS, give the broker's address in the console's link (*Remote access › MQTT / Home

@@ -36,6 +36,7 @@ from .const import (
     CONF_AUTO_DISABLED,
     CONF_AUTO_HANDLED,
     CONF_CONSOLE_ID,
+    CONF_FORMER_IDS,
     CONF_KEEP_VALUES,
     CONF_NOTIFY_REFUSED,
     CONF_PREFIX,
@@ -77,6 +78,7 @@ from .const import (
 )
 from .docs import learn_more
 from .entities import ENTITIES, dig, is_older, is_playguard_agent, is_published, release_of
+from .leftovers import async_clear_leftovers
 from .reasons import inactive_keys
 
 _LOGGER = logging.getLogger(__name__)
@@ -206,6 +208,7 @@ class PlayGuardConsole:
         self._unsubscribe: list[CALLBACK_TYPE] = []
         self._statistics_timer: CALLBACK_TYPE | None = None
         self._discovery_sent = False
+        self._leftovers_cleared = False  # what it left under its former ids, once per start
         self._native_states = 0
         self._issue_schema = f"newer_schema_{self.console_id}"
         self._newer: dict[str, int] = {}  # topic -> the newer schema its last document came in
@@ -638,8 +641,24 @@ class PlayGuardConsole:
                 self.entry.async_create_background_task(
                     self.hass, self.async_publish_version(), f"{DOMAIN} {self.console_id} version again"
                 )
+            self._clear_leftovers()
         self.online = online
         self._changed()
+
+    @callback
+    def _clear_leftovers(self) -> None:
+        """The console speaks under this id: what it left under the ones before
+        is stale. (An id set up on its own is another console.)"""
+        others = {e.unique_id for e in self.hass.config_entries.async_entries(DOMAIN, include_ignore=False)}
+        former = [i for i in self.entry.data.get(CONF_FORMER_IDS, ()) if i not in others]
+        if self._leftovers_cleared or not former:
+            return
+        self._leftovers_cleared = True
+        self.entry.async_create_background_task(
+            self.hass,
+            async_clear_leftovers(self.hass, self.name, self.prefix, former),
+            f"{DOMAIN} {self.console_id} leftovers",
+        )
 
     @property
     def online_entity(self) -> str:

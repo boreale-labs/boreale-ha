@@ -8,6 +8,7 @@ import asyncio
 from collections.abc import Callable
 from datetime import timedelta
 import json
+import time
 from typing import Any
 from unittest.mock import patch
 
@@ -25,6 +26,7 @@ from custom_components.boreale.const import (
     CONF_BRIDGE_ID,
     CONF_BRIDGE_PREFIX,
     CONF_CONSOLE_ID,
+    CONF_FORMER_IDS,
     CONF_KEEP_VALUES,
     CONF_KIND,
     CONF_PREFIX,
@@ -34,6 +36,7 @@ from custom_components.boreale.const import (
     KIND_BRIDGE,
 )
 from custom_components.boreale.entities import ENTITIES
+from custom_components.boreale.leftovers import async_clear_leftovers
 
 from ..conftest import CONSOLE_ID, fixture, stamped
 from .conftest import Agent, Broker, fake_agent
@@ -712,3 +715,76 @@ async def test_fake_agent_bridge(hass, mqtt_up, broker) -> None:
     hand_run(broker, "bridge")
     await set_up(hass, bridge_entry())
     await until(hass, lambda: value(hass, "sensor", "status", False) == "ok", "the made-up bridge's state")
+
+
+FORMER_ID, OTHER_ID = "0badc0de", "e5f6a7b8"
+
+
+@pytest.fixture
+async def left_behind(hass, mqtt_up, broker, state) -> Agent:
+    """What a console left under a former id (documents, an icon, an order that waited), next to another console."""
+    for console_id in (FORMER_ID, OTHER_ID):
+        gone = Agent(broker, f"boreale/{console_id}")
+        gone.connect()
+        gone.publish("system", fixture("system.json"))
+        gone.publish("playguard/state", state)
+        gone.publish("playguard/limit_mon/set", "60")
+        gone.client.publish(f"boreale/{console_id}/playguard/icon/0100000000010000", b"\xff\xd8\xff", 1, True)
+        gone.publish("availability", "offline")
+    entry = console_entry()
+    entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_FORMER_IDS: [FORMER_ID]})
+    with patch("custom_components.boreale.leftovers.LISTEN_TIME", 1.5):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        yield gone
+
+
+def _retained(broker: Broker, console_id: str) -> set[str]:
+    """What a new client gets under this id."""
+    seen: set[str] = set()
+    reader = Agent(broker, f"boreale/{console_id}/reader")
+    reader.connect()
+    reader.client.on_message = lambda _c, _u, m: seen.add(m.topic) if m.retain and m.payload else None
+    reader.client.subscribe(f"boreale/{console_id}/#", qos=1)
+    time.sleep(0.5)
+    return seen
+
+
+async def test_what_a_former_id_left_is_emptied(hass, broker, left_behind, agent) -> None:
+    """Not before the console speaks under its present id; another console keeps its own."""
+    await asyncio.sleep(0.8)
+    assert len(await hass.async_add_executor_job(_retained, broker, FORMER_ID)) == 5
+    agent.connect()
+    agent.online()
+    await asyncio.sleep(2.2)
+    assert await hass.async_add_executor_job(_retained, broker, FORMER_ID) == set()
+    assert len(await hass.async_add_executor_job(_retained, broker, OTHER_ID)) == 5
+
+
+async def test_a_former_id_still_in_use_is_left_alone(hass, broker, left_behind, agent, caplog) -> None:
+    """An SD card copied over: the former id is another console's."""
+    copied = Agent(broker, f"boreale/{FORMER_ID}")
+    copied.connect()
+    copied.online()
+    agent.connect()
+    agent.online()
+    await asyncio.sleep(2.2)
+    assert "may still be in use" in caplog.text
+    assert len(await hass.async_add_executor_job(_retained, broker, FORMER_ID)) == 5
+
+
+async def test_a_former_id_that_cannot_be_emptied_is_only_logged(hass, mqtt_up, agent, broker, caplog) -> None:
+    gone = Agent(broker, f"boreale/{FORMER_ID}")
+    gone.connect()
+    gone.publish("system", fixture("system.json"))
+    gone.publish("availability", "offline")
+    with (
+        patch("custom_components.boreale.leftovers.LISTEN_TIME", 1.5),
+        patch("custom_components.boreale.leftovers.mqtt.async_publish", side_effect=HomeAssistantError("gone")),
+    ):
+        await async_clear_leftovers(hass, "Salon", "boreale", [FORMER_ID])
+    assert "could not be emptied" in caplog.text
+    assert len(await hass.async_add_executor_job(_retained, broker, FORMER_ID)) == 2
+    with patch("custom_components.boreale.leftovers.LISTEN_TIME", 1.5):
+        await async_clear_leftovers(hass, "Salon", "boreale", [FORMER_ID])
+        assert await hass.async_add_executor_job(_retained, broker, FORMER_ID) == set()
