@@ -61,9 +61,11 @@ PlayGuard also publishes Home Assistant's MQTT discovery by itself, so the conso
 
 ## Screenshots
 
-The dashboard the integration adds, from version 0.11:
+The dashboard the integration adds, from version 0.11. Its cards also run in the browser, with made-up data, on [ha.boreale.dev](https://ha.boreale.dev/?utm_source=github&utm_medium=readme#live):
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/.github/readme/dashboard-phone-light.webp">
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/.github/readme/dashboard-phone-dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/.github/readme/dashboard-tablet-light.webp">
   <img src="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/.github/readme/dashboard-tablet-dark.webp" alt="The Boréale dashboard with three consoles: 55 minutes left today in the living room with the day's games on a timeline and extra time buttons, a sleeping console, and Pulka's downloads" width="100%">
 </picture>

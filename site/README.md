@@ -31,7 +31,8 @@ here. After a clone: `git submodule update --init`.
   Home Assistant under the roof (`tools/site_place.py`, its colours in
   `site.css`).
   `home.html`: what it needs, then a promise and its proof each time: more time
-  from the phone (the dashboard, on a computer and on a phone), the order that
+  from the phone (the dashboard, on a computer and on a phone), the integration's
+  own cards to try (below), the order that
   waits (the rules of a console that sleeps), the years kept (the history), the
   evening's automations (each one's import, by My Home Assistant); what else it
   does, the questions (those that decide, answered in plain sight: `ANSWERS` in
@@ -51,6 +52,12 @@ here. After a clone: `git submodule update --init`.
   The texts every site has (the menu of Boréale's sites, the language
   button) are boreale-site's, never repeated here: the build stops if one
   is.
+- `assets/live.js` and `assets/live-data.js`: the dashboard's cards, live. The build
+  copies them from `custom_components/boreale/www/` into `assets/cards/`; `live.js`
+  gives them the few calls of Home Assistant they make, `live-data.js` a console of
+  invented data, where it is always the afternoon and an order changes the evening.
+  They are fetched when a visitor comes near them, send nothing, and hold to the page's
+  Content-Security-Policy (`browser/test_site.py`, `tests/js/live.test.mjs`).
 - What the latest release does not have yet is said to be *in the next
   version*: `BRIDGE_SINCE` in `build_site.py` is the version that brings the
   Lantern bridge, and the page changes by itself once it is out. The oldest

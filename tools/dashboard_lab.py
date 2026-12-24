@@ -401,9 +401,7 @@ async def pictures(lab: Lab, out: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     parser.add_argument("--language", default="en")
-    parser.add_argument(
-        "--pictures", type=Path, help="takes the pictures (the README's are the tablet's) into this folder, then stops"
-    )
+    parser.add_argument("--pictures", type=Path, help="takes the pictures (the README's) into this folder, then stops")
     args = parser.parse_args()
     with Lab(args.language) as lab:
         lab.add_all()

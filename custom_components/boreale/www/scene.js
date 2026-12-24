@@ -216,18 +216,18 @@ button:disabled { opacity: .6; cursor: default; }
 .flyer { transform: translate(var(--x), var(--y)); }
 @media (prefers-reduced-motion: no-preference) {
   .light { transition: transform .6s cubic-bezier(.3, .7, .2, 1); }
-  .halo { animation: halo 6s ease-in-out infinite alternate; }
+  .halo { animation: halo 6s ease-in-out infinite alternate var(--boreale-motion, running); }
   @keyframes halo { from { opacity: .75; } to { opacity: 1; } }
-  .fall { animation: fall linear infinite; }
+  .fall { animation: fall linear infinite var(--boreale-motion, running); }
   @keyframes fall {
     from { transform: translate(var(--x), -8px) rotate(0); opacity: 0; } 12%, 88% { opacity: .85; }
     to { transform: translate(calc(var(--x) - 26px), var(--shore)) rotate(var(--turn)); opacity: 0; }
   }
-  .rise { animation: rise linear infinite; }
+  .rise { animation: rise linear infinite var(--boreale-motion, running); }
   @keyframes rise { from { transform: translate(var(--x), var(--shore)); opacity: 0; } 15%, 80% { opacity: .85; } to { transform: translate(calc(var(--x) + 18px), 0); opacity: 0; } }
-  .flyer { animation: cross 60s linear infinite; }
+  .flyer { animation: cross 60s linear var(--boreale-still, 0s) infinite var(--boreale-motion, running); }
   @keyframes cross { from { transform: translate(var(--from), var(--y)); opacity: 0; } 6% { opacity: 1; } 40%, to { transform: translate(var(--end), var(--y)); } }
-  .burst { animation: burst 5s ease-out infinite; }
+  .burst { animation: burst 5s ease-out infinite var(--boreale-motion, running); }
   @keyframes burst { from { transform: scale(.1); opacity: 0; } 8% { opacity: 1; } 35% { transform: scale(1); opacity: .9; } 60%, to { transform: scale(1.15); opacity: 0; } }
 }
 `;

@@ -6,6 +6,14 @@ import { join, leave, store } from "./store.js";
 
 const TICK = 30000; // the time goes on without news
 
+let sheet = null; // one for all the cards; a page whose policy refuses <style> (ha.boreale.dev) takes it too
+
+function dress(root) {
+  if (!("adoptedStyleSheets" in root)) return root.append(h("style", { textContent: STYLE })); // Safari before 16.4
+  if (!sheet) (sheet = new CSSStyleSheet()).replaceSync(STYLE);
+  root.adoptedStyleSheets = [sheet];
+}
+
 export class BorealeCard extends HTMLElement {
   #hass = null;
   #format = null;
@@ -63,7 +71,7 @@ export class BorealeCard extends HTMLElement {
       const width = Math.round(entry.contentRect.width);
       if (width && width !== this.width) {
         this.width = width;
-        this.draw();
+        this.#request(); // not here: a drawing changes the card's height, which this observer watches
       }
     });
     this.#observer.observe(this);
@@ -135,7 +143,8 @@ export class BorealeCard extends HTMLElement {
     this.upper = h("div", { className: "top" }, h("div", { className: "head" }, this.name, this.now), this.words);
     const veil = h("div", { className: "veil" });
     this.card = h("div", { className: "card", hidden: true }, this.sky, veil, this.scene, this.upper, this.under);
-    this.shadowRoot.append(h("style", { textContent: STYLE }), this.card);
+    dress(this.shadowRoot);
+    this.shadowRoot.append(this.card);
   }
 
   draw() {
