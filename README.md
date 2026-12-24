@@ -29,7 +29,7 @@ A Home Assistant integration for [PlayGuard](https://github.com/boreale-labs/Pla
 ## Requirements
 
 - A Nintendo Switch running Atmosphère, with PlayGuard. The Switch 2 is not supported.
-- Home Assistant 2026.10 or newer, with its MQTT integration.
+- Home Assistant 2026.11 or newer, with its MQTT integration.
 - An MQTT broker, 5.0 or 3.1.1, that both can reach (the Mosquitto app, for example).
 
 PlayGuard also publishes Home Assistant's MQTT discovery by itself, so the console works without this integration. It replaces that device and adds what follows.
@@ -40,7 +40,7 @@ PlayGuard also publishes Home Assistant's MQTT discovery by itself, so the conso
 [![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=boreale-labs&repository=boreale-ha&category=integration)
 [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=boreale)
 
-1. Open the repository with the first button, in the [Marketplace](https://www.home-assistant.io/integrations/marketplace/) (Home Assistant 2026.11 or newer), and install it. For an older version or a manual install: [Getting started](docs/getting-started.md).
+1. Open the repository with the first button, in the [Marketplace](https://www.home-assistant.io/integrations/marketplace/), and install it. Manual install: [Getting started](docs/getting-started.md).
 2. In PlayGuard, *Console › Remote access*, enter the address of the same broker. For orders to apply with nobody at the console, set *Orders received* to *Carry them out at once*; the optional *Boréale agent* keeps the link up while PlayGuard is closed.
 3. Add the console from *Settings › Devices & services › Discovered*.
 <!-- ha-marketplace:exclude-end -->

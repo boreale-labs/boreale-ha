@@ -29,7 +29,7 @@ Une intégration Home Assistant pour [PlayGuard](https://github.com/boreale-labs
 ## Prérequis
 
 - Une Nintendo Switch sous Atmosphère, avec PlayGuard. La Switch 2 n'est pas prise en charge.
-- Home Assistant 2026.10 ou plus récent, avec son intégration MQTT.
+- Home Assistant 2026.11 ou plus récent, avec son intégration MQTT.
 - Un broker MQTT, 5.0 ou 3.1.1, joignable par les deux (l'application Mosquitto, par exemple).
 
 PlayGuard publie aussi lui-même la découverte MQTT de Home Assistant : la console fonctionne donc sans cette intégration. Celle-ci remplace cet appareil et ajoute ce qui suit.
@@ -40,7 +40,7 @@ PlayGuard publie aussi lui-même la découverte MQTT de Home Assistant : la cons
 [![Ouvrez votre instance Home Assistant et ouvrez un dépôt dans la Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=boreale-labs&repository=boreale-ha&category=integration)
 [![Ouvrez votre instance Home Assistant et commencez à configurer une nouvelle intégration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=boreale)
 
-1. Ouvrez le dépôt avec le premier bouton, dans la [Marketplace](https://www.home-assistant.io/integrations/marketplace/) (Home Assistant 2026.11 ou plus récent), et installez-le. Pour une version plus ancienne ou à la main : [Prise en main](docs/fr/getting-started.md).
+1. Ouvrez le dépôt avec le premier bouton, dans la [Marketplace](https://www.home-assistant.io/integrations/marketplace/), et installez-le. Installation à la main : [Prise en main](docs/fr/getting-started.md).
 2. Dans PlayGuard, *Console › Accès à distance*, entrez l'adresse du même broker. Pour que les ordres s'appliquent sans personne devant la console, réglez *Ordres reçus* sur *Les exécuter aussitôt* ; l'*agent Boréale*, facultatif, garde le lien quand PlayGuard est fermé.
 3. Ajoutez la console depuis *Paramètres › Appareils et services › Découvertes*.
 <!-- ha-marketplace:exclude-end -->

@@ -127,6 +127,7 @@
   "step2_text": "In PlayGuard, <em>Console › Remote access</em>, enter the same broker as Home Assistant’s. For orders to apply with nobody at the console, set <em>Orders received</em> to <em>Carry them out at once</em> and install the <em>Boréale agent</em>. <a href=\"{{guide}}\">PlayGuard’s guide</a> has the details.",
   "step2_title": "Link the console",
   "step3_text": "The console shows up in <em>Settings › Devices &amp; services › Discovered</em>. There is nothing to type.",
+  "step3_text_out": "The console shows up in <em>Settings › Devices &amp; services › Discovered</em>. Pick its room: there is nothing to type. The last screen offers the dashboard and a first notification.",
   "step3_title": "Confirm it",
   "title": "Boréale for Home Assistant — Your Switch homebrews, at home"
 }

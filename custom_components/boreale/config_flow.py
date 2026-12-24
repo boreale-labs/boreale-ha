@@ -5,10 +5,13 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Callable
 import logging
+import re
 from typing import Any
 
 from homeassistant.components import mqtt
+from homeassistant.components.lovelace.const import LOVELACE_DATA, ConfigNotFound
 from homeassistant.components.mqtt import ReceiveMessage, valid_publish_topic
+from homeassistant.components.mqtt.const import CONF_BROKER, CONF_TRANSPORT, DOMAIN as MQTT_DOMAIN, TRANSPORT_WEBSOCKETS
 from homeassistant.config_entries import (
     ConfigEntry,
     ConfigEntryState,
@@ -17,8 +20,12 @@ from homeassistant.config_entries import (
     OptionsFlow,
     OptionsFlowWithReload,
 )
+from homeassistant.const import CONF_PORT
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.data_entry_flow import section
+from homeassistant.helpers import area_registry as ar, device_registry as dr
 from homeassistant.helpers.selector import (
+    AreaSelector,
     SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
@@ -30,7 +37,6 @@ import probatio
 from . import async_merge_console
 from .bridge import bridge_of
 from .const import (
-    BOREALE_PREFIX,
     CONF_BRIDGE_ID,
     CONF_BRIDGE_PREFIX,
     CONF_CONSOLE_ID,
@@ -63,11 +69,36 @@ SYSTEM_TIMEOUT = 3.0
 # under a prefix of one level or two, on either tree, before it lists them.
 SCAN_TIMEOUT = 3.0
 SCAN_TOPICS = ("+/+/state", "+/+/+/state", "+/+/+/+/state", "+/+/system", "+/+/+/system")
+CONF_AREA = "area"
+CONF_ADVANCED = "advanced"
 CONF_CONSOLE = "console"
 CONF_MERGE = "merge"
 MANUAL = "manual"  # the list's last choice: another console, by its id
 
+# Where the first steps after a console lead, in Home Assistant itself.
+DASHBOARD_STRATEGY = "custom:boreale"
+# (`target`: the page is loaded again. One opened before the first console does not have the dashboard's
+# script, and Home Assistant would not offer Boréale; the pages' own links do not load anything.)
+DASHBOARDS_LINK = '<a href="/config/lovelace/dashboards" target="_self">'
+ALERTS_URL = (
+    "/config/blueprint/dashboard/import?blueprint_url="
+    "https://github.com/boreale-labs/boreale-ha/blob/main/blueprints/automation/boreale/time_left.yaml"
+)
+ADD_MQTT_URL = "/config/integrations/dashboard/add?domain=mqtt"
+MQTT_URL = "/config/integrations/integration/mqtt"
+# A broker only Home Assistant reaches by this name: itself, or one of its apps (core-mosquitto, a0d7b954-emqx).
+OWN_BROKER_RE = re.compile(r"localhost|127\..*|::1|(core|local|[0-9a-f]{8})-[\w-]+")
+
 BRIDGE_SCHEMA = probatio.Schema({probatio.Required(CONF_BRIDGE_PREFIX, default=DEFAULT_BRIDGE_PREFIX): str})
+MANUAL_SCHEMA = probatio.Schema(
+    {
+        probatio.Required(CONF_CONSOLE_ID): str,
+        probatio.Required(CONF_ADVANCED): section(
+            probatio.Schema({probatio.Required(CONF_PREFIX, default=DEFAULT_PREFIX): str}), {"collapsed": True}
+        ),
+    }
+)
+CONFIRM_SCHEMA = probatio.Schema({probatio.Optional(CONF_AREA): AreaSelector()})
 RECONFIGURE_SCHEMA = probatio.Schema({probatio.Required(CONF_PREFIX): str})
 OPTIONS_SCHEMA = probatio.Schema(
     {
@@ -114,6 +145,37 @@ def _name_of(doc: dict[str, Any]) -> str:
     system document, its nickname."""
     named = (doc.get("console") or {}).get("name") or (doc.get("hardware") or {}).get("nickname")
     return named if isinstance(named, str) and named else "Nintendo Switch"
+
+
+def _broker(hass: HomeAssistant) -> str:
+    """The broker's address, as a console can reach it: what to type on the console."""
+    [entry, *_] = hass.config_entries.async_entries(MQTT_DOMAIN, include_ignore=False, include_disabled=False)
+    host, port = str(entry.data.get(CONF_BROKER, "")), entry.data.get(CONF_PORT, 1883)
+    if OWN_BROKER_RE.fullmatch(host) and hass.config.api is not None:
+        host = hass.config.api.local_ip
+    # Over websockets, the port is not the one a console uses.
+    return host if entry.data.get(CONF_TRANSPORT) == TRANSPORT_WEBSOCKETS else f"{host}:{port}"
+
+
+def _area_named(hass: HomeAssistant, name: str) -> str | None:
+    """The area that has the console's name ("Living room"), the likely one."""
+    areas = ar.async_get(hass)
+    area = areas.async_get_area_by_name(name) or next(iter(areas.async_get_areas_by_alias(name)), None)
+    return area.id if area is not None else None
+
+
+async def _async_has_dashboard(hass: HomeAssistant) -> bool:
+    """Whether a Boréale dashboard is there already."""
+    if (lovelace := hass.data.get(LOVELACE_DATA)) is None:
+        return False
+    for dashboard in lovelace.dashboards.values():
+        try:
+            config = await dashboard.async_load(False)
+        except ConfigNotFound:
+            continue
+        if (config.get("strategy") or {}).get("type") == DASHBOARD_STRATEGY:
+            return True
+    return False
 
 
 def _posix(value: Any) -> int | None:
@@ -211,10 +273,11 @@ async def _async_is_online(hass: HomeAssistant, prefix: str, console_id: str, tr
     return await _async_wait_for_retained(hass, topic, lambda payload: payload) == "online"
 
 
-async def _async_scan(hass: HomeAssistant) -> dict[str, tuple[str, str, int, int]]:
-    """The consoles whose state is on the broker: {id: (prefix, name, ts, tree)},
+async def _async_scan(hass: HomeAssistant) -> dict[str, tuple[str, str, int, int, bool]]:
+    """The consoles whose state is on the broker: {id: (prefix, name, ts, tree,
+    whether it has PlayGuard)},
     the newest state when one is under two prefixes (a console moved)."""
-    found: dict[str, tuple[str, str, int, int]] = {}
+    found: dict[str, tuple[str, str, int, int, bool]] = {}
     by_state: set[str] = set()  # the consoles whose state was seen: its name and time win over the system document's
 
     @callback
@@ -231,7 +294,7 @@ async def _async_scan(hass: HomeAssistant) -> dict[str, tuple[str, str, int, int
             by_state.add(console_id)
         ts = _posix(doc.get("ts")) or 0
         if console_id not in found or found[console_id][2] < ts:
-            found[console_id] = (prefix, _name_of(doc), ts, tree)
+            found[console_id] = (prefix, _name_of(doc), ts, tree, not is_system)
 
     unsubscribe = [await mqtt.async_subscribe(hass, topic, _on_state, qos=0) for topic in SCAN_TOPICS]
     try:
@@ -279,8 +342,10 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
         self._prefix = DEFAULT_PREFIX
         self._tree = 1
         self._name = ""
-        self._found: dict[str, tuple[str, str, int, int]] = {}
+        self._found: dict[str, tuple[str, str, int, int, bool]] = {}
         self._former: str | None = None
+        self._plays = True  # it has PlayGuard, as far as is known
+        self._area: str | None = None
         self._bridge = (DEFAULT_BRIDGE_PREFIX, "", "Lantern bridge")
 
     async def async_step_mqtt(self, discovery_info: MqttServiceInfo) -> ConfigFlowResult:
@@ -293,6 +358,7 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
         if where is None or (doc := _state(discovery_info.payload)) is None:
             return self.async_abort(reason="invalid_discovery_info")
         self._prefix, self._console_id, self._tree = where
+        self._plays = not discovery_info.topic.endswith("/system")
         entry = await self.async_set_unique_id(self._console_id)
         if entry is None and (legacy := self._legacy_entry(self._console_id)) is not None:
             return self._import(legacy)
@@ -387,7 +453,7 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_menu(
             step_id="same_console",
             menu_options=["confirm", "merge"],
-            description_placeholders={"name": self._name, "console_id": self._console_id},
+            description_placeholders={"name": self._name},
         )
 
     async def async_step_merge(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -401,18 +467,45 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="merge",
             data_schema=probatio.Schema({probatio.Required(CONF_MERGE): selector}),
-            description_placeholders={"name": self._name, "console_id": self._console_id},
+            description_placeholders={"name": self._name},
         )
 
     async def async_step_confirm(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Add the console found?"""
+        """Add the console found, and in which area?"""
+        if user_input is None and self._legacy_entry(self._console_id) is not None:
+            user_input = {}  # taken over as it is, its area too: nothing to ask
         if user_input is not None:
-            return self._create()
+            # Only now: a flow that holds the id keeps the console out of Discovered, and one
+            # left open (a page closed) would hold it until the next start of Home Assistant.
+            await self.async_set_unique_id(self._console_id, raise_on_progress=False)
+            self._abort_if_unique_id_configured()
+            self._area = user_input.get(CONF_AREA)
+            return await self._create()
         self._set_confirm_only()
         return self.async_show_form(
             step_id="confirm",
-            description_placeholders={"name": self._name, "console_id": self._console_id},
+            data_schema=self.add_suggested_values_to_schema(
+                CONFIRM_SCHEMA, {CONF_AREA: _area_named(self.hass, self._name)}
+            ),
+            description_placeholders={"name": self._name},
         )
+
+    async def async_on_create_entry(self, result: ConfigFlowResult) -> ConfigFlowResult:
+        """The console's device is there: put it in the area chosen."""
+        if self._area is not None:
+            devices = dr.async_get(self.hass)
+            device = devices.async_get_device_by_identifier((DOMAIN, self._console_id), result["result"].entry_id)
+            if device is not None:
+                devices.async_update_device(device.id, area_id=self._area)
+        return result
+
+    async def _no_mqtt(self) -> ConfigFlowResult | None:
+        """Why MQTT cannot be used, and where to see to it; None when it can."""
+        if await mqtt.async_wait_for_mqtt_client(self.hass) and mqtt.is_connected(self.hass):
+            return None
+        if self.hass.config_entries.async_entries(MQTT_DOMAIN, include_ignore=False):
+            return self.async_abort(reason="mqtt_not_ready", description_placeholders={"mqtt_url": MQTT_URL})
+        return self.async_abort(reason="mqtt_missing", description_placeholders={"mqtt_url": ADD_MQTT_URL})
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """A console or a Lantern bridge."""
@@ -432,6 +525,8 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             return self.async_create_entry(
                 title=name,
+                description="bridge",
+                description_placeholders={"name": name},
                 data={CONF_KIND: KIND_BRIDGE, CONF_BRIDGE_ID: bridge_id, CONF_BRIDGE_PREFIX: prefix},
             )
         self._set_confirm_only()
@@ -439,8 +534,8 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def async_step_bridge(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """A Lantern bridge by its topic prefix: the first one not set up whose state is on the broker."""
-        if not await mqtt.async_wait_for_mqtt_client(self.hass):
-            return self.async_abort(reason="mqtt_not_ready")
+        if (aborted := await self._no_mqtt()) is not None:
+            return aborted
         errors: dict[str, str] = {}
         if user_input is not None:
             prefix = user_input[CONF_BRIDGE_PREFIX].strip().strip("/")
@@ -463,28 +558,24 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
     async def async_step_console(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """The consoles on the broker not set up yet, to pick one; another one,
-        or none found: by its id."""
-        if not await mqtt.async_wait_for_mqtt_client(self.hass):
-            return self.async_abort(reason="mqtt_not_ready")
+        """The consoles on the broker not set up yet, to pick one; another one
+        by its id."""
+        if (aborted := await self._no_mqtt()) is not None:
+            return aborted
         if user_input is not None:
             if (console_id := user_input[CONF_CONSOLE]) not in self._found:
                 return await self.async_step_manual()
-            # A discovery of the same console may be waiting: this one goes on.
-            await self.async_set_unique_id(console_id, raise_on_progress=False)
-            self._abort_if_unique_id_configured()
             self._console_id = console_id
-            self._prefix, self._name, _, self._tree = self._found[console_id]
-            return self._create()
+            self._prefix, self._name, _, self._tree, self._plays = self._found[console_id]
+            return await self.async_step_confirm()
         configured = self._async_current_ids(include_ignore=False)
         self._found = {k: v for k, v in (await _async_scan(self.hass)).items() if k not in configured}
         if not self._found:
-            return await self.async_step_manual()
+            return await self.async_step_not_found()
+        names = [found[1] for found in self._found.values()]
         options = [
-            SelectOptionDict(
-                value=k, label=f"{name} ({k})" + ("" if prefix in (DEFAULT_PREFIX, BOREALE_PREFIX) else f", {prefix}")
-            )
-            for k, (prefix, name, _, _) in sorted(self._found.items(), key=lambda kv: (kv[1][1], kv[0]))
+            SelectOptionDict(value=k, label=name if names.count(name) == 1 else f"{name} ({k})")
+            for k, (_, name, *_) in sorted(self._found.items(), key=lambda kv: (kv[1][1], kv[0]))
         ]
         options.append(SelectOptionDict(value=MANUAL, label="Another console, by its id"))
         selector = SelectSelector(
@@ -494,36 +585,37 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="console", data_schema=probatio.Schema({probatio.Required(CONF_CONSOLE): selector})
         )
 
+    async def async_step_not_found(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """No console on the broker: what to check on it, then search again."""
+        return self.async_show_menu(
+            step_id="not_found",
+            menu_options=["console", "manual"],
+            description_placeholders={"broker": _broker(self.hass)},
+        )
+
     async def async_step_manual(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """A console by its id (Console › Remote access › Console id), once its
         state is seen on the broker."""
         errors: dict[str, str] = {}
         if user_input is not None:
             console_id = user_input[CONF_CONSOLE_ID].strip().lower()
-            prefix = user_input[CONF_PREFIX].strip().strip("/")
+            prefix = user_input[CONF_ADVANCED][CONF_PREFIX].strip().strip("/")
             if not CONSOLE_ID_RE.match(console_id):
                 errors[CONF_CONSOLE_ID] = "invalid_console_id"
             elif not _valid_prefix(prefix, console_id):
-                errors[CONF_PREFIX] = "invalid_prefix"
-            if not errors:
-                # A discovery of the same console may be waiting: this one goes on.
-                await self.async_set_unique_id(console_id, raise_on_progress=False)
-                self._abort_if_unique_id_configured()
-                if (found := await _async_wait_for_state(self.hass, prefix, console_id)) is None:
-                    errors["base"] = "no_state"
-                else:
-                    doc, self._prefix, self._tree = found
-                    self._console_id = console_id
-                    self._name = (doc.get("console") or {}).get("name") or "Nintendo Switch"
-                    return self._create()
+                errors["base"] = "invalid_prefix"  # (a field in a section shows no error of its own)
+            elif console_id in self._async_current_ids(include_ignore=False):
+                return self.async_abort(reason="already_configured")
+            elif (found := await _async_wait_for_state(self.hass, prefix, console_id)) is None:
+                errors["base"] = "no_state"
+            else:
+                doc, self._prefix, self._tree = found
+                self._console_id, self._name = console_id, _name_of(doc)
+                self._plays = "hardware" not in doc
+                return await self.async_step_confirm()
         return self.async_show_form(
             step_id="manual",
-            data_schema=probatio.Schema(
-                {
-                    probatio.Required(CONF_CONSOLE_ID): str,
-                    probatio.Required(CONF_PREFIX, default=DEFAULT_PREFIX): str,
-                }
-            ),
+            data_schema=self.add_suggested_values_to_schema(MANUAL_SCHEMA, user_input or {}),
             errors=errors,
         )
 
@@ -532,8 +624,8 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
         entry = self._get_reconfigure_entry()
         if entry.data.get(CONF_KIND) == KIND_BRIDGE:
             return await self.async_step_reconfigure_bridge(user_input)
-        if not await mqtt.async_wait_for_mqtt_client(self.hass):
-            return self.async_abort(reason="mqtt_not_ready")
+        if (aborted := await self._no_mqtt()) is not None:
+            return aborted
         errors: dict[str, str] = {}
         if user_input is not None:
             prefix = user_input[CONF_PREFIX].strip().strip("/")
@@ -558,8 +650,8 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_reconfigure_bridge(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """The topic prefix the bridge publishes under now (`[mqtt] prefix` in its settings)."""
         entry = self._get_reconfigure_entry()
-        if not await mqtt.async_wait_for_mqtt_client(self.hass):
-            return self.async_abort(reason="mqtt_not_ready")
+        if (aborted := await self._no_mqtt()) is not None:
+            return aborted
         errors: dict[str, str] = {}
         if user_input is not None:
             prefix = user_input[CONF_BRIDGE_PREFIX].strip().strip("/")
@@ -590,18 +682,34 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
         device, the entities and their history; __init__.py)."""
         return self.async_create_entry(
             title=legacy.title,
+            description="taken_over",
+            description_placeholders={"name": legacy.title},
             data={**legacy.data, CONF_TREE: legacy.data.get(CONF_TREE, 1), CONF_IMPORTED: legacy.entry_id},
             options=dict(legacy.options),
         )
 
-    def _create(self) -> ConfigFlowResult:
+    async def _create(self) -> ConfigFlowResult:
         if (legacy := self._legacy_entry(self._console_id)) is not None:
             return self._import(legacy)
         return self.async_create_entry(
             title=self._name or "Nintendo Switch",
+            description=await self._next_steps(),
+            description_placeholders=self._links(),
             data={CONF_CONSOLE_ID: self._console_id, CONF_PREFIX: self._prefix, CONF_TREE: self._tree},
             options={CONF_TAKE_OVER: True},
         )
+
+    def _links(self) -> dict[str, str]:
+        return {"name": self._name, "dashboards": DASHBOARDS_LINK, "end": "</a>", "alerts_url": ALERTS_URL}
+
+    async def _next_steps(self) -> str:
+        """The text that ends the set-up: the dashboard unless it is there
+        already, and the alerts for a console with PlayGuard."""
+        if not self._plays:  # known by its system document, which may have come before PlayGuard's state
+            topic = tree_topic(self._prefix, self._console_id, self._tree, "state")
+            self._plays = await _async_wait_for_retained(self.hass, topic, _state) is not None
+        key = "playguard" if self._plays else "pulka"
+        return f"{key}_on_dashboard" if await _async_has_dashboard(self.hass) else key
 
     @staticmethod
     @callback

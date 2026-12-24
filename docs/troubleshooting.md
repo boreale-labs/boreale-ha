@@ -41,7 +41,7 @@ where it is listed (a prefix of one or two levels) or added by its id.
 </details>
 
 <details>
-<summary>"This console has published nothing on the broker under this prefix."</summary>
+<summary>"Nothing heard from this console yet."</summary>
 
 When adding by hand or reconfiguring, no state came from that console id
 under that prefix. Check the id (*Remote access › Console id*: the emuMMC's
@@ -50,10 +50,10 @@ that the console's link was online at least once on this broker.
 </details>
 
 <details>
-<summary>"The MQTT integration is not set up yet"</summary>
+<summary>"Boréale talks to the console through MQTT, which is not set up yet."</summary>
 
-PlayGuard talks to Home Assistant through the MQTT integration: set it up
-first, on the same broker as the console, then add PlayGuard.
+Set up the MQTT integration first (the message links to it), on the same
+broker as the console, then add Boréale again.
 </details>
 
 <details>

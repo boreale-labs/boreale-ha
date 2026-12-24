@@ -15,7 +15,7 @@ from pytest_homeassistant.common import MockConfigEntry, async_fire_mqtt_message
 from custom_components.boreale.config_flow import _where
 from custom_components.boreale.const import CONF_CONSOLE_ID, CONF_PREFIX, CONF_TAKE_OVER, CONF_TREE, DOMAIN
 
-from .conftest import BASE, CONSOLE_ID, fixture, stamped, start_console_flow
+from .conftest import BASE, CONSOLE_ID, fixture, stamped, start_by_id_flow, typed_id
 from .test_config_flow import _answered, _choices, _scanned, _state_of
 
 TREE = f"boreale/{CONSOLE_ID}"  # the device's topics
@@ -138,21 +138,20 @@ async def test_set_up_on_the_tree(hass: HomeAssistant, mqtt_mock, tree_entry: Mo
 
 async def test_by_hand_on_the_tree(hass: HomeAssistant, mqtt_mock) -> None:
     """The default prefix finds a console on Boréale's tree too."""
-    result = await start_console_flow(hass)
-    assert result["step_id"] == "manual"
-    step = hass.config_entries.flow.async_configure(
-        result["flow_id"], {CONF_CONSOLE_ID: CONSOLE_ID, CONF_PREFIX: "playguard"}
-    )
+    result = await start_by_id_flow(hass)
+    step = hass.config_entries.flow.async_configure(result["flow_id"], typed_id(CONSOLE_ID))
     with patch("custom_components.boreale.config_flow.STATE_TIMEOUT", 5):
         result = await _answered(hass, mqtt_mock, step, f"{MODULE}/state", json.dumps(fixture("state.json")))
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"] == {CONF_CONSOLE_ID: CONSOLE_ID, CONF_PREFIX: "boreale", CONF_TREE: 2}
 
 
 async def test_found_on_the_tree(hass: HomeAssistant, mqtt_mock) -> None:
     result = await _scanned(hass, mqtt_mock, [(f"{MODULE}/state", _state_of("Salon", 1))])
-    assert _choices(result)[0] == (CONSOLE_ID, f"Salon ({CONSOLE_ID})")
+    assert _choices(result)[0] == (CONSOLE_ID, "Salon")
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"console": CONSOLE_ID})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"] == {CONF_CONSOLE_ID: CONSOLE_ID, CONF_PREFIX: "boreale", CONF_TREE: 2}
 

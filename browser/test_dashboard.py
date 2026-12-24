@@ -18,6 +18,8 @@ from dashboard_lab import LIVING, PLAYROOM, UPSTAIRS
 from playwright.async_api import expect
 import pytest
 
+from custom_components.boreale.config_flow import DASHBOARDS_LINK
+
 STATE = "playguard/state"
 LANGUAGES = ("de", "es", "fr", "it", "ja", "ko", "nl", "pt", "pt-BR", "ru", "zh-Hans", "zh-Hant")
 
@@ -349,6 +351,22 @@ async def test_the_theme_s_colours(lab: dashboard_lab.Lab, opened: Any) -> None:
 async def test_the_dashboard_is_offered(opened: Any) -> None:
     """Settings › Dashboards › Add dashboard shows it, with its description."""
     page = await opened("/../config/lovelace/dashboards")
+    await page.get_by_role("button", name="Add dashboard").click()
+    await expect(page.get_by_text("Your consoles’ play time, on the shore")).to_be_visible()
+
+
+async def test_the_dashboard_is_offered_right_after_the_first_console(lab: dashboard_lab.Lab, opened: Any) -> None:
+    """The link that ends the set-up, on a page opened before the first console:
+    Home Assistant had not given it the dashboard's script."""
+    page = await opened("/../config/integrations/dashboard")
+    # As the page would be: no strategy of ours, until it is loaded again.
+    await page.evaluate("window.customStrategies = []")
+    await page.evaluate(
+        "link => document.body.insertAdjacentHTML("
+        "'beforeend', `<div style='position:fixed;top:0;left:50%;z-index:9'>${link}Go</a></div>`)",
+        DASHBOARDS_LINK,
+    )
+    await page.get_by_role("link", name="Go", exact=True).click()
     await page.get_by_role("button", name="Add dashboard").click()
     await expect(page.get_by_text("Your consoles’ play time, on the shore")).to_be_visible()
 

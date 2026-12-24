@@ -127,6 +127,7 @@
   "step2_text": "PlayGuard의 <em>본체 › 원격 접속</em>에서 Home Assistant와 같은 브로커를 입력하세요. 본체 앞에 아무도 없어도 명령이 적용되게 하려면 <em>받은 명령</em>을 <em>바로 실행</em>으로 설정하고 <em>Boréale 에이전트</em>를 설치하세요. 자세한 내용은 <a href=\"{{guide}}\">PlayGuard 안내서</a>에 있습니다.",
   "step2_title": "본체 연결",
   "step3_text": "<em>설정 › 기기 및 서비스 › 발견됨</em>에 본체가 나타납니다. 입력할 것은 없습니다.",
+  "step3_text_out": "<em>설정 › 기기 및 서비스 › 발견됨</em>에 본체가 나타납니다. 방만 고르면 되고, 입력할 것은 없습니다. 마지막 화면에서 대시보드와 첫 알림을 추가할 수 있습니다.",
   "step3_title": "확인",
   "title": "Home Assistant용 Boréale — Switch 홈브루를 우리 집에서"
 }

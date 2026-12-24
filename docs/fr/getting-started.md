@@ -109,27 +109,38 @@ demander. Une réparation dit ensuite ce qui vous reste à faire :
 **Trouvée sur le broker.** Chaque console qui publie (PlayGuard ouvert, ou son
 agent actif) apparaît dans *Paramètres › Appareils et services › Découvertes* :
 
-1. Sélectionnez **Boréale** sous *Découvertes*.
-2. Confirmez la console (son nom et son identifiant sont affichés). Rien à saisir.
+1. *Ajoutez* la console, à son nom. Rien à saisir.
+2. Choisissez sa pièce (celle qui porte le nom de la console est déjà
+   choisie). Laissez vide pour la choisir plus tard, sur la page de l'appareil.
+3. Le dernier écran propose la suite : le
+   [tableau de bord Boréale](features.md#le-tableau-de-bord-boréale), si vous
+   n'en avez pas, et le [blueprint](examples.md#-blueprints) *Play ends in X
+   minutes*, qui vous prévient avec un bouton pour donner du temps en plus.
 
-**À la main** (une console qui n'est pas trouvée, ou un préfixe autre que
+La pièce et les propositions du dernier écran arrivent avec la version 0.11.
+
+**À la main** (une console absente des *Découvertes*, ou un préfixe autre que
 `playguard`) :
 
-1. *Paramètres › Appareils et services › Ajouter une intégration › Boréale*.
+1. *Paramètres › Appareils et services › Ajouter une intégration › Boréale ›
+   Une Nintendo Switch*.
 2. L'intégration écoute le broker quelques secondes, et liste les consoles
-   dont l'état y est et qui ne sont pas encore ajoutées (leur nom, leur
-   identifiant, et leur préfixe quand ce n'est pas `playguard` ; sous un
-   préfixe d'un ou deux niveaux). Choisissez-en une : elle est ajoutée.
-3. Aucune trouvée, ou *Une autre console, par son identifiant* : remplissez
-   les champs ci-dessous, puis *Valider*. L'intégration attend jusqu'à 10
-   secondes l'état de la console sur le broker, et crée l'entrée avec le nom
-   de la console ; s'il n'y a rien, elle le dit et vous laisse corriger les
-   champs.
+   dont l'état y est et qui ne sont pas encore ajoutées, par leur nom (avec
+   l'identifiant quand deux portent le même ; sous un préfixe d'un ou deux
+   niveaux). Choisissez-en une, puis sa pièce.
+3. Aucune trouvée : elle dit quoi vérifier sur la console, avec l'adresse du
+   broker à y saisir, et cherche de nouveau à votre demande. Quand MQTT n'est
+   pas configuré ou ne répond pas, elle le dit, avec un lien pour y aller.
+4. *Saisir l'identifiant de la console*, ou *Une autre console, par son
+   identifiant* dans la liste : remplissez les champs ci-dessous, puis
+   *Valider*. L'intégration attend jusqu'à 10 secondes l'état de la console
+   sur le broker ; s'il n'y a rien, elle le dit et garde votre saisie, à
+   corriger.
 
 | Champ | Quoi mettre |
 |---|---|
 | **Identifiant de la console** | Les 8 caractères de la console (0 à 9, a à f), dans PlayGuard › *Console › Accès à distance › Identifiant de la console*. |
-| **Préfixe des topics** | `playguard`, sauf si `topic_prefix` dans le `sync.conf` de la console dit autre chose. |
+| **Avancé › Préfixe des topics** | `playguard`, sauf si `topic_prefix` dans le `sync.conf` de la console dit autre chose. |
 
 Chaque console est une entrée et un appareil ; la même console ne peut pas être
 ajoutée deux fois.
