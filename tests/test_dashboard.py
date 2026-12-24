@@ -347,7 +347,7 @@ async def test_the_day_s_games(hass: HomeAssistant, setup, state: dict, hass_adm
     assert await played(kart) == [kart]
 
 
-async def test_pulka(hass: HomeAssistant, mqtt_mock, hass_admin_user: User) -> None:
+async def test_pulka(hass: HomeAssistant, freezer: FrozenDateTimeFactory, mqtt_mock, hass_admin_user: User) -> None:
     """A console with Pulka alone, then with PlayGuard closed beside it."""
     entry = MockConfigEntry(
         domain=DOMAIN,
@@ -383,13 +383,41 @@ async def test_pulka(hass: HomeAssistant, mqtt_mock, hass_admin_user: User) -> N
         "open": True,
         "pending": 3,
         "running": 1,
+        "paused": 0,
         "failed": 0,
         "progress": 42,
         "last_installed": "Pixel Cats",
+        "arrived": [],
+        "missed": None,
         "free": 5368709120,
         "entity": registry.async_get_entity_id("sensor", DOMAIN, f"{CONSOLE_ID}_shelf_progress"),
         "pause": registry.async_get_entity_id("button", DOMAIN, f"{CONSOLE_ID}_shelf_pause"),
     }
+
+    # What it says as it does it: the games that came, each one once, then the one that did not.
+    async def event(kind: str, title: str) -> dict[str, Any]:
+        freezer.tick(timedelta(minutes=1))
+        return (await say("pulka/event", {"event_type": kind, "title": title}, False))["pulka"]
+
+    await event("download_finished", "Pixel Cats")
+    await event("download_finished", "Comet Kart Racers")
+    await event("download_finished", "Pixel Cats")  # its update
+    said = await event("download_failed", "Moonhop Odyssey")
+    assert said["arrived"] == [
+        {"app_id": None, "name": "Pixel Cats", "icon": None, "at": TS + 180, "today": True},
+        {"app_id": None, "name": "Comet Kart Racers", "icon": None, "at": TS + 120, "today": True},
+    ]
+    assert said["missed"] == "Moonhop Odyssey"
+    said = await event("download_finished", "Moonhop Odyssey")
+    assert said["missed"] is None and len(said["arrived"]) == 3
+
+    # The day after they are not today's any more; a week later, no longer there.
+    freezer.tick(timedelta(days=1))
+    said = (await _consoles(hass, entry, hass_admin_user))["pulka"]
+    assert [game["today"] for game in said["arrived"]] == [False] * 3
+    freezer.tick(timedelta(days=7))
+    assert (await _consoles(hass, entry, hass_admin_user))["pulka"]["arrived"] == []
+
     # Closed: its card stays, and says so.
     console = await say(
         "capabilities", {"schema": 1, "platform": "switch", "modules": {"playguard": {"version": "1.4.0"}}}, False
@@ -407,8 +435,8 @@ async def test_the_script_is_loaded_while_there_is_a_console(hass: HomeAssistant
     assert url == hass.data[dashboard.SCRIPT]
     client = await hass_client_no_auth()
     folder = url.rsplit("/", 1)[0]
-    for path in dashboard.FOLDER.iterdir():
-        answer = await client.get(f"{folder}/{path.name}")
+    for path in (p for p in dashboard.FOLDER.rglob("*") if p.is_file()):
+        answer = await client.get(f"{folder}/{path.relative_to(dashboard.FOLDER).as_posix()}")
         assert answer.status == 200 and "max-age" in answer.headers["Cache-Control"], path.name
         assert await answer.read() == path.read_bytes()
 
@@ -436,7 +464,10 @@ def test_the_address_follows_the_content(tmp_path: Path) -> None:
     (tmp_path / "b.js").write_text("3")
     second = dashboard.fingerprint(tmp_path)
     (tmp_path / "b.js").rename(tmp_path / "c.js")
-    assert len({first, second, dashboard.fingerprint(tmp_path)}) == 3
+    third = dashboard.fingerprint(tmp_path)
+    (tmp_path / "feasts").mkdir()
+    (tmp_path / "feasts" / "pine.svg").write_text("4")
+    assert len({first, second, third, dashboard.fingerprint(tmp_path)}) == 4
 
 
 # ---- The script's own files.

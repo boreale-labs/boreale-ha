@@ -19,6 +19,7 @@ export class Format {
   constructor(hass) {
     this.language = hass.locale?.language || hass.language || "en";
     this.texts = texts(this.language);
+    this.spoken = this.language.startsWith("en") || this.texts !== TEXT.en; // else its feasts are not known
     const clock = hass.locale?.time_format;
     const time = (timeZone) =>
       new Intl.DateTimeFormat(this.language, {
@@ -33,7 +34,14 @@ export class Format {
     const day = (weekday) => new Intl.DateTimeFormat(this.language, { weekday, timeZone: "UTC" });
     this.weekdays = { long: day("long"), short: day("short") };
     this.first = firstDay(hass.locale?.first_weekday, this.language);
+    this.calendar = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "numeric", day: "numeric", timeZone: hass.config.time_zone });
     this.day = new Intl.DateTimeFormat(this.language, { weekday: "long", timeZone: hass.config.time_zone });
+  }
+
+  /** The year, the month and the day it is in Home Assistant's time zone. */
+  date() {
+    const parts = Object.fromEntries(this.calendar.formatToParts(new Date()).map(({ type, value }) => [type, Number(value)]));
+    return [parts.year, parts.month, parts.day];
   }
 
   /** The text `key`, its {placeholders} filled. */

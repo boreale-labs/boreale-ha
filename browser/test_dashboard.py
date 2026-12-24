@@ -152,6 +152,45 @@ async def test_pulka_shows_while_it_is_open(lab: dashboard_lab.Lab, opened: Any)
     await expect(alone).to_contain_text("Downloads:")
 
 
+async def test_what_pulka_brought_home(lab: dashboard_lab.Lab, opened: Any) -> None:
+    alone = card(await opened(), "Upstairs", "pulka")
+    await expect(alone.locator("h3")).to_have_text("Lately arrived")
+    await expect(alone.locator(".games b")).to_have_text(["Moonhop Odyssey", "Pixel Cats", "Comet Kart Racers"])
+
+    async def downloads(**changes: Any) -> None:
+        await asyncio.to_thread(lab.publish, UPSTAIRS, "pulka/state", downloads=changes)
+
+    try:
+        await downloads(running=0, paused=3, progress=None)
+        await expect(alone.locator(".title")).to_have_text("Downloads are paused")
+        await expect(alone).to_contain_text("To resume: in Pulka, on the console")
+        await expect(button(alone, "Pause")).to_be_hidden()
+        await downloads(running=0, paused=0, pending=0, failed=1)
+        await expect(alone).to_contain_text("Failed: 1")
+        await asyncio.to_thread(lab.download, UPSTAIRS, "Lantern Valley", "download_failed", 0)
+        await expect(alone).to_contain_text("Not downloaded: Lantern Valley")
+    finally:
+        await asyncio.to_thread(lab.publish, UPSTAIRS, "pulka/state", **lab.agents[LIVING].docs["pulka/state"])
+
+
+async def test_the_feasts(lab: dashboard_lab.Lab, opened: Any) -> None:
+    drawn = "(card) => [...card.shadowRoot.querySelectorAll('.flyer, .fall, .f-branch')].length"
+    page = await opened("?day=2026-12-24")
+    living = card(page, "Living room")
+    await expect(living.locator(".flyer")).to_be_attached()
+    await expect(living.locator(".f-branch").first).to_be_attached()
+    await expect(living.locator(".figure")).to_have_text("55 min")
+    # An ordinary day, the theme's colours, or without them: the shore as it is.
+    ordinary = await opened("?day=2026-11-20")
+    await expect(card(ordinary, "Living room").locator(".figure")).to_have_text("55 min")
+    assert await card(ordinary, "Living room").evaluate(drawn) == 0
+    for options in ({"feasts": False}, {"look": "theme"}):
+        url = await asyncio.to_thread(lab.dashboard, f"boreale-{next(iter(options))}", **options)
+        other = await opened(f"/../{url.rsplit('/', 1)[-1]}?day=2026-12-24")
+        await expect(card(other, "Living room").locator(".figure")).to_have_text("55 min")
+        assert await card(other, "Living room").evaluate(drawn) == 0
+
+
 async def test_the_page_follows_the_consoles(lab: dashboard_lab.Lab, opened: Any) -> None:
     playroom = card(await opened(), "Playroom")
     await expect(playroom).to_contain_text("Asleep")

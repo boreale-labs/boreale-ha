@@ -10,6 +10,7 @@ handled).
 from __future__ import annotations
 
 import asyncio
+from collections import deque
 from collections.abc import Callable, Coroutine
 from datetime import datetime
 from functools import partial
@@ -65,6 +66,7 @@ from .const import (
     PULKA_MODULES,
     REFUSAL_REASONS,
     SCHEMA,
+    SHELF_EVENT_TYPES,
     STATISTICS_DELAY,
     TOPIC_INTEGRATION,
     WRITE_NONE,
@@ -190,6 +192,10 @@ class PlayGuardConsole:
         self._listeners: list[tuple[Callable[[], None], bool]] = []  # (listener, follows the clock)
         self._event_listeners: list[Callable[[dict[str, Any]], None]] = []
         self._shelf_event_listeners: list[Callable[[dict[str, Any]], None]] = []
+        # What Pulka said of its games since this start, and before it (arrivals.py: read once, when asked for).
+        self.started = dt_util.utcnow()
+        self.shelf_told: deque[tuple[datetime, dict[str, Any]]] = deque(maxlen=50)
+        self.shelf_recorded: list[Any] | None = None
         # The limits' orders the broker keeps until the console has handled them (it empties each one then):
         # what was asked for and is not in force yet, whoever sent it, over a restart too.
         self.limits_waiting: dict[str, str] = {}
@@ -506,6 +512,8 @@ class PlayGuardConsole:
         if not self._readable(f"{module}/event", doc):
             return
         _LOGGER.debug("%s/%s/event: %s", self.base, module, doc.get("event_type"))
+        if doc.get("event_type") in SHELF_EVENT_TYPES and isinstance(doc.get("title"), str) and doc["title"]:
+            self.shelf_told.append((dt_util.utcnow(), doc))
         for listener in list(self._shelf_event_listeners):
             listener(doc)
 

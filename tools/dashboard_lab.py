@@ -274,6 +274,10 @@ class Lab:
         self.add(PLAYROOM, playroom(play), PLAYROOM_PLAYED)
         self.sleep(PLAYROOM)
         self.add(UPSTAIRS, upstairs(up))
+        time.sleep(2)  # it listens to the last one by then
+        for title in ("Comet Kart Racers", "Pixel Cats", "Moonhop Odyssey"):
+            for console in (LIVING, UPSTAIRS):
+                self.download(console, title)
 
     def dashboard(self, path: str = "boreale-lab", **options: Any) -> str:
         """The dashboard, as *Add dashboard* makes it."""
@@ -307,6 +311,19 @@ class Lab:
                 doc[key] = value
         agent.publish(sub, doc)
         return doc
+
+    def download(self, console: str, title: str, kind: str = "download_finished", pending: int = 3) -> None:
+        """Pulka says what became of a download: not retained, as the agent does."""
+        agent = self.agents[console]
+        doc = {
+            "schema": 1,
+            "event_type": kind,
+            "ts": int(time.time()),
+            "title": title,
+            "reason": None,
+            "pending": pending,
+        }
+        agent._client.publish(f"{agent.base}/pulka/event", json.dumps(doc), qos=1).wait_for_publish(5)
 
     def sleep(self, console: str) -> None:
         self._available(console, "offline")

@@ -1,6 +1,6 @@
 // What the week and the rules share: seven days side by side on the shore, each one a button.
 import { BorealeCard } from "./base.js";
-import { h, house, land, pine } from "./scene.js";
+import { h } from "./scene.js";
 
 const DAYS = [0, 1, 2, 3, 4, 5, 6];
 const EDGE = 14;
@@ -29,13 +29,16 @@ export class DaysCard extends BorealeCard {
     const { status } = c.playguard;
     this.days.hidden = this.controls.hidden = this.under.hidden = status !== "ok";
     this.card.classList.toggle("bare", status !== "ok");
-    if (status === "ok") return false;
+    if (status === "ok") {
+      this.dress(); // the days have the whole shore
+      return false;
+    }
     this.name.textContent = c.name;
     this.now.replaceChildren();
     this.frame(172, 34);
     this.back.replaceChildren();
     this.light.replaceChildren();
-    this.front.replaceChildren(this.shore(172, c.online));
+    this.front.replaceChildren(this.silence(172, c.online));
     this.words.replaceChildren(this.title(this.format.t(status === "hidden" ? "asleep" : status)));
     return true;
   }
@@ -59,10 +62,13 @@ export class DaysCard extends BorealeCard {
     return Math.max(least, Math.round(this.upper.getBoundingClientRect().height) + room);
   }
 
-  /** The house, asleep or lit; behind what is drawn over it. */
-  shore(shore, lit) {
-    const home = this.width - (this.wide ? 72 : 50);
-    return land(this.width, shore, pine(8, 26), house(home, this.wide ? 0.56 : 0.42, lit), pine(this.width - 6, 34));
+  /** The place, with nothing to say on it. */
+  silence(shore, lit) {
+    const { wide, width } = this;
+    const home = width - (wide ? 72 : 50);
+    const size = wide ? 0.56 : 0.42;
+    this.dress({ shore, home, lane: shore - 66 });
+    return this.shore(shore, { home, size, lit, pines: [[8, 26], [width - 6, 34]], beside: [home - 145 * size, 28] });
   }
 
   /** The middle of each day, and the width one has. */

@@ -1,7 +1,7 @@
 // The views of the dashboard, as Home Assistant reads them, from the data: no page, no call.
 import { order } from "./model.js";
 
-const styled = (config) => (config.look === "theme" ? { look: "theme" } : {});
+const styled = ({ look, feasts }) => ({ ...(look === "theme" && { look }), ...(feasts === false && { feasts }) });
 const card = (config, c, type, more) => ({ type: `custom:boreale-${type}`, device_id: c.device_id, ...styled(config), ...more });
 
 /** A console's day: PlayGuard's, then Pulka's. */

@@ -81,6 +81,7 @@ export function definitions(width, shore) {
     {},
     s("radialGradient", { id: "glow" }, stop(0, "var(--glow)", "var(--glow-strength)"), stop(1, "var(--glow)", "0")),
     s("linearGradient", { id: "fade", x1: "0", y1: "0", x2: "0", y2: "1" }, stop(0, "#fff", ".5"), stop(1, "#fff", "0")),
+    s("linearGradient", { id: "f-needles", x2: "0", y2: "1" }, stop(0, "var(--f-needle-1)", 1), stop(1, "var(--f-needle-3)", 1)),
     s("mask", { id: "water", maskUnits: "userSpaceOnUse", ...water }, s("rect", { ...water, fill: "url(#fade)" })),
   );
 }
@@ -159,6 +160,9 @@ export const STYLE = `
 .games li { display: grid; grid-template-columns: 34px 1fr auto; gap: 4px 10px; align-items: center; font-size: 14px; }
 .games img, .games i { width: 34px; height: 34px; border-radius: 9px; grid-row: span 2; background: var(--track); }
 .games b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+h3 { margin: 16px 0 0; font: 600 14px/1.3 var(--ha-font-family-body, Roboto, sans-serif); color: var(--muted); }
+.games small { grid-column: 2 / 4; font-size: 13px; color: var(--muted); }
+.games i { display: grid; place-items: center; font: 600 15px/1 var(--ha-font-family-body, Roboto, sans-serif); color: var(--muted); }
 .games span { font-weight: 600; white-space: nowrap; }
 .games div { grid-column: 2 / 4; height: 4px; border-radius: 4px; background: var(--track); overflow: hidden; }
 .games div div { background: var(--accent); }
@@ -197,9 +201,32 @@ button:disabled { opacity: .6; cursor: default; }
 .note:empty { display: none; }
 .note.strong { color: var(--warn); font-weight: 600; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* The feasts, in the sites' colours (landscape.css). */
+.card { --f-fir: #2c6b57; --f-needle-1: #1f5548; --f-needle-3: #4b9a7e; --f-far: #6275ab; --f-roof: #f4f3fb; --f-warm: #fff0c4; --f-gold: #e6a63f; }
+.card.night { --f-fir: #17513f; --f-needle-1: #0a2622; --f-needle-3: #226b50; --f-far: #0b1a35; --f-roof: #8fa9cf; --f-warm: #ffe2ae; --f-gold: #f2bd63; }
+.f-red { fill: #e0525c; } .f-teal { fill: #3fc9b0; } .f-violet { fill: #9b7bf0; } .f-blue { fill: #4f8ff0; } .f-rose { fill: #ff8fae; } .f-snow { fill: #eaf1fb; } .f-skin { fill: #f0c39c; } .f-crust { fill: #a8682f; } .f-orange { fill: #f09a3e; } .f-petal { fill: #ffd3df; } .f-leaf { fill: #4da56b; } .f-ember { fill: #c8562a; } .f-wine { fill: #8f2436; } .f-plum { fill: #3d2563; } .f-crepe { fill: #f6cf8d; } .f-rice { fill: #fbf3e2; } .f-shade { fill: #16294a; } .f-green { fill: #7df0c8; }
+.f-gold { fill: var(--f-gold); } .f-fir { fill: var(--f-fir); } .f-far { fill: var(--f-far); } .f-roof { fill: var(--f-roof); } .f-warm { fill: var(--f-warm); }
+.f-branch { fill: url(#f-needles); } .f-dark-fill { fill: #151027; } .f-glint { fill: #fff; opacity: .75; } .f-soft { opacity: .55; } .f-under { filter: brightness(.72); }
+.f-line { fill: none; stroke-linecap: round; stroke-linejoin: round; } .f-dark { stroke: var(--build); } .f-gold-line { stroke: var(--f-gold); } .f-fir-line { stroke: var(--f-fir); }
+.f-red-line { stroke: #e0525c; } .f-teal-line { stroke: #3fc9b0; } .f-violet-line { stroke: #9b7bf0; } .f-blue-line { stroke: #4f8ff0; } .f-rose-line { stroke: #ff8fae; } .f-skin-line { stroke: #f0c39c; } .f-crust-line { stroke: #a8682f; } .f-orange-line { stroke: #f09a3e; } .f-leaf-line { stroke: #4da56b; } .f-ember-line { stroke: #c8562a; } .f-wine-line { stroke: #8f2436; } .f-crepe-line { stroke: #f6cf8d; } .f-shade-line { stroke: #16294a; } .f-rice-line, .f-snow-line { stroke: #fbf3e2; } .f-glint-line { stroke: #fff; opacity: .6; }
+.snow { fill: none; stroke: #f4f7fd; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.rays { fill: none; stroke-width: 2; stroke-linecap: round; } .rays.f-gold { stroke: var(--f-gold); } .rays.f-rose { stroke: #ff8fae; } .rays.f-teal { stroke: #3fc9b0; }
+.fall, .rise { opacity: .85; transform: translate(var(--x), var(--y)) rotate(var(--turn)); } .rise { transform: translate(var(--x), var(--y)); }
+.flyer { transform: translate(var(--x), var(--y)); }
 @media (prefers-reduced-motion: no-preference) {
   .light { transition: transform .6s cubic-bezier(.3, .7, .2, 1); }
   .halo { animation: halo 6s ease-in-out infinite alternate; }
   @keyframes halo { from { opacity: .75; } to { opacity: 1; } }
+  .fall { animation: fall linear infinite; }
+  @keyframes fall {
+    from { transform: translate(var(--x), -8px) rotate(0); opacity: 0; } 12%, 88% { opacity: .85; }
+    to { transform: translate(calc(var(--x) - 26px), var(--shore)) rotate(var(--turn)); opacity: 0; }
+  }
+  .rise { animation: rise linear infinite; }
+  @keyframes rise { from { transform: translate(var(--x), var(--shore)); opacity: 0; } 15%, 80% { opacity: .85; } to { transform: translate(calc(var(--x) + 18px), 0); opacity: 0; } }
+  .flyer { animation: cross 60s linear infinite; }
+  @keyframes cross { from { transform: translate(var(--from), var(--y)); opacity: 0; } 6% { opacity: 1; } 40%, to { transform: translate(var(--end), var(--y)); } }
+  .burst { animation: burst 5s ease-out infinite; }
+  @keyframes burst { from { transform: scale(.1); opacity: 0; } 8% { opacity: 1; } 35% { transform: scale(1); opacity: .9; } 60%, to { transform: scale(1.15); opacity: 0; } }
 }
 `;

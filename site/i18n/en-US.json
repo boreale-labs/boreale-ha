@@ -73,7 +73,7 @@
   "m3_text": "<a href=\"{{bridge}}\">Lantern Bridge</a> will be a device too: its health, its library, and a warning when a source stops answering.",
   "m3_text_out": "<a href=\"{{bridge}}\">Lantern Bridge</a> is a device too: its health, its library, and a warning when a source stops answering.",
   "m4": "A dashboard of its own",
-  "m4_text": "Add it from <em>Settings › Dashboards</em>: the time left and the day’s games, drawn on the shore, and more time in two taps. Two more views: the week for each player, and each day’s limit, set right there. It has a card for each console you add.",
+  "m4_text": "Add it from <em>Settings › Dashboards</em>: the time left and the day’s games, drawn on the shore, and more time in two taps. Two more views: the week for each player, and each day’s limit, set right there. It has a card for each console you add. The landscape dresses up for the holidays, too.",
   "more_title": "It fits your Home Assistant",
   "nav_dashboard": "Dashboard",
   "nav_day": "Automations",

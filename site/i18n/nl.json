@@ -73,7 +73,7 @@
   "m3_text": "Ook <a href=\"{{bridge}}\">Lantern Bridge</a> wordt een apparaat: de toestand, de bibliotheek en een waarschuwing als een bron niet meer antwoordt.",
   "m3_text_out": "Ook <a href=\"{{bridge}}\">Lantern Bridge</a> is een apparaat: de toestand, de bibliotheek en een waarschuwing als een bron niet meer antwoordt.",
   "m4": "Een eigen dashboard",
-  "m4_text": "Voeg het toe via <em>Instellingen › Dashboards</em>: de resterende tijd en de games van de dag, getekend aan de oever, en extra tijd met twee tikken. Nog twee weergaven: de week per speler, en de limiet van elke dag, die je daar meteen instelt. Elke console die je toevoegt heeft haar kaart.",
+  "m4_text": "Voeg het toe via <em>Instellingen › Dashboards</em>: de resterende tijd en de games van de dag, getekend aan de oever, en extra tijd met twee tikken. Nog twee weergaven: de week per speler, en de limiet van elke dag, die je daar meteen instelt. Elke console die je toevoegt heeft haar kaart. En op feestdagen is het landschap versierd.",
   "more_title": "Past bij jouw Home Assistant",
   "nav_dashboard": "Dashboard",
   "nav_day": "Automatiseringen",
