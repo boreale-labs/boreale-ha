@@ -1,8 +1,19 @@
 // Pulka: what downloads comes home along the shore, on a sled.
 import { BorealeCard } from "./base.js";
-import { glow, h, house, land, pine, s } from "./scene.js";
+import { glow, h, s } from "./scene.js";
+import { icon } from "./store.js";
 
 const ANSWER = 6000;
+const PARCELS = 3; // at the door, at most
+
+/** A game that came home, its corner at (x, 0). */
+const parcel = (x, size) =>
+  s(
+    "g",
+    { transform: `translate(${x} 0)` },
+    s("rect", { class: "window", y: -size, width: 8, height: size, rx: 1 }),
+    s("rect", { x: 3, y: -size, width: 2, height: size, fill: "var(--build-2)" }),
+  );
 
 export class PulkaCard extends BorealeCard {
   #answer = "";
@@ -21,8 +32,10 @@ export class PulkaCard extends BorealeCard {
   start() {
     this.room = h("span", { className: "detail" });
     this.pause = h("button", { type: "button", className: "push", onclick: () => this.#pause() });
-    this.note = h("p", { className: "note strong", role: "status" });
-    this.build(h("div", { className: "row" }, this.room, this.pause), this.note);
+    this.note = h("p", { className: "note", role: "status" });
+    this.heading = h("h3", {});
+    this.games = h("ul", { className: "games" });
+    this.build(h("div", { className: "row" }, this.room, this.pause), this.note, this.heading, this.games);
   }
 
   show(c) {
@@ -31,6 +44,8 @@ export class PulkaCard extends BorealeCard {
     const shore = 172;
     const open = p.open && c.online;
     const busy = open && p.pending > 0;
+    const paused = busy && !p.running && p.paused === p.pending;
+    const arrived = p.arrived ?? [];
     this.frame(shore, 34);
     this.name.textContent = this.config.device_id && !c.playguard ? `Pulka · ${c.name}` : "Pulka";
     this.now.replaceChildren(h("span", {}, c.online ? "" : format.t("asleep")));
@@ -39,6 +54,7 @@ export class PulkaCard extends BorealeCard {
     const lines = [];
     if (!open) lines.push(title(format.t("pulka_closed")));
     else if (!busy) lines.push(title(format.t("nothing")));
+    else if (paused) lines.push(title(format.t("paused")), h("div", { className: "line" }, format.t("downloads", { n: p.pending })));
     else {
       lines.push(title(p.progress == null ? format.t("downloads", { n: p.pending }) : format.percent(p.progress)));
       if (p.progress != null) {
@@ -46,8 +62,8 @@ export class PulkaCard extends BorealeCard {
         lines.push(h("div", { className: "line" }, format.t("downloads", { n: p.pending })));
       }
     }
-    const more = open && p.failed ? format.t("failures", { n: p.failed }) : p.last_installed && format.t("last", { a: p.last_installed });
-    if (more) lines.push(h("div", { className: "detail short" }, more));
+    // The last game is said here when the list below does not have it.
+    if (p.last_installed && !arrived.length) lines.push(h("div", { className: "detail short" }, format.t("last", { a: p.last_installed })));
     this.words.replaceChildren(...lines);
 
     const x0 = 20;
@@ -64,8 +80,11 @@ export class PulkaCard extends BorealeCard {
     );
     const front = [];
     if (open) front.push(glow(home - 10, shore - 14, 54, 0.7));
-    const standing = [pine(16, 30), pine(30, 19), pine(home - 58, 30), house(home, wide ? 0.48 : 0.42, open)];
-    front.push(land(width, shore, ...standing, ...(busy ? [sled] : [])));
+    const today = arrived.filter((game) => game.today).length;
+    const parcels = Array.from({ length: Math.min(PARCELS, today) }, (_, i) => parcel(home - 5 + i * 9, i === 1 ? 10 : 7));
+    const place = { home, size: wide ? 0.48 : 0.42, lit: open, pines: [[16, 30], [30, 19]], beside: [home - 58, 30] };
+    front.push(this.shore(shore, place, ...parcels, ...(busy ? [sled] : [])));
+    this.dress({ shore, home, lane: wide || (busy && !paused) ? shore - 62 : null });
     if (busy) {
       const bar = (end, fill) => s("rect", { x: x0, y: shore + 9, width: Math.max(8, end - x0), height: 8, rx: 4, fill });
       front.push(bar(x1, "var(--track)"), bar(x, "var(--accent)"));
@@ -76,8 +95,23 @@ export class PulkaCard extends BorealeCard {
     this.pause.hidden = !busy || !p.running || !p.pause || !c.control;
     this.pause.disabled = this.#busy;
     this.pause.textContent = format.t("pause");
-    if (this.note.textContent !== this.#answer) this.note.textContent = this.#answer;
-    this.under.hidden = !this.room.textContent && this.pause.hidden && !this.#answer;
+    const missed = p.missed ? format.t("missed", { a: p.missed }) : format.t("failures", { n: p.failed });
+    const wrong = open && p.failed > 0;
+    const note = this.#answer || (wrong && missed) || (paused && format.t("resume")) || "";
+    if (this.note.textContent !== note) this.note.textContent = note;
+    this.note.classList.toggle("strong", !!this.#answer || wrong);
+    this.heading.textContent = format.t("arrived");
+    this.heading.hidden = this.games.hidden = !arrived.length;
+    const now = Date.now() / 1000;
+    this.games.replaceChildren(
+      ...arrived.map((game) => {
+        const image = icon(c, game);
+        const picture = image ? h("img", { alt: "", src: image }) : h("i", {}, game.name.trim().charAt(0).toLocaleUpperCase(format.language));
+        return h("li", {}, picture, h("b", {}, game.name), h("small", {}, format.since(game.at, now)));
+      }),
+    );
+    this.under.hidden = !this.room.textContent && this.pause.hidden && !note && !arrived.length;
+    this.card.classList.toggle("bare", this.under.hidden);
   }
 
   async #pause() {

@@ -1,6 +1,7 @@
 // What the cards share: Home Assistant's calls, the data, when to draw, the frame.
+import { air, around, feast, roof } from "./feasts.js";
 import { Format, texts } from "./format.js";
-import { STYLE, WIDE, definitions, h, place, s } from "./scene.js";
+import { STYLE, WIDE, definitions, h, house, land, place, s } from "./scene.js";
 import { join, leave, store } from "./store.js";
 
 const TICK = 30000; // the time goes on without news
@@ -13,6 +14,8 @@ export class BorealeCard extends HTMLElement {
   #frame = null;
   config = {};
   width = 0;
+  feast = null; // today's, when there is one
+  #dressed = "";
   connectedWhileHidden = true; // Home Assistant keeps the card in the page: it is told when there is something again
 
   /** The card's settings, as Home Assistant's own form. */
@@ -23,8 +26,9 @@ export class BorealeCard extends HTMLElement {
       schema: [
         { name: "device_id", selector: { device: { integration: "boreale", manufacturer: "Nintendo" } } },
         { name: "look", default: "landscape", selector: { select: { mode: "list", options: looks } } },
+        { name: "feasts", default: true, selector: { boolean: {} } },
       ],
-      computeLabel: ({ name }) => words[name === "look" ? "look" : "console"],
+      computeLabel: ({ name }) => words[name === "device_id" ? "console" : name],
     };
   }
 
@@ -119,7 +123,9 @@ export class BorealeCard extends HTMLElement {
     this.back = s("g");
     this.light = s("g", { class: "light" });
     this.front = s("g");
-    this.scene = s("svg", { class: "scene", "aria-hidden": "true" });
+    this.air = s("g"); // what moves by itself: built once for a feast, not at each drawing
+    this.definitions = s("defs");
+    this.scene = s("svg", { class: "scene", "aria-hidden": "true" }, this.definitions, this.air, this.back, this.light, this.front);
     this.name = h("span", { className: "name" });
     this.now = h("span", { className: "now" });
     this.words = h("div");
@@ -143,6 +149,8 @@ export class BorealeCard extends HTMLElement {
     this.card.classList.toggle("plain", this.config.look === "theme");
     this.card.classList.toggle("wide", this.wide);
     const shown = !!c && this.shows(c);
+    this.feast = shown ? feast(this.config, this.#format) : null;
+    if (!this.feast) this.dress();
     this.controls.hidden = !shown;
     this.reload.hidden = !store.outdated;
     this.under.hidden = !shown && !store.outdated;
@@ -166,7 +174,29 @@ export class BorealeCard extends HTMLElement {
     for (const [name, value] of Object.entries({ width: this.width, height, viewBox: `0 0 ${this.width} ${height}` })) {
       this.scene.setAttribute(name, value);
     }
-    this.scene.replaceChildren(definitions(this.width, shore), this.back, this.light, this.front);
+    const defined = definitions(this.width, shore);
+    this.definitions.replaceWith(defined);
+    this.definitions = defined;
+  }
+
+  /** A drawing of the feast has come. */
+  #again = () => {
+    this.#dressed = "";
+    this.#request();
+  };
+
+  /** The shore and its house, `pines` and the one `beside` it as [x, height]; on its days, a feast. */
+  shore(shore, { home, size, lit, pines, beside }, ...more) {
+    const standing = around(this.feast, { home, size, pines, beside }, this.#again);
+    return land(this.width, shore, ...standing, house(home, size, lit), ...[roof(this.feast, home, size)].filter(Boolean), ...more);
+  }
+
+  /** What the feast has in the air, `lane` px down for who crosses it; nothing without one. */
+  dress(place) {
+    const key = JSON.stringify([this.feast, place, this.width]);
+    if (key === this.#dressed) return;
+    this.#dressed = key;
+    this.air.replaceChildren(...air(place && this.feast, { width: this.width, ...place }, this.#again));
   }
 
   /** Sends an order to `c`; what became of it, in words: {text, strong}. */

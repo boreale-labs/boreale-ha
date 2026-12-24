@@ -82,11 +82,20 @@ install, nothing to write. It shows every console you added, and each new one by
   day stays dotted with the value it will take, also after a restart of Home Assistant
   and for an order sent from elsewhere; a value that would stop today's play says so first.
   Bedtime and the profile open the entity that sets them.
-- **Pulka**: the downloads coming home, the space left and *Pause*. Beside PlayGuard's day, its
-  card shows while Pulka is open.
+- **Pulka**: the downloads coming home, the space left and *Pause*, then the last four games that
+  came in the last seven days (those of today wait as parcels at the door). A game that could not be
+  downloaded is named; paused downloads are resumed in Pulka, on the console. Beside PlayGuard's
+  day, its card shows while Pulka is open. The games from before a restart of Home Assistant come
+  from its history of *Pulka events*.
 
 It is drawn as a landscape, light or dark as your theme. *Edit dashboard* offers **Theme
 colours** instead, for a theme of your own.
+
+**The holidays** dress the landscape on their days, those of your language, as on
+[boreale.dev](https://boreale.dev): snow and a lit tree in December, eggs and trees in flower at
+Easter, carps on their pole for Children's Day in Japanese. Nothing is loaded from outside, and the
+time and the games stay where they are. To keep the landscape the same all year, choose so in *Edit
+dashboard*. `?day=2027-10-31` at the end of the dashboard's address shows it as on that day.
 
 Who presses: anybody whose Home Assistant account may control the console's entities. A
 child with an account can give themselves more time: keep the dashboard for administrators
@@ -96,7 +105,7 @@ buttons go. [The actions](actions-and-events.md#-actions) refuse such an account
 ![The Week and Rules cards: seven days of play with the limits and two games, and the limit of each day of the week](../.github/readme/dashboard-views-dark.webp)
 
 The cards also go in a dashboard of yours. `device_id` is the console's (without it, the
-first one), `look: theme` is optional:
+first one), `look: theme` and `feasts: false` (no holidays) are optional:
 
 ```yaml
 type: custom:boreale-today      # or custom:boreale-week, custom:boreale-rules, custom:boreale-pulka

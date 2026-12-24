@@ -1,7 +1,7 @@
 // Today: the day on the shore. The light stands as high as what is left, and sets when play ends.
 import { BorealeCard } from "./base.js";
 import { today } from "./model.js";
-import { glow, h, house, land, pine, s } from "./scene.js";
+import { glow, h, s } from "./scene.js";
 import { icon } from "./store.js";
 
 const GIVES = [15, 30, 60];
@@ -56,7 +56,7 @@ export class TodayCard extends BorealeCard {
     this.played.replaceChildren(
       ...day.sessions.map((p) => h("li", {}, `${p.name}, ${format.clock(p.start)} – ${format.clock(p.end)}`)),
     );
-    this.#paint(c, day, now, shore, width, wide);
+    this.#paint(c, day, now, shore, width, wide, calm);
     this.#order(c, day, wide);
   }
 
@@ -95,7 +95,7 @@ export class TodayCard extends BorealeCard {
 
   // ---- The drawing.
 
-  #paint(c, day, now, shore, width, wide) {
+  #paint(c, day, now, shore, width, wide, calm) {
     const { format } = this;
     const lit = c.online;
     const awake = ["left", "over", "free"].includes(day.kind);
@@ -142,16 +142,15 @@ export class TodayCard extends BorealeCard {
     const front = [];
     if (lit) front.push(glow(home - 12, shore - 14, wide ? 74 : 56, 0.7));
     front.push(
-      land(
-        width,
-        shore,
-        pine(wide ? 34 : 14, 34),
-        pine(wide ? 52 : 28, 22),
-        pine(home - (wide ? 84 : 58), wide ? 44 : 32),
-        house(home, wide ? 0.56 : 0.42, lit),
-        pine(width - 6, wide ? 58 : 40),
-      ),
+      this.shore(shore, {
+        home,
+        size: wide ? 0.56 : 0.42,
+        lit,
+        pines: [[wide ? 34 : 14, 34], [wide ? 52 : 28, 22], [width - 6, wide ? 58 : 40]],
+        beside: [home - (wide ? 84 : 58), wide ? 44 : 32],
+      }),
     );
+    this.dress({ shore, home, lane: shore - (wide ? 170 : calm ? 66 : 112) });
     if (!["waiting", "closed", "hidden"].includes(day.kind)) {
       front.push(s("rect", { x: x0, y: track - 4, width: x1 - x0, height: 8, rx: 4, fill: "var(--track)" }));
       const size = wide ? 34 : 28;
