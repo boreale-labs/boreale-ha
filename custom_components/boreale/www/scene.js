@@ -19,7 +19,8 @@ export function h(tag, properties = {}, ...children) {
 export function s(tag, attributes = {}, ...children) {
   const element = document.createElementNS(SVG, tag);
   for (const [name, value] of Object.entries(attributes)) {
-    if (value != null) element.setAttribute(name, typeof value === "number" ? +value.toFixed(1) : value);
+    if (name === "style") element.style.cssText = value; // as an attribute, ha.boreale.dev's policy refuses it
+    else if (value != null) element.setAttribute(name, typeof value === "number" ? +value.toFixed(1) : value);
   }
   element.append(...children.filter((child) => child != null));
   return element;
