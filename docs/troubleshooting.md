@@ -173,7 +173,9 @@ nothing to choose. It does so only when the former console is off the broker
 copied over): the flow asks, as above.
 
 What the console left on the broker under a former id is not proposed again:
-the integration remembers the ids a console had. If it is proposed once all the
+the integration remembers the ids a console had, and empties those messages once
+the console is online under its new id (if the broker lets it, see
+[Securing the broker](broker-security.md)). If it is proposed once all the
 same, choose *It is a console I already have*: the device stays with the id
 the console uses now.
 </details>

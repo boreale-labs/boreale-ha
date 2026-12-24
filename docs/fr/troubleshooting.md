@@ -186,7 +186,9 @@ identifiant peut être une seconde console (carte SD copiée) : le parcours
 demande, comme ci-dessus.
 
 Ce que la console a laissé sur le broker sous un ancien identifiant n'est plus
-proposé : l'intégration retient les identifiants qu'une console a eus. S'il est
+proposé : l'intégration retient les identifiants qu'une console a eus, et vide ces
+messages une fois la console en ligne sous le nouveau (si le broker l'y
+autorise, voir [Securing the broker](https://github.com/boreale-labs/boreale-ha/blob/main/docs/broker-security.md)). S'il est
 quand même proposé une fois, choisissez *C'est une console que j'ai déjà* :
 l'appareil reste sur l'identifiant que la console utilise maintenant.
 </details>
