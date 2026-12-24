@@ -279,6 +279,9 @@
       },
       "shelf_pause": {
         "name": "Pulka-downloads pauzeren"
+      },
+      "shelf_resume": {
+        "name": "Pulka-downloads hervatten"
       }
     },
     "calendar": {

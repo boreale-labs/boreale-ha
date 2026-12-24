@@ -115,6 +115,9 @@ EVENT_TYPES: Final = (
 # What Pulka says on `pulka/event` (not retained), through the agent:
 # the ones this integration reads. Any other type (a newer Pulka) is skipped.
 SHELF_EVENT_TYPES: Final = ("download_finished", "download_failed", "queue_empty")
+# The orders for its downloads, below its module (`<order>/set`).
+SHELF_PAUSE: Final = "pause_downloads"
+SHELF_RESUME: Final = "resume_downloads"
 
 # How long an order's action waits for the console's answer while it is on
 # the broker: refused, the action fails, saying why; no answer by then (or

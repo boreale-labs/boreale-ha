@@ -26,11 +26,9 @@ from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import PlayGuardConfigEntry
-from .const import SHELF_EVENT_TYPES
+from .const import SHELF_EVENT_TYPES, SHELF_PAUSE, SHELF_RESUME
 from .coordinator import PlayGuardConsole
 from .entities import dig
-
-PAUSE_ORDER = "pause_downloads/set"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -45,6 +43,7 @@ class ShelfDef:
     state_class: SensorStateClass | None = None
     suggested_unit: str | None = None
     rare: bool = False  # disabled by default
+    order: str | None = None  # a button: what it asks of Pulka
 
 
 SHELF_ENTITIES: tuple[ShelfDef, ...] = (
@@ -74,7 +73,8 @@ SHELF_ENTITIES: tuple[ShelfDef, ...] = (
     ),
     ShelfDef(key="shelf_downloading", platform=Platform.BINARY_SENSOR, path=("downloads", "running")),
     ShelfDef(key="shelf_failed", platform=Platform.BINARY_SENSOR, path=("downloads", "failed")),
-    ShelfDef(key="shelf_pause", platform=Platform.BUTTON),
+    ShelfDef(key="shelf_pause", platform=Platform.BUTTON, order=SHELF_PAUSE),
+    ShelfDef(key="shelf_resume", platform=Platform.BUTTON, order=SHELF_RESUME),
     ShelfDef(key="shelf_events", platform=Platform.EVENT),
 )
 
@@ -155,12 +155,22 @@ class ShelfBinarySensor(ShelfEntity, BinarySensorEntity):
         return count > 0
 
 
-class ShelfPauseButton(ShelfEntity, ButtonEntity):
-    """Pauses Pulka's downloads. Not kept on the broker: pressed while
-    Pulka is closed, it does nothing, rather than pausing a later session."""
+class ShelfButton(ShelfEntity, ButtonEntity):
+    """Pauses Pulka's downloads, or takes them up again. Not kept on the
+    broker: pressed while Pulka is closed, it does nothing, rather than
+    pausing a later session."""
+
+    def __init__(self, console: PlayGuardConsole, definition: ShelfDef, order: str) -> None:
+        super().__init__(console, definition)
+        self.order = order
+
+    @property
+    def available(self) -> bool:
+        """An older Pulka may have come back: not every build takes every order."""
+        return super().available and self.console.pulka_takes(self.order)
 
     async def async_press(self) -> None:
-        await self.console.async_pulka_order(PAUSE_ORDER, "PRESS")
+        await self.console.async_pulka_order(f"{self.order}/set", "PRESS")
 
 
 class ShelfEventEntity(ShelfEntity, EventEntity):
@@ -179,7 +189,7 @@ class ShelfEventEntity(ShelfEntity, EventEntity):
         if event_type not in SHELF_EVENT_TYPES:
             return
         attributes: dict[str, Any] = {"ts": doc.get("ts")}
-        for key in ("title", "reason"):
+        for key in ("title", "reason", "cause"):
             value = doc.get(key)
             attributes[key] = value if isinstance(value, str) and value else None
         pending = doc.get("pending")
@@ -194,7 +204,7 @@ def async_add(
 ) -> None:
     """Adds the Pulka entities of `platform`: at once those the registry
     knows (they are unavailable until the module is announced, not lost), the
-    others when the console announces the module."""
+    others when the console announces the module, a button once its order is taken."""
     console = entry.runtime_data
     definitions = [d for d in SHELF_ENTITIES if d.platform == platform]
     added: set[str] = set()
@@ -208,13 +218,18 @@ def async_add(
             case Platform.EVENT:
                 return ShelfEventEntity(console, definition)
             case _:
-                return ShelfPauseButton(console, definition)
+                return ShelfButton(console, definition, definition.order or SHELF_PAUSE)
 
     @callback
     def add(known: set[str] | None = None) -> None:
         if known is None and not console.has_pulka:
             return
-        new = [d for d in definitions if d.key not in added and (known is None or d.key in known)]
+        new = [
+            d
+            for d in definitions
+            if d.key not in added
+            and (d.key in known if known is not None else d.order is None or console.pulka_takes(d.order))
+        ]
         added.update(d.key for d in new)
         async_add_entities(build(d) for d in new)
 

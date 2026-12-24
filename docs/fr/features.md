@@ -121,9 +121,10 @@ suivantes d'elles-mêmes.
   ne l'a pas reçue, le jour reste en pointillés avec la valeur à venir, y compris après un
   redémarrage de Home Assistant et pour un ordre envoyé d'ailleurs ; une valeur qui arrêterait le
   jeu aujourd'hui le dit avant. Le coucher et le profil ouvrent l'entité qui les règle.
-- **Pulka** : les téléchargements qui arrivent, l'espace libre et *Mettre en pause*, puis les quatre
-  derniers jeux arrivés en sept jours (ceux du jour attendent en paquets devant la porte). Un jeu qui
-  n'a pas pu être téléchargé est nommé ; des téléchargements en pause se reprennent dans Pulka, sur la
+- **Pulka** : les téléchargements qui arrivent, le jeu en cours, l'espace libre, *Mettre en pause* et
+  *Reprendre*, puis les quatre derniers jeux arrivés en sept jours (ceux du jour attendent en paquets
+  devant la porte). Un jeu qui n'a pas pu être téléchargé est nommé, avec la raison. Un Pulka plus ancien
+  ne donne ni le jeu en cours ni la raison, et ses téléchargements en pause se reprennent sur la
   console. À côté de la journée de PlayGuard, sa carte s'affiche quand Pulka est ouvert. Les jeux
   d'avant un redémarrage de Home Assistant viennent de son historique des *Événements Pulka*.
 

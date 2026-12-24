@@ -5,6 +5,18 @@ import { icon } from "./store.js";
 
 const ANSWER = 6000;
 const PARCELS = 3; // at the door, at most
+// Pulka's own codes (its download::cause_name). Another one, "other" too, is left unsaid.
+const CAUSES = [
+  "cause_network",
+  "cause_server",
+  "cause_auth",
+  "cause_gone",
+  "cause_certificate",
+  "cause_no_space",
+  "cause_corrupt",
+  "cause_server_gone",
+  "cause_unsigned",
+];
 
 /** A game that came home, its corner at (x, 0). */
 const parcel = (x, size) =>
@@ -31,11 +43,12 @@ export class PulkaCard extends BorealeCard {
 
   start() {
     this.room = h("span", { className: "detail" });
-    this.pause = h("button", { type: "button", className: "push", onclick: () => this.#pause() });
+    this.pause = h("button", { type: "button", className: "push", onclick: () => this.#order("pause") });
+    this.resume = h("button", { type: "button", className: "push", onclick: () => this.#order("resume") });
     this.note = h("p", { className: "note", role: "status" });
     this.heading = h("h3", {});
     this.games = h("ul", { className: "games" });
-    this.build(h("div", { className: "row" }, this.room, this.pause), this.note, this.heading, this.games);
+    this.build(h("div", { className: "row" }, this.room, this.pause, this.resume), this.note, this.heading, this.games);
   }
 
   show(c) {
@@ -62,6 +75,7 @@ export class PulkaCard extends BorealeCard {
         lines.push(h("div", { className: "line" }, format.t("downloads", { n: p.pending })));
       }
     }
+    if (busy && p.current) lines.push(h("div", { className: "detail short" }, p.current));
     // The last game is said here when the list below does not have it.
     if (p.last_installed && !arrived.length) lines.push(h("div", { className: "detail short" }, format.t("last", { a: p.last_installed })));
     this.words.replaceChildren(...lines);
@@ -95,9 +109,15 @@ export class PulkaCard extends BorealeCard {
     this.pause.hidden = !busy || !p.running || !p.pause || !c.control;
     this.pause.disabled = this.#busy;
     this.pause.textContent = format.t("pause");
-    const missed = p.missed ? format.t("missed", { a: p.missed }) : format.t("failures", { n: p.failed });
+    this.resume.hidden = !paused || !p.resume || !c.control;
+    this.resume.disabled = this.#busy;
+    this.resume.textContent = format.t("take_up");
+    // Why, when Pulka says it and this card knows the word.
+    const why = CAUSES.find((key) => key === `cause_${p.cause}`);
+    const cause = why ? ` · ${format.t(why)}` : "";
+    const missed = p.missed ? format.t("missed", { a: p.missed }) + cause : format.t("failures", { n: p.failed });
     const wrong = open && p.failed > 0;
-    const note = this.#answer || (wrong && missed) || (paused && format.t("resume")) || "";
+    const note = this.#answer || (wrong && missed) || (paused && !p.resume && format.t("resume")) || "";
     if (this.note.textContent !== note) this.note.textContent = note;
     this.note.classList.toggle("strong", !!this.#answer || wrong);
     this.heading.textContent = format.t("arrived");
@@ -110,15 +130,15 @@ export class PulkaCard extends BorealeCard {
         return h("li", {}, picture, h("b", {}, game.name), h("small", {}, format.since(game.at, now)));
       }),
     );
-    this.under.hidden = !this.room.textContent && this.pause.hidden && !note && !arrived.length;
+    this.under.hidden = !this.room.textContent && this.pause.hidden && this.resume.hidden && !note && !arrived.length;
     this.card.classList.toggle("bare", this.under.hidden);
   }
 
-  async #pause() {
+  async #order(name) {
     this.#busy = true;
     this.draw();
     try {
-      await this.hass.callService("button", "press", {}, { entity_id: this.console.pulka.pause }, false);
+      await this.hass.callService("button", "press", {}, { entity_id: this.console.pulka[name] }, false);
       this.#answer = this.format.t("sent");
     } catch (error) {
       this.#answer = error?.message || this.format.t("failed");

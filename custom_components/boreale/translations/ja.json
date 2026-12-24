@@ -279,6 +279,9 @@
       },
       "shelf_pause": {
         "name": "Pulka のダウンロードを一時停止"
+      },
+      "shelf_resume": {
+        "name": "Pulka のダウンロードを再開"
       }
     },
     "calendar": {

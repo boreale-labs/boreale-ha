@@ -108,9 +108,10 @@ install, nothing to write. It shows every console you added, and each new one by
   day stays dotted with the value it will take, also after a restart of Home Assistant
   and for an order sent from elsewhere; a value that would stop today's play says so first.
   Bedtime and the profile open the entity that sets them.
-- **Pulka**: the downloads coming home, the space left and *Pause*, then the last four games that
-  came in the last seven days (those of today wait as parcels at the door). A game that could not be
-  downloaded is named; paused downloads are resumed in Pulka, on the console. Beside PlayGuard's
+- **Pulka**: the downloads coming home, the game on its way, the space left, *Pause* and *Resume*, then the
+  last four games that came in the last seven days (those of today wait as parcels at the door). A game
+  that could not be downloaded is named, with the reason. An older Pulka gives neither the game on its
+  way nor the reason, and its paused downloads are resumed on the console. Beside PlayGuard's
   day, its card shows while Pulka is open. The games from before a restart of Home Assistant come
   from its history of *Pulka events*.
 
