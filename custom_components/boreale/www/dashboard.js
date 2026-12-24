@@ -43,7 +43,7 @@ export class BorealeSection extends HTMLElement {
   }
 }
 
-/** The dashboard's one setting: the drawn landscape, or the theme's colours. */
+/** The dashboard's settings: the drawn landscape or the theme's colours, and the feasts in the landscape. */
 export class DashboardEditor extends HTMLElement {
   #config = {};
   #hass = null;
@@ -67,7 +67,8 @@ export class DashboardEditor extends HTMLElement {
     const consoles = this.consoles?.length
       ? this.#group("device_id", words.console, this.#config.device_id ?? this.consoles[0].device_id, this.consoles.map((c) => [c.device_id, c.name]))
       : null;
-    this.replaceChildren(...[consoles, looks].filter(Boolean));
+    const feasts = look === "landscape" && this.#group("feasts", words.feasts, this.#config.feasts ?? true, [[true, words.feasts_on], [false, words.feasts_off]]);
+    this.replaceChildren(...[consoles, looks, feasts].filter(Boolean));
   }
 
   /** One setting: its choices, one under the other. */
@@ -88,7 +89,8 @@ export class DashboardEditor extends HTMLElement {
 
   #choose(key, value) {
     const { [key]: _, ...config } = this.#config;
-    this.#config = value === "landscape" ? config : { ...config, [key]: value };
+    this.#config = value === "landscape" || value === true ? config : { ...config, [key]: value };
+    if (key === "look") this.#draw();
     this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: this.#config }, bubbles: true, composed: true }));
   }
 

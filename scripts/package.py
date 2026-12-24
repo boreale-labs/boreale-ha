@@ -42,11 +42,12 @@ def source_date_epoch() -> int:
 
 def files(source: Path) -> list[Path]:
     """Every file of the integration, by path, without Python's caches."""
-    return sorted(
+    found = (
         p
         for p in source.rglob("*")
         if p.is_file() and "__pycache__" not in p.relative_to(source).parts and p.suffix not in (".pyc", ".pyo")
     )
+    return sorted(found, key=lambda p: p.relative_to(source).as_posix())
 
 
 def build(out: Path, source: Path = SOURCE, epoch: int | None = None) -> str:

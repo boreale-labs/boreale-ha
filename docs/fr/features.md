@@ -92,11 +92,21 @@ suivantes d'elles-mêmes.
   ne l'a pas reçue, le jour reste en pointillés avec la valeur à venir, y compris après un
   redémarrage de Home Assistant et pour un ordre envoyé d'ailleurs ; une valeur qui arrêterait le
   jeu aujourd'hui le dit avant. Le coucher et le profil ouvrent l'entité qui les règle.
-- **Pulka** : les téléchargements qui arrivent, l'espace libre et *Mettre en pause*. À côté de
-  la journée de PlayGuard, sa carte s'affiche quand Pulka est ouvert.
+- **Pulka** : les téléchargements qui arrivent, l'espace libre et *Mettre en pause*, puis les quatre
+  derniers jeux arrivés en sept jours (ceux du jour attendent en paquets devant la porte). Un jeu qui
+  n'a pas pu être téléchargé est nommé ; des téléchargements en pause se reprennent dans Pulka, sur la
+  console. À côté de la journée de PlayGuard, sa carte s'affiche quand Pulka est ouvert. Les jeux
+  d'avant un redémarrage de Home Assistant viennent de son historique des *Événements Pulka*.
 
 Il est dessiné comme un paysage, clair ou sombre comme votre thème. *Modifier le tableau de
 bord* propose à la place les **couleurs du thème**, pour un thème à vous.
+
+**Les fêtes** décorent le paysage à leurs dates, celles de votre langue, comme sur
+[boreale.dev](https://boreale.dev) : la neige et un sapin illuminé en décembre, la galette des rois à
+l'Épiphanie, les œufs et les arbres en fleurs à Pâques. Rien n'est chargé de l'extérieur, et le temps
+et les jeux restent à leur place. Pour garder le même paysage toute l'année, choisissez-le dans
+*Modifier le tableau de bord*. `?day=2027-10-31` à la fin de l'adresse du tableau de bord le montre
+comme ce jour-là.
 
 Qui peut appuyer : toute personne dont le compte Home Assistant peut commander les entités de
 la console. Un enfant qui a un compte peut donc se donner du temps : réservez le tableau de
@@ -107,7 +117,7 @@ refusent aussi ce compte.
 ![Les cartes Semaine et Règles : sept jours de jeu avec les limites et deux jeux, et la limite de chaque jour de la semaine](../../.github/readme/dashboard-views-fr-dark.webp)
 
 Les cartes vont aussi dans un tableau de bord à vous. `device_id` est celui de la console (sans
-lui, la première), `look: theme` est facultatif :
+lui, la première), `look: theme` et `feasts: false` (sans les fêtes) sont facultatifs :
 
 ```yaml
 type: custom:boreale-today      # ou custom:boreale-week, custom:boreale-rules, custom:boreale-pulka

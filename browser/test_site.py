@@ -31,7 +31,9 @@ def site(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
     server.shutdown()
 
 
-@pytest.mark.parametrize(("path", "theme", "width"), [("", "dark", 1280), ("fr/", "light", 390)])
+@pytest.mark.parametrize(
+    ("path", "theme", "width"), [("", "dark", 1280), ("fr/", "light", 390), ("fr/?day=2026-12-24", "dark", 390)]
+)
 async def test_the_cards_answer_on_the_site(site: str, path: str, theme: str, width: int) -> None:
     async with async_playwright() as playwright:
         browser = await playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM"))
@@ -50,6 +52,8 @@ async def test_the_cards_answer_on_the_site(site: str, path: str, theme: str, wi
         today = page.locator("boreale-today")
         await expect(today.locator(".figure")).to_contain_text("55" if await weekday(page) else "1")
         await expect(today.locator(".card")).to_have_css("position", "relative")  # it has its style
+        if "?day=" in path:  # Christmas Eve: the feast's drawings are fetched beside the cards
+            await expect(today.locator(".flyer path").first).to_be_attached()
         before = await today.locator(".detail").first.text_content()
         for _ in range(2):  # shown, then sent
             await today.locator("button").nth(1).click()

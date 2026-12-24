@@ -42,6 +42,7 @@ from homeassistant.util.hass_dict import HassKey
 import probatio
 
 from . import play
+from .arrivals import arrivals, async_told, missed
 from .const import CONF_CONSOLE_ID, DAYS, DOMAIN
 from .coordinator import SETTINGS_REFUSING, PlayGuardConsole
 
@@ -55,15 +56,17 @@ SCRIPT: HassKey[str] = HassKey(f"{DOMAIN}_script")
 NO_LIMIT: Final = 1440  # minutes: a limit of a whole day is no limit
 COOLDOWN: Final = 1.0  # seconds: a console's documents come in bursts
 REFRESH: Final = timedelta(minutes=1)  # bedtime and midnight come without news from the console
+ARRIVED: Final = 4  # games on Pulka's card
+ARRIVED_WITHIN: Final = timedelta(days=7)
 AHEAD: Final = 60  # seconds a console's clock may be ahead of Home Assistant's
 
 
 def fingerprint(folder: Path) -> str:
     """A hash of what is served, names included."""
     digest = hashlib.sha256()
-    for path in sorted(p for p in folder.iterdir() if p.is_file()):
+    for path in sorted(p for p in folder.rglob("*") if p.is_file()):
         content = path.read_bytes()
-        digest.update(f"{path.name}\0{len(content)}\0".encode())
+        digest.update(f"{path.relative_to(folder).as_posix()}\0{len(content)}\0".encode())
         digest.update(content)
     return digest.hexdigest()[:12]
 
@@ -280,20 +283,31 @@ def _rules(console: PlayGuardConsole, ids: dict[str, str]) -> dict[str, Any]:
     }
 
 
-def _pulka(console: PlayGuardConsole, ids: dict[str, str], known: bool) -> dict[str, Any] | None:
+async def _async_pulka(
+    hass: HomeAssistant, console: PlayGuardConsole, ids: dict[str, str], known: bool, now: datetime
+) -> dict[str, Any] | None:
     """Pulka's side; None for a console that never had it."""
     if not known and not console.has_pulka:
         return None
     doc = console.pulka or {}
     downloads, storage = doc.get("downloads") or {}, doc.get("storage") or {}
     installed = doc.get("last_installed")
+    told = await async_told(hass, console, now - ARRIVED_WITHIN)
+    app_ids = {name: app_id for app_id, name in (console.names.get("games") or {}).items()}
+    midnight = dt_util.start_of_local_day(now)
     return {
         "open": console.has_pulka and console.pulka is not None and (console.reachable or console.keep_values),
         "pending": play.as_minutes(downloads.get("pending")) or 0,
         "running": play.as_minutes(downloads.get("running")) or 0,
+        "paused": play.as_minutes(downloads.get("paused")) or 0,
         "failed": play.as_minutes(downloads.get("failed")) or 0,
         "progress": play.as_minutes(downloads.get("progress")),
         "last_installed": installed if isinstance(installed, str) and installed else None,
+        "arrived": [
+            {**_game(console, app_ids.get(title), title), "at": int(when.timestamp()), "today": when >= midnight}
+            for title, when in arrivals(told)[:ARRIVED]
+        ],
+        "missed": missed(told),
         "free": play.as_minutes(storage.get("free")),
         "entity": ids.get("shelf_progress"),  # unavailable while Pulka is closed
         "pause": ids.get("shelf_pause"),
@@ -324,7 +338,7 @@ async def async_console(hass: HomeAssistant, console: PlayGuardConsole, user: Us
         "seen": spoke if isinstance(spoke, int) and 0 < spoke <= now.timestamp() + AHEAD else None,
         "control": may(online, POLICY_CONTROL),
         "playguard": day,
-        "pulka": _pulka(console, ids, any(key.startswith("shelf_") for key in known)),
+        "pulka": await _async_pulka(hass, console, ids, any(key.startswith("shelf_") for key in known), now),
     }
 
 
@@ -357,7 +371,9 @@ async def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConn
     def listen() -> None:
         while listening:
             listening.pop()()
-        listening.extend(console.async_add_listener(refresh, clock=True) for console in _consoles(hass))
+        for console in _consoles(hass):
+            listening.append(console.async_add_listener(refresh, clock=True))
+            listening.append(console.async_add_shelf_event_listener(lambda _doc: refresh()))
 
     @callback
     def entry_changed(_change: ConfigEntryChange, entry: ConfigEntry[Any]) -> None:

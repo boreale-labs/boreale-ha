@@ -50,7 +50,7 @@
 @media (scripting: none) { .live { display: none; } }
 .live-stage { margin: 0; }
 .live-frame {
-  --ha-card-border-radius: var(--round-card); --ha-font-family-body: var(--body); --ha-font-family-heading: var(--display); --boreale-motion: paused;
+  --ha-card-border-radius: var(--round-card); --ha-font-family-body: var(--body); --ha-font-family-heading: var(--display); --boreale-motion: paused; --boreale-still: -12s;
   min-height: 396px; border-radius: var(--round-card); font-size: 16px;
 }
 .live-frame > * { border-radius: var(--round-card); box-shadow: 0 0 0 1px var(--edge), var(--shot-shadow); }
