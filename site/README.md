@@ -13,7 +13,8 @@ theme, the header with the menu of Boréale's sites, this site under
 *Integrations*, and the language menu, the buttons, the sections and their
 pieces, the footer; its rules are in `docs/design.md`), the marks, the rules for links out (no referrer; `utm_source=ha` on the links to
 our other sites only), the Content-Security-Policy's checks and the audience
-count (Umami Cloud, without cookie, from `ha.boreale.dev` only: `umami.js`).
+count (Umami Cloud, without cookie, from `ha.boreale.dev` only: `umami.js`, which
+sends each page seen and what is done on it by name: [boreale-site's reference](https://github.com/boreale-labs/boreale-site/blob/main/docs/reference.md#what-a-visitor-does)).
 A change to one of them is made there; Dependabot then moves the submodule
 here. After a clone: `git submodule update --init`.
 
