@@ -202,8 +202,13 @@ console's own ones always work (hardware, power, network, storage, the notices,
 
 **Pulka** (needs the PlayGuard agent and a Pulka that announces itself):
 while Pulka is open, the agent publishes its state and the console lists it
-as a module; these entities then appear on the console's device, and go
-unavailable when Pulka closes. *Pulka downloads left* (the count not
+as a module; these entities then appear on the console's device, with Pulka's
+first state (a console without Pulka never has them). When Pulka closes, they go
+unavailable and are hidden: the dashboards Home Assistant makes by itself no
+longer show them, until Pulka opens again (the device page still lists them,
+marked *Hidden*). They are not removed: their history stays, and a dashboard or an automation that names one
+keeps it. To see one at all times, turn *Visible* on in its settings while it is
+hidden: it is not hidden again. *Pulka downloads left* (the count not
 finished), *Pulka download progress* (the running one, in %), *Pulka last
 installed* (the last game finished in its queue), *Pulka SD card free space*
 (off on a new console¹),
