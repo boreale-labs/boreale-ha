@@ -161,7 +161,8 @@ cards:
 
 Un tableau de bord pour un pont Lantern : sa santé, la bibliothèque et le
 trafic, les sources qui ne répondent pas (affichées seulement s'il y en a), la
-mise à jour, et un bouton qui relit les sources. Remplacez `shelf` par le nom
+mise à jour, et un bouton qui relit les sources. Les trois cartes de
+*maintenance* demandent [l'adresse du pont](getting-started.md) ; sinon, enlevez-les. Remplacez `shelf` par le nom
 de votre pont (*Paramètres › Appareils et services › Boréale*, l'appareil du pont) :
 
 ```yaml
@@ -169,6 +170,40 @@ type: vertical-stack
 cards:
   - type: tile
     entity: sensor.shelf_status
+  - type: tile
+    entity: sensor.shelf_maintenance
+    state_content: [state, end]
+  - type: conditional
+    conditions:
+      - condition: state
+        entity: sensor.shelf_maintenance
+        state: none
+    card:
+      type: button
+      name: Maintenance, 2 h
+      icon: mdi:wrench
+      icon_height: 32px
+      tap_action:
+        action: perform-action
+        perform_action: boreale.start_maintenance
+        data:
+          duration:
+            hours: 2
+        confirmation:
+          text: Les consoles attendront pendant deux heures.
+  - type: conditional
+    conditions:
+      - condition: state
+        entity: sensor.shelf_maintenance
+        state: [planned, active]
+    card:
+      type: button
+      name: Terminer la maintenance
+      icon: mdi:wrench-check
+      icon_height: 32px
+      tap_action:
+        action: perform-action
+        perform_action: boreale.end_maintenance
   - type: grid
     columns: 3
     square: false
@@ -227,6 +262,24 @@ actions:
       message: >-
         {{ trigger.to_state.attributes.account }} a écrit depuis
         {{ trigger.to_state.attributes.device or 'la page web' }}.
+```
+
+Autour d'une tâche qui occupe les disques, comme la sauvegarde d'un NAS chaque
+dimanche à 4 h, mettez le pont en maintenance : les consoles attendent, puis
+repartent seules.
+
+```yaml
+alias: Maintenance du pont Lantern pendant la sauvegarde
+triggers:
+  - trigger: time
+    at: "03:55:00"
+    weekday: sun
+actions:
+  - action: boreale.start_maintenance
+    data:
+      duration:
+        hours: 1
+      message: La sauvegarde de la semaine est en cours.
 ```
 
 ## 📘 Blueprints

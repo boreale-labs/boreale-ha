@@ -270,4 +270,6 @@ CONF_KIND: Final = "kind"
 KIND_BRIDGE: Final = "bridge"
 CONF_BRIDGE_ID: Final = "bridge_id"
 CONF_BRIDGE_PREFIX: Final = "bridge_prefix"
+# In the options, only when somebody sets it: {CONF_URL, CONF_TOKEN} of the bridge's own API, for its maintenance.
+CONF_BRIDGE_API: Final = "api"
 DEFAULT_BRIDGE_PREFIX: Final = "lantern-bridge"

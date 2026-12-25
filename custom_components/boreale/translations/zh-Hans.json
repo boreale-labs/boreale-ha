@@ -122,6 +122,13 @@
         "data": {
           "merge": "是哪台主机？"
         }
+      },
+      "reauth_confirm": {
+        "title": "桥不再接受该令牌",
+        "description": "**{name}**（{url}）的令牌已过期或被撤销。请在桥的 *设置 › API* 中另建一个，勾选 **查看桥接器状态** 和 **将桥接器置于维护状态**。在此期间，桥的其他功能照常工作。",
+        "data": {
+          "token": "令牌"
+        }
       }
     },
     "error": {
@@ -129,7 +136,14 @@
       "invalid_prefix": "此前缀不能用于 MQTT 主题。",
       "no_state": "尚未收到此主机的消息。请检查其 ID，并确认 PlayGuard › 主机 › 远程访问中的状态显示在线。",
       "no_bridge": "没有桥在此前缀下发布状态。请检查前缀、桥的设置中是否配置了 MQTT 代理，以及它是否在运行。",
-      "phone_silent": "其中一部手机不接收通知。请在该手机上打开 Home Assistant 应用并允许通知，然后重试。"
+      "phone_silent": "其中一部手机不接收通知。请在该手机上打开 Home Assistant 应用并允许通知，然后重试。",
+      "cannot_connect": "桥在此地址没有响应。请检查地址以及桥是否在运行。",
+      "invalid_auth": "桥不认识此令牌：它有误、已过期或已被撤销。",
+      "api_off": "此地址没有支持维护的 API。请在桥的 设置 › API 中打开；较旧的桥需要先更新。",
+      "missing_rights": "此令牌缺少权限：需要“查看桥接器状态”和“将桥接器置于维护状态”。",
+      "other_bridge": "此地址响应的是另一个桥。",
+      "refused": "桥拒绝了请求。它的 API 可能只在本地网络中响应：请查看桥的 设置 › API。",
+      "newer_api": "此桥的 API 比本集成更新：请更新 Boréale。"
     },
     "abort": {
       "already_configured": "此主机已设置。",
@@ -186,10 +200,31 @@
           "keep_values_asleep": "主机不在代理服务器上时（休眠、关机、不在范围内），其实体仍显示主机最后报告的值，对控件所做的更改会在代理服务器上等待主机。关闭时：此期间除“在线”外的所有实体均不可用。",
           "notify_refused": "主机休眠时发送的指令，或正在等待 PlayGuard 确认的指令，会在其动作结束后才收到答复：此时若被拒绝，会发出一条通知，下一条被执行的指令会将其清除。若在动作等待答复期间（最多 10 秒）被拒绝，无论此选项如何，动作都会失败并说明原因。"
         }
+      },
+      "maintenance": {
+        "title": "维护",
+        "description": "在此查看桥是否处于维护中，并通过操作开始或结束维护。可选：这会使用桥自身的 API，默认关闭。在桥的 *设置 › API* 中将其打开，然后 *创建令牌*，选择 *自定义*，勾选 **查看桥接器状态** 和 **将桥接器置于维护状态**。",
+        "data": {
+          "url": "桥的地址",
+          "token": "令牌"
+        },
+        "data_description": {
+          "url": "桥页面的地址，例如 192.168.1.20:8080。留空：不使用此功能，“维护”传感器随之移除。",
+          "token": "以 lbr_ 开头。留空则继续使用已填写的令牌。"
+        }
       }
     },
     "error": {
-      "phone_silent": "其中一部手机不接收通知。请在该手机上打开 Home Assistant 应用并允许通知，然后重试。"
+      "phone_silent": "其中一部手机不接收通知。请在该手机上打开 Home Assistant 应用并允许通知，然后重试。",
+      "invalid_url": "这不是桥的地址：它类似于 192.168.1.20:8080。",
+      "token_needed": "请同时填写令牌：新地址需要自己的令牌。",
+      "cannot_connect": "桥在此地址没有响应。请检查地址以及桥是否在运行。",
+      "invalid_auth": "桥不认识此令牌：它有误、已过期或已被撤销。",
+      "api_off": "此地址没有支持维护的 API。请在桥的 设置 › API 中打开；较旧的桥需要先更新。",
+      "missing_rights": "此令牌缺少权限：需要“查看桥接器状态”和“将桥接器置于维护状态”。",
+      "other_bridge": "此地址响应的是另一个桥。",
+      "refused": "桥拒绝了请求。它的 API 可能只在本地网络中响应：请查看桥的 设置 › API。",
+      "newer_api": "此桥的 API 比本集成更新：请更新 Boréale。"
     }
   },
   "entity": {
@@ -666,6 +701,31 @@
       },
       "app_last_close": {
         "name": "PlayGuard 上次关闭"
+      },
+      "bridge_maintenance": {
+        "name": "维护",
+        "state": {
+          "none": "无",
+          "planned": "已计划",
+          "active": "维护中"
+        },
+        "state_attributes": {
+          "start": {
+            "name": "开始"
+          },
+          "end": {
+            "name": "预计结束"
+          },
+          "latest_end": {
+            "name": "最晚结束"
+          },
+          "automatic_end": {
+            "name": "自动结束"
+          },
+          "downloads": {
+            "name": "进行中的下载"
+          }
+        }
       }
     },
     "switch": {
@@ -941,6 +1001,24 @@
     },
     "alert_no_button": {
       "message": "目前通知上没有按钮。"
+    },
+    "bridge_token_refused": {
+      "message": "桥不再接受此令牌：Home Assistant 会在 设置 › 设备与服务 中要求填写新的令牌。"
+    },
+    "bridge_unreachable": {
+      "message": "{name} 没有响应：维护未改变。"
+    },
+    "bridge_refused": {
+      "message": "{name} 已拒绝：{reason}"
+    },
+    "no_bridge_targeted": {
+      "message": "未选择 Lantern 桥，或它尚未就绪。"
+    },
+    "bridge_api_missing": {
+      "message": "{name} 还不能从这里进行维护：请在 设置 › 设备与服务 › Boréale 中，通过该桥的齿轮填写其 API 地址和令牌。"
+    },
+    "which_bridge": {
+      "message": "有多个桥可以进入维护：请选择一个。"
     }
   },
   "issues": {
@@ -1171,6 +1249,52 @@
         "period": {
           "name": "时段",
           "description": "今天，或最近七天。"
+        }
+      }
+    },
+    "start_maintenance": {
+      "name": "将桥置于维护状态",
+      "description": "主机会收到通知，保留游戏库，暂停下载，之后自动继续。如果已有计划中或进行中的维护，则会修改它。",
+      "fields": {
+        "device_id": {
+          "name": "桥",
+          "description": "哪一个。只有一个桥时无需填写。"
+        },
+        "start": {
+          "name": "开始",
+          "description": "留空：现在。"
+        },
+        "duration": {
+          "name": "时长",
+          "description": "最长七天。留空：直到有人结束，最长一天。"
+        },
+        "message": {
+          "name": "消息",
+          "description": "显示在主机上的几句话。"
+        },
+        "automatic_end": {
+          "name": "自动结束",
+          "description": "时长结束时。关闭：持续到您结束为止，最多再延长一天。"
+        },
+        "finish_downloads": {
+          "name": "完成下载的时间",
+          "description": "已开始的下载还能继续多久。"
+        }
+      },
+      "sections": {
+        "more": {
+          "name": "更多选项",
+          "description": "开始和结束时的行为。"
+        }
+      }
+    },
+    "end_maintenance": {
+      "name": "结束维护",
+      "description": "重新开放桥，或取消计划中的维护。主机会在几分钟内自动恢复。",
+      "fields": {
+        "device_id": {
+          "name": "桥",
+          "description": "哪一个。只有一个桥时无需填写。"
         }
       }
     }

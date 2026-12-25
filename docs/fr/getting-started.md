@@ -167,8 +167,9 @@ découverte, ou *Reconfigurer* le donne.
 | **Sources dégradées** | Combien de sources répondent, mais lentement ou mal (une lecture de plus de 15 secondes ou un échec ; trois échecs de suite la font passer à *hors service*). Attributs : l'état de chaque source (`ok`, `degraded`, `down`) et la durée de sa dernière lecture, en secondes. |
 | **Dernière sauvegarde**, **Problème de sauvegarde** | Diagnostics, seulement avec la sauvegarde planifiée du pont : quand la plus récente archive a été écrite (*inconnu* tant qu'aucune n'existe), et `on` quand le contrôle « sauvegarde » du pont n'est pas bon (dernier essai échoué, aucune encore, ou la dernière est en retard). |
 | **Problème d'index** | Diagnostic : `on` quand le contrôle « index » du pont n'est pas bon (fichier d'index abîmé, ou mis de côté et reconstruit par le pont). |
-| **Journal** (événement) | Un événement par ligne du journal du pont, au moment où elle s'écrit (`started`, `scan`, `source_down`, `source_up`, `source_degraded`, `source_recovered`, `update`, `settings`, `paired`, `pairing_refused`, `revoked`, `restored`, `backup_done`, `backup_failed`, `index_rebuilt`, `index_corrupt`), avec `subject` et `detail`. Rien n'est conservé : une automatisation réagit quand ça arrive. |
+| **Journal** (événement) | Un événement par ligne du journal du pont, au moment où elle s'écrit (`started`, `scan`, `source_down`, `source_up`, `source_degraded`, `source_recovered`, `update`, `settings`, `paired`, `pairing_refused`, `revoked`, `restored`, `backup_done`, `backup_failed`, `index_rebuilt`, `index_corrupt`, `maintenance_planned`, `maintenance_changed`, `maintenance_started`, `maintenance_ended`, `maintenance_cancelled`), avec `subject` et `detail`. Rien n'est conservé : une automatisation réagit quand ça arrive. |
 | **Messages** (événement) | `received` quand quelqu'un écrit à qui tient le pont (`account`, `device`), `sent` quand un administrateur répond à un compte (`account`) ou écrit à tous (`everyone`). Voir *Messages* plus bas. |
+| **Maintenance** | Seulement avec l'adresse du pont, voir *Maintenance* plus bas : *Aucune*, *Prévue* ou *En maintenance*. Attributs : `start`, `end`, `latest_end` (la fin au plus tard, automatique ou non), `automatic_end`, et `downloads`, combien sont encore en cours. |
 | **Version**, **Joignable** | Diagnostic : la version du pont, et s'il est sur le broker (son dernier testament). |
 | **Rescanner** (bouton) | Ordonne au pont de relire toutes ses sources maintenant. |
 | **Pont Lantern** (mise à jour) | La version du pont, et `on` quand la vérification du pont lui-même (quotidienne, dernière release GitHub ; elle se désactive dans le pont) en a trouvé une plus récente, avec la page de la release (*inconnu* tant qu'aucune vérification n'a eu lieu). Rien n'est installé depuis Home Assistant. |
@@ -193,6 +194,28 @@ Il reste *inconnu* jusqu'au premier, et pour de bon avec un pont qui n'a pas
 encore les messages ou dont les messages sont coupés ; les autres entités n'en
 dépendent pas. [Une automatisation et un blueprint](examples.md) s'en servent.
 
+**Maintenance** *(à partir de la version 0.11, facultatif)*. Mettez le pont en
+maintenance depuis Home Assistant avant de toucher à ses disques : les consoles
+sont prévenues, gardent leur bibliothèque, mettent leurs téléchargements en
+attente et repartent seules ensuite. Cela passe par l'API du pont, coupée tant
+que vous ne l'activez pas :
+
+1. Dans le pont, *Réglages › API* : activez-la, puis *Créer un jeton*,
+   *Personnalisé*, avec **Voir l'état du pont** et **Mettre le pont en
+   maintenance**.
+2. Dans Home Assistant, *Paramètres › Appareils et services › Boréale › ⚙
+   (Configurer)*, sur la ligne du pont : l'adresse de ses pages, et le jeton.
+
+L'appareil du pont a alors le capteur *Maintenance*, et
+[deux actions](actions-and-events.md#-actions) commencent et terminent une
+maintenance. Le capteur est lu chaque minute, et tout de suite quand le pont
+l'annonce sur le broker. Tant que la maintenance dure, aucune réparation ne
+signale une source qui ne répond pas ni un pont qui a quitté le broker. Un jeton
+expiré ou révoqué en fait demander un autre (*Se réauthentifier*). Videz
+l'adresse pour revenir en arrière : le capteur part avec elle. Le jeton reste
+dans Home Assistant et n'est jamais dans les diagnostics ; en `http://`, il
+traverse votre réseau en clair, gardez donc cela à votre réseau domestique.
+
 Quatre **réparations** (*Paramètres › Réparations*) disent ce qui demande un
 coup d'œil, et disparaissent d'elles-mêmes une fois réglé : une source du pont
 ne répond pas (une réparation par source ; *Corriger* demande au pont de relire
@@ -205,6 +228,7 @@ que celui que lit cette intégration.
 
 *Paramètres › Appareils et services › Boréale › ⚙ (Configurer)*, sur la ligne de
 la console, ouvre deux choix (une console avec Pulka seul n'a que les réglages).
+Sur la ligne d'un pont Lantern, il demande l'adresse et le jeton de sa *Maintenance*.
 
 ***Alertes sur votre téléphone*** *(à partir de la version 0.11)*, ce qu'elles
 disent est dans [Fonctionnalités](features.md#les-alertes-sur-votre-téléphone) :

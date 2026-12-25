@@ -122,6 +122,13 @@
         "data": {
           "merge": "Quale console è?"
         }
+      },
+      "reauth_confirm": {
+        "title": "Il bridge non accetta più il token",
+        "description": "Il token di **{name}** ({url}) è scaduto o è stato revocato. Creane un altro nel bridge, *Impostazioni › API*, con **Vedere come sta il bridge** e **Mettere il bridge in manutenzione**. Il resto del bridge intanto continua.",
+        "data": {
+          "token": "Token"
+        }
       }
     },
     "error": {
@@ -129,7 +136,14 @@
       "invalid_prefix": "Questo prefisso non può far parte di un topic MQTT.",
       "no_state": "Ancora nessuna notizia da questa console. Controlla il suo ID e che Stato mostri Connesso in PlayGuard › Console › Accesso remoto.",
       "no_bridge": "Nessun bridge ha pubblicato il suo stato con questo prefisso. Controlla il prefisso, che il bridge abbia un broker MQTT nelle impostazioni e che sia in esecuzione.",
-      "phone_silent": "Uno di questi telefoni non accetta notifiche. Apri lì l'app Home Assistant, consentile e riprova."
+      "phone_silent": "Uno di questi telefoni non accetta notifiche. Apri lì l'app Home Assistant, consentile e riprova.",
+      "cannot_connect": "Il bridge non risponde a questo indirizzo. Controllalo, e che il bridge sia in esecuzione.",
+      "invalid_auth": "Il bridge non conosce questo token: è sbagliato, scaduto o revocato.",
+      "api_off": "Nessuna API con la manutenzione a questo indirizzo. Attivala in Impostazioni › API del bridge; un bridge più vecchio va prima aggiornato.",
+      "missing_rights": "A questo token manca un permesso: servono Vedere come sta il bridge e Mettere il bridge in manutenzione.",
+      "other_bridge": "A questo indirizzo risponde un altro bridge.",
+      "refused": "Il bridge ha rifiutato. Forse la sua API risponde solo sulla sua rete locale: vedi le sue Impostazioni › API.",
+      "newer_api": "L'API di questo bridge è più recente di questa integrazione: aggiorna Boréale."
     },
     "abort": {
       "already_configured": "Questa console è già configurata.",
@@ -186,10 +200,31 @@
           "keep_values_asleep": "Mentre la console non è sul broker (in modalità riposo, spenta, fuori portata), le sue entità continuano a mostrare gli ultimi valori inviati, e una modifica fatta a un controllo la attende sul broker. Disattivata: tutte le entità tranne Online sono allora non disponibili.",
           "notify_refused": "Un comando inviato mentre la console è in modalità riposo, o in attesa della conferma di PlayGuard, riceve la risposta dopo la fine della sua azione: un rifiuto crea allora una notifica, che il comando eseguito successivo rimuove. Un rifiuto mentre l'azione attende la risposta (fino a 10 secondi) fa fallire l'azione, indicandone il motivo, qualunque sia questa opzione."
         }
+      },
+      "maintenance": {
+        "title": "Manutenzione",
+        "description": "Vedi da qui se il bridge è in manutenzione, e iniziane o terminane una con un'azione. Facoltativo: passa dall'API del bridge, disattivata in partenza. Nel bridge, *Impostazioni › API*: attivala, poi *Crea un token*, *Personalizzato*, con **Vedere come sta il bridge** e **Mettere il bridge in manutenzione**.",
+        "data": {
+          "url": "Indirizzo del bridge",
+          "token": "Token"
+        },
+        "data_description": {
+          "url": "Quello delle sue pagine, come 192.168.1.20:8080. Vuoto: niente di tutto questo, e il sensore Manutenzione sparisce.",
+          "token": "Inizia con lbr_. Se lasciato vuoto, resta quello già dato."
+        }
       }
     },
     "error": {
-      "phone_silent": "Uno di questi telefoni non accetta notifiche. Apri lì l'app Home Assistant, consentile e riprova."
+      "phone_silent": "Uno di questi telefoni non accetta notifiche. Apri lì l'app Home Assistant, consentile e riprova.",
+      "invalid_url": "Questo non è l'indirizzo di un bridge: somiglia a 192.168.1.20:8080.",
+      "token_needed": "Dai anche un token: un nuovo indirizzo ha bisogno del suo.",
+      "cannot_connect": "Il bridge non risponde a questo indirizzo. Controllalo, e che il bridge sia in esecuzione.",
+      "invalid_auth": "Il bridge non conosce questo token: è sbagliato, scaduto o revocato.",
+      "api_off": "Nessuna API con la manutenzione a questo indirizzo. Attivala in Impostazioni › API del bridge; un bridge più vecchio va prima aggiornato.",
+      "missing_rights": "A questo token manca un permesso: servono Vedere come sta il bridge e Mettere il bridge in manutenzione.",
+      "other_bridge": "A questo indirizzo risponde un altro bridge.",
+      "refused": "Il bridge ha rifiutato. Forse la sua API risponde solo sulla sua rete locale: vedi le sue Impostazioni › API.",
+      "newer_api": "L'API di questo bridge è più recente di questa integrazione: aggiorna Boréale."
     }
   },
   "entity": {
@@ -666,6 +701,31 @@
       },
       "app_last_close": {
         "name": "Ultima chiusura di PlayGuard"
+      },
+      "bridge_maintenance": {
+        "name": "Manutenzione",
+        "state": {
+          "none": "Nessuna",
+          "planned": "Prevista",
+          "active": "In manutenzione"
+        },
+        "state_attributes": {
+          "start": {
+            "name": "Inizio"
+          },
+          "end": {
+            "name": "Fine prevista"
+          },
+          "latest_end": {
+            "name": "Termina al più tardi"
+          },
+          "automatic_end": {
+            "name": "Termina da sola"
+          },
+          "downloads": {
+            "name": "Download in corso"
+          }
+        }
       }
     },
     "switch": {
@@ -941,6 +1001,24 @@
     },
     "alert_no_button": {
       "message": "Per ora la notifica non ha pulsanti."
+    },
+    "bridge_token_refused": {
+      "message": "Il bridge non accetta più questo token: Home Assistant ne chiede un altro in Impostazioni › Dispositivi e servizi."
+    },
+    "bridge_unreachable": {
+      "message": "{name} non risponde: la sua manutenzione non è cambiata."
+    },
+    "bridge_refused": {
+      "message": "{name} ha rifiutato: {reason}"
+    },
+    "no_bridge_targeted": {
+      "message": "Nessun bridge Lantern è selezionato, o non è ancora pronto."
+    },
+    "bridge_api_missing": {
+      "message": "{name} non accetta ancora manutenzioni da qui: dai l'indirizzo della sua API e un token in Impostazioni › Dispositivi e servizi › Boréale, con l'ingranaggio del bridge."
+    },
+    "which_bridge": {
+      "message": "Più bridge possono essere messi in manutenzione: scegline uno."
     }
   },
   "issues": {
@@ -1171,6 +1249,52 @@
         "period": {
           "name": "Periodo",
           "description": "Oggi, o gli ultimi sette giorni."
+        }
+      }
+    },
+    "start_maintenance": {
+      "name": "Mettere il bridge in manutenzione",
+      "description": "Le console vengono avvisate, conservano la loro libreria, lasciano in attesa i download e poi riprendono da sole. Se una manutenzione è prevista o in corso, questo la modifica.",
+      "fields": {
+        "device_id": {
+          "name": "Bridge",
+          "description": "Quale. Non serve con un solo bridge."
+        },
+        "start": {
+          "name": "Inizio",
+          "description": "Vuoto: adesso."
+        },
+        "duration": {
+          "name": "Durata",
+          "description": "Sette giorni al massimo. Vuoto: finché non viene terminata, un giorno al massimo."
+        },
+        "message": {
+          "name": "Messaggio",
+          "description": "Qualche parola mostrata sulle console."
+        },
+        "automatic_end": {
+          "name": "Termina da sola",
+          "description": "Alla fine della durata. Disattivato: continua finché non la termini, un giorno in più al massimo."
+        },
+        "finish_downloads": {
+          "name": "Tempo per finire i download",
+          "description": "Per quanto continuano i download già iniziati."
+        }
+      },
+      "sections": {
+        "more": {
+          "name": "Altre scelte",
+          "description": "Cosa succede all'inizio e alla fine."
+        }
+      }
+    },
+    "end_maintenance": {
+      "name": "Terminare la manutenzione",
+      "description": "Riapre il bridge, o annulla la manutenzione prevista. Le console tornano da sole in pochi minuti.",
+      "fields": {
+        "device_id": {
+          "name": "Bridge",
+          "description": "Quale. Non serve con un solo bridge."
         }
       }
     }

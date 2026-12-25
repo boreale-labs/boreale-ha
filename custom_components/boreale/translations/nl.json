@@ -122,6 +122,13 @@
         "data": {
           "merge": "Welke console is het?"
         }
+      },
+      "reauth_confirm": {
+        "title": "De bridge accepteert het token niet meer",
+        "description": "Het token van **{name}** ({url}) is verlopen of ingetrokken. Maak een nieuw aan in de bridge, *Instellingen › API*, met **Zien hoe het met de bridge gaat** en **De bridge in onderhoud zetten**. De rest van de bridge werkt intussen door.",
+        "data": {
+          "token": "Token"
+        }
       }
     },
     "error": {
@@ -129,7 +136,14 @@
       "invalid_prefix": "Dit voorvoegsel kan geen deel zijn van een MQTT-topic.",
       "no_state": "Nog niets gehoord van deze console. Controleer de ID, en of Status Verbonden toont in PlayGuard › Console › Toegang op afstand.",
       "no_bridge": "Geen bridge heeft onder dit voorvoegsel zijn status gepubliceerd. Controleer het voorvoegsel, of de bridge een MQTT-broker in de instellingen heeft en of hij draait.",
-      "phone_silent": "Een van deze telefoons ontvangt geen meldingen. Open daar de Home Assistant-app, sta ze toe en probeer het opnieuw."
+      "phone_silent": "Een van deze telefoons ontvangt geen meldingen. Open daar de Home Assistant-app, sta ze toe en probeer het opnieuw.",
+      "cannot_connect": "De bridge antwoordt niet op dit adres. Controleer het adres en of de bridge draait.",
+      "invalid_auth": "De bridge kent dit token niet: het is verkeerd, verlopen of ingetrokken.",
+      "api_off": "Geen API met onderhoud op dit adres. Zet hem aan bij Instellingen › API van de bridge; een oudere bridge heeft eerst een update nodig.",
+      "missing_rights": "Dit token mist een recht: het heeft Zien hoe het met de bridge gaat en De bridge in onderhoud zetten nodig.",
+      "other_bridge": "Op dit adres antwoordt een andere bridge.",
+      "refused": "De bridge weigerde. Misschien antwoordt de API alleen op het lokale netwerk: zie Instellingen › API van de bridge.",
+      "newer_api": "De API van deze bridge is nieuwer dan deze integratie: werk Boréale bij."
     },
     "abort": {
       "already_configured": "Deze console is al ingesteld.",
@@ -186,10 +200,31 @@
           "keep_values_asleep": "Zolang de console niet op de broker is (slaapstand, uit, buiten bereik), blijven de entiteiten tonen wat de console het laatst meldde, en een wijziging aan een bediening wacht op de broker op de console. Uit: alle entiteiten behalve Online zijn dan niet beschikbaar.",
           "notify_refused": "Een opdracht die wordt verstuurd terwijl de console in de slaapstand staat, of die wacht op de bevestiging van PlayGuard, krijgt pas antwoord nadat de actie is afgelopen: een weigering geeft dan een melding, die de volgende uitgevoerde opdracht weghaalt. Een weigering terwijl de actie op het antwoord wacht (maximaal 10 seconden) laat de actie mislukken, met de reden, ongeacht deze optie."
         }
+      },
+      "maintenance": {
+        "title": "Onderhoud",
+        "description": "Zie hier of de bridge in onderhoud is, en begin of beëindig onderhoud met een actie. Optioneel: dit loopt via de eigen API van de bridge, die standaard uit staat. In de bridge, *Instellingen › API*: zet hem aan, dan *Een token aanmaken*, *Aangepast*, met **Zien hoe het met de bridge gaat** en **De bridge in onderhoud zetten**.",
+        "data": {
+          "url": "Adres van de bridge",
+          "token": "Token"
+        },
+        "data_description": {
+          "url": "Dat van zijn pagina's, zoals 192.168.1.20:8080. Leeg: niets van dit alles, en de sensor Onderhoud verdwijnt.",
+          "token": "Begint met lbr_. Leeg gelaten blijft het token dat je al gaf."
+        }
       }
     },
     "error": {
-      "phone_silent": "Een van deze telefoons ontvangt geen meldingen. Open daar de Home Assistant-app, sta ze toe en probeer het opnieuw."
+      "phone_silent": "Een van deze telefoons ontvangt geen meldingen. Open daar de Home Assistant-app, sta ze toe en probeer het opnieuw.",
+      "invalid_url": "Dit is niet het adres van een bridge: het lijkt op 192.168.1.20:8080.",
+      "token_needed": "Geef ook een token: een nieuw adres heeft zijn eigen token nodig.",
+      "cannot_connect": "De bridge antwoordt niet op dit adres. Controleer het adres en of de bridge draait.",
+      "invalid_auth": "De bridge kent dit token niet: het is verkeerd, verlopen of ingetrokken.",
+      "api_off": "Geen API met onderhoud op dit adres. Zet hem aan bij Instellingen › API van de bridge; een oudere bridge heeft eerst een update nodig.",
+      "missing_rights": "Dit token mist een recht: het heeft Zien hoe het met de bridge gaat en De bridge in onderhoud zetten nodig.",
+      "other_bridge": "Op dit adres antwoordt een andere bridge.",
+      "refused": "De bridge weigerde. Misschien antwoordt de API alleen op het lokale netwerk: zie Instellingen › API van de bridge.",
+      "newer_api": "De API van deze bridge is nieuwer dan deze integratie: werk Boréale bij."
     }
   },
   "entity": {
@@ -666,6 +701,31 @@
       },
       "app_last_close": {
         "name": "PlayGuard laatst gesloten"
+      },
+      "bridge_maintenance": {
+        "name": "Onderhoud",
+        "state": {
+          "none": "Geen",
+          "planned": "Gepland",
+          "active": "In onderhoud"
+        },
+        "state_attributes": {
+          "start": {
+            "name": "Begin"
+          },
+          "end": {
+            "name": "Verwacht einde"
+          },
+          "latest_end": {
+            "name": "Eindigt uiterlijk"
+          },
+          "automatic_end": {
+            "name": "Eindigt vanzelf"
+          },
+          "downloads": {
+            "name": "Lopende downloads"
+          }
+        }
       }
     },
     "switch": {
@@ -941,6 +1001,24 @@
     },
     "alert_no_button": {
       "message": "Voorlopig heeft de melding geen knop."
+    },
+    "bridge_token_refused": {
+      "message": "De bridge accepteert dit token niet meer: Home Assistant vraagt om een nieuw bij Instellingen › Apparaten & diensten."
+    },
+    "bridge_unreachable": {
+      "message": "{name} antwoordt niet: het onderhoud is niet veranderd."
+    },
+    "bridge_refused": {
+      "message": "{name} weigerde: {reason}"
+    },
+    "no_bridge_targeted": {
+      "message": "Er is geen Lantern-bridge gekozen, of hij is nog niet klaar."
+    },
+    "bridge_api_missing": {
+      "message": "{name} neemt van hieruit nog geen onderhoud aan: geef het adres van de API en een token op bij Instellingen › Apparaten & diensten › Boréale, met het tandwiel van de bridge."
+    },
+    "which_bridge": {
+      "message": "Meerdere bridges kunnen in onderhoud worden gezet: kies er een."
     }
   },
   "issues": {
@@ -1171,6 +1249,52 @@
         "period": {
           "name": "Periode",
           "description": "Vandaag, of de afgelopen zeven dagen."
+        }
+      }
+    },
+    "start_maintenance": {
+      "name": "De bridge in onderhoud zetten",
+      "description": "De consoles krijgen bericht, houden hun bibliotheek, laten hun downloads wachten en gaan daarna vanzelf verder. Is er onderhoud gepland of bezig, dan wordt dat gewijzigd.",
+      "fields": {
+        "device_id": {
+          "name": "Bridge",
+          "description": "Welke. Niet nodig met één bridge."
+        },
+        "start": {
+          "name": "Begin",
+          "description": "Leeg: nu."
+        },
+        "duration": {
+          "name": "Duur",
+          "description": "Hoogstens zeven dagen. Leeg: tot het wordt beëindigd, hoogstens een dag."
+        },
+        "message": {
+          "name": "Bericht",
+          "description": "Een paar woorden die op de consoles staan."
+        },
+        "automatic_end": {
+          "name": "Eindigt vanzelf",
+          "description": "Aan het einde van de duur. Uit: het gaat door tot je het beëindigt, hoogstens een dag langer."
+        },
+        "finish_downloads": {
+          "name": "Tijd om downloads af te maken",
+          "description": "Hoelang al begonnen downloads doorgaan."
+        }
+      },
+      "sections": {
+        "more": {
+          "name": "Meer keuzes",
+          "description": "Wat er aan het begin en aan het einde gebeurt."
+        }
+      }
+    },
+    "end_maintenance": {
+      "name": "Het onderhoud beëindigen",
+      "description": "Opent de bridge weer, of zegt het geplande onderhoud af. De consoles komen binnen enkele minuten vanzelf terug.",
+      "fields": {
+        "device_id": {
+          "name": "Bridge",
+          "description": "Welke. Niet nodig met één bridge."
         }
       }
     }

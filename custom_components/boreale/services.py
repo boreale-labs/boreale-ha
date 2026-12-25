@@ -5,18 +5,23 @@ areas, floors, labels) and reaches every PlayGuard console it designates."""
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
+from datetime import timedelta
 import logging
-from typing import cast
+from typing import Any, cast
 
 from homeassistant.auth.permissions.const import POLICY_CONTROL
 from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import ATTR_DEVICE_ID
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError, Unauthorized, UnknownUser
-from homeassistant.helpers import config_validation as cv, service
+from homeassistant.helpers import config_validation as cv, device_registry as dr, service
+from homeassistant.util import dt as dt_util
 from homeassistant.util.json import JsonValueType
 import probatio
 
 from . import play
+from .bridge import BridgeHub
+from .bridge_maintenance import MAX_MESSAGE, BridgeMaintenance
 from .const import DAYS, DOMAIN, WRITE_FREE, WRITE_TIMER
 from .coordinator import PlayGuardConsole
 
@@ -29,6 +34,11 @@ ATTR_MAX_PLAY_TIME = "max_play_time"
 ATTR_BEDTIME_START = "bedtime_start"
 ATTR_BEDTIME_END = "bedtime_end"
 ATTR_PERIOD = "period"
+ATTR_START = "start"
+ATTR_DURATION = "duration"
+ATTR_MESSAGE = "message"
+ATTR_AUTOMATIC_END = "automatic_end"
+ATTR_FINISH_DOWNLOADS = "finish_downloads"
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -84,6 +94,33 @@ PLAY_TIME_SCHEMA = probatio.Schema(
     }
 )
 
+
+def _message(value: Any) -> str:
+    """The words shown on the consoles, as long as the bridge takes them."""
+    text = " ".join(cv.string(value).split())
+    if len(text.encode()) > MAX_MESSAGE:
+        raise probatio.Invalid(f"longer than {MAX_MESSAGE} bytes")
+    return text
+
+
+# The bridge's own bounds: a minute to seven days, and downloads that go on for a day at most.
+_BRIDGE = {probatio.Optional(ATTR_DEVICE_ID): cv.string}
+START_MAINTENANCE_SCHEMA = probatio.Schema(
+    {
+        **_BRIDGE,
+        probatio.Optional(ATTR_START): cv.datetime,
+        probatio.Optional(ATTR_DURATION): probatio.All(
+            cv.time_period, probatio.Range(min=timedelta(minutes=1), max=timedelta(days=7))
+        ),
+        probatio.Optional(ATTR_MESSAGE): _message,
+        probatio.Optional(ATTR_AUTOMATIC_END, default=True): cv.boolean,
+        probatio.Optional(ATTR_FINISH_DOWNLOADS): probatio.All(
+            cv.time_period, probatio.Range(min=timedelta(0), max=timedelta(days=1))
+        ),
+    }
+)
+END_MAINTENANCE_SCHEMA = probatio.Schema(_BRIDGE)
+
 # Service -> (order, write class) for the ones that take no value.
 PRESS = {
     "stop_today": ("stop_today", WRITE_TIMER),
@@ -116,14 +153,48 @@ async def _to_order(hass: HomeAssistant, call: ServiceCall) -> list[PlayGuardCon
     not control one of them, as Home Assistant refuses its entities' own actions
     (a call without a user is an automation's)."""
     consoles = await _consoles(hass, call)
-    if (user_id := call.context.user_id) is not None:
-        user = await hass.auth.async_get_user(user_id)
-        if user is None:
-            raise UnknownUser(context=call.context, permission=POLICY_CONTROL)
-        for entity_id in (console.online_entity for console in consoles):
-            if not user.permissions.check_entity(entity_id, POLICY_CONTROL):
-                raise Unauthorized(context=call.context, entity_id=entity_id, permission=POLICY_CONTROL)
+    await _may_control(hass, call, [console.online_entity for console in consoles])
     return consoles
+
+
+async def _may_control(hass: HomeAssistant, call: ServiceCall, entity_ids: list[str]) -> None:
+    if (user_id := call.context.user_id) is None:
+        return
+    user = await hass.auth.async_get_user(user_id)
+    if user is None:
+        raise UnknownUser(context=call.context, permission=POLICY_CONTROL)
+    for entity_id in entity_ids:
+        if not user.permissions.check_entity(entity_id, POLICY_CONTROL):
+            raise Unauthorized(context=call.context, entity_id=entity_id, permission=POLICY_CONTROL)
+
+
+async def _bridge_maintenance(hass: HomeAssistant, call: ServiceCall) -> BridgeMaintenance:
+    """The maintenance of the bridge the call names, or of the only one there is."""
+    bridges = [
+        entry.runtime_data
+        for entry in hass.config_entries.async_loaded_entries(DOMAIN)
+        if isinstance(entry.runtime_data, BridgeHub)
+    ]
+    if (device_id := call.data.get(ATTR_DEVICE_ID)) is not None:
+        device = dr.async_get(hass).async_get(device_id)
+        named = device.config_entries if device is not None else set()
+        bridges = [hub for hub in bridges if hub.entry_id in named]
+    if not bridges:
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="no_bridge_targeted")
+    ready = [hub for hub in bridges if hub.maintenance is not None]
+    if not ready:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="bridge_api_missing",
+            translation_placeholders={"name": bridges[0].name},
+        )
+    if len(ready) > 1:
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="which_bridge")
+    [hub] = ready
+    assert hub.maintenance is not None  # (for the type checker: they were just sorted out)
+    # Its sensor is what a user may control or not; without one, only an administrator.
+    await _may_control(hass, call, [hub.maintenance_entity or f"sensor.{DOMAIN}_maintenance"])
+    return hub.maintenance
 
 
 async def _each(consoles: list[PlayGuardConsole], act: Callable[[PlayGuardConsole], Awaitable[object]]) -> None:
@@ -209,6 +280,24 @@ def async_setup_services(hass: HomeAssistant) -> None:
             return cast("ServiceResponse", answers[0])
         return {"consoles": answers}
 
+    async def start_maintenance(call: ServiceCall) -> None:
+        maintenance = await _bridge_maintenance(hass, call)
+        plan: dict[str, Any] = {"resume": call.data[ATTR_AUTOMATIC_END]}
+        if (start := call.data.get(ATTR_START)) is not None:  # without a zone: Home Assistant's
+            plan["start"] = dt_util.as_utc(start).strftime("%Y-%m-%dT%H:%M:%SZ")
+        if (duration := call.data.get(ATTR_DURATION)) is not None:
+            plan["minutes"] = max(1, round(duration.total_seconds() / 60))
+        if message := call.data.get(ATTR_MESSAGE):
+            plan["text"] = message
+        if (finish := call.data.get(ATTR_FINISH_DOWNLOADS)) is not None:
+            plan["grace_minutes"] = round(finish.total_seconds() / 60)
+        await maintenance.async_plan(plan)
+
+    async def end_maintenance(call: ServiceCall) -> None:
+        await (await _bridge_maintenance(hass, call)).async_end()
+
+    hass.services.async_register(DOMAIN, "start_maintenance", start_maintenance, schema=START_MAINTENANCE_SCHEMA)
+    hass.services.async_register(DOMAIN, "end_maintenance", end_maintenance, schema=END_MAINTENANCE_SCHEMA)
     hass.services.async_register(DOMAIN, "set_limits", set_limits, schema=SET_LIMITS_SCHEMA)
     hass.services.async_register(
         DOMAIN, "update_daily_restrictions", update_daily_restrictions, schema=DAILY_RESTRICTIONS_SCHEMA

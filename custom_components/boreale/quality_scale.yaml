@@ -2,8 +2,10 @@ rules:
   # Bronze
   action-setup: done
   appropriate-polling:
-    status: exempt
-    comment: Nothing is polled; a console, and a Lantern bridge, push their documents over MQTT.
+    status: done
+    comment: >-
+      A console, and a Lantern bridge, push their documents over MQTT. Only a
+      bridge's maintenance is polled, every minute, when its address was given.
   brands: done
   common-modules: done
   config-flow: done
@@ -41,10 +43,10 @@ rules:
   log-when-unavailable: done
   parallel-updates: done
   reauthentication-flow:
-    status: exempt
+    status: done
     comment: >-
-      The integration holds no credentials: it reaches the console through Home
-      Assistant's MQTT integration, which holds the broker's and has its own
+      For the token of a Lantern bridge's API, the only credentials held here:
+      the broker's are in Home Assistant's MQTT integration, which has its own
       reauthentication.
   test-coverage: done
 
@@ -97,8 +99,6 @@ rules:
   # Platinum
   async-dependency:
     status: exempt
-    comment: No library; MQTT goes through Home Assistant's MQTT integration.
-  inject-websession:
-    status: exempt
-    comment: No library, and no HTTP.
+    comment: No library; MQTT goes through Home Assistant's MQTT integration, HTTP through its shared session.
+  inject-websession: done
   strict-typing: done

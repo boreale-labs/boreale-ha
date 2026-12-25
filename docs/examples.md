@@ -159,7 +159,8 @@ cards:
 
 A dashboard for a Lantern bridge: its health, the library and the traffic, the
 sources that do not answer (shown only when there are some), the update, and a
-button that reads the sources again. Change `shelf` to your bridge's name
+button that reads the sources again. The three *maintenance* cards need
+[the bridge's address](getting-started.md); leave them out otherwise. Change `shelf` to your bridge's name
 (*Settings › Devices & services › Boréale*, the bridge's
 device):
 
@@ -168,6 +169,40 @@ type: vertical-stack
 cards:
   - type: tile
     entity: sensor.shelf_status
+  - type: tile
+    entity: sensor.shelf_maintenance
+    state_content: [state, end]
+  - type: conditional
+    conditions:
+      - condition: state
+        entity: sensor.shelf_maintenance
+        state: none
+    card:
+      type: button
+      name: Maintenance, 2 h
+      icon: mdi:wrench
+      icon_height: 32px
+      tap_action:
+        action: perform-action
+        perform_action: boreale.start_maintenance
+        data:
+          duration:
+            hours: 2
+        confirmation:
+          text: The consoles will wait for two hours.
+  - type: conditional
+    conditions:
+      - condition: state
+        entity: sensor.shelf_maintenance
+        state: [planned, active]
+    card:
+      type: button
+      name: End the maintenance
+      icon: mdi:wrench-check
+      icon_height: 32px
+      tap_action:
+        action: perform-action
+        perform_action: boreale.end_maintenance
   - type: grid
     columns: 3
     square: false
@@ -226,6 +261,24 @@ actions:
       message: >-
         {{ trigger.to_state.attributes.account }} wrote from
         {{ trigger.to_state.attributes.device or 'the web page' }}.
+```
+
+Around a job that keeps the disks busy, such as a NAS backup every Sunday at
+4 am, put the bridge under maintenance: the consoles wait, then go on by
+themselves.
+
+```yaml
+alias: Lantern bridge maintenance during the backup
+triggers:
+  - trigger: time
+    at: "03:55:00"
+    weekday: sun
+actions:
+  - action: boreale.start_maintenance
+    data:
+      duration:
+        hours: 1
+      message: The weekly backup is running.
 ```
 
 ## 📘 Blueprints

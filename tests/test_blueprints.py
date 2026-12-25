@@ -40,6 +40,7 @@ from .test_bridge import (
     _publish as bridge_publish,
     _set_up as set_up_bridge,
 )
+from .test_bridge_maintenance import _set_up as set_up_maintenance
 from .test_pulka import (
     STATE as SHELF_STATE,
     TREE as SHELF_TREE,
@@ -827,17 +828,27 @@ async def test_bridge_rescan_when_a_tracker_is_home(
 
 
 @pytest.mark.parametrize("readme", READMES, ids=("en", "fr"))
-async def test_bridge_dashboard_example(hass: HomeAssistant, mqtt_mock, readme: str) -> None:
+async def test_bridge_dashboard_example(hass: HomeAssistant, mqtt_mock, aioclient_mock, readme: str) -> None:
     """The examples' dashboard for a bridge: every entity it names is the bridge's, and its conditions are met."""
     block = readme[readme.rindex("type: vertical-stack") :]
     dashboard = yaml.safe_load(block[: block.index("```")])
-    await set_up_bridge(hass, mqtt_mock, ONE_DOWN)  # the bridge is named Shelf: its entities are `shelf_…`
+    await set_up_maintenance(
+        hass, aioclient_mock, state=ONE_DOWN
+    )  # the bridge is named Shelf: its entities are `shelf_…`
     ids = _entities(dashboard)
-    assert len(ids) == 11 and len(set(ids)) == 10  # the sources-down sensor is the condition and the card
+    assert len(ids) == 14 and len(set(ids)) == 11  # the sources-down and maintenance sensors are conditions too
     for entity_id in ids:
         assert hass.states.get(entity_id), entity_id
-    [shown] = [c for c in dashboard["cards"] if c["type"] == "conditional"]
-    [condition] = shown["conditions"]
+    start, end, down = [c for c in dashboard["cards"] if c["type"] == "conditional"]
+    states = [start["conditions"][0]["state"], *end["conditions"][0]["state"]]
+    maintenance = "sensor.shelf_maintenance"
+    assert states == hass.states.get(maintenance).attributes["options"]  # one button or the other, always
+    await async_setup_component(hass, DOMAIN, {})
+    for card, service in ((start, "start_maintenance"), (end, "end_maintenance")):
+        action = card["card"]["tap_action"]
+        assert action["perform_action"] == f"{DOMAIN}.{service}"
+        assert hass.services.async_services_for_domain(DOMAIN)[service].schema(action.get("data", {})) is not None
+    [condition] = down["conditions"]
     assert float(hass.states.get(condition["entity"]).state) > condition["above"]  # a source down: the card shows
     bridge_publish(hass, "state", ALL_UP)
     await hass.async_block_till_done()

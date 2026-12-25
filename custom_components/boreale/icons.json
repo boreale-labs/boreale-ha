@@ -230,6 +230,13 @@
       },
       "bridge_last_backup": {
         "default": "mdi:backup-restore"
+      },
+      "bridge_maintenance": {
+        "default": "mdi:wrench-check-outline",
+        "state": {
+          "planned": "mdi:wrench-clock",
+          "active": "mdi:wrench"
+        }
       }
     },
     "switch": {
@@ -335,6 +342,12 @@
     },
     "get_play_time": {
       "service": "mdi:chart-timeline-variant"
+    },
+    "start_maintenance": {
+      "service": "mdi:wrench"
+    },
+    "end_maintenance": {
+      "service": "mdi:wrench-check"
     }
   },
   "triggers": {
