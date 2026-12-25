@@ -92,7 +92,7 @@
   "notice_rights_text": "本站和整合的程式碼是採用 GPLv3 的自由軟體（<a href=\"https://github.com/boreale-labs/boreale-ha\" referrerpolicy=\"strict-origin\">其儲存庫</a>）；Boréale 和 PlayGuard 的名稱及標誌保留所有權利。Nintendo Switch 是任天堂的商標；Home Assistant 是 Open Home Foundation 的商標。",
   "notice_title": "法律聲明",
   "privacy_1": "本網站不設定任何 Cookie，只在你的瀏覽器中儲存你在頁首選擇的語言。它不從其他網站載入任何內容：字型、圖片和指令碼都隨網站一起提供。",
-  "privacy_2": "本網站使用位於歐盟（法蘭克福）的 <a href=\"https://umami.is/\" rel=\"noreferrer\">Umami Cloud</a> 統計造訪，不使用 Cookie。每個被瀏覽的頁面會記錄：頁面、你來自的頁面、你的瀏覽器、系統和裝置類型、螢幕大小、語言和國家。你的 IP 位址用於判斷國家和區分造訪，不會與造訪紀錄一起保存。統計資料保存六個月，僅用於了解哪些內容被閱讀，絕不出售或分享。Umami 的隱私權政策：<a href=\"https://umami.is/privacy\" rel=\"noreferrer\">umami.is/privacy</a>。",
+  "privacy_2": "本網站使用位於歐盟（法蘭克福）的 <a href=\"https://umami.is/\" rel=\"noreferrer\">Umami Cloud</a> 統計造訪，不使用 Cookie。每個被瀏覽的頁面會記錄：頁面、你來自的頁面、你的瀏覽器、系統和裝置類型、螢幕大小、語言和國家。在頁面網址中，只傳送頁面本身以及帶你前往該頁面的本站連結標記，絕不傳送你在那裡搜尋、選擇、輸入或貼上的內容；如果你來自其他網站，只傳送該網站的名稱。你的 IP 位址用於判斷國家和區分造訪，不會與造訪紀錄一起保存。統計資料保存六個月，僅用於了解哪些內容被閱讀，絕不出售或分享。Umami 的隱私權政策：<a href=\"https://umami.is/privacy\" rel=\"noreferrer\">umami.is/privacy</a>。",
   "privacy_3": "Boréale 的其他網站（<a href=\"https://boreale.dev/\" referrerpolicy=\"strict-origin\">boreale.dev</a> 及其專案的網站）以同樣的方式統計。託管它們的 GitHub 會為伺服器安全記錄訪客的 IP 位址（<a href=\"https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\" rel=\"noreferrer\">GitHub 隱私權聲明</a>）。整合本身不會向本站或任何人傳送任何內容。",
   "privacy_4": "如對你的資料有疑問，或希望刪除：<a href=\"https://github.com/boreale-labs/boreale-ha/issues\" referrerpolicy=\"strict-origin\">在 GitHub 上開 issue</a>。你也可以向所在地的資料保護機關申訴；在法國為 <a href=\"https://www.cnil.fr/\" rel=\"noreferrer\">CNIL</a>。",
   "privacy_title": "隱私",
