@@ -31,7 +31,7 @@
 
 /* The release's date stays on one line. */
 .actions time { white-space: nowrap; }
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
   :root { --rhythm: 64px; }
   .needs.section { padding-top: 20px; }
   .actions .dot { display: none; }
@@ -41,7 +41,7 @@
 /* ---- The dashboard on a computer and on a phone, side by side: as wide as they are in Home Assistant, so of one
    height. A narrower screen shows the first, which has a phone's cut of its own. */
 .screens { display: grid; grid-template-columns: minmax(0, 840fr) minmax(0, 390fr); gap: 24px; align-items: start; }
-@media (max-width: 900px) { .screens { grid-template-columns: minmax(0, 1fr); } .screens > :nth-child(2) { display: none; } }
+@media (max-width: 56.25em) { .screens { grid-template-columns: minmax(0, 1fr); } .screens > :nth-child(2) { display: none; } }
 
 /* ---- The integration's own cards, live (live.js). Until they are there, their frame keeps their place;
    without script there is nothing to try. They take the page's fonts and corners, and what moves by itself in them
@@ -51,15 +51,15 @@
 .live-stage { margin: 0; }
 .live-frame {
   --ha-card-border-radius: var(--round-card); --ha-font-family-body: var(--body); --ha-font-family-heading: var(--display); --boreale-motion: paused; --boreale-still: -12s;
-  min-height: 396px; border-radius: var(--round-card); font-size: 16px;
+  min-height: 396px; border-radius: var(--round-card); font-size: 1rem;
 }
 .live-frame > * { border-radius: var(--round-card); box-shadow: 0 0 0 1px var(--edge), var(--shot-shadow); }
 .live-frame:empty { background: var(--surface); }
-@media (max-width: 600px) { .live-frame { min-height: 452px; } .live-stage figcaption { font-size: 15px; } }
-.live-views { display: flex; width: fit-content; max-width: 100%; margin-bottom: 14px; padding: 4px; border: 1px solid var(--edge); border-radius: 999px; background: var(--surface); }
-.live-views button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 600 15.5px var(--body); cursor: pointer; }
+@media (max-width: 37.5em) { .live-frame { min-height: 452px; } .live-stage figcaption { font-size: 0.9375rem; } }
+.live-views { display: flex; flex-wrap: wrap; width: fit-content; max-width: 100%; margin-bottom: 14px; padding: 4px; border: 1px solid var(--edge); border-radius: 27px; background: var(--surface); }
+.live-views button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 600 0.96875rem var(--body); cursor: pointer; }
 .live-views button[aria-pressed="true"] { background: var(--action); color: var(--action-text); }
-@media (max-width: 380px) { .live-views button { flex: 1 1 auto; padding: 0 10px; } }
+@media (max-width: 23.75em) { .live-views button { flex: 1 1 auto; padding: 0 10px; } }
 .live-stage figcaption { max-width: 62ch; margin-top: 14px; color: var(--muted); font-size: 1rem; }
 .live em { font-style: normal; font-weight: 600; color: var(--text); }
 .live .next { margin: 0; }
@@ -68,7 +68,7 @@
 .answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 3.4vw, 44px) clamp(40px, 6vw, 88px); }
 .answers dt { font: 600 1.25rem/1.35 var(--display); letter-spacing: -0.02em; text-wrap: balance; }
 .answers dd { margin-top: 8px; color: var(--muted); }
-@media (max-width: 760px) { .answers { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+@media (max-width: 47.5em) { .answers { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
 
 /* ---- The evening's automations: when, what happens, and its import. Each
    has a window of the house, lit until bedtime. */
@@ -82,26 +82,26 @@
 .lit .day-window path { stroke: var(--bg); }
 .day h3 { grid-column: 2; font-size: 1.1875rem; line-height: 1.35; }
 .day p { grid-column: 2; color: var(--muted); }
-.day .button { grid-column: 3; grid-row: 1 / span 2; align-self: center; min-height: 44px; padding: 8px 20px; font-size: 15.5px; }
+.day .button { grid-column: 3; grid-row: 1 / span 2; align-self: center; min-height: 44px; padding: 8px 20px; font-size: 0.96875rem; }
 /* On a phone they are one row of cards to swipe through. */
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
   .day > li, .day > li:last-child { grid-template-columns: 26px minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: 8px 14px; padding: 20px; border: 1px solid var(--line); border-radius: var(--round-card); background: var(--surface); }
   .day-window { grid-row: 1; margin: 0; }
   .day p { grid-column: 1 / -1; }
   .day .button { grid-column: 1 / -1; grid-row: 3; justify-self: start; margin-top: 8px; }
 }
-@media (min-width: 901px) { .day-head { position: sticky; top: calc(var(--top) + 32px); } }
+@media (min-width: 56.3125em) { .day-head { position: sticky; top: calc(var(--top) + 32px); } }
 
 /* Under its text, a narrow picture keeps a size it can be read at, no more. */
-@media (max-width: 900px) { .split .shot { max-width: 520px; } }
+@media (max-width: 56.25em) { .split .shot { max-width: 520px; } }
 
 /* What the next version brings, said where it is described. */
-.next { display: inline-block; margin-bottom: 6px; padding: 1px 10px; border: 1px solid var(--edge); border-radius: 999px; color: var(--text); font: 500 14px/1.6 var(--body); }
+.next { display: inline-block; margin-bottom: 6px; padding: 1px 10px; border: 1px solid var(--edge); border-radius: 999px; color: var(--text); font: 500 0.875rem/1.6 var(--body); }
 .rows .next { display: table; }
 
 .steps em, .prose em { font-style: normal; font-weight: 600; color: var(--text); }
 .steps-actions { padding-left: 64px; }
-@media (max-width: 480px) { .steps-actions { padding-left: 0; } }
+@media (max-width: 30em) { .steps-actions { padding-left: 0; } }
 /* The page ends on its three steps, by night: their title beside them. */
 .ground .split .section-head { justify-items: start; text-align: left; }
 .ground .steps-actions { justify-content: start; }
@@ -121,5 +121,5 @@
 .index { padding: 0; list-style: none; }
 .index a { display: block; padding: 10px 0; border-top: 1px solid var(--line); color: var(--text); text-decoration-color: transparent; }
 @media (hover: hover) { .index a:hover { text-decoration-color: currentcolor; } }
-@media (min-width: 901px) { .index { position: sticky; top: calc(var(--top) + 32px); max-height: calc(100vh - var(--top) - 64px); overflow: auto; } }
-@media (max-width: 900px) { .reading { grid-template-columns: minmax(0, 1fr); gap: 56px; } .index a { padding: 12px 0; } }
+@media (min-width: 56.3125em) { .index { position: sticky; top: calc(var(--top) + 32px); max-height: calc(100vh - var(--top) - 64px); overflow: auto; } }
+@media (max-width: 56.25em) { .reading { grid-template-columns: minmax(0, 1fr); gap: 56px; } .index a { padding: 12px 0; } }
