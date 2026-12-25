@@ -217,8 +217,14 @@ alimentation, réseau, stockage, notifications, *Dernière activité*, *En ligne
 
 **Pulka** (demande l'agent PlayGuard et un Pulka qui s'annonce) : tant
 que Pulka est ouvert, l'agent publie son état et la console l'annonce comme
-module ; ces entités apparaissent alors sur l'appareil de la console, et
-deviennent indisponibles quand Pulka se ferme. *Téléchargements Pulka
+module ; ces entités apparaissent alors sur l'appareil de la console, avec le
+premier état de Pulka (une console sans Pulka ne les a jamais). Quand Pulka se
+ferme, elles deviennent indisponibles et sont masquées : les tableaux de bord que
+Home Assistant fait tout seul ne les montrent plus, jusqu'à ce que Pulka se
+rouvre (la page de l'appareil les liste encore, avec la mention *Cachée*). Elles ne sont pas supprimées : leur historique
+reste, et un tableau de bord ou une automatisation qui en nomme une la garde. Pour
+en voir une tout le temps, activez *Visible* dans ses paramètres pendant qu'elle
+est masquée : elle ne l'est plus ensuite. *Téléchargements Pulka
 restants* (le nombre non terminés), *Progression du téléchargement Pulka*
 (celui en cours, en %), *Dernière installation Pulka* (le dernier jeu terminé
 de sa file), *Espace libre de la carte SD (Pulka)*

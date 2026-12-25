@@ -307,7 +307,7 @@ async def _async_pulka(
     hass: HomeAssistant, console: PlayGuardConsole, ids: dict[str, str], known: bool, now: datetime
 ) -> dict[str, Any] | None:
     """Pulka's side; None for a console that never had it."""
-    if not known and not console.has_pulka:
+    if not known and not console.pulka_reports:
         return None
     doc = console.pulka or {}
     downloads, storage = doc.get("downloads") or {}, doc.get("storage") or {}
@@ -318,7 +318,7 @@ async def _async_pulka(
     app_ids = {name: app_id for app_id, name in (console.names.get("games") or {}).items()}
     midnight = dt_util.start_of_local_day(now)
     return {
-        "open": console.has_pulka and console.pulka is not None and (console.reachable or console.keep_values),
+        "open": console.pulka_reports and (console.reachable or console.keep_values),
         "pending": play.as_minutes(downloads.get("pending")) or 0,
         "running": play.as_minutes(downloads.get("running")) or 0,
         "paused": play.as_minutes(downloads.get("paused")) or 0,

@@ -335,6 +335,91 @@ async def test_known_entities_stay_after_a_restart(hass: HomeAssistant, mqtt_moc
     assert hass.states.get(pending).state == "3"
 
 
+def _hidden(hass: HomeAssistant, entity_id: str) -> er.RegistryEntryHider | None:
+    return er.async_get(hass).async_get(entity_id).hidden_by
+
+
+async def _say(hass: HomeAssistant, *modules: str) -> None:
+    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", *modules))
+    await hass.async_block_till_done()
+
+
+async def test_nothing_until_the_first_state(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict) -> None:
+    """Announced without a state: nothing to show yet, so nothing is created."""
+    await _start(hass, tree_entry, state)
+    await _say(hass, "pulka")
+    assert tree_entry.runtime_data.has_pulka
+    assert all(_id(hass, p, k) is None for p, keys in KEYS.items() for k in keys)
+    async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps(STATE), retain=True)
+    await hass.async_block_till_done()
+    assert all(_id(hass, p, k) for p, keys in KEYS.items() for k in keys)
+
+
+async def test_hidden_while_closed(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict) -> None:
+    """Pulka closed: hidden, not removed, a restart included; shown again when it opens."""
+    await _announced(hass, tree_entry, state)
+    # (shelf_free is disabled by default: it is on no page.)
+    ids = [_id(hass, p, k) for p, keys in KEYS.items() for k in keys if k != "shelf_free"]
+    assert {_hidden(hass, i) for i in ids} == {None}
+    await _say(hass)
+    assert {_hidden(hass, i) for i in ids} == {er.RegistryEntryHider.INTEGRATION}
+    assert {hass.states.get(i).state for i in ids} == {STATE_UNAVAILABLE}
+
+    assert await hass.config_entries.async_reload(tree_entry.entry_id)
+    await _say(hass)
+    assert {_hidden(hass, i) for i in ids} == {er.RegistryEntryHider.INTEGRATION}
+
+    async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps(STATE), retain=True)
+    await _say(hass, "pulka")
+    assert {_hidden(hass, i) for i in ids} == {None}
+    assert hass.states.get(_id(hass, Platform.SENSOR, "shelf_pending")).state == "3"
+
+
+async def test_a_restart_or_a_sleeping_console_hides_nothing(
+    hass: HomeAssistant, mqtt_mock, tree_entry, state: dict
+) -> None:
+    """Until the console has said what it runs, and Pulka its state, they are left as they were."""
+    await _announced(hass, tree_entry, state)
+    pending = _id(hass, Platform.SENSOR, "shelf_pending")
+    async_fire_mqtt_message(hass, f"{TREE}/availability", "offline")
+    await hass.async_block_till_done()
+    assert _hidden(hass, pending) is None
+    assert await hass.config_entries.async_reload(tree_entry.entry_id)
+    await hass.async_block_till_done()
+    assert _hidden(hass, pending) is None
+    await _say(hass, "pulka")  # its state has yet to come
+    assert _hidden(hass, pending) is None
+
+
+async def test_the_users_choice_wins(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict) -> None:
+    await _announced(hass, tree_entry, state)
+    registry = er.async_get(hass)
+    pending, progress = (_id(hass, Platform.SENSOR, k) for k in ("shelf_pending", "shelf_progress"))
+    registry.async_update_entity(pending, hidden_by=er.RegistryEntryHider.USER)
+    await _say(hass)
+    assert _hidden(hass, progress) is er.RegistryEntryHider.INTEGRATION
+    registry.async_update_entity(progress, hidden_by=None)  # shown again by the user while Pulka is closed
+    for modules in ((), ("pulka",), ()):
+        await _say(hass, *modules)
+        assert _hidden(hass, pending) is er.RegistryEntryHider.USER
+        assert _hidden(hass, progress) is None
+
+
+async def test_a_button_an_older_pulka_does_not_take_is_hidden(
+    hass: HomeAssistant, mqtt_mock, tree_entry, state: dict
+) -> None:
+    await _announced(hass, tree_entry, state)
+    newer = {**STATE, "orders": ["pause_downloads", "resume_downloads"]}
+    async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps(newer))
+    await hass.async_block_till_done()
+    resume = _id(hass, Platform.BUTTON, "shelf_resume")
+    assert _hidden(hass, resume) is None
+    async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps(STATE))
+    await hass.async_block_till_done()
+    assert _hidden(hass, resume) is er.RegistryEntryHider.INTEGRATION
+    assert _hidden(hass, _id(hass, Platform.BUTTON, "shelf_pause")) is None
+
+
 async def test_an_old_tree_has_no_module(hass: HomeAssistant, mqtt_mock, setup) -> None:
     """A console still on the old tree has no Pulka, and an order for it goes nowhere."""
     console = setup.runtime_data

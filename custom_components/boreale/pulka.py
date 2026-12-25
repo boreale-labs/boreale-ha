@@ -3,10 +3,13 @@
 Pulka publishes its `state` (boreale/<id>/pulka/state, schema 1) and
 takes orders (`<entity>/set`) while it is open and the PlayGuard agent holds
 the console's broker connection; the agent lists it in `capabilities` while
-its session is open. The entities are created once the console announces the
-module, on the console's device (one device a console), and are unavailable
-while the module is not announced or the console is out of reach: Pulka
-closed, or no agent.
+its session is open. The entities are created with the first state of an
+announced Pulka, on the console's device (one device a console). They are
+unavailable while the module is not announced or the console is out of reach.
+Pulka closed (or no agent), they are hidden too, so that Home Assistant's own
+dashboards do not list them (the device page still does, marked hidden); they
+stay in the registry, with their ids and history, for the dashboards and
+automations that name them.
 """
 
 from __future__ import annotations
@@ -26,9 +29,12 @@ from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import PlayGuardConfigEntry
-from .const import SHELF_EVENT_TYPES, SHELF_PAUSE, SHELF_RESUME
+from .const import DOMAIN, SHELF_EVENT_TYPES, SHELF_PAUSE, SHELF_RESUME
 from .coordinator import PlayGuardConsole
 from .entities import dig
+
+# In an entity's registry options (under DOMAIN): it was hidden here, not by the user.
+HIDDEN_HERE = "hidden_while_closed"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -95,19 +101,44 @@ class ShelfEntity(Entity):
 
     async def async_added_to_hass(self) -> None:
         self.async_on_remove(self.console.async_add_listener(self._handle_update))
+        self._sync_hidden()
 
     @callback
     def _handle_update(self) -> None:
+        self._sync_hidden()
         self.async_write_ha_state()
+
+    @property
+    def reports(self) -> bool:
+        """Whether the Pulka open now says something of this entity."""
+        return self.console.pulka_reports
+
+    @callback
+    def _sync_hidden(self) -> None:
+        """Hidden while Pulka does not report, shown again when it does. Nothing
+        changes until the console has said which modules it runs and an announced
+        Pulka has given its state: a restart does not make them blink. What the
+        user chose wins: an entity they hid stays hidden, and one they showed
+        while it was hidden here is never hidden again (HIDDEN_HERE is left)."""
+        console = self.console
+        if console.capabilities is None or (console.has_pulka and console.pulka is None):
+            return
+        registry = er.async_get(self.hass)
+        if (entry := registry.async_get(self.entity_id)) is None:
+            return
+        hidden_here = HIDDEN_HERE in entry.options.get(DOMAIN, {})
+        if self.reports:
+            if entry.hidden_by is er.RegistryEntryHider.INTEGRATION:
+                registry.async_update_entity(self.entity_id, hidden_by=None)
+                registry.async_update_entity_options(self.entity_id, DOMAIN, None)
+        elif entry.hidden_by is None and not hidden_here:
+            registry.async_update_entity(self.entity_id, hidden_by=er.RegistryEntryHider.INTEGRATION)
+            registry.async_update_entity_options(self.entity_id, DOMAIN, {HIDDEN_HERE: True})
 
     @property
     def available(self) -> bool:
         """The module announced, its state known, the console shown."""
-        return (
-            self.console.has_pulka
-            and self.console.pulka is not None
-            and (self.console.reachable or self.console.keep_values)
-        )
+        return self.reports and (self.console.reachable or self.console.keep_values)
 
     def read(self) -> Any:
         return dig(self.console.pulka, self.definition.path)
@@ -165,9 +196,9 @@ class ShelfButton(ShelfEntity, ButtonEntity):
         self.order = order
 
     @property
-    def available(self) -> bool:
+    def reports(self) -> bool:
         """An older Pulka may have come back: not every build takes every order."""
-        return super().available and self.console.pulka_takes(self.order)
+        return super().reports and self.console.pulka_takes(self.order)
 
     async def async_press(self) -> None:
         await self.console.async_pulka_order(f"{self.order}/set", "PRESS")
@@ -203,8 +234,8 @@ def async_add(
     entry: PlayGuardConfigEntry, platform: Platform, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
     """Adds the Pulka entities of `platform`: at once those the registry
-    knows (they are unavailable until the module is announced, not lost), the
-    others when the console announces the module, a button once its order is taken."""
+    knows (they are unavailable until Pulka reports, not lost), the others with
+    the first state of an announced Pulka, a button once its order is taken."""
     console = entry.runtime_data
     definitions = [d for d in SHELF_ENTITIES if d.platform == platform]
     added: set[str] = set()
@@ -222,7 +253,7 @@ def async_add(
 
     @callback
     def add(known: set[str] | None = None) -> None:
-        if known is None and not console.has_pulka:
+        if known is None and not console.pulka_reports:
             return
         new = [
             d

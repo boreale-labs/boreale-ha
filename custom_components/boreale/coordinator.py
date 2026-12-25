@@ -468,7 +468,7 @@ class PlayGuardConsole:
                 _LOGGER.info("%s: Pulka is announced, its entities come back", self.base)
             else:
                 _LOGGER.info(
-                    "%s: Pulka is no longer announced (closed, or no agent): its entities are unavailable",
+                    "%s: Pulka is no longer announced (closed, or no agent): its entities are unavailable and hidden",
                     self.base,
                 )
         _LOGGER.debug("%s: capabilities, modules %s", self.base, sorted((doc or {}).get("modules") or {}))
@@ -543,6 +543,11 @@ class PlayGuardConsole:
     def has_pulka(self) -> bool:
         """Whether the console announces Pulka."""
         return self.pulka_module is not None
+
+    @property
+    def pulka_reports(self) -> bool:
+        """Whether Pulka is open and has given its state."""
+        return self.has_pulka and self.pulka is not None
 
     @property
     def pulka(self) -> dict[str, Any] | None:
