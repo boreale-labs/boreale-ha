@@ -33,8 +33,16 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: PlayGua
     if is_bridge(entry):
         hub = cast("BridgeHub", entry.runtime_data)
         return async_redact_data(
-            {"entry": {"data": dict(entry.data)}, "online": hub.online, "state": hub.state},
-            {"bridge_id", "uid", "name", "id"},
+            {
+                "entry": {"data": dict(entry.data)},
+                "online": hub.online,
+                "state": hub.state,
+                # None: its API is not in the options. Neither its address nor the token is given.
+                "maintenance": None
+                if (maintenance := hub.maintenance) is None
+                else {"answers": maintenance.last_update_success, "document": maintenance.data},
+            },
+            {"bridge_id", "uid", "name", "id", "text"},
         )
     console = entry.runtime_data
     return async_redact_data(

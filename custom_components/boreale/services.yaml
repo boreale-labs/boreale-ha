@@ -119,3 +119,40 @@ get_play_time:
           options:
             - today
             - week
+
+start_maintenance:
+  fields:
+    device_id: &bridge
+      selector:
+        device:
+          filter:
+            - integration: boreale
+              model: Lantern bridge
+    start:
+      selector:
+        datetime:
+    duration:
+      default:
+        hours: 2
+      selector:
+        duration:
+          enable_day: true
+    message:
+      selector:
+        text:
+    more:
+      collapsed: true
+      fields:
+        automatic_end:
+          default: true
+          selector:
+            boolean:
+        finish_downloads:
+          default:
+            minutes: 15
+          selector:
+            duration:
+
+end_maintenance:
+  fields:
+    device_id: *bridge

@@ -64,6 +64,15 @@ actions:
 `set_limits`, `update_daily_restrictions`, `add_bonus_time`, `apply_profile` and `stop_today` need
 *Orders may change the play timer*.
 
+Two more are for a [Lantern bridge](getting-started.md) whose address you gave
+(*Maintenance*). They take no target: `device_id` says which bridge, and is not
+needed when there is only one.
+
+| Action | Fields | What it does |
+|---|---|---|
+| `boreale.start_maintenance` | `start` (now by default), `duration` (seven days at most; without it, until you end it, one day at most), `message` (a few words shown on the consoles), `automatic_end` (on by default), `finish_downloads` (how long the running downloads have to finish) | Puts the bridge under maintenance, or plans it. When one is planned or under way, changes it. |
+| `boreale.end_maintenance` | | Ends the maintenance, or cancels the planned one. |
+
 ## 🔔 Events
 
 The *Events* entity fires once per order the console handled, and once per
@@ -173,7 +182,8 @@ lists:
 ## 🔄 Data updates
 
 Nothing is polled: a console pushes over MQTT, and Home Assistant only
-listens. (A Lantern bridge pushes its state the same way, every 30 seconds.)
+listens. (A Lantern bridge pushes its state the same way, every 30 seconds; only its
+maintenance, if you gave its address, is read over HTTP, every minute.)
 A document that is too big (over 256 KiB, 1 MiB for the games list) or nested
 too deep is ignored, the last good one stays; see [Securing the broker](https://github.com/boreale-labs/boreale-ha/blob/main/docs/broker-security.md).
 

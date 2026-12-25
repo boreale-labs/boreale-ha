@@ -5,6 +5,9 @@ The bridge (https://github.com/boreale-labs/lantern-bridge) publishes under
 (this reads schema 1, and skips a newer one), and `availability` (`online` or
 `offline`, its last will), and `event`, one journal line as it happens (not
 retained). `order/rescan` makes it read its sources again.
+
+Its maintenance is not on the broker: it takes the bridge's own API, which whoever wants it sets in the
+options (bridge_maintenance.py).
 """
 
 from __future__ import annotations
@@ -27,13 +30,15 @@ from homeassistant.components.update import UpdateEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
-from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_call_later
+from homeassistant.util import dt as dt_util
 
-from .const import CONF_BRIDGE_ID, CONF_BRIDGE_PREFIX, DEFAULT_BRIDGE_PREFIX, DOMAIN
+from .bridge_maintenance import STATES as MAINTENANCE_STATES, BridgeMaintenance
+from .const import CONF_BRIDGE_API, CONF_BRIDGE_ID, CONF_BRIDGE_PREFIX, DEFAULT_BRIDGE_PREFIX, DOMAIN
 from .coordinator import MAX_DOCUMENT, _json
 from .docs import learn_more
 
@@ -46,6 +51,7 @@ STATUSES = ["ok", "warn", "fail"]
 GONE_AFTER = 600  # seconds without the bridge before a repair says so (a restart is not worth one)
 MAX_EVENT = 16 * 1024  # bytes a journal line may weigh (one line is a few hundred) before it is skipped
 REPEATED_AFTER = 3  # invalid states in a row before the log says so at Warning (one is noise)
+MAINTENANCE = "bridge_maintenance"  # the key of the sensor
 RESCAN = "rescan"  # the kind of the repair that asks the bridge to read its sources again
 
 
@@ -119,6 +125,8 @@ class BridgeHub:
         self._issue_schema = f"bridge_schema_{self.bridge_id}"
         self._invalid = 0  # states in a row that were not read
         self._warned_newer = False
+        api = entry.options.get(CONF_BRIDGE_API)
+        self.maintenance = BridgeMaintenance(hass, entry, api) if api else None  # None: not asked for
 
     @property
     def device_info(self) -> DeviceInfo:
@@ -137,6 +145,24 @@ class BridgeHub:
             await mqtt.async_subscribe(self.hass, f"{self.base}/availability", self._on_availability, 1),
             await mqtt.async_subscribe(self.hass, f"{self.base}/event", self._on_event, 1),
         ]
+        if (maintenance := self.maintenance) is not None:
+            self._unsub.append(maintenance.async_add_listener(self._on_maintenance))
+            self._unsub.append(self.async_add_event_listener(maintenance.async_heard))
+            # Not waited for: a bridge that does not answer keeps nothing else from starting.
+            maintenance.config_entry.async_create_background_task(
+                self.hass, maintenance.async_refresh(), "boreale maintenance"
+            )
+
+    @callback
+    def _on_maintenance(self) -> None:
+        """It began or ended: the repairs held back meanwhile follow."""
+        if self.state is not None:
+            self._repair()
+
+    @property
+    def closed_until(self) -> datetime | None:
+        """Until when the bridge is in maintenance, None when it is not (or nobody knows)."""
+        return self.maintenance.closed_until if self.maintenance is not None else None
 
     @callback
     def async_stop(self) -> None:
@@ -216,11 +242,15 @@ class BridgeHub:
 
     @callback
     def _repair(self) -> None:
-        """The repairs that follow the state: one per source that does not answer, one for the disk."""
+        """The repairs that follow the state: one per source that does not answer (not during a maintenance:
+        it is likely what is being worked on), one for the disk."""
         wanted: dict[
             str, tuple[str, ir.IssueSeverity, bool, dict[str, str], dict[str, str | int | float | None] | None]
         ] = {}
+        closed = self.closed_until is not None
         for source in self.read("sources") or []:
+            if closed:
+                break
             if isinstance(source, dict) and source.get("up") is False and isinstance(source.get("id"), str):
                 wanted[f"bridge_source_{self.bridge_id}_{source['id']}"] = (
                     "bridge_source_down",
@@ -260,6 +290,10 @@ class BridgeHub:
     @callback
     def _raise_gone(self, _now: object) -> None:
         self._gone = None
+        if (until := self.closed_until) is not None:  # its machine is being worked on: count from the end
+            left = (until - dt_util.utcnow()).total_seconds()
+            self._gone = async_call_later(self.hass, left + GONE_AFTER, self._raise_gone)
+            return
         ir.async_create_issue(
             self.hass,
             DOMAIN,
@@ -288,6 +322,11 @@ class BridgeHub:
         elif self._gone is None:
             self._gone = async_call_later(self.hass, GONE_AFTER, self._raise_gone)
         self._notify()
+
+    @property
+    def maintenance_entity(self) -> str | None:
+        """The entity id of its maintenance sensor, once it has one."""
+        return er.async_get(self.hass).async_get_entity_id("sensor", DOMAIN, f"bridge_{self.bridge_id}_{MAINTENANCE}")
 
     async def async_rescan(self) -> None:
         await mqtt.async_publish(self.hass, f"{self.base}/order/rescan", "", 0, False)
@@ -466,6 +505,45 @@ class BridgeProblems(BridgeEntity, SensorEntity):
         return value if isinstance(value, int) and not isinstance(value, bool) else None
 
 
+class BridgeMaintenanceSensor(BridgeEntity, SensorEntity):
+    """Whether the bridge is in maintenance, or one is planned. Only with its API in the options."""
+
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = MAINTENANCE_STATES
+    _unrecorded_attributes = frozenset({"downloads"})
+
+    def __init__(self, hub: BridgeHub, maintenance: BridgeMaintenance) -> None:
+        super().__init__(hub, MAINTENANCE)
+        self._maintenance = maintenance
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(self._maintenance.async_add_listener(self._handle_update))
+
+    @property
+    def available(self) -> bool:
+        """The API answers: it does without the broker."""
+        return self._maintenance.last_update_success and self._maintenance.data is not None
+
+    @property
+    def native_value(self) -> str | None:
+        return self._maintenance.state
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Its hours, and how many consoles still download: at 0, nothing is read any more."""
+        if self._maintenance.state in (None, "none"):
+            return None
+        document = self._maintenance.data
+        return {
+            "start": self._maintenance.moment("start"),
+            "end": self._maintenance.moment("end"),
+            "latest_end": self._maintenance.moment("over"),
+            "automatic_end": document.get("resume"),
+            "downloads": document.get("downloads"),
+        }
+
+
 #: What the bridge's journal says happened (lantern-bridge, admin/__init__.py `_JOURNAL`).
 JOURNAL_KINDS = (
     "started",
@@ -484,6 +562,11 @@ JOURNAL_KINDS = (
     "backup_failed",
     "index_rebuilt",
     "index_corrupt",
+    "maintenance_planned",
+    "maintenance_changed",
+    "maintenance_started",
+    "maintenance_ended",
+    "maintenance_cancelled",
 )
 
 
@@ -630,6 +713,10 @@ FIGURES = (
 
 def async_add_sensors(entry: BridgeConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback) -> None:
     hub = entry.runtime_data
+    if hub.maintenance is not None:
+        async_add_entities([BridgeMaintenanceSensor(hub, hub.maintenance)])
+    elif (entity_id := hub.maintenance_entity) is not None:  # turned off in the options: nothing stays behind
+        er.async_get(hub.hass).async_remove(entity_id)
     async_add_entities(
         [
             BridgeStatus(hub),

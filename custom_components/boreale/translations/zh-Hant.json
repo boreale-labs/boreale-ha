@@ -122,6 +122,13 @@
         "data": {
           "merge": "是哪台主機？"
         }
+      },
+      "reauth_confirm": {
+        "title": "橋接器不再接受此權杖",
+        "description": "**{name}**（{url}）的權杖已過期或已撤銷。請在橋接器的 *設定 › API* 中另建一個，勾選 **檢視橋接器狀態** 和 **將橋接器設為維護狀態**。在此期間，橋接器的其他功能照常運作。",
+        "data": {
+          "token": "權杖"
+        }
       }
     },
     "error": {
@@ -129,7 +136,14 @@
       "invalid_prefix": "此前綴不能用於 MQTT 主題。",
       "no_state": "尚未收到此主機的消息。請檢查其 ID，並確認 PlayGuard › 主機 › 遠端存取中的狀態顯示線上。",
       "no_bridge": "沒有橋接器在此前綴下發佈狀態。請檢查前綴、橋接器設定中是否有 MQTT 代理，以及它是否在執行。",
-      "phone_silent": "其中一支手機不接收通知。請在該手機上開啟 Home Assistant 應用程式並允許通知，然後再試一次。"
+      "phone_silent": "其中一支手機不接收通知。請在該手機上開啟 Home Assistant 應用程式並允許通知，然後再試一次。",
+      "cannot_connect": "橋接器在此位址沒有回應。請檢查位址，以及橋接器是否在執行。",
+      "invalid_auth": "橋接器不認得此權杖：它有誤、已過期或已撤銷。",
+      "api_off": "此位址沒有支援維護的 API。請在橋接器的 設定 › API 中開啟；較舊的橋接器需要先更新。",
+      "missing_rights": "此權杖缺少權限：需要「檢視橋接器狀態」和「將橋接器設為維護狀態」。",
+      "other_bridge": "此位址回應的是另一個橋接器。",
+      "refused": "橋接器拒絕了要求。它的 API 可能只在區域網路中回應：請查看橋接器的 設定 › API。",
+      "newer_api": "此橋接器的 API 比本整合新：請更新 Boréale。"
     },
     "abort": {
       "already_configured": "此主機已設定。",
@@ -186,10 +200,31 @@
           "keep_values_asleep": "主機不在 Broker 上時（休眠、關機、不在範圍內），其實體仍顯示主機最後回報的值，對控制項所做的變更會在 Broker 上等待主機。關閉時：此期間除「線上」外的所有實體皆無法使用。",
           "notify_refused": "主機休眠時傳送的指令，或正在等待 PlayGuard 確認的指令，會在其動作結束後才收到回覆：此時若遭拒絕，會發出一則通知，下一條被執行的指令會將其清除。若在動作等待回覆期間（最多 10 秒）遭拒絕，無論此選項為何，動作都會失敗並說明原因。"
         }
+      },
+      "maintenance": {
+        "title": "維護",
+        "description": "在此查看橋接器是否處於維護中，並以動作開始或結束維護。選用：這會使用橋接器本身的 API，預設為關閉。在橋接器的 *設定 › API* 中開啟，然後 *建立權杖*，選擇 *自訂*，勾選 **檢視橋接器狀態** 和 **將橋接器設為維護狀態**。",
+        "data": {
+          "url": "橋接器的位址",
+          "token": "權杖"
+        },
+        "data_description": {
+          "url": "橋接器頁面的位址，例如 192.168.1.20:8080。留空：不使用此功能，「維護」感測器隨之移除。",
+          "token": "以 lbr_ 開頭。留空則繼續使用已填寫的權杖。"
+        }
       }
     },
     "error": {
-      "phone_silent": "其中一支手機不接收通知。請在該手機上開啟 Home Assistant 應用程式並允許通知，然後再試一次。"
+      "phone_silent": "其中一支手機不接收通知。請在該手機上開啟 Home Assistant 應用程式並允許通知，然後再試一次。",
+      "invalid_url": "這不是橋接器的位址：它類似 192.168.1.20:8080。",
+      "token_needed": "請一併填寫權杖：新位址需要自己的權杖。",
+      "cannot_connect": "橋接器在此位址沒有回應。請檢查位址，以及橋接器是否在執行。",
+      "invalid_auth": "橋接器不認得此權杖：它有誤、已過期或已撤銷。",
+      "api_off": "此位址沒有支援維護的 API。請在橋接器的 設定 › API 中開啟；較舊的橋接器需要先更新。",
+      "missing_rights": "此權杖缺少權限：需要「檢視橋接器狀態」和「將橋接器設為維護狀態」。",
+      "other_bridge": "此位址回應的是另一個橋接器。",
+      "refused": "橋接器拒絕了要求。它的 API 可能只在區域網路中回應：請查看橋接器的 設定 › API。",
+      "newer_api": "此橋接器的 API 比本整合新：請更新 Boréale。"
     }
   },
   "entity": {
@@ -666,6 +701,31 @@
       },
       "app_last_close": {
         "name": "PlayGuard 上次關閉"
+      },
+      "bridge_maintenance": {
+        "name": "維護",
+        "state": {
+          "none": "無",
+          "planned": "已排定",
+          "active": "維護中"
+        },
+        "state_attributes": {
+          "start": {
+            "name": "開始"
+          },
+          "end": {
+            "name": "預計結束"
+          },
+          "latest_end": {
+            "name": "最晚結束"
+          },
+          "automatic_end": {
+            "name": "自動結束"
+          },
+          "downloads": {
+            "name": "進行中的下載"
+          }
+        }
       }
     },
     "switch": {
@@ -941,6 +1001,24 @@
     },
     "alert_no_button": {
       "message": "目前通知上沒有按鈕。"
+    },
+    "bridge_token_refused": {
+      "message": "橋接器不再接受此權杖：Home Assistant 會在 設定 › 裝置與服務 中要求填寫新的權杖。"
+    },
+    "bridge_unreachable": {
+      "message": "{name} 沒有回應：維護未變更。"
+    },
+    "bridge_refused": {
+      "message": "{name} 已拒絕：{reason}"
+    },
+    "no_bridge_targeted": {
+      "message": "未選擇 Lantern 橋接器，或它尚未就緒。"
+    },
+    "bridge_api_missing": {
+      "message": "{name} 還不能從這裡進行維護：請在 設定 › 裝置與服務 › Boréale 中，透過該橋接器的齒輪填寫其 API 位址和權杖。"
+    },
+    "which_bridge": {
+      "message": "有多個橋接器可以進入維護：請選擇一個。"
     }
   },
   "issues": {
@@ -1171,6 +1249,52 @@
         "period": {
           "name": "期間",
           "description": "今天，或最近七天。"
+        }
+      }
+    },
+    "start_maintenance": {
+      "name": "將橋接器設為維護狀態",
+      "description": "主機會收到通知，保留遊戲庫，暫停下載，之後自動繼續。若已有排定或進行中的維護，則會加以變更。",
+      "fields": {
+        "device_id": {
+          "name": "橋接器",
+          "description": "哪一個。只有一個橋接器時不需填寫。"
+        },
+        "start": {
+          "name": "開始",
+          "description": "留空：現在。"
+        },
+        "duration": {
+          "name": "時間長度",
+          "description": "最長七天。留空：直到有人結束，最長一天。"
+        },
+        "message": {
+          "name": "訊息",
+          "description": "顯示在主機上的幾句話。"
+        },
+        "automatic_end": {
+          "name": "自動結束",
+          "description": "時間到時。關閉：持續到您結束為止，最多再延長一天。"
+        },
+        "finish_downloads": {
+          "name": "完成下載的時間",
+          "description": "已開始的下載還能繼續多久。"
+        }
+      },
+      "sections": {
+        "more": {
+          "name": "更多選項",
+          "description": "開始與結束時的行為。"
+        }
+      }
+    },
+    "end_maintenance": {
+      "name": "結束維護",
+      "description": "重新開放橋接器，或取消排定的維護。主機會在幾分鐘內自動恢復。",
+      "fields": {
+        "device_id": {
+          "name": "橋接器",
+          "description": "哪一個。只有一個橋接器時不需填寫。"
         }
       }
     }

@@ -156,8 +156,9 @@ its prefix changes, it follows by discovery, or *Reconfigure* gives it.
 | **Sources degraded** | How many sources answer but slowly or badly (a read over 15 seconds or one that failed once; three failures in a row make a source *down*). Attributes: each source's state (`ok`, `degraded`, `down`) and how long its last read took, in seconds. |
 | **Last backup**, **Backup problem** | Diagnostics, only with the bridge's scheduled backup on: when the newest archive was written (*unknown* until one is made), and `on` when the bridge's *backup* check is not good (the last attempt failed, none yet, or the last is late). |
 | **Index problem** | Diagnostic: `on` when the bridge's *index* check is not good (a damaged index file, or one the bridge set aside and rebuilt). |
-| **Journal** (event) | One event per line of the bridge's journal as it happens (`started`, `scan`, `source_down`, `source_up`, `source_degraded`, `source_recovered`, `update`, `settings`, `paired`, `pairing_refused`, `revoked`, `restored`, `backup_done`, `backup_failed`, `index_rebuilt`, `index_corrupt`), with `subject` and `detail`. Not kept: an automation reacts when it happens. |
+| **Journal** (event) | One event per line of the bridge's journal as it happens (`started`, `scan`, `source_down`, `source_up`, `source_degraded`, `source_recovered`, `update`, `settings`, `paired`, `pairing_refused`, `revoked`, `restored`, `backup_done`, `backup_failed`, `index_rebuilt`, `index_corrupt`, `maintenance_planned`, `maintenance_changed`, `maintenance_started`, `maintenance_ended`, `maintenance_cancelled`), with `subject` and `detail`. Not kept: an automation reacts when it happens. |
 | **Messages** (event) | `received` when somebody writes to whoever runs the bridge (`account`, `device`), `sent` when an administrator answers an account (`account`) or writes to all of them (`everyone`). See *Messages* below. |
+| **Maintenance** | Only with the bridge's address, see *Maintenance* below: *None*, *Planned* or *In maintenance*. Attributes: `start`, `end`, `latest_end` (the end at the latest, automatic or not), `automatic_end`, and `downloads`, how many are still running. |
 | **Version**, **Reachable** | Diagnostics: the bridge's version, and whether it is on the broker (its last will). |
 | **Rescan** (button) | Orders the bridge to read all its sources again now. |
 | **Lantern bridge** (update) | The bridge's version, and `on` when the bridge's own check (daily, GitHub's latest release; it can be turned off in the bridge) found a newer one, with the release page (*unknown* while no check was made). Nothing is installed from Home Assistant. |
@@ -182,6 +183,26 @@ stays *unknown* until the first one, and for good with a bridge that has no
 messages yet or whose messages are off; the other entities do not depend on it.
 [An automation and a blueprint](examples.md) use it.
 
+**Maintenance** *(from version 0.11, optional)*. Put the bridge under maintenance
+from Home Assistant before you touch its disks: the consoles are told, keep
+their library, hold their downloads and go on by themselves afterwards. This
+goes through the bridge's API, off until you turn it on:
+
+1. In the bridge, *Settings › API*: turn it on, then *Create a token*, *Custom*,
+   with **See how the bridge is** and **Put the bridge in maintenance**.
+2. In Home Assistant, *Settings › Devices & services › Boréale › ⚙ (Configure)*
+   on the bridge's line: the address of its pages, and the token.
+
+The bridge's device then has the *Maintenance* sensor, and
+[two actions](actions-and-events.md#-actions) start and end a maintenance. The
+sensor is read every minute, and right away when the bridge says so on the
+broker. While the maintenance lasts, no repair is raised for a source that does
+not answer nor for a bridge that left the broker. A token that expired or was
+revoked asks for another one (*Reauthenticate*). Clear the address to go back:
+the sensor goes with it. The token stays in Home Assistant and is never in the
+diagnostics; over plain `http://`, it crosses your network in clear, so keep that
+to your home network.
+
 Four **repairs** (*Settings › Repairs*) say what needs a look, and go by
 themselves once it is fixed: a source of the bridge does not answer (one repair
 per source; *Fix* asks the bridge to read its sources again), its disk is
@@ -192,7 +213,8 @@ one), and the bridge speaks a newer protocol than this integration reads.
 ## 🔧 Options and reconfiguration
 
 *Settings › Devices & services › Boréale › ⚙ (Configure)*, on the console's line,
-opens two choices (a console with Pulka alone has only the settings).
+opens two choices (a console with Pulka alone has only the settings). On a Lantern
+bridge's line, it asks for the address and the token of its *Maintenance*.
 
 ***Alerts on your phone*** *(from version 0.11)*, what they say is in
 [Features](features.md#alerts-on-your-phone):

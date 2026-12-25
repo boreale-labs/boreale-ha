@@ -122,6 +122,13 @@
         "data": {
           "merge": "¿Qué consola es?"
         }
+      },
+      "reauth_confirm": {
+        "title": "El puente ya no acepta el token",
+        "description": "El token de **{name}** ({url}) venció o fue revocado. Crea otro en el puente, *Ajustes › API*, con **Ver cómo está el puente** y **Poner el puente en mantenimiento**. Mientras tanto, el resto del puente sigue funcionando.",
+        "data": {
+          "token": "Token"
+        }
       }
     },
     "error": {
@@ -129,7 +136,14 @@
       "invalid_prefix": "Este prefijo no puede formar parte de un tema MQTT.",
       "no_state": "Aún no se sabe nada de esta consola. Verifica su ID y que Estado muestre Conectado en PlayGuard › Consola › Acceso remoto.",
       "no_bridge": "Ningún puente ha publicado su estado bajo este prefijo. Comprueba el prefijo, que el puente tenga un broker MQTT en sus ajustes y que esté en marcha.",
-      "phone_silent": "Uno de estos teléfonos no acepta notificaciones. Abre en él la aplicación de Home Assistant, permítelas y vuelve a intentarlo."
+      "phone_silent": "Uno de estos teléfonos no acepta notificaciones. Abre en él la aplicación de Home Assistant, permítelas y vuelve a intentarlo.",
+      "cannot_connect": "El puente no responde en esta dirección. Compruébala, y que el puente esté funcionando.",
+      "invalid_auth": "El puente no conoce este token: es incorrecto, venció o fue revocado.",
+      "api_off": "No hay una API con mantenimiento en esta dirección. Actívala en Ajustes › API del puente; un puente más antiguo necesita antes una actualización.",
+      "missing_rights": "A este token le falta un permiso: necesita Ver cómo está el puente y Poner el puente en mantenimiento.",
+      "other_bridge": "En esta dirección responde otro puente.",
+      "refused": "El puente lo rechazó. Puede que su API solo responda en su red local: mira sus Ajustes › API.",
+      "newer_api": "La API de este puente es más reciente que esta integración: actualiza Boréale."
     },
     "abort": {
       "already_configured": "Esta consola ya está configurada.",
@@ -186,10 +200,31 @@
           "keep_values_asleep": "Mientras la consola no está en el broker (en suspensión, apagada, fuera de alcance), sus entidades siguen mostrando lo último que dijo, y un cambio hecho en un control la espera en el broker. Desactivado: todas las entidades salvo Conectado dejan entonces de estar disponibles.",
           "notify_refused": "Una orden enviada mientras la consola está en suspensión, o que espera la confirmación de PlayGuard, recibe su respuesta después de que su acción haya terminado: un rechazo genera entonces una notificación, que la siguiente orden aplicada retira. Un rechazo mientras la acción espera la respuesta (hasta 10 segundos) hace fallar la acción, indicando el motivo, sea cual sea esta opción."
         }
+      },
+      "maintenance": {
+        "title": "Mantenimiento",
+        "description": "Mira desde aquí si el puente está en mantenimiento, y empieza o termina uno con una acción. Opcional: pasa por la API del propio puente, desactivada de forma predeterminada. En el puente, *Ajustes › API*: actívala y luego *Crear un token*, *Personalizado*, con **Ver cómo está el puente** y **Poner el puente en mantenimiento**.",
+        "data": {
+          "url": "Dirección del puente",
+          "token": "Token"
+        },
+        "data_description": {
+          "url": "La de sus páginas, como 192.168.1.20:8080. Vacío: nada de esto, y el sensor Mantenimiento desaparece.",
+          "token": "Empieza por lbr_. Si se deja vacío, sigue el que ya diste."
+        }
       }
     },
     "error": {
-      "phone_silent": "Uno de estos teléfonos no acepta notificaciones. Abre en él la aplicación de Home Assistant, permítelas y vuelve a intentarlo."
+      "phone_silent": "Uno de estos teléfonos no acepta notificaciones. Abre en él la aplicación de Home Assistant, permítelas y vuelve a intentarlo.",
+      "invalid_url": "Esta no es la dirección de un puente: se parece a 192.168.1.20:8080.",
+      "token_needed": "Da también un token: una dirección nueva necesita el suyo.",
+      "cannot_connect": "El puente no responde en esta dirección. Compruébala, y que el puente esté funcionando.",
+      "invalid_auth": "El puente no conoce este token: es incorrecto, venció o fue revocado.",
+      "api_off": "No hay una API con mantenimiento en esta dirección. Actívala en Ajustes › API del puente; un puente más antiguo necesita antes una actualización.",
+      "missing_rights": "A este token le falta un permiso: necesita Ver cómo está el puente y Poner el puente en mantenimiento.",
+      "other_bridge": "En esta dirección responde otro puente.",
+      "refused": "El puente lo rechazó. Puede que su API solo responda en su red local: mira sus Ajustes › API.",
+      "newer_api": "La API de este puente es más reciente que esta integración: actualiza Boréale."
     }
   },
   "entity": {
@@ -666,6 +701,31 @@
       },
       "app_last_close": {
         "name": "Último cierre de PlayGuard"
+      },
+      "bridge_maintenance": {
+        "name": "Mantenimiento",
+        "state": {
+          "none": "Ninguno",
+          "planned": "Planificado",
+          "active": "En mantenimiento"
+        },
+        "state_attributes": {
+          "start": {
+            "name": "Inicio"
+          },
+          "end": {
+            "name": "Fin previsto"
+          },
+          "latest_end": {
+            "name": "Termina a más tardar"
+          },
+          "automatic_end": {
+            "name": "Termina solo"
+          },
+          "downloads": {
+            "name": "Descargas en curso"
+          }
+        }
       }
     },
     "switch": {
@@ -941,6 +1001,24 @@
     },
     "alert_no_button": {
       "message": "Por ahora, la notificación no tiene botón."
+    },
+    "bridge_token_refused": {
+      "message": "El puente ya no acepta este token: Home Assistant pide otro en Configuración › Dispositivos y servicios."
+    },
+    "bridge_unreachable": {
+      "message": "{name} no responde: su mantenimiento no cambió."
+    },
+    "bridge_refused": {
+      "message": "{name} lo rechazó: {reason}"
+    },
+    "no_bridge_targeted": {
+      "message": "No se eligió ningún puente Lantern, o aún no está listo."
+    },
+    "bridge_api_missing": {
+      "message": "{name} todavía no admite mantenimientos desde aquí: da la dirección de su API y un token en Configuración › Dispositivos y servicios › Boréale, con el engranaje del puente."
+    },
+    "which_bridge": {
+      "message": "Se pueden poner varios puentes en mantenimiento: elige uno."
     }
   },
   "issues": {
@@ -1171,6 +1249,52 @@
         "period": {
           "name": "Periodo",
           "description": "Hoy, o los últimos siete días."
+        }
+      }
+    },
+    "start_maintenance": {
+      "name": "Poner el puente en mantenimiento",
+      "description": "Las consolas reciben el aviso, conservan su biblioteca, dejan sus descargas en espera y luego continúan solas. Si hay un mantenimiento planificado o en curso, esto lo cambia.",
+      "fields": {
+        "device_id": {
+          "name": "Puente",
+          "description": "Cuál. No hace falta con un solo puente."
+        },
+        "start": {
+          "name": "Inicio",
+          "description": "Vacío: ahora."
+        },
+        "duration": {
+          "name": "Duración",
+          "description": "Siete días como máximo. Vacío: hasta que se termine, un día como máximo."
+        },
+        "message": {
+          "name": "Mensaje",
+          "description": "Unas palabras que se muestran en las consolas."
+        },
+        "automatic_end": {
+          "name": "Termina solo",
+          "description": "Al acabar la duración. Desactivado: sigue hasta que lo termines, un día más como máximo."
+        },
+        "finish_downloads": {
+          "name": "Tiempo para acabar las descargas",
+          "description": "Cuánto siguen las descargas ya empezadas."
+        }
+      },
+      "sections": {
+        "more": {
+          "name": "Más opciones",
+          "description": "Qué pasa al principio y al final."
+        }
+      }
+    },
+    "end_maintenance": {
+      "name": "Terminar el mantenimiento",
+      "description": "Vuelve a abrir el puente, o cancela el mantenimiento planificado. Las consolas vuelven solas en unos minutos.",
+      "fields": {
+        "device_id": {
+          "name": "Puente",
+          "description": "Cuál. No hace falta con un solo puente."
         }
       }
     }

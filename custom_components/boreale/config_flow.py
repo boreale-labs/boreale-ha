@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 import logging
 import re
 from typing import Any
@@ -19,7 +19,7 @@ from homeassistant.config_entries import (
     OptionsFlow,
     OptionsFlowWithReload,
 )
-from homeassistant.const import CONF_PORT
+from homeassistant.const import CONF_PORT, CONF_TOKEN, CONF_URL
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers import area_registry as ar, device_registry as dr
@@ -33,6 +33,9 @@ from homeassistant.helpers.selector import (
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
 )
 from homeassistant.helpers.service_info.mqtt import MqttServiceInfo, ReceivePayloadType
 from homeassistant.helpers.translation import async_get_translations
@@ -40,11 +43,13 @@ import probatio
 
 from . import async_add_former_id, async_merge_console, former_ids
 from .alerts import PHONE_DOMAIN, async_phones, async_say_hello
-from .bridge import bridge_of
+from .bridge import BridgeHub, bridge_of
+from .bridge_maintenance import BridgeApi, BridgeApiError, bridge_address
 from .const import (
     ALERTS,
     CONF_ALERTS,
     CONF_BEFORE,
+    CONF_BRIDGE_API,
     CONF_BRIDGE_ID,
     CONF_BRIDGE_PREFIX,
     CONF_CONSOLE_ID,
@@ -99,6 +104,14 @@ MQTT_URL = "/config/integrations/integration/mqtt"
 OWN_BROKER_RE = re.compile(r"localhost|127\..*|::1|(core|local|[0-9a-f]{8})-[\w-]+")
 
 BRIDGE_SCHEMA = probatio.Schema({probatio.Required(CONF_BRIDGE_PREFIX, default=DEFAULT_BRIDGE_PREFIX): str})
+TOKEN_FIELD = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD, autocomplete="off"))
+BRIDGE_API_SCHEMA = probatio.Schema(
+    {
+        probatio.Optional(CONF_URL): TextSelector(TextSelectorConfig(type=TextSelectorType.URL)),
+        probatio.Optional(CONF_TOKEN): TOKEN_FIELD,
+    }
+)
+TOKEN_SCHEMA = probatio.Schema({probatio.Required(CONF_TOKEN): TOKEN_FIELD})
 MANUAL_SCHEMA = probatio.Schema(
     {
         probatio.Required(CONF_CONSOLE_ID): str,
@@ -202,6 +215,18 @@ async def _async_alerts(hass: HomeAssistant, user_input: dict[str, Any]) -> tupl
     }
     reached = await async_phones(hass, phones)
     return alerts, {} if len(reached) == len(phones) else {CONF_PHONES: "phone_silent"}
+
+
+async def _async_api_error(hass: HomeAssistant, entry: ConfigEntry, url: str, token: str) -> str | None:
+    """Why the bridge's API cannot be used with this token, None when it can."""
+    hub = entry.runtime_data if entry.state is ConfigEntryState.LOADED else None
+    name = hub.name if isinstance(hub, BridgeHub) and hub.state is not None else None
+    try:
+        await BridgeApi(hass, url, token).async_check(name)
+    except BridgeApiError as err:
+        _LOGGER.debug("%s: the API of the bridge cannot be used: %s", entry.title, err)
+        return err.key
+    return None
 
 
 def _posix(value: Any) -> int | None:
@@ -762,6 +787,28 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
+    async def async_step_reauth(self, entry_data: Mapping[str, Any]) -> ConfigFlowResult:
+        """The bridge no longer takes the token of its API (over, or revoked)."""
+        return await self.async_step_reauth_confirm()
+
+    async def async_step_reauth_confirm(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Another token, for the same address."""
+        entry = self._get_reauth_entry()
+        url = entry.options[CONF_BRIDGE_API][CONF_URL]
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            token = user_input[CONF_TOKEN].strip()
+            if (error := await _async_api_error(self.hass, entry, url, token)) is None:
+                api = {CONF_URL: url, CONF_TOKEN: token}
+                return self.async_update_reload_and_abort(entry, options={**entry.options, CONF_BRIDGE_API: api})
+            errors["base"] = error
+        return self.async_show_form(
+            step_id="reauth_confirm",
+            data_schema=TOKEN_SCHEMA,
+            description_placeholders={"name": entry.title, "url": url},
+            errors=errors,
+        )
+
     def _legacy_entry(self, console_id: str) -> ConfigEntry | None:
         """The entry of the integration before Boréale for this console, if any."""
         for entry in self.hass.config_entries.async_entries(LEGACY_DOMAIN, include_ignore=False):
@@ -816,16 +863,45 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
         key = "playguard" if not told and await self._has_playguard() else "ready"
         return key if await async_dashboard_path(self.hass) is None else f"{key}_on_dashboard"
 
-    @classmethod
-    @callback
-    def async_supports_options_flow(cls, config_entry: ConfigEntry) -> bool:
-        """A bridge has nothing to set."""
-        return config_entry.data.get(CONF_KIND) != KIND_BRIDGE
-
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
-        return PlayGuardOptionsFlow()
+        return BridgeOptionsFlow() if config_entry.data.get(CONF_KIND) == KIND_BRIDGE else PlayGuardOptionsFlow()
+
+
+class BridgeOptionsFlow(OptionsFlowWithReload):
+    """The bridge's own API, for its maintenance: optional, and nothing is added without it."""
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return await self.async_step_maintenance()  # (the texts of `init` are the console's)
+
+    async def async_step_maintenance(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """The address and a token; no address turns it off. The token kept is never shown again."""
+        known: dict[str, str] = self.config_entry.options.get(CONF_BRIDGE_API, {})
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            typed, token = user_input.get(CONF_URL, "").strip(), user_input.get(CONF_TOKEN, "").strip()
+            if not typed:
+                options = {k: v for k, v in self.config_entry.options.items() if k != CONF_BRIDGE_API}
+                return self.async_create_entry(data=options)
+            url = bridge_address(typed)
+            if not token and url is not None and url == known.get(CONF_URL):
+                token = known[CONF_TOKEN]  # left out: the same (never sent to another address)
+            if url is None:
+                errors[CONF_URL] = "invalid_url"
+            elif not token:
+                errors[CONF_TOKEN] = "token_needed"
+            elif (error := await _async_api_error(self.hass, self.config_entry, url, token)) is not None:
+                errors["base"] = error
+            else:
+                api = {CONF_URL: url, CONF_TOKEN: token}
+                return self.async_create_entry(data={**self.config_entry.options, CONF_BRIDGE_API: api})
+        shown = {CONF_URL: known.get(CONF_URL, "")} if user_input is None else {CONF_URL: user_input.get(CONF_URL, "")}
+        return self.async_show_form(
+            step_id="maintenance",
+            data_schema=self.add_suggested_values_to_schema(BRIDGE_API_SCHEMA, shown),
+            errors=errors,
+        )
 
 
 class PlayGuardOptionsFlow(OptionsFlowWithReload):

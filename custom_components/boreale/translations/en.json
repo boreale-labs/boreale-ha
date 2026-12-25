@@ -122,6 +122,13 @@
         "data": {
           "merge": "Which console is it?"
         }
+      },
+      "reauth_confirm": {
+        "title": "The bridge no longer takes the token",
+        "description": "The token of **{name}** ({url}) is over or was revoked. Create another in the bridge, *Settings › API*, with **See how the bridge is** and **Put the bridge in maintenance**. The rest of the bridge goes on meanwhile.",
+        "data": {
+          "token": "Token"
+        }
       }
     },
     "error": {
@@ -129,7 +136,14 @@
       "invalid_prefix": "This prefix cannot be part of an MQTT topic.",
       "no_state": "Nothing heard from this console yet. Check its id, and that Status reads Online in PlayGuard › Console › Remote access.",
       "no_bridge": "No bridge has published its state under this prefix. Check the prefix, that the bridge has an MQTT broker in its settings, and that it runs.",
-      "phone_silent": "One of these phones does not take notifications. Open the Home Assistant app on it, allow them, then try again."
+      "phone_silent": "One of these phones does not take notifications. Open the Home Assistant app on it, allow them, then try again.",
+      "cannot_connect": "The bridge does not answer at this address. Check it, and that the bridge runs.",
+      "invalid_auth": "The bridge does not know this token: it is wrong, over or revoked.",
+      "api_off": "No API with maintenance at this address. Turn it on in the bridge's Settings › API; an older bridge needs an update first.",
+      "missing_rights": "This token lacks a right: it needs both See how the bridge is and Put the bridge in maintenance.",
+      "other_bridge": "Another bridge answers at this address.",
+      "refused": "The bridge refused. Its API may answer only on its local network: see its Settings › API.",
+      "newer_api": "This bridge's API is newer than this integration: update Boréale."
     },
     "abort": {
       "already_configured": "This console is already set up.",
@@ -186,10 +200,31 @@
           "keep_values_asleep": "While the console is off the broker (asleep, off, out of reach), its entities keep showing what it last said, and a change made to a control waits for it on the broker. Off: every entity but Online is unavailable then.",
           "notify_refused": "An order sent while the console sleeps, or one waiting for PlayGuard's confirmation, gets its answer after its action returned: a refusal then raises a notification, which the next order applied takes away. A refusal while the action waits for the answer (up to 10 seconds) makes the action fail, saying why, whatever this option."
         }
+      },
+      "maintenance": {
+        "title": "Maintenance",
+        "description": "See from here whether the bridge is in maintenance, and begin or end one with an action. Optional: this goes through the bridge's own API, which is off by default. In the bridge, *Settings › API*: turn it on, then *Create a token*, *Custom*, with **See how the bridge is** and **Put the bridge in maintenance**.",
+        "data": {
+          "url": "Address of the bridge",
+          "token": "Token"
+        },
+        "data_description": {
+          "url": "The one of its pages, such as 192.168.1.20:8080. Empty: none of this, and the Maintenance sensor goes.",
+          "token": "Starts with lbr_. Left empty, the one already given stays."
+        }
       }
     },
     "error": {
-      "phone_silent": "One of these phones does not take notifications. Open the Home Assistant app on it, allow them, then try again."
+      "phone_silent": "One of these phones does not take notifications. Open the Home Assistant app on it, allow them, then try again.",
+      "invalid_url": "This is not the address of a bridge: it looks like 192.168.1.20:8080.",
+      "token_needed": "Give a token too: a new address needs its own.",
+      "cannot_connect": "The bridge does not answer at this address. Check it, and that the bridge runs.",
+      "invalid_auth": "The bridge does not know this token: it is wrong, over or revoked.",
+      "api_off": "No API with maintenance at this address. Turn it on in the bridge's Settings › API; an older bridge needs an update first.",
+      "missing_rights": "This token lacks a right: it needs both See how the bridge is and Put the bridge in maintenance.",
+      "other_bridge": "Another bridge answers at this address.",
+      "refused": "The bridge refused. Its API may answer only on its local network: see its Settings › API.",
+      "newer_api": "This bridge's API is newer than this integration: update Boréale."
     }
   },
   "entity": {
@@ -666,6 +701,31 @@
       },
       "app_last_close": {
         "name": "PlayGuard last closed"
+      },
+      "bridge_maintenance": {
+        "name": "Maintenance",
+        "state": {
+          "none": "None",
+          "planned": "Planned",
+          "active": "In maintenance"
+        },
+        "state_attributes": {
+          "start": {
+            "name": "Start"
+          },
+          "end": {
+            "name": "Expected end"
+          },
+          "latest_end": {
+            "name": "Ends at the latest"
+          },
+          "automatic_end": {
+            "name": "Ends by itself"
+          },
+          "downloads": {
+            "name": "Downloads under way"
+          }
+        }
       }
     },
     "switch": {
@@ -941,6 +1001,24 @@
     },
     "alert_no_button": {
       "message": "For now, the notification has no button."
+    },
+    "bridge_token_refused": {
+      "message": "The bridge no longer takes this token: Home Assistant asks for another in Settings › Devices & services."
+    },
+    "bridge_unreachable": {
+      "message": "{name} does not answer: its maintenance did not change."
+    },
+    "bridge_refused": {
+      "message": "{name} refused: {reason}"
+    },
+    "no_bridge_targeted": {
+      "message": "No Lantern bridge is chosen, or it is not ready yet."
+    },
+    "bridge_api_missing": {
+      "message": "{name} takes no maintenance from here yet: give the address of its API and a token in Settings › Devices & services › Boréale, with the bridge's gear."
+    },
+    "which_bridge": {
+      "message": "Several bridges can be put in maintenance: choose one."
     }
   },
   "issues": {
@@ -1171,6 +1249,52 @@
         "period": {
           "name": "Period",
           "description": "Today, or the last seven days."
+        }
+      }
+    },
+    "start_maintenance": {
+      "name": "Put the bridge in maintenance",
+      "description": "The consoles are told, keep their library and let their downloads wait, then go on by themselves. With a maintenance planned or under way, this changes it.",
+      "fields": {
+        "device_id": {
+          "name": "Bridge",
+          "description": "Which one. Not needed with a single bridge."
+        },
+        "start": {
+          "name": "Start",
+          "description": "Empty: now."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "Seven days at most. Empty: until it is ended, a day at most."
+        },
+        "message": {
+          "name": "Message",
+          "description": "A few words shown on the consoles."
+        },
+        "automatic_end": {
+          "name": "Ends by itself",
+          "description": "At the end of the duration. Off: it goes on until you end it, a day more at most."
+        },
+        "finish_downloads": {
+          "name": "Time to finish the downloads",
+          "description": "How long the downloads already begun go on for."
+        }
+      },
+      "sections": {
+        "more": {
+          "name": "More choices",
+          "description": "What happens at the start and at the end."
+        }
+      }
+    },
+    "end_maintenance": {
+      "name": "End the maintenance",
+      "description": "Opens the bridge again, or calls off the maintenance planned. The consoles come back by themselves within minutes.",
+      "fields": {
+        "device_id": {
+          "name": "Bridge",
+          "description": "Which one. Not needed with a single bridge."
         }
       }
     }

@@ -67,6 +67,15 @@ actions:
 `set_limits`, `update_daily_restrictions`, `add_bonus_time`, `apply_profile` et `stop_today` demandent
 *Les ordres peuvent changer le temps de jeu*.
 
+Deux autres sont pour un [pont Lantern](getting-started.md) dont vous avez donné
+l'adresse (*Maintenance*). Elles ne prennent pas de cible : `device_id` dit quel
+pont, et ne sert à rien quand il n'y en a qu'un.
+
+| Action | Champs | Ce qu'elle fait |
+|---|---|---|
+| `boreale.start_maintenance` | `start` (maintenant par défaut), `duration` (sept jours au plus ; sans elle, jusqu'à ce que vous la terminiez, un jour au plus), `message` (quelques mots affichés sur les consoles), `automatic_end` (oui par défaut), `finish_downloads` (le temps laissé aux téléchargements en cours) | Met le pont en maintenance, ou la prévoit. S'il y en a une prévue ou en cours, la modifie. |
+| `boreale.end_maintenance` | | Termine la maintenance, ou annule celle qui est prévue. |
+
 ## 🔔 Événements
 
 L'entité *Événements* se déclenche une fois par ordre traité par la console,
@@ -180,8 +189,9 @@ lists:
 ## 🔄 Mise à jour des données
 
 Rien n'est interrogé : une console pousse par MQTT, et Home Assistant ne fait
-qu'écouter. (Le pont Lantern fait exception : il est lu toutes les 60 secondes en
-HTTP.)
+qu'écouter. (Un pont Lantern pousse son état de la même façon, toutes les 30 secondes ;
+seule sa maintenance, si vous avez donné son adresse, est lue en HTTP, chaque
+minute.)
 Un document trop gros (plus de 256 Kio, 1 Mio pour la liste des jeux) ou trop imbriqué est ignoré, le dernier bon reste ; voir [Securing the broker](https://github.com/boreale-labs/boreale-ha/blob/main/docs/broker-security.md).
 
 - La console lit son état toutes les `poll_s` secondes (30 par défaut, de 10
