@@ -59,8 +59,12 @@ async function show(view) {
   frame.replaceChildren(card);
 }
 
-for (const button of buttons) button.addEventListener("click", () => show(button.dataset.view));
+for (const button of buttons) {
+  button.dataset.audience = `view:${button.dataset.view}`; // counted by its name (boreale-site's umami.js)
+  button.addEventListener("click", () => show(button.dataset.view));
+}
 dark.addEventListener("change", () => {
+  window.borealeCount?.("view", dark.matches ? "dark" : "light");
   if (card) card.hass = hass();
 });
 setInterval(() => {
