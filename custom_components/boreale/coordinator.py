@@ -208,6 +208,7 @@ class PlayGuardConsole:
         self._waiters: list[tuple[str, str, asyncio.Future[dict[str, Any] | None]]] = []
         self._unsubscribe: list[CALLBACK_TYPE] = []
         self._statistics_timer: CALLBACK_TYPE | None = None
+        self.statistics_right = False  # their days checked (async_right_days), once per start
         self._discovery_sent = False
         self._leftovers_cleared = False  # what it left under its former ids, once per start
         self._native_states = 0

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 from functools import partial
+from unittest.mock import patch
 
 from homeassistant.components.recorder import Recorder
 from homeassistant.components.recorder.statistics import get_metadata, statistics_during_period
@@ -202,6 +203,41 @@ async def test_newer_schema(hass: HomeAssistant, mqtt_mock, entry) -> None:
         statistics_during_period, hass, start, None, {total_id(CONSOLE_ID)}, "hour", None, {"mean"}
     )
     assert [r["mean"] for r in stats[total_id(CONSOLE_ID)]] == [45.0]
+
+
+async def test_half_hour_zones(hass: HomeAssistant, mqtt_mock, entry) -> None:
+    """Midnight between two hours: a day's point is on that day, and those 0.10.0 wrote on the eve move to theirs."""
+    from custom_components.boreale import statistics
+
+    await hass.config.async_set_time_zone("Asia/Kolkata")
+    tz = dt_util.get_time_zone("Asia/Kolkata")
+
+    async def imported(*days: dict) -> dict[str, float]:
+        for day in days:
+            publish(hass, f"activity/{day['local_date']}", day)
+        await hass.async_block_till_done()
+        async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=10))
+        await hass.async_block_till_done(wait_background_tasks=True)
+        await async_wait_recording_done(hass)
+        rows = await hass.async_add_executor_job(
+            statistics_during_period, hass, dt_util.utc_from_timestamp(0), None, {total}, "hour", None, {"mean"}
+        )
+        return {f"{dt_util.utc_from_timestamp(r['start']).astimezone(tz):%m-%d %H:%M}": r["mean"] for r in rows[total]}
+
+    total = total_id(CONSOLE_ID)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    right = statistics.day_start
+    with patch.object(statistics, "day_start", lambda *a: right(*a) - timedelta(hours=1)):
+        early = await imported(_day("2026-10-01", 30, {}), _day("2026-10-03", 45, {}))
+    assert early == {"09-30 23:30": 30.0, "10-02 23:30": 45.0}
+
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    days = {"10-01 00:30": 30.0, "10-03 00:30": 45.0, "10-04 00:30": 90.0}
+    assert await imported(_day("2026-10-04", 90, {})) == days
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    assert await imported(_day("2026-10-04", 90, {})) == days  # nothing left to move
 
 
 async def test_merge_moves_the_statistics(hass: HomeAssistant, mqtt_mock, entry) -> None:
