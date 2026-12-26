@@ -128,6 +128,8 @@ def test_rules() -> None:
         ("Bedtime", datetime(2026, 10, 6, 21, 30, tzinfo=tz), datetime(2026, 10, 7, 6, 0, tzinfo=tz)),
         ("Bedtime", datetime(2026, 10, 7, 21, 30, tzinfo=tz), datetime(2026, 10, 8, 6, 0, tzinfo=tz)),
     ]
+    # The play timer off: neither the limits nor the bedtime block.
+    assert rules({**timer, "enabled": False}, date(2026, 10, 5), date(2026, 10, 7), tz, "B", "L") == []
     # Bedtime off, or its hours unreadable, and a uniform limit.
     off = {"uniform_min": 90, "limits": {}, "bedtime": {"enabled": False, "start": "x", "end": None}}
     [only] = rules(off, date(2026, 10, 5), date(2026, 10, 5), tz, "B", "L {minutes}")
