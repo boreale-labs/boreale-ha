@@ -9,6 +9,7 @@ from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
 
 from homeassistant import config_entries
+from homeassistant.components import persistent_notification
 from homeassistant.components.lovelace.const import LOVELACE_DATA, ConfigNotFound
 from homeassistant.const import STATE_ON
 from homeassistant.core import HomeAssistant
@@ -586,8 +587,11 @@ async def test_merge_moves_the_entities_and_the_device(hass: HomeAssistant, setu
     )
     unique = registry.async_get(old).unique_id
     count = len(er.async_entries_for_config_entry(registry, setup.entry_id))
+    publish(hass, "event", {"schema": 1, "event_type": "command_rejected", "entity": "limit_mon", "reason": "busy"})
     publish(hass, "availability", "offline")  # its console no longer speaks under the former id
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
+    told = persistent_notification._async_get_or_create_notifications(hass)
+    assert f"{DOMAIN}_{CONSOLE_ID}_refused" in told
 
     result = await _discover_new(hass)
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "merge"})
@@ -597,6 +601,7 @@ async def test_merge_moves_the_entities_and_the_device(hass: HomeAssistant, setu
     assert result["reason"] == "merged"
     await hass.async_block_till_done()
 
+    assert not told  # an order refused under the former id: nothing would take it away later
     assert setup.unique_id == NEW_ID
     assert setup.data[CONF_CONSOLE_ID] == NEW_ID
     assert len(hass.config_entries.async_entries(DOMAIN)) == 1
