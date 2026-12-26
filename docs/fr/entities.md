@@ -125,7 +125,7 @@ console face à la dernière release sur GitHub, avec ses notes de version,
 aussi dans *Paramètres › Mises à jour*. PlayGuard l'installe sur la console
 (il la propose quand il cherche des mises à jour) ; rien ne s'installe depuis
 Home Assistant. La release est lue à l'ajout de l'entité, puis de nouveau avec
-les documents de la console une fois six heures passées (`api.github.com`, la
+les documents de la console une fois six heures passées, ou quinze minutes quand GitHub n'a pas répondu (`api.github.com`, la
 seule requête de l'intégration hors du broker). Tant que la release n'a pas
 été lue (GitHub injoignable), l'entité affiche *inconnu*, pas *à jour*. Le
 build de la console n'est pas une version (`1.4.0+abc1234` est la release

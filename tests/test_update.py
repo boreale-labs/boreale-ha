@@ -57,6 +57,28 @@ async def test_update(hass: HomeAssistant, setup, state, latest_release, freezer
     assert update.state == STATE_OFF and update.attributes[ATTR_LATEST_VERSION] == "1.4.0"
 
 
+async def test_a_failed_read_is_tried_again_soon(
+    hass: HomeAssistant, setup, state, latest_release, freezer: FrozenDateTimeFactory
+) -> None:
+    """GitHub out of reach for a moment does not leave the update unknown for six hours."""
+    release = latest_release.return_value
+
+    async def after(minutes: int) -> int:
+        freezer.tick(timedelta(minutes=minutes))
+        state["ts"] += 1
+        publish(hass, "state", state)
+        await hass.async_block_till_done(wait_background_tasks=True)
+        return latest_release.call_count
+
+    await hass.async_block_till_done()
+    latest_release.return_value = None
+    assert await after(361) == 2
+    assert await after(5) == 2  # not at each document
+    latest_release.return_value = release
+    assert await after(15) == 3
+    assert await after(60) == 3
+
+
 async def test_no_release_yet(hass: HomeAssistant, setup, state, latest_release) -> None:
     """Nothing read yet: the newest is unknown, not the installed version made to look "up to date"."""
     latest_release.return_value = None
