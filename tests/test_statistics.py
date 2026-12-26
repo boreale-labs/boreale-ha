@@ -133,6 +133,35 @@ async def test_accounts(hass: HomeAssistant, mqtt_mock, entry) -> None:
     assert metadata[account_id(CONSOLE_ID, lea)][1]["name"] == "Salon — Léa"
 
 
+async def test_a_week_without_accounts_keeps_their_history(hass: HomeAssistant, mqtt_mock, entry) -> None:
+    """A week table that does not say the accounts' times is no word that they played nothing."""
+    lea = "00112233445566778899AABBCCDDEEFF"
+    await hass.config.async_set_time_zone("Europe/Paris")
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    days = ["2026-10-02", "2026-10-03", "2026-10-04", "2026-10-05"]
+    week = {"schema": 1, "ts": 1, "days": days, "games": [], "accounts": [{"uid": lea, "min": [30, 45, 50, 1]}]}
+    finished = {**_day("2026-10-04", 55, {}), "per_account": [{"uid": lea, "s": 3300, "min": 55}]}
+
+    async def imported() -> list[float]:
+        await hass.async_block_till_done()
+        async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=10))
+        await hass.async_block_till_done()
+        await async_wait_recording_done(hass)
+        start, ids = day_start(days[0], dt_util.get_time_zone("Europe/Paris")), {account_id(CONSOLE_ID, lea)}
+        stats = await hass.async_add_executor_job(
+            statistics_during_period, hass, start, None, ids, "hour", None, {"mean"}
+        )
+        return [r["mean"] for r in stats[account_id(CONSOLE_ID, lea)]]
+
+    publish(hass, "week", week, retain=True)
+    assert await imported() == [30.0, 45.0, 50.0]
+    publish(hass, "week", {k: v for k, v in week.items() if k != "accounts"})
+    publish(hass, "activity/2026-10-04", finished, True)
+    assert await imported() == [30.0, 45.0, 55.0]
+
+
 async def test_week_alone(hass: HomeAssistant, mqtt_mock, entry) -> None:
     """A week without accounts, and one of a single day (not over): nothing."""
     entry.add_to_hass(hass)

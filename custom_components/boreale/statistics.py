@@ -210,8 +210,10 @@ def _accounts(
     dates = week.get("days")
     dates = dates if isinstance(dates, list) else []
     starts = [day_start(d, time_zone) if isinstance(d, str) else None for d in dates[:-1]]  # its last may not be over
-    covered.update(s for s in starts if s is not None)
-    for row in week.get("accounts") or []:
+    rows = week.get("accounts")
+    if isinstance(rows, list):  # without them the table says nothing of the accounts: not that they played 0
+        covered.update(s for s in starts if s is not None)
+    for row in rows if isinstance(rows, list) else []:
         uid = _uid(row.get("uid")) if isinstance(row, dict) else None
         if uid is None or not isinstance(row.get("min"), list):
             continue
