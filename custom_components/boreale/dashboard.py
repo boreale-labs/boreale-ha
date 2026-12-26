@@ -289,11 +289,12 @@ def _rules(console: PlayGuardConsole, ids: dict[str, str]) -> dict[str, Any]:
         else:
             waiting |= dict.fromkeys(DAYS if key == "limit_uniform" else [key.removeprefix("limit_")], minutes[0])
     bedtime, profile = timer.get("bedtime") or {}, timer.get("profile")
+    hours = [bedtime.get("start"), bedtime.get("end")]
     return {
         "on": timer.get("enabled") is not False,
         "limits": limits,
         "waiting": {day: m for day, m in waiting.items() if day not in limits or limits[day] != m},
-        "bed": [bedtime.get("start"), bedtime.get("end")] if bedtime.get("enabled") else None,
+        "bed": hours if bedtime.get("enabled") and all(dt_util.parse_time(_text(h) or "") for h in hours) else None,
         "profile": profile if isinstance(profile, str) and profile else None,
         "entities": {key: ids.get(key) for key in ("bedtime_enabled", "bedtime_alarm", "bedtime_end_time", "profile")},
     }

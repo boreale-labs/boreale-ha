@@ -271,6 +271,11 @@ async def test_the_rules_and_what_waits(hass: HomeAssistant, setup, state: dict,
     publish(hass, "state", state)
     said = await rules()
     assert (said["on"], said["bed"], said["profile"], said["waiting"]) == (False, None, "School week", {})
+    # On without an hour, or with one that is none: the cards have no time to write.
+    for hours in ({"start": None, "end": "06:00:00"}, {"start": "21:30:00", "end": "soon"}):
+        state["timer"]["bedtime"] = {"enabled": True, **hours}
+        publish(hass, "state", state)
+        assert (await rules())["bed"] is None
 
 
 async def test_who_may_not_control_a_console_orders_nothing(
