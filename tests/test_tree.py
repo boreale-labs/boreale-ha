@@ -107,6 +107,35 @@ async def test_the_console_moves(hass: HomeAssistant, mqtt_mock, setup, state: d
     assert _published(mqtt_mock) == [(f"{MODULE}/stop_today/set", stamped("PRESS"), 1, True)]
 
 
+async def test_a_prefix_of_ones_own_on_the_old_tree(hass: HomeAssistant, mqtt_mock, state: dict) -> None:
+    """The device's topics are the same on both trees there: they do not move the entry, PlayGuard's do."""
+    base = f"home/switch/{CONSOLE_ID}"
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Salon",
+        unique_id=CONSOLE_ID,
+        data={CONF_CONSOLE_ID: CONSOLE_ID, CONF_PREFIX: "home/switch", CONF_TREE: 1},
+        minor_version=6,
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    async_fire_mqtt_message(hass, f"{base}/availability", "online", retain=True)
+    async_fire_mqtt_message(hass, f"{base}/system", json.dumps(fixture("system.json")), retain=True)
+    async_fire_mqtt_message(hass, f"{base}/icon/0100000000010000", b"\xff\xd8\xff", retain=True)
+    async_fire_mqtt_message(hass, f"{base}/state", json.dumps(state), retain=True)
+    await hass.async_block_till_done()
+    console = entry.runtime_data
+    assert (console.tree, entry.data[CONF_TREE]) == (1, 1)
+    assert console.online is True and console.system is not None and console.state is not None
+
+    async_fire_mqtt_message(hass, f"{base}/playguard/state", json.dumps({**state, "ts": state["ts"] + 60}))
+    async_fire_mqtt_message(hass, f"{base}/availability", "offline")
+    await hass.async_block_till_done()
+    assert (console.tree, entry.data[CONF_TREE], entry.data[CONF_PREFIX]) == (2, 2, "home/switch")
+    assert console.state["ts"] == state["ts"] + 60 and console.online is False
+
+
 @pytest.fixture
 def tree_entry() -> MockConfigEntry:
     return MockConfigEntry(
