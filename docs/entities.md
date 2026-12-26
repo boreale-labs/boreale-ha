@@ -101,7 +101,7 @@ history of *Now playing* and *Online*, so it goes back as far as the recorder
 keeps them (10 days by default); empty without the recorder or with *Now
 playing* off. This integration's.
 
-**Calendar**: *Limits and bedtime*, what the console allows, day by day: a whole-day event with each day's limit (none on a day without one) and the bedtime that starts each evening, up to the morning. Read from the console's state (the week's limits and the bedtime hours), so it looks ahead as far as the calendar is asked; the bedtime going on, else the next one, makes it *on*. This integration's.
+**Calendar**: *Limits and bedtime*, what the console allows, day by day: a whole-day event with each day's limit (none on a day without one) and the bedtime that starts each evening, up to the morning. Read from the console's state (the week's limits and the bedtime hours), so it looks ahead as far as the calendar is asked; the bedtime going on, else the next one, makes it *on*. Empty while the play timer is off: nothing blocks then. This integration's.
 
 **Media player**: *Console*, read-only: *playing* while a game runs (its name as the title, its icon as the picture, its id as the content id), *idle* while something else is in front or nothing is, *off* while the console is off the broker. For the media card, the overview and voice or HomeKit exposure. Nothing can be controlled from it: the console is not stopped from Home Assistant. *Now playing*, *Current app* and the icon image stay.
 

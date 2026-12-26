@@ -148,8 +148,11 @@ def _time(value: Any) -> time | None:
 def rules(timer: dict[str, Any], first: date, last: date, tz: tzinfo, bedtime: str, limit: str) -> list[CalendarEvent]:
     """The rules of the days from `first` to `last`: each day's limit (a whole-day
     event, none when there is none) and the bedtime that starts that evening
-    (up to the morning after, when it ends before it starts)."""
+    (up to the morning after, when it ends before it starts). None while the
+    play timer is off: neither blocks anything then."""
     out: list[CalendarEvent] = []
+    if timer.get("enabled") is False:
+        return out
     nap: dict[str, Any] = timer["bedtime"] if isinstance(timer.get("bedtime"), dict) else {}
     start, end = _time(nap.get("start")), _time(nap.get("end"))
     limits: dict[str, Any] = timer["limits"] if isinstance(timer.get("limits"), dict) else {}
