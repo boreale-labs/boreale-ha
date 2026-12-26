@@ -30,7 +30,7 @@ from homeassistant.components.update import UpdateEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
-from homeassistant.helpers import entity_registry as er, issue_registry as ir
+from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -237,8 +237,19 @@ class BridgeHub:
         self._warned_newer = False
         ir.async_delete_issue(self.hass, DOMAIN, self._issue_schema)
         self.state = doc
+        self._update_device()
         self._repair()
         self._notify()
+
+    @callback
+    def _update_device(self) -> None:
+        """The device page follows the bridge's name and version (its entities are created before its first state)."""
+        registry = dr.async_get(self.hass)
+        device = registry.async_get_device_by_identifier((DOMAIN, f"bridge_{self.bridge_id}"), self.entry_id)
+        version = v if isinstance(v := self.read("bridge", "version"), str) else None
+        if device is None or (device.name, device.sw_version) == (self.name, version):
+            return
+        registry.async_update_device(device.id, name=self.name, sw_version=version)
 
     @callback
     def _repair(self) -> None:
