@@ -279,6 +279,37 @@ async def test_asleep(house: House) -> None:
     assert len(house.phones.take()) == 1
 
 
+@pytest.mark.parametrize("state_first", [True, False])
+async def test_asleep_since_before_home_assistant_started(house: House, state_first: bool) -> None:
+    """The console went to sleep in the middle of a game, then Home Assistant restarted: the retained state is
+    still an old one when the console wakes up after bedtime, before it says anything new."""
+    hass = house.hass
+    [entry] = hass.config_entries.async_entries(DOMAIN)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    retained = [("state", house.state), ("availability", "offline")]
+    for sub, payload in retained if state_first else reversed(retained):
+        publish(hass, sub, payload, retain=True)
+        await house.settle()
+    await house.until(at(22))
+    publish(hass, "availability", "online")
+    await house.settle()
+    assert house.phones.take() == []
+    await house.say(playing=False, blocked="bedtime")
+    assert house.phones.take() == []
+
+
+async def test_started_beside_a_console_that_plays(house: House) -> None:
+    """Home Assistant restarted while somebody plays: the retained state is the present one."""
+    hass = house.hass
+    [entry] = hass.config_entries.async_entries(DOMAIN)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    publish(hass, "state", house.state, retain=True)
+    publish(hass, "availability", "online", retain=True)
+    await house.settle()
+    await house.until(at(16, 50))
+    assert len(house.phones.take()) == 1
+
+
 @pytest.mark.parametrize("house", [{"when": []}], indirect=True)
 async def test_no_alert_chosen(house: House) -> None:
     await house.until(at(16, 50))
