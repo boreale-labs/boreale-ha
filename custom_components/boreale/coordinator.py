@@ -80,6 +80,7 @@ from .docs import learn_more
 from .entities import ENTITIES, dig, is_older, is_playguard_agent, is_published, release_of
 from .leftovers import async_clear_leftovers
 from .reasons import inactive_keys
+from .shapes import shaped
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -385,7 +386,10 @@ class PlayGuardConsole:
         those that follow it."""
         for listener, clock in list(self._listeners):
             if clock or not clock_only:
-                listener()
+                try:
+                    listener()
+                except Exception:  # one that fails does not keep the news from the others
+                    _LOGGER.exception("%s: an entity could not follow the console", self.base)
 
     @callback
     def _seen(self, msg: ReceiveMessage) -> None:
@@ -394,9 +398,10 @@ class PlayGuardConsole:
         if not msg.retain:
             self.last_seen = dt_util.utcnow()
 
-    def _document(self, msg: ReceiveMessage) -> dict[str, Any] | None:
+    def _document(self, msg: ReceiveMessage, kind: str | None = None) -> dict[str, Any] | None:
         """The topic's document, or None; one that is over its size cap is
-        ignored with a single Warning per topic (a later one is Debug)."""
+        ignored with a single Warning per topic (a later one is Debug). Of a
+        `kind` in shapes.py, without its values of the wrong type."""
         sub = str(msg.topic).rsplit("/", 1)[-1]
         limit = MAX_DOCUMENT_BY_TOPIC.get(sub, MAX_DOCUMENT)
         if msg.payload and len(msg.payload) > limit:
@@ -411,11 +416,12 @@ class PlayGuardConsole:
                 limit,
             )
             return None
-        return _json(msg.payload, limit)
+        doc = _json(msg.payload, limit)
+        return shaped(kind, doc) if doc is not None and kind is not None else doc
 
     @callback
     def _on_state(self, msg: ReceiveMessage) -> None:
-        doc = self._document(msg)
+        doc = self._document(msg, "state")
         if doc is None:
             return
         self._seen(msg)
@@ -438,7 +444,7 @@ class PlayGuardConsole:
     @callback
     def _on_system(self, msg: ReceiveMessage) -> None:
         self._seen(msg)
-        doc = self._document(msg)
+        doc = self._document(msg, "system")
         if not self._readable("system", doc):
             return
         self.system = doc
@@ -449,7 +455,7 @@ class PlayGuardConsole:
     @callback
     def _on_games(self, msg: ReceiveMessage) -> None:
         self._seen(msg)
-        doc = self._document(msg)
+        doc = self._document(msg, "games")
         if not self._readable("games", doc):
             return
         self.games = doc
@@ -457,7 +463,7 @@ class PlayGuardConsole:
 
     @callback
     def _on_capabilities(self, msg: ReceiveMessage) -> None:
-        doc = self._document(msg)
+        doc = self._document(msg, "capabilities")
         if not self._readable("capabilities", doc):
             return
         was_absent = self.playguard_absent
@@ -484,7 +490,7 @@ class PlayGuardConsole:
 
     @callback
     def _on_pulka(self, module: str, msg: ReceiveMessage) -> None:
-        doc = self._document(msg)
+        doc = self._document(msg, "pulka")
         if not self._readable(f"{module}/state", doc):
             return
         if doc is None:
@@ -602,7 +608,7 @@ class PlayGuardConsole:
 
     @callback
     def _on_notices(self, msg: ReceiveMessage) -> None:
-        doc = self._document(msg)
+        doc = self._document(msg, "notices")
         if not self._readable("notices", doc):
             return
         self.notices = doc
@@ -687,7 +693,7 @@ class PlayGuardConsole:
     @callback
     def _on_activity(self, msg: ReceiveMessage) -> None:
         self._seen(msg)
-        doc = self._document(msg)
+        doc = self._document(msg, "activity")
         if not self._readable("activity", doc):
             return
         self.activity = doc
@@ -717,7 +723,7 @@ class PlayGuardConsole:
     @callback
     def _on_final(self, msg: ReceiveMessage) -> None:
         date = msg.topic.rsplit("/", 1)[-1]
-        doc = self._document(msg)
+        doc = self._document(msg, "activity")
         if not self._readable(f"activity/{date}", doc):
             return  # the day it may have had stays
         if doc is None:
@@ -731,7 +737,7 @@ class PlayGuardConsole:
     @callback
     def _on_names(self, msg: ReceiveMessage) -> None:
         self._seen(msg)
-        doc = self._document(msg)
+        doc = self._document(msg, "names")
         if not self._readable("names", doc):
             return
         self.names = doc or {}
@@ -740,7 +746,7 @@ class PlayGuardConsole:
     @callback
     def _on_week(self, msg: ReceiveMessage) -> None:
         self._seen(msg)
-        doc = self._document(msg)
+        doc = self._document(msg, "week")
         if not self._readable("week", doc):
             return
         self.week = doc
