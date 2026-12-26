@@ -9,7 +9,7 @@ from homeassistant.helpers import device_registry as dr, issue_registry as ir
 import pytest
 from pytest_homeassistant.common import async_capture_events
 
-from custom_components.boreale import logbook
+from custom_components.boreale import async_merge_console, logbook
 from custom_components.boreale.const import DOMAIN, EVENT_PLAYGUARD
 from custom_components.boreale.diagnostics import async_get_device_diagnostics
 
@@ -143,3 +143,16 @@ async def test_no_repair_of_a_console_is_made_without_its_entry(hass: HomeAssist
     with pytest.raises(ServiceValidationError):
         await hass.services.async_call(DOMAIN, "sync_now", {"device_id": device_id}, blocking=True)
     assert made and all(owner == setup.entry_id for _, owner in made)
+
+
+async def test_the_repairs_of_an_id_the_console_no_longer_has_go(hass: HomeAssistant, setup, state) -> None:
+    """The console came back under another id: a repair under the former one could never close again."""
+    state["link"]["policy"] = "off"
+    publish(hass, "state", state)
+    await hass.async_block_till_done()
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(DOMAIN, "sync_now", {"device_id": _device(hass, setup).id}, blocking=True)
+    assert _issue(hass, "policy_off") is not None
+    await async_merge_console(hass, setup, "e5f6a7b8", "playguard", 1)
+    await hass.async_block_till_done()
+    assert [i for domain, i in ir.async_get(hass).issues if domain == DOMAIN and CONSOLE_ID in i] == []
