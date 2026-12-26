@@ -34,6 +34,7 @@ _LOGGER = logging.getLogger(__name__)
 PARALLEL_UPDATES = 0
 # GitHub's releases: read again after six hours.
 CHECK_EVERY = timedelta(hours=6)
+RETRY_AFTER = timedelta(minutes=15)  # when GitHub did not answer
 RELEASES = "https://api.github.com/repos/boreale-labs/PlayGuard/releases/latest"
 TIMEOUT = aiohttp.ClientTimeout(total=20)
 SUMMARY_MAX = 255  # Home Assistant's limit for release_summary
@@ -106,7 +107,7 @@ class PlayGuardUpdate(PlayGuardEntity, UpdateEntity):
 
     @callback
     def _check(self) -> None:
-        """Reads the latest release again once it is six hours old."""
+        """Reads the latest release again once it is six hours old, or sooner when it could not be read."""
         now = dt_util.utcnow()
         if self._checked is not None and now - self._checked < CHECK_EVERY:
             return
@@ -120,6 +121,8 @@ class PlayGuardUpdate(PlayGuardEntity, UpdateEntity):
         if release is not None:  # else the last one read stays
             self._release = release
             self.async_write_ha_state()
+        else:
+            self._checked = dt_util.utcnow() - CHECK_EVERY + RETRY_AFTER
 
     @property
     def installed_version(self) -> str | None:
