@@ -20,7 +20,7 @@ from .conftest import CONSOLE_ID, publish
 T = datetime(2026, 10, 3, 14, 0, tzinfo=dt_util.UTC)
 
 
-def _state(entity_id: str, state: str, minutes: int) -> State:
+def _state(entity_id: str, state: str, minutes: float) -> State:
     when = T + timedelta(minutes=minutes)
     return State(entity_id, state, last_changed=when, last_updated=when)
 
@@ -59,6 +59,26 @@ def test_the_broker_away_does_not_cut_a_session() -> None:
     }
     [only] = sessions(history, playing, online, T + timedelta(minutes=60))
     assert (only.start, only.end) == (T, T + timedelta(minutes=60))
+
+
+def test_a_console_waking_up_does_not_play_what_it_fell_asleep_on() -> None:
+    """Asleep on a game, it is online before its first state: the game shown until then is no session."""
+    playing, online = "sensor.playing", "binary_sensor.online"
+
+    def found(*changes: State) -> list[tuple[str, int, int]]:
+        history = {
+            playing: [_state(playing, "Moonhop", 0), *(c for c in changes if c.entity_id == playing)],
+            online: [_state(online, "on", 0), _state(online, "off", 30), _state(online, "on", 120)],
+        }
+        events = sessions(history, playing, online, T + timedelta(minutes=150))
+        return [(e.summary, *(int((t - T).total_seconds()) for t in (e.start, e.end))) for e in events]
+
+    seconds = 1 / 60
+    slept = ("Moonhop", 0, 30 * 60)
+    assert found(_state(playing, "unknown", 120 + 5 * seconds)) == [slept]
+    assert found(_state(playing, "Kart", 120 + 5 * seconds)) == [slept, ("Kart", 120 * 60 + 5, 150 * 60)]
+    assert found() == [slept, ("Moonhop", 120 * 60, 150 * 60)]  # taken up again
+    assert found(_state(playing, "unknown", 130)) == [slept, ("Moonhop", 120 * 60, 130 * 60)]
 
 
 def test_a_short_break_is_the_same_session() -> None:

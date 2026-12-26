@@ -28,6 +28,9 @@ ONGOING = timedelta(minutes=5)
 # The same game back within this long is the same session: Home Assistant
 # restarted, or the console lost its network for a moment.
 SAME_SESSION = timedelta(minutes=5)
+# A console waking up is there before its first state: until that one, the game
+# shown is the one it fell asleep on.
+WAKING = timedelta(minutes=1)
 # The keys of the state's `timer.limits`, by weekday (Monday is 0).
 WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 # A limit of a whole day is no limit.
@@ -50,7 +53,9 @@ def sessions(
     """The sessions in a history: a game shown in *Now playing* while
     *Online* is on (asleep, the console plays nothing: the play log stops
     too), one event per stretch, the last one up to `until` if not over. A short
-    break (`SAME_SESSION`) between two stretches of a game does not cut it."""
+    break (`SAME_SESSION`) between two stretches of a game does not cut it. A
+    console waking up that says at once it plays something else, or nothing,
+    did not play the game it fell asleep on."""
     changes = sorted(
         ((s.last_changed, entity_id, s.state) for entity_id in (playing_id, online_id) if entity_id
          for s in history.get(entity_id, [])),
@@ -60,16 +65,19 @@ def sessions(
     online = online_id is None or not history.get(online_id)  # no history of it: taken as online
     out: list[tuple[datetime, datetime, str]] = []
     open_at: tuple[datetime, str] | None = None
+    woke: datetime | None = None
     for when, entity_id, state in [*changes, (until, None, None)]:
         if entity_id == playing_id:
             game = None if state in NOT_PLAYING else state
         elif entity_id == online_id:
             if state not in (STATE_UNKNOWN, STATE_UNAVAILABLE):  # the broker away for a while: as before
+                woke = when if state == "on" and not online else woke
                 online = state == "on"
         now = game if online else None
         if open_at and (entity_id is None or open_at[1] != now):
-            if when > open_at[0]:
-                start, name = open_at
+            start, name = open_at
+            left_over = entity_id == playing_id and start == woke and when - start < WAKING
+            if when > start and not left_over:
                 if out and out[-1][2] == name and start - out[-1][1] < SAME_SESSION:
                     start = out.pop()[0]
                 out.append((start, when, name))
