@@ -11,11 +11,13 @@ from typing import Any
 from unittest.mock import patch
 
 from homeassistant import config_entries
+from homeassistant.components import mqtt
 from homeassistant.components.repairs import repairs_flow_manager
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.service_info.mqtt import MqttServiceInfo
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
@@ -687,3 +689,18 @@ async def test_what_an_administrator_sends_does_not_name_them(hass: HomeAssistan
 
 def test_who_writes_is_not_kept_in_the_history() -> None:
     assert {"account", "device"} <= BridgeMessages._unrecorded_attributes
+
+
+async def test_the_broker_away(hass: HomeAssistant, mqtt_mock) -> None:
+    """Home Assistant cut off from the broker: nothing is known of the bridge until it is back."""
+    await _set_up(hass, mqtt_mock)
+
+    def seen() -> list[str]:
+        return [_state(hass, "binary_sensor", "reachable").state, _state(hass, "sensor", "status").state]
+
+    here = seen()
+    assert here[0] == "on" and here[1] != "unavailable"
+    for up, said in ((False, ["unavailable"] * 2), (True, here)):
+        async_dispatcher_send(hass, mqtt.MQTT_CONNECTION_STATE, up)
+        await hass.async_block_till_done()
+        assert seen() == said

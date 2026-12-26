@@ -63,11 +63,12 @@ class BlockedSensor(PlayGuardBinarySensor):
 
 
 class OnlineSensor(PlayGuardBinarySensor):
-    """Whether the console is on the broker now (its last will says when not)."""
+    """Whether the console is on the broker now (its last will says when not):
+    unknown while Home Assistant itself is cut off from the broker."""
 
     @property
     def available(self) -> bool:
-        return self.console.online is not None
+        return self.console.online is not None and not self.console.broker_away
 
     @property
     def is_on(self) -> bool | None:

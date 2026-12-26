@@ -50,6 +50,17 @@ def test_sessions() -> None:
     assert sessions({}, playing, None, T) == []
 
 
+def test_the_broker_away_does_not_cut_a_session() -> None:
+    """Home Assistant loses the broker for ten minutes: the console went on playing, as far as anyone knows."""
+    playing, online = "sensor.playing", "binary_sensor.online"
+    history = {
+        playing: [_state(playing, "Moonhop", 0)],
+        online: [_state(online, "on", 0), _state(online, "unavailable", 20), _state(online, "on", 30)],
+    }
+    [only] = sessions(history, playing, online, T + timedelta(minutes=60))
+    assert (only.start, only.end) == (T, T + timedelta(minutes=60))
+
+
 def test_a_short_break_is_the_same_session() -> None:
     """Home Assistant restarts in the middle of a game: one session. A longer
     break, or another game in between, makes two."""

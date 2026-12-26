@@ -12,6 +12,8 @@ software (*23.0.1 · Atmosphère 1.12.1*). *Config* and
 the default dashboards. While the console is offline, its entities keep their
 last values (*Online* says it is offline); with the option *Keep the last
 values while the console sleeps* off, all but *Online* are unavailable.
+When Home Assistant itself loses the broker, *Online* is unavailable: whether
+the console is there is not known.
 
 What few dashboards need is **disabled by default** (marked so below): turn one on from the device page (*… entities
 not shown*), and the entry reloads with it.

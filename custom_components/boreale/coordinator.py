@@ -180,6 +180,7 @@ class PlayGuardConsole:
         # The version of the integration last told to the console (retained), for the diagnostics.
         self.published_version: str | None = None
         self.online: bool | None = None
+        self.broker_away = False  # Home Assistant's own link to the broker is down: nobody knows how the console is
         self.activity: dict[str, Any] | None = None
         self.names: dict[str, Any] = {}
         self.week: dict[str, Any] | None = None
@@ -691,8 +692,8 @@ class PlayGuardConsole:
 
     @property
     def reachable(self) -> bool:
-        """On the broker, as its availability topic says (not known yet: yes)."""
-        return self.online is not False
+        """On the broker, as its availability topic says (not known yet: yes), and the broker within reach."""
+        return self.online is not False and not self.broker_away
 
     @property
     def keep_values(self) -> bool:
@@ -724,11 +725,13 @@ class PlayGuardConsole:
 
     @callback
     def _on_broker(self, connected: bool) -> None:
-        """An order emptied while the broker was away is not told: what still
-        waits is said again once it is back."""
-        if not connected and self.limits_waiting:
+        """What the console does while the broker is away is not told, its last
+        will included: it is not known to be there. Nor is an order emptied
+        meanwhile: what still waits is said again once the broker is back."""
+        self.broker_away = not connected
+        if not connected:
             self.limits_waiting.clear()
-            self._changed()
+        self._changed()
 
     @callback
     def _on_final(self, msg: ReceiveMessage) -> None:
