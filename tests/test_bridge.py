@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import timedelta
 import json
 import logging
@@ -127,10 +128,35 @@ async def test_found_again_under_another_prefix_it_follows(hass: HomeAssistant, 
     entry = await _set_up(hass, mqtt_mock)
     moved = f"home/shelf/{UID}/state"
     result = await hass.config_entries.flow.async_init(
-        DOMAIN, context={"source": config_entries.SOURCE_MQTT}, data=_info(moved, json.dumps(STATE))
+        DOMAIN,
+        context={"source": config_entries.SOURCE_MQTT},
+        data=_info(moved, json.dumps({**STATE, "ts": STATE["ts"] + 60})),
     )
     assert result["type"] is FlowResultType.ABORT and result["reason"] == "already_configured"
     assert entry.data[CONF_BRIDGE_PREFIX] == "home/shelf"
+
+
+async def test_a_state_left_under_its_former_prefix_does_not_take_it_back(hass: HomeAssistant, mqtt_mock) -> None:
+    """Every start of Home Assistant finds it again on the broker, before or after the bridge's present one."""
+    entry = _entry()
+    entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_BRIDGE_PREFIX: "home/shelf"})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    left = _info(f"{BASE}/state", json.dumps(STATE))
+
+    async def found(info: MqttServiceInfo) -> str:
+        await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_MQTT}, data=info)
+        await hass.async_block_till_done()
+        return entry.data[CONF_BRIDGE_PREFIX]
+
+    assert await found(left) == "home/shelf"
+    present = json.dumps({**STATE, "ts": STATE["ts"] + 60})
+    async_fire_mqtt_message(hass, f"home/shelf/{UID}/state", present, retain=True)
+    await hass.async_block_till_done()
+    assert await found(left) == "home/shelf"
+    # The bridge itself speaks there now: set back to its default prefix.
+    assert await found(replace(left, retain=False)) == "lantern-bridge"
 
 
 async def _manual(hass: HomeAssistant, prefix: str, answer: dict | None):

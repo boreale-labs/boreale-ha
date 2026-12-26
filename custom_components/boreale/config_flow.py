@@ -43,7 +43,7 @@ import probatio
 
 from . import async_add_former_id, async_merge_console, former_ids
 from .alerts import PHONE_DOMAIN, async_phones, async_say_hello
-from .bridge import BridgeHub, bridge_of
+from .bridge import BridgeHub, bridge_of, parse_state
 from .bridge_maintenance import BridgeApi, BridgeApiError, bridge_address
 from .const import (
     ALERTS,
@@ -251,6 +251,18 @@ def _moved_back(entry: ConfigEntry | None, prefix: str, tree: int, doc: dict[str
     return found is not None and last is not None and last < found
 
 
+def _bridge_moved(entry: ConfigEntry, found: MqttServiceInfo) -> bool:
+    """Whether a known bridge's entry follows it to where this state was found: when the bridge publishes it
+    now, or when it is newer than the last one read. One left retained under its former prefix, which every
+    start of Home Assistant finds again, is neither."""
+    if not found.retain:
+        return True
+    hub = entry.runtime_data if entry.state is ConfigEntryState.LOADED else None
+    known = _posix((hub.state or {}).get("ts")) if isinstance(hub, BridgeHub) else None
+    last = _posix((parse_state(found.payload) or {}).get("ts"))
+    return known is not None and last is not None and known < last
+
+
 async def _async_wait_for_state(
     hass: HomeAssistant, prefix: str, console_id: str
 ) -> tuple[dict[str, Any], str, int] | None:
@@ -407,7 +419,7 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
         `boreale/<id>/playguard/state` on Boréale's tree; retained: at every
         start of Home Assistant too)."""
         if (bridge := bridge_of(discovery_info.topic, discovery_info.payload)) is not None:
-            return await self._found_bridge(*bridge)
+            return await self._found_bridge(*bridge, discovery_info)
         where = _where(discovery_info.topic)
         if where is None or (doc := _state(discovery_info.payload)) is None:
             return self.async_abort(reason="invalid_discovery_info")
@@ -627,11 +639,14 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
         """A console or a Lantern bridge."""
         return self.async_show_menu(step_id="user", menu_options=["console", "bridge"])
 
-    async def _found_bridge(self, prefix: str, bridge_id: str, name: str) -> ConfigFlowResult:
+    async def _found_bridge(
+        self, prefix: str, bridge_id: str, name: str, found: MqttServiceInfo | None = None
+    ) -> ConfigFlowResult:
         """A bridge's state is on the broker: add it, or follow it to its new prefix."""
         self._bridge = (prefix, bridge_id, name)
-        await self.async_set_unique_id(f"bridge_{bridge_id}")
-        self._abort_if_unique_id_configured(updates={CONF_BRIDGE_PREFIX: prefix})
+        entry = await self.async_set_unique_id(f"bridge_{bridge_id}")
+        moved = entry is not None and found is not None and _bridge_moved(entry, found)
+        self._abort_if_unique_id_configured(updates={CONF_BRIDGE_PREFIX: prefix} if moved else None)
         self.context["title_placeholders"] = {"name": name}
         return await self.async_step_confirm_bridge()
 
