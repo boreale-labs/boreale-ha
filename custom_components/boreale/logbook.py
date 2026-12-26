@@ -17,9 +17,10 @@ from .coordinator import PlayGuardConsole
 
 def _console(hass: HomeAssistant, console_id: Any) -> PlayGuardConsole | None:
     for entry in hass.config_entries.async_entries(DOMAIN):
-        if entry.state is ConfigEntryState.LOADED and entry.runtime_data.console_id == console_id:
-            console: PlayGuardConsole = entry.runtime_data
-            return console
+        if entry.state is not ConfigEntryState.LOADED or not isinstance(entry.runtime_data, PlayGuardConsole):
+            continue  # a bridge is no console
+        if entry.runtime_data.console_id == console_id:
+            return entry.runtime_data
     return None
 
 
