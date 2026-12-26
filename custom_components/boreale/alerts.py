@@ -160,7 +160,8 @@ class Alerts:
         console, state = self.console, self.console.state
         if console.online is not True or console.playguard_absent or state is None:
             # Asleep: nobody plays, and its last state says otherwise until the next one.
-            if not self._asleep:
+            # (Home Assistant started meanwhile knows no other: the first one, once the console is known to be away.)
+            if not self._asleep or (self._old_ts is None and (console.online is False or console.playguard_absent)):
                 self._asleep, self._old_ts = True, (state or {}).get("ts")
                 self._was_playing = False
             return
