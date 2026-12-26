@@ -307,12 +307,10 @@ class WeekSensor(PlayGuardSensor):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        games = {
-            self.console.game_name(app_id) or app_id: sum(m) for app_id, m in play.week_games(self.console).items()
-        }
+        games = [(app_id, sum(m)) for app_id, m in play.week_games(self.console).items()]
         return {
             "days": play.week_days(self.console),
-            "games": dict(sorted(games.items(), key=lambda kv: -kv[1])),
+            "games": play.by_name(self.console, games),
             "homebrew": sum(play.week_homebrew(self.console).values()),
             "accounts": play.week_accounts(self.console),
         }

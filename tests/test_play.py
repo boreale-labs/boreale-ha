@@ -158,3 +158,17 @@ async def test_account_sensors(hass: HomeAssistant, freezer: FrozenDateTimeFacto
     await hass.config_entries.async_reload(setup.entry_id)
     await hass.async_block_till_done()
     assert hass.states.get(entity(LEA, "week")) is not None
+
+
+async def test_two_games_of_the_same_name(hass: HomeAssistant, setup) -> None:
+    """Two regions of a game are two application ids: their minutes add up, none is lost."""
+    one, two = "0100000000010000", "0100000000010ABC"
+    publish(hass, "names", {"schema": 1, "ts": 2, "games": {one: "Moonhop Odyssey", two: "Moonhop Odyssey"}})
+    rows = [{"app_id": one, "s": 1800, "min": 30}, {"app_id": two, "s": 600, "min": 10}]
+    publish(hass, "activity", {**fixture("activity.json"), "per_app": rows})
+    week = [{"app_id": one, "min": [30, 60]}, {"app_id": two, "min": [5, 10]}]
+    publish(hass, "week", {"schema": 1, "ts": 2, "days": ["2026-10-04", "2026-10-05"], "games": week, "accounts": None})
+    await hass.async_block_till_done()
+    today, last = (hass.states.get(_id(hass, key)) for key in ("used_screen_time_log", "week_play_time"))
+    assert today.attributes["games"] == {"Moonhop Odyssey": 40}
+    assert last.attributes["games"]["Moonhop Odyssey"] == 105
