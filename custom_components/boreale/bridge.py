@@ -41,6 +41,7 @@ from .bridge_maintenance import STATES as MAINTENANCE_STATES, BridgeMaintenance
 from .const import CONF_BRIDGE_API, CONF_BRIDGE_ID, CONF_BRIDGE_PREFIX, DEFAULT_BRIDGE_PREFIX, DOMAIN
 from .coordinator import MAX_DOCUMENT, _json
 from .docs import learn_more
+from .shapes import shaped
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -60,7 +61,7 @@ def parse_state(payload: str | bytes | bytearray) -> dict[str, Any] | None:
     doc = _json(payload)  # one cap and one depth for every reader, as for a console
     if doc is None or not isinstance(doc.get("schema"), int) or isinstance(doc["schema"], bool):
         return None
-    return doc if 1 <= doc["schema"] <= SCHEMA else None
+    return shaped("bridge", doc) if 1 <= doc["schema"] <= SCHEMA else None
 
 
 def bridge_of(topic: str, payload: str | bytes | bytearray) -> tuple[str, str, str] | None:

@@ -132,6 +132,8 @@ class PlayGuardSensor(PlayGuardEntity, SensorEntity):
             return _timestamp(value)
         if self.definition.options and value not in self.definition.options:
             return None  # an option this integration does not know (a newer console)
+        if isinstance(value, str) and (self.definition.unit or self.definition.state_class):
+            return None  # a number is expected, and Home Assistant refuses anything else
         return value if isinstance(value, (int, float, str)) and not isinstance(value, bool) else None
 
     @property
