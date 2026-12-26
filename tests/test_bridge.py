@@ -14,7 +14,7 @@ from homeassistant.components.repairs import repairs_flow_manager
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
-from homeassistant.helpers import entity_registry as er, issue_registry as ir
+from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
 from homeassistant.helpers.service_info.mqtt import MqttServiceInfo
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
@@ -203,6 +203,16 @@ async def test_its_status_and_figures_are_pushed(hass: HomeAssistant, mqtt_mock)
     _publish(hass, "state", {**STATE, "status": "warn", "bridge": {**STATE["bridge"], "version": "0.2.0"}})
     await hass.async_block_till_done()
     assert _state(hass, "sensor", "status").state == "warn"
+
+
+async def test_the_device_follows_the_bridges_name_and_version(hass: HomeAssistant, mqtt_mock) -> None:
+    entry = await _set_up(hass, mqtt_mock)
+    [device] = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    assert (device.name, device.sw_version) == ("Shelf", "0.1.0")
+    _publish(hass, "state", {**STATE, "bridge": {"uid": UID, "name": "Attic", "version": "0.2.0"}})
+    await hass.async_block_till_done()
+    [device] = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    assert (device.name, device.sw_version) == ("Attic", "0.2.0")
 
 
 async def test_the_update_entity_follows_the_bridges_own_check(hass: HomeAssistant, mqtt_mock) -> None:
