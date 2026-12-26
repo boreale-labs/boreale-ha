@@ -2,21 +2,24 @@
 
 from __future__ import annotations
 
+from typing import Any
 from unittest.mock import patch
 
 from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Event, HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr, entity_registry as er, intent
 from homeassistant.helpers.llm import LLM_API_ASSIST, LLMContext
 from homeassistant.setup import async_setup_component
 import pytest
+from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.boreale import llm
-from custom_components.boreale.const import DOMAIN, ORDER_EXPIRY_S
+from custom_components.boreale import llm, logbook
+from custom_components.boreale.const import DOMAIN, EVENT_PLAYGUARD, ORDER_EXPIRY_S
 from custom_components.boreale.intent import INTENT_ADD_TIME, INTENT_PLAY_TIME, INTENT_STOP_TODAY
 
 from .conftest import BASE, CONSOLE_ID, fixture, publish, stamped
+from .test_bridge import _set_up as bridge_set_up
 
 
 def _device_id(hass: HomeAssistant) -> str:
@@ -131,6 +134,7 @@ async def test_intent_which_console(hass: HomeAssistant, setup) -> None:
 async def test_llm_tools(hass: HomeAssistant, setup) -> None:
     assert await async_setup_component(hass, "homeassistant", {})
     assert await async_setup_component(hass, "intent", {})
+    await hass.async_block_till_done()  # the intents of the integrations load in the background
     context = LLMContext(platform="test", context=None, language="en", assistant="conversation", device_id=None)
     assert llm.async_get_tools(hass, context, "other") is None
     registry = er.async_get(hass)
@@ -145,3 +149,23 @@ async def test_llm_tools(hass: HomeAssistant, setup) -> None:
         f"{DOMAIN}__{INTENT_PLAY_TIME}",
         f"{DOMAIN}__{INTENT_STOP_TODAY}",
     ]
+
+
+async def test_beside_a_console_assist_and_the_logbook_leave_it_out(
+    hass: HomeAssistant, mqtt_mock, entry: MockConfigEntry, state: dict
+) -> None:
+    """A bridge is no console: one console is still the only one Assist can mean, and the logbook finds it."""
+    await bridge_set_up(hass, mqtt_mock)  # the bridge's entry comes first
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    publish(hass, "state", state, retain=True)
+    await hass.async_block_till_done()
+
+    response = await _intent(hass, INTENT_PLAY_TIME)
+    assert response.speech["plain"]["speech"].startswith("Salon: ")
+
+    described: dict[str, Any] = {}
+    logbook.async_describe_events(hass, lambda _domain, event, describe: described.setdefault(event, describe))
+    event = Event(EVENT_PLAYGUARD, {"event_type": "play_started", "console_id": CONSOLE_ID, "game": "Kart"})
+    assert "Kart" in described[EVENT_PLAYGUARD](event)["message"]

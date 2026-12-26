@@ -37,7 +37,7 @@ def _consoles(hass: HomeAssistant) -> list[PlayGuardConsole]:
     return [
         entry.runtime_data
         for entry in hass.config_entries.async_entries(DOMAIN)
-        if entry.state is ConfigEntryState.LOADED
+        if entry.state is ConfigEntryState.LOADED and isinstance(entry.runtime_data, PlayGuardConsole)
     ]
 
 
