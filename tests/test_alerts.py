@@ -21,6 +21,7 @@ import pytest
 from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
 
 from custom_components.boreale.alerts import clock
+from custom_components.boreale.config_flow import PlayGuardConfigFlow
 from custom_components.boreale.const import CONF_ALERTS, CONF_TAKE_OVER, DOMAIN
 
 from .conftest import BASE, CONSOLE_ID, publish
@@ -502,6 +503,8 @@ async def test_options_say_why_there_is_no_button(hass: HomeAssistant, setup, st
 
 async def test_options_of_an_entry_not_loaded(hass: HomeAssistant, entry: MockConfigEntry, phones: Phones) -> None:
     entry.add_to_hass(hass)
+    # Migrated once: Home Assistant 2027.1 opens no options for an entry that may still have to be.
+    hass.config_entries.async_update_entry(entry, minor_version=PlayGuardConfigFlow.MINOR_VERSION)
     mine = add_phone(hass, "Pixel")
     form = await _alerts_form(hass, entry)
     typed = {"phones": [mine], "when": ALL, "before": 10, "minutes": 15}
