@@ -3,6 +3,7 @@ days and the week table. Shared by the sensors, the actions and the intents."""
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from datetime import date, datetime, timedelta
 from typing import Any
 
@@ -14,11 +15,18 @@ from .coordinator import PlayGuardConsole
 
 def games(console: PlayGuardConsole, per_app: list[Any] | None) -> dict[str, int]:
     """{game: minutes}, the most played first."""
+    rows = sorted((a for a in per_app or [] if isinstance(a, dict)), key=lambda a: -(a.get("s") or 0))
+    return by_name(console, [(a["app_id"], a.get("min") or 0) for a in rows if isinstance(a.get("app_id"), str)])
+
+
+def by_name(console: PlayGuardConsole, rows: Iterable[tuple[str, int]]) -> dict[str, int]:
+    """{name: minutes}, the most played first; two games of the same name (two
+    regions, a demo) count together."""
     out: dict[str, int] = {}
-    for app in sorted(per_app or [], key=lambda a: -(a.get("s") or 0) if isinstance(a, dict) else 0):
-        if isinstance(app, dict) and isinstance(app.get("app_id"), str):
-            out[console.game_name(app["app_id"]) or app["app_id"]] = app.get("min") or 0
-    return out
+    for app_id, minutes in rows:
+        name = console.game_name(app_id) or app_id
+        out[name] = out.get(name, 0) + minutes
+    return dict(sorted(out.items(), key=lambda kv: -kv[1]))
 
 
 def now_playing(console: PlayGuardConsole) -> str | None:
