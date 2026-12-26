@@ -116,6 +116,7 @@ async def test_repair_of_the_ids_with_a_code(hass: HomeAssistant, mqtt_mock, ent
             "- `sensor.salon_week_of_00112233` → `sensor.salon_week_of_lea`",
         }
     )
+    assert issue.config_entry_id == entry.entry_id  # it goes with the console
     # Ignored, it stays so when the entry loads again, before the names arrive.
     ir.async_ignore_issue(hass, DOMAIN, ISSUE, True)
     await hass.config_entries.async_reload(entry.entry_id)

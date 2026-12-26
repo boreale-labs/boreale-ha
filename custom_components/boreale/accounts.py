@@ -83,6 +83,7 @@ def async_sync_issue(hass: HomeAssistant, console: PlayGuardConsole) -> None:
             hass,
             DOMAIN,
             issue_id,
+            config_entry_id=console.entry.entry_id,  # gone with the entry
             is_fixable=True,
             severity=ir.IssueSeverity.WARNING,
             translation_key=ACCOUNT_IDS,
