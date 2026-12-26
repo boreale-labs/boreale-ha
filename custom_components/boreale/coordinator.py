@@ -261,9 +261,14 @@ class PlayGuardConsole:
             for module in PULKA_MODULES:
                 topics[f"{module}/state"] = partial(self._on_pulka, module)
                 topics[f"{module}/event"] = partial(self._on_pulka_event, module)
+        # Under a prefix of one's own, these are the same topics on both trees: they do not tell which one it is on.
+        same = {"availability", "system", "icon/+"} if tree > self.tree and prefix == self.prefix else frozenset()
         subscriptions = [
             mqtt.async_subscribe(
-                self.hass, tree_topic(prefix, self.console_id, tree, sub), self._via(tree, handler), qos=1
+                self.hass,
+                tree_topic(prefix, self.console_id, tree, sub),
+                self._via(tree, handler, moves=sub not in same),
+                qos=1,
             )
             for sub, handler in topics.items()
         ]
@@ -277,7 +282,7 @@ class PlayGuardConsole:
             mqtt.async_subscribe(
                 self.hass,
                 tree_topic(prefix, self.console_id, tree, "icon/+"),
-                self._via(tree, self._on_icon),
+                self._via(tree, self._on_icon, moves="icon/+" not in same),
                 qos=1,
                 encoding=None,
             )
@@ -290,16 +295,21 @@ class PlayGuardConsole:
     async def _async_keep(self, subscription: Coroutine[Any, Any, CALLBACK_TYPE]) -> None:
         self._unsubscribe.append(await subscription)
 
-    def _via(self, tree: int, handler: Callable[[ReceiveMessage], None]) -> Callable[[ReceiveMessage], None]:
+    def _via(
+        self, tree: int, handler: Callable[[ReceiveMessage], None], *, moves: bool = True
+    ) -> Callable[[ReceiveMessage], None]:
         """`handler` for the messages of `tree`. The first one of a newer tree
         moves the entry there; the older tree is then left behind (what the
-        console clears there is not read)."""
+        console clears there is not read). Without `moves`, a topic both trees
+        have: the older tree's handler reads it until the entry has moved."""
 
         @callback
         def _on(msg: ReceiveMessage) -> None:
             if tree < self.tree:
                 return
             if tree > self.tree:
+                if not moves:
+                    return
                 self._move_to(tree)
             handler(msg)
 
