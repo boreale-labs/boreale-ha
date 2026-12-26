@@ -3,13 +3,15 @@ the list (no sensor per game since 0.4)."""
 
 from __future__ import annotations
 
+from homeassistant.components import mqtt
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.boreale.const import CONF_TAKE_OVER, DOMAIN
+from custom_components.boreale.const import CONF_KEEP_VALUES, CONF_TAKE_OVER, DOMAIN
 
 from .conftest import CONSOLE_ID, fixture, publish
 
@@ -159,3 +161,33 @@ async def test_newer_entry(hass: HomeAssistant, mqtt_mock, entry) -> None:
     newer.add_to_hass(hass)
     assert not await hass.config_entries.async_setup(newer.entry_id)
     assert newer.state is ConfigEntryState.MIGRATION_ERROR
+
+
+async def test_the_broker_away(hass: HomeAssistant, setup) -> None:
+    """Home Assistant cut off from the broker: whether the console is there is not known, its values stay (or
+    not, as its options say), and all comes back with the broker, whatever is told again."""
+    playing = _id(hass, "sensor", "now_playing")
+    before = hass.states.get(playing).state
+    assert _state(hass, "binary_sensor", "online").state == "on"
+
+    async def link(up: bool) -> None:
+        async_dispatcher_send(hass, mqtt.MQTT_CONNECTION_STATE, up)
+        await hass.async_block_till_done()
+
+    await link(False)
+    assert _state(hass, "binary_sensor", "online").state == "unavailable"
+    assert hass.states.get(playing).state == before
+    assert not setup.runtime_data.reachable
+    await link(True)
+    assert _state(hass, "binary_sensor", "online").state == "on"
+
+    hass.config_entries.async_update_entry(setup, options={**setup.options, CONF_KEEP_VALUES: False})
+    await hass.async_block_till_done()
+    publish(hass, "availability", "online")
+    publish(hass, "state", fixture("state.json"))
+    await hass.async_block_till_done()
+    assert hass.states.get(playing).state == before
+    await link(False)
+    assert hass.states.get(playing).state == "unavailable"
+    await link(True)
+    assert hass.states.get(playing).state == before

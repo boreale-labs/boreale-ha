@@ -115,6 +115,7 @@ class BridgeHub:
         self.base = f"{self.prefix}/{self.bridge_id}"
         self.state: dict[str, Any] | None = None
         self.online: bool | None = None  # None: no availability seen yet
+        self.broker_away = False  # Home Assistant's own link to the broker is down: nobody knows how the bridge is
         self._listeners: list[Callable[[], None]] = []
         self._event_listeners: list[Callable[[str, dict[str, Any]], None]] = []
         self._unsub: list[CALLBACK_TYPE] = []
@@ -142,6 +143,7 @@ class BridgeHub:
 
     async def async_start(self) -> None:
         self._unsub = [
+            mqtt.async_subscribe_connection_status(self.hass, self._on_broker),
             await mqtt.async_subscribe(self.hass, f"{self.base}/state", self._on_state, 1),
             await mqtt.async_subscribe(self.hass, f"{self.base}/availability", self._on_availability, 1),
             await mqtt.async_subscribe(self.hass, f"{self.base}/event", self._on_event, 1),
@@ -153,6 +155,11 @@ class BridgeHub:
             maintenance.config_entry.async_create_background_task(
                 self.hass, maintenance.async_refresh(), "boreale maintenance"
             )
+
+    @callback
+    def _on_broker(self, connected: bool) -> None:
+        self.broker_away = not connected
+        self._notify()
 
     @callback
     def _on_maintenance(self) -> None:
@@ -386,8 +393,9 @@ class BridgeEntity(Entity):
 
     @property
     def available(self) -> bool:
-        """Known once the bridge's state arrived (retained), while it is not gone (its last will)."""
-        return self.hub.state is not None and self.hub.online is not False
+        """Known once the bridge's state arrived (retained), while it is not gone (its last will)
+        and the broker is within reach."""
+        return self.hub.state is not None and self.hub.online is not False and not self.hub.broker_away
 
 
 class BridgeStatus(BridgeEntity, SensorEntity):
@@ -642,7 +650,7 @@ class BridgeReachable(BridgeEntity, BinarySensorEntity):
 
     @property
     def available(self) -> bool:
-        return True  # it says the other entities are not
+        return not self.hub.broker_away  # else it says that the other entities are not
 
     @property
     def is_on(self) -> bool:

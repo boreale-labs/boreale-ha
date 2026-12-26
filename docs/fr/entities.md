@@ -13,6 +13,8 @@ de l'appareil et hors des tableaux de bord par défaut. Tant que la console est
 hors ligne, ses entités gardent leurs dernières valeurs (*En ligne* dit
 qu'elle est hors ligne) ; avec l'option *Garder les dernières valeurs pendant
 la veille* désactivée, toutes sauf *En ligne* sont indisponibles.
+Quand Home Assistant lui-même perd le broker, *En ligne* est indisponible :
+on ne sait pas si la console est là.
 
 Ce dont peu de tableaux de bord ont besoin est **désactivé par défaut** (indiqué ci-dessous) : activez-en un
 depuis la page de l'appareil (*… entités non affichées*), et l'entrée se

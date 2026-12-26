@@ -64,7 +64,8 @@ def sessions(
         if entity_id == playing_id:
             game = None if state in NOT_PLAYING else state
         elif entity_id == online_id:
-            online = state == "on"
+            if state not in (STATE_UNKNOWN, STATE_UNAVAILABLE):  # the broker away for a while: as before
+                online = state == "on"
         now = game if online else None
         if open_at and (entity_id is None or open_at[1] != now):
             if when > open_at[0]:
