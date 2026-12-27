@@ -1,4 +1,4 @@
-"""The maintenance of a Lantern bridge, through the bridge's own API.
+"""The maintenance and the waiting line of a Lantern bridge, through the bridge's own API.
 
 The broker carries the bridge's state and one order, not its maintenance: that takes the API
 (`/api/bridge/v1`, docs/api.md of lantern-bridge), its address and a token. Whoever wants it gives them in
@@ -6,6 +6,9 @@ the bridge's options; without them nothing here runs, and the bridge has no more
 
 `GET /maintenance` is read once a minute, and right after the bridge's journal says on the broker that
 something changed. The API never closes during a maintenance: the token that began it can end it.
+
+`GET /queue`, how the waiting line goes, is read once a minute too. It counts consoles and names none:
+nothing here says who waits, nor for which game (the bridge gives that to `people.read`, not asked for).
 """
 
 from __future__ import annotations
@@ -131,6 +134,9 @@ class BridgeApi:
     async def async_get(self) -> dict[str, Any]:
         return await self._ask("GET", "/maintenance")
 
+    async def async_queue(self) -> dict[str, Any]:
+        return await self._ask("GET", "/queue")
+
     async def async_plan(self, plan: Mapping[str, Any]) -> dict[str, Any]:
         return await self._ask("PUT", "/maintenance", plan)
 
@@ -202,3 +208,34 @@ class BridgeMaintenance(DataUpdateCoordinator[dict[str, Any]]):
     async def _async_read_soon(self) -> None:
         await asyncio.sleep(SETTLE)
         await self.async_refresh()
+
+
+class BridgeLine(DataUpdateCoordinator[dict[str, Any]]):
+    """The waiting line as the bridge last said it: empty with a bridge that has none (an older one)."""
+
+    config_entry: BridgeConfigEntry
+
+    def __init__(self, hass: HomeAssistant, entry: BridgeConfigEntry, api: BridgeApi) -> None:
+        super().__init__(hass, _LOGGER, config_entry=entry, name=f"{entry.title} waiting line", update_interval=EVERY)
+        self.api = api
+
+    async def _async_update_data(self) -> dict[str, Any]:
+        try:
+            return await self.api.async_queue()
+        except BridgeApiError as err:
+            if err.key == "api_off":  # no such address; an API turned off is what the maintenance says
+                return {}
+            if err.key == "invalid_auth":
+                raise ConfigEntryAuthFailed(translation_domain=DOMAIN, translation_key="bridge_token_refused") from err
+            raise UpdateFailed(str(err)) from err
+
+    def figure(self, key: str) -> int | None:
+        """One of its counts: `waiting`, `downloading` or `wait` (seconds)."""
+        value = (self.data or {}).get(key)
+        return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
+
+    @property
+    def open(self) -> bool | None:
+        """Whether a console that asks for a game now waits."""
+        value = (self.data or {}).get("open")
+        return value if isinstance(value, bool) else None

@@ -202,14 +202,14 @@
         }
       },
       "maintenance": {
-        "title": "Onderhoud",
-        "description": "Zie hier of de bridge in onderhoud is, en begin of beëindig onderhoud met een actie. Optioneel: dit loopt via de eigen API van de bridge, die standaard uit staat. In de bridge, *Instellingen › API*: zet hem aan, dan *Een token aanmaken*, *Aangepast*, met **Zien hoe het met de bridge gaat** en **De bridge in onderhoud zetten**.",
+        "title": "Onderhoud en wachtrij",
+        "description": "Zie hier of de bridge in onderhoud is, en begin of beëindig onderhoud met een actie. Ook hoeveel consoles op hun beurt wachten om te downloaden is te zien. Optioneel: dit loopt via de eigen API van de bridge, die standaard uit staat. In de bridge, *Instellingen › API*: zet hem aan, dan *Een token aanmaken*, *Aangepast*, met **Zien hoe het met de bridge gaat** en **De bridge in onderhoud zetten**.",
         "data": {
           "url": "Adres van de bridge",
           "token": "Token"
         },
         "data_description": {
-          "url": "Dat van zijn pagina's, zoals 192.168.1.20:8080. Leeg: niets van dit alles, en de sensor Onderhoud verdwijnt.",
+          "url": "Dat van zijn pagina's, zoals 192.168.1.20:8080. Leeg: niets van dit alles, en beide sensoren verdwijnen.",
           "token": "Begint met lbr_. Leeg gelaten blijft het token dat je al gaf."
         }
       }
@@ -701,6 +701,20 @@
       },
       "app_last_close": {
         "name": "PlayGuard laatst gesloten"
+      },
+      "bridge_waiting": {
+        "name": "Wachtende consoles",
+        "state_attributes": {
+          "open": {
+            "name": "Een console die nu komt, wacht"
+          },
+          "downloading": {
+            "name": "Downloadende consoles"
+          },
+          "wait": {
+            "name": "Wachttijd voor een console die nu komt"
+          }
+        }
       },
       "bridge_maintenance": {
         "name": "Onderhoud",

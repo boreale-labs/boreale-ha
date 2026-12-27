@@ -202,14 +202,14 @@
         }
       },
       "maintenance": {
-        "title": "Mantenimiento",
-        "description": "Mira desde aquí si el puente está en mantenimiento, y empieza o termina uno con una acción. Opcional: pasa por la API del propio puente, desactivada de forma predeterminada. En el puente, *Ajustes › API*: actívala y luego *Crear un token*, *Personalizado*, con **Ver cómo está el puente** y **Poner el puente en mantenimiento**.",
+        "title": "Mantenimiento y fila de espera",
+        "description": "Mira desde aquí si el puente está en mantenimiento, y empieza o termina uno con una acción. También se ve cuántas consolas esperan su turno para descargar. Opcional: pasa por la API del propio puente, desactivada de forma predeterminada. En el puente, *Ajustes › API*: actívala y luego *Crear un token*, *Personalizado*, con **Ver cómo está el puente** y **Poner el puente en mantenimiento**.",
         "data": {
           "url": "Dirección del puente",
           "token": "Token"
         },
         "data_description": {
-          "url": "La de sus páginas, como 192.168.1.20:8080. Vacío: nada de esto, y el sensor Mantenimiento desaparece.",
+          "url": "La de sus páginas, como 192.168.1.20:8080. Vacío: nada de esto, y los dos sensores desaparecen.",
           "token": "Empieza por lbr_. Si se deja vacío, sigue el que ya diste."
         }
       }
@@ -701,6 +701,20 @@
       },
       "app_last_close": {
         "name": "Último cierre de PlayGuard"
+      },
+      "bridge_waiting": {
+        "name": "Consolas en espera",
+        "state_attributes": {
+          "open": {
+            "name": "Una consola que llega ahora espera"
+          },
+          "downloading": {
+            "name": "Consolas descargando"
+          },
+          "wait": {
+            "name": "Espera para una consola que llega ahora"
+          }
+        }
       },
       "bridge_maintenance": {
         "name": "Mantenimiento",

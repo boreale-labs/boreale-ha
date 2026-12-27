@@ -170,6 +170,7 @@ découverte, ou *Reconfigurer* le donne.
 | **Journal** (événement) | Un événement par ligne du journal du pont, au moment où elle s'écrit (`started`, `scan`, `source_down`, `source_up`, `source_degraded`, `source_recovered`, `update`, `settings`, `paired`, `pairing_refused`, `revoked`, `restored`, `backup_done`, `backup_failed`, `index_rebuilt`, `index_corrupt`, `maintenance_planned`, `maintenance_changed`, `maintenance_started`, `maintenance_ended`, `maintenance_cancelled`), avec `subject` et `detail`. Rien n'est conservé : une automatisation réagit quand ça arrive. |
 | **Messages** (événement) | `received` quand quelqu'un écrit à qui tient le pont (`account`, `device`), `sent` quand un administrateur répond à un compte (`account`) ou écrit à tous (`everyone`). Voir *Messages* plus bas. |
 | **Maintenance** | Seulement avec l'adresse du pont, voir *Maintenance* plus bas : *Aucune*, *Prévue* ou *En maintenance*. Attributs : `start`, `end`, `latest_end` (la fin au plus tard, automatique ou non), `automatic_end`, et `downloads`, combien sont encore en cours. |
+| **Consoles en attente** | Seulement avec l'adresse du pont : combien de consoles attendent leur tour dans la file d'attente du pont (0 tant qu'il y a de la place pour tout le monde). Attributs : `open` (une console qui arrive attendrait), `downloading` (celles qui ont leur tour) et `wait` (environ combien de secondes attendrait une nouvelle, quand le pont peut le dire). Il compte des consoles et n'en nomme aucune. |
 | **Version**, **Joignable** | Diagnostic : la version du pont, et s'il est sur le broker (son dernier testament). |
 | **Rescanner** (bouton) | Ordonne au pont de relire toutes ses sources maintenant. |
 | **Pont Lantern** (mise à jour) | La version du pont, et `on` quand la vérification du pont lui-même (quotidienne, dernière release GitHub ; elle se désactive dans le pont) en a trouvé une plus récente, avec la page de la release (*inconnu* tant qu'aucune vérification n'a eu lieu). Rien n'est installé depuis Home Assistant. |
@@ -206,13 +207,13 @@ que vous ne l'activez pas :
 2. Dans Home Assistant, *Paramètres › Appareils et services › Boréale › ⚙
    (Configurer)*, sur la ligne du pont : l'adresse de ses pages, et le jeton.
 
-L'appareil du pont a alors le capteur *Maintenance*, et
+L'appareil du pont a alors les capteurs *Maintenance* et *Consoles en attente*, et
 [deux actions](actions-and-events.md#-actions) commencent et terminent une
-maintenance. Le capteur est lu chaque minute, et tout de suite quand le pont
-l'annonce sur le broker. Tant que la maintenance dure, aucune réparation ne
+maintenance. Les deux capteurs sont lus chaque minute, et *Maintenance* tout de
+suite quand le pont l'annonce sur le broker. Tant que la maintenance dure, aucune réparation ne
 signale une source qui ne répond pas ni un pont qui a quitté le broker. Un jeton
 expiré ou révoqué en fait demander un autre (*Se réauthentifier*). Videz
-l'adresse pour revenir en arrière : le capteur part avec elle. Le jeton reste
+l'adresse pour revenir en arrière : les deux capteurs partent avec elle. Le jeton reste
 dans Home Assistant et n'est jamais dans les diagnostics ; en `http://`, il
 traverse votre réseau en clair, gardez donc cela à votre réseau domestique.
 

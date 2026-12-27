@@ -5,7 +5,7 @@ rules:
     status: done
     comment: >-
       A console, and a Lantern bridge, push their documents over MQTT. Only a
-      bridge's maintenance is polled, every minute, when its address was given.
+      bridge's maintenance and waiting line are polled, every minute, when its address was given.
   brands: done
   common-modules: done
   config-flow: done

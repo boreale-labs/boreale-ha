@@ -55,6 +55,7 @@
       'ts': 1000000,
       'uptime': 60,
     }),
+    'waiting_line': None,
   })
 # ---
 # name: test_bridge_entity_registry
