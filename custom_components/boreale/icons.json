@@ -231,6 +231,9 @@
       "bridge_last_backup": {
         "default": "mdi:backup-restore"
       },
+      "bridge_waiting": {
+        "default": "mdi:account-clock-outline"
+      },
       "bridge_maintenance": {
         "default": "mdi:wrench-check-outline",
         "state": {

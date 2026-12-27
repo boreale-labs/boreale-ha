@@ -202,14 +202,14 @@
         }
       },
       "maintenance": {
-        "title": "Manutenzione",
-        "description": "Vedi da qui se il bridge è in manutenzione, e iniziane o terminane una con un'azione. Facoltativo: passa dall'API del bridge, disattivata in partenza. Nel bridge, *Impostazioni › API*: attivala, poi *Crea un token*, *Personalizzato*, con **Vedere come sta il bridge** e **Mettere il bridge in manutenzione**.",
+        "title": "Manutenzione e coda",
+        "description": "Vedi da qui se il bridge è in manutenzione, e iniziane o terminane una con un'azione. Si vede anche quante console aspettano il loro turno per scaricare. Facoltativo: passa dall'API del bridge, disattivata in partenza. Nel bridge, *Impostazioni › API*: attivala, poi *Crea un token*, *Personalizzato*, con **Vedere come sta il bridge** e **Mettere il bridge in manutenzione**.",
         "data": {
           "url": "Indirizzo del bridge",
           "token": "Token"
         },
         "data_description": {
-          "url": "Quello delle sue pagine, come 192.168.1.20:8080. Vuoto: niente di tutto questo, e il sensore Manutenzione sparisce.",
+          "url": "Quello delle sue pagine, come 192.168.1.20:8080. Vuoto: niente di tutto questo, e i due sensori spariscono.",
           "token": "Inizia con lbr_. Se lasciato vuoto, resta quello già dato."
         }
       }
@@ -701,6 +701,20 @@
       },
       "app_last_close": {
         "name": "Ultima chiusura di PlayGuard"
+      },
+      "bridge_waiting": {
+        "name": "Console in coda",
+        "state_attributes": {
+          "open": {
+            "name": "Una console che arriva ora aspetta"
+          },
+          "downloading": {
+            "name": "Console in download"
+          },
+          "wait": {
+            "name": "Attesa per una console che arriva ora"
+          }
+        }
       },
       "bridge_maintenance": {
         "name": "Manutenzione",

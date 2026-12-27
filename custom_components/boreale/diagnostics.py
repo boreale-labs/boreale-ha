@@ -41,6 +41,9 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: PlayGua
                 "maintenance": None
                 if (maintenance := hub.maintenance) is None
                 else {"answers": maintenance.last_update_success, "document": maintenance.data},
+                "waiting_line": None
+                if (line := hub.line) is None
+                else {"answers": line.last_update_success, "document": line.data},
             },
             {"bridge_id", "uid", "name", "id", "text"},
         )

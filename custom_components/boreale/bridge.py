@@ -6,8 +6,8 @@ The bridge (https://github.com/boreale-labs/lantern-bridge) publishes under
 `offline`, its last will), and `event`, one journal line as it happens (not
 retained). `order/rescan` makes it read its sources again.
 
-Its maintenance is not on the broker: it takes the bridge's own API, which whoever wants it sets in the
-options (bridge_maintenance.py).
+Its maintenance and its waiting line are not on the broker: they take the bridge's own API, which whoever
+wants them sets in the options (bridge_maintenance.py).
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
 
-from .bridge_maintenance import STATES as MAINTENANCE_STATES, BridgeMaintenance
+from .bridge_maintenance import STATES as MAINTENANCE_STATES, BridgeLine, BridgeMaintenance
 from .const import CONF_BRIDGE_API, CONF_BRIDGE_ID, CONF_BRIDGE_PREFIX, DEFAULT_BRIDGE_PREFIX, DOMAIN
 from .coordinator import MAX_DOCUMENT, _json
 from .docs import learn_more
@@ -53,6 +53,7 @@ GONE_AFTER = 600  # seconds without the bridge before a repair says so (a restar
 MAX_EVENT = 16 * 1024  # bytes a journal line may weigh (one line is a few hundred) before it is skipped
 REPEATED_AFTER = 3  # invalid states in a row before the log says so at Warning (one is noise)
 MAINTENANCE = "bridge_maintenance"  # the key of the sensor
+WAITING = "bridge_waiting"  # the key of the sensor of the waiting line
 RESCAN = "rescan"  # the kind of the repair that asks the bridge to read its sources again
 
 
@@ -129,6 +130,7 @@ class BridgeHub:
         self._warned_newer = False
         api = entry.options.get(CONF_BRIDGE_API)
         self.maintenance = BridgeMaintenance(hass, entry, api) if api else None  # None: not asked for
+        self.line = BridgeLine(hass, entry, self.maintenance.api) if self.maintenance is not None else None
 
     @property
     def device_info(self) -> DeviceInfo:
@@ -155,6 +157,8 @@ class BridgeHub:
             maintenance.config_entry.async_create_background_task(
                 self.hass, maintenance.async_refresh(), "boreale maintenance"
             )
+        if (line := self.line) is not None:
+            line.config_entry.async_create_background_task(self.hass, line.async_refresh(), "boreale waiting line")
 
     @callback
     def _on_broker(self, connected: bool) -> None:
@@ -342,10 +346,14 @@ class BridgeHub:
             self._gone = async_call_later(self.hass, GONE_AFTER, self._raise_gone)
         self._notify()
 
+    def entity_id_of(self, key: str) -> str | None:
+        """The entity id of one of its sensors, once it has it."""
+        return er.async_get(self.hass).async_get_entity_id("sensor", DOMAIN, f"bridge_{self.bridge_id}_{key}")
+
     @property
     def maintenance_entity(self) -> str | None:
         """The entity id of its maintenance sensor, once it has one."""
-        return er.async_get(self.hass).async_get_entity_id("sensor", DOMAIN, f"bridge_{self.bridge_id}_{MAINTENANCE}")
+        return self.entity_id_of(MAINTENANCE)
 
     async def async_rescan(self) -> None:
         await mqtt.async_publish(self.hass, f"{self.base}/order/rescan", "", 0, False)
@@ -564,6 +572,38 @@ class BridgeMaintenanceSensor(BridgeEntity, SensorEntity):
         }
 
 
+class BridgeWaiting(BridgeEntity, SensorEntity):
+    """How many consoles wait for their turn to download. Only with the bridge's API in the options."""
+
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, hub: BridgeHub, line: BridgeLine) -> None:
+        super().__init__(hub, WAITING)
+        self._line = line
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(self._line.async_add_listener(self._handle_update))
+
+    @property
+    def available(self) -> bool:
+        """The API answers, and the bridge has a waiting line."""
+        return self._line.last_update_success and self._line.figure("waiting") is not None
+
+    @property
+    def native_value(self) -> int | None:
+        return self._line.figure("waiting")
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Whether one that comes now waits, how many have their turn, and about how long it would be."""
+        return {
+            "open": self._line.open,
+            "downloading": self._line.figure("downloading"),
+            "wait": self._line.figure("wait"),
+        }
+
+
 #: What the bridge's journal says happened (lantern-bridge, admin/__init__.py `_JOURNAL`).
 JOURNAL_KINDS = (
     "started",
@@ -736,6 +776,10 @@ def async_add_sensors(entry: BridgeConfigEntry, async_add_entities: AddConfigEnt
     if hub.maintenance is not None:
         async_add_entities([BridgeMaintenanceSensor(hub, hub.maintenance)])
     elif (entity_id := hub.maintenance_entity) is not None:  # turned off in the options: nothing stays behind
+        er.async_get(hub.hass).async_remove(entity_id)
+    if hub.line is not None:
+        async_add_entities([BridgeWaiting(hub, hub.line)])
+    elif (entity_id := hub.entity_id_of(WAITING)) is not None:
         er.async_get(hub.hass).async_remove(entity_id)
     async_add_entities(
         [

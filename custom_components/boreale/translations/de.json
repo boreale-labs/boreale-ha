@@ -202,14 +202,14 @@
         }
       },
       "maintenance": {
-        "title": "Wartung",
-        "description": "Sieh hier, ob die Bridge in Wartung ist, und beginne oder beende eine Wartung mit einer Aktion. Optional: Das läuft über die eigene API der Bridge, die ab Werk aus ist. In der Bridge, *Einstellungen › API*: einschalten, dann *Token erstellen*, *Eigene*, mit **Sehen, wie es der Bridge geht** und **Die Bridge in Wartung versetzen**.",
+        "title": "Wartung und Warteschlange",
+        "description": "Sieh hier, ob die Bridge in Wartung ist, und beginne oder beende eine Wartung mit einer Aktion. Auch wie viele Konsolen auf ihren Download warten, ist zu sehen. Optional: Das läuft über die eigene API der Bridge, die ab Werk aus ist. In der Bridge, *Einstellungen › API*: einschalten, dann *Token erstellen*, *Eigene*, mit **Sehen, wie es der Bridge geht** und **Die Bridge in Wartung versetzen**.",
         "data": {
           "url": "Adresse der Bridge",
           "token": "Token"
         },
         "data_description": {
-          "url": "Die ihrer Seiten, etwa 192.168.1.20:8080. Leer: nichts davon, und der Sensor Wartung verschwindet.",
+          "url": "Die ihrer Seiten, etwa 192.168.1.20:8080. Leer: nichts davon, und beide Sensoren verschwinden.",
           "token": "Beginnt mit lbr_. Bleibt das Feld leer, gilt das bisherige weiter."
         }
       }
@@ -701,6 +701,20 @@
       },
       "app_last_close": {
         "name": "PlayGuard zuletzt geschlossen"
+      },
+      "bridge_waiting": {
+        "name": "Wartende Konsolen",
+        "state_attributes": {
+          "open": {
+            "name": "Eine neue Konsole wartet"
+          },
+          "downloading": {
+            "name": "Herunterladende Konsolen"
+          },
+          "wait": {
+            "name": "Wartezeit für eine neue Konsole"
+          }
+        }
       },
       "bridge_maintenance": {
         "name": "Wartung",

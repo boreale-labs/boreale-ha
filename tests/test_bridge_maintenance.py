@@ -32,6 +32,8 @@ OPTIONS = {CONF_BRIDGE_API: {CONF_URL: URL, CONF_TOKEN: "lbr_first"}}
 RIGHTS = ["status.read", "maintenance.write"]
 NONE = {"schema": 1, "state": "none", "downloads": 0}
 SENSOR = f"bridge_{UID}_bridge_maintenance"
+WAITING = f"bridge_{UID}_bridge_waiting"
+QUIET = {"schema": 1, "mode": "auto", "open": False, "downloading": 0, "waiting": 0, "least": 4_000_000}
 
 
 def _at(**ahead: float) -> str:
@@ -64,10 +66,16 @@ async def _settle(hass: HomeAssistant) -> None:
 
 
 async def _set_up(
-    hass: HomeAssistant, aioclient_mock, doc: dict | None = None, state: dict = STATE, **answer: Any
+    hass: HomeAssistant,
+    aioclient_mock,
+    doc: dict | None = None,
+    state: dict = STATE,
+    line: dict[str, Any] | None = None,
+    **answer: Any,
 ) -> MockConfigEntry:
     """A bridge with its API in the options."""
     aioclient_mock.get(f"{API}/maintenance", **(answer or {"json": doc or NONE}))
+    aioclient_mock.get(f"{API}/queue", **(line or {"json": QUIET}))
     entry = _entry()
     entry.add_to_hass(hass)
     hass.config_entries.async_update_entry(entry, options=OPTIONS)
@@ -83,6 +91,7 @@ def _again(aioclient_mock, doc: dict | None = None, **answer: Any) -> None:
     """What the bridge says from now on."""
     aioclient_mock.clear_requests()
     aioclient_mock.get(f"{API}/maintenance", **(answer or {"json": doc}))
+    aioclient_mock.get(f"{API}/queue", json=QUIET)
 
 
 async def _minute(hass: HomeAssistant, seconds: float = 61) -> None:
@@ -117,10 +126,16 @@ def test_the_address_is_found_in_what_is_typed(typed: str, address: str | None) 
     assert bridge_address(typed) == address
 
 
+def _waiting(hass: HomeAssistant):
+    entity_id = er.async_get(hass).async_get_entity_id("sensor", DOMAIN, WAITING)
+    return hass.states.get(entity_id) if entity_id else None
+
+
 def _good(aioclient_mock, base: str = API, name: str = "Shelf") -> None:
     aioclient_mock.get(f"{base}/token", json={"schema": 1, "rights": RIGHTS})
     aioclient_mock.get(f"{base}/status", json={"schema": 1, "name": name})
     aioclient_mock.get(f"{base}/maintenance", json=NONE)
+    aioclient_mock.get(f"{base}/queue", json=QUIET)
 
 
 async def _plain(hass: HomeAssistant) -> MockConfigEntry:
@@ -157,6 +172,7 @@ async def test_an_address_and_a_token_bring_the_sensor_and_no_address_takes_it_a
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options == OPTIONS
     assert _sensor(hass).state == "none"
+    assert _waiting(hass).state == "0"
     assert aioclient_mock.mock_calls[0][3]["Authorization"] == "Bearer lbr_first"
 
     # Opened again, the form has the address and never the token.
@@ -169,6 +185,7 @@ async def test_an_address_and_a_token_bring_the_sensor_and_no_address_takes_it_a
     await _configure(hass, entry)
     assert entry.options == {}
     assert _sensor(hass) is None
+    assert _waiting(hass) is None
 
 
 async def test_the_token_kept_is_never_sent_to_another_address(hass: HomeAssistant, mqtt_mock, aioclient_mock) -> None:
@@ -454,3 +471,49 @@ async def test_the_diagnostics_have_neither_the_token_nor_the_words(
     assert given["maintenance"]["document"]["state"] == "active"
     for secret in ("lbr_first", "bridge.example.org", "A larger disk."):
         assert secret not in str(given)
+
+
+async def test_the_waiting_line_is_counted_and_nobody_is_named(hass: HomeAssistant, mqtt_mock, aioclient_mock) -> None:
+    full = {**QUIET, "open": True, "downloading": 3, "waiting": 5, "wait": 240}
+    entry = await _set_up(hass, aioclient_mock, line={"json": full})
+    state = _waiting(hass)
+    assert state.state == "5"
+    assert {k: state.attributes[k] for k in ("open", "downloading", "wait")} == {
+        "open": True,
+        "downloading": 3,
+        "wait": 240,
+    }
+    assert not any("places" in str(call[1]) for call in aioclient_mock.mock_calls)  # who waits is never asked
+    given = await async_get_config_entry_diagnostics(hass, entry)
+    assert given["waiting_line"] == {"answers": True, "document": full}
+
+    _again(aioclient_mock, NONE)
+    await _minute(hass)
+    state = _waiting(hass)
+    assert state.state == "0" and state.attributes["open"] is False and state.attributes["wait"] is None
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        {"status": 404},  # a bridge from before the line
+        {"status": 500},
+        {"exc": aiohttp.ClientError()},
+        {"json": {**QUIET, "waiting": "many"}},
+        {"json": {**QUIET, "waiting": True}},
+        {"json": {**QUIET, "schema": 2}},
+    ],
+)
+async def test_a_line_that_cannot_be_read_takes_nothing_else_with_it(
+    hass: HomeAssistant, mqtt_mock, aioclient_mock, answer: dict
+) -> None:
+    await _set_up(hass, aioclient_mock, line=answer)
+    assert _waiting(hass).state == "unavailable"
+    assert _sensor(hass).state == "none"
+
+
+async def test_a_refused_token_asks_for_another_from_the_line_too(
+    hass: HomeAssistant, mqtt_mock, aioclient_mock
+) -> None:
+    await _set_up(hass, aioclient_mock, line={"status": 401})
+    assert any(flow["context"]["source"] == SOURCE_REAUTH for flow in hass.config_entries.flow.async_progress())

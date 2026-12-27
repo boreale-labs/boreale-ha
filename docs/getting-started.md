@@ -159,6 +159,7 @@ its prefix changes, it follows by discovery, or *Reconfigure* gives it.
 | **Journal** (event) | One event per line of the bridge's journal as it happens (`started`, `scan`, `source_down`, `source_up`, `source_degraded`, `source_recovered`, `update`, `settings`, `paired`, `pairing_refused`, `revoked`, `restored`, `backup_done`, `backup_failed`, `index_rebuilt`, `index_corrupt`, `maintenance_planned`, `maintenance_changed`, `maintenance_started`, `maintenance_ended`, `maintenance_cancelled`), with `subject` and `detail`. Not kept: an automation reacts when it happens. |
 | **Messages** (event) | `received` when somebody writes to whoever runs the bridge (`account`, `device`), `sent` when an administrator answers an account (`account`) or writes to all of them (`everyone`). See *Messages* below. |
 | **Maintenance** | Only with the bridge's address, see *Maintenance* below: *None*, *Planned* or *In maintenance*. Attributes: `start`, `end`, `latest_end` (the end at the latest, automatic or not), `automatic_end`, and `downloads`, how many are still running. |
+| **Consoles waiting** | Only with the bridge's address: how many consoles wait for their turn in the bridge's waiting line (0 while there is room for everybody). Attributes: `open` (one that comes now would wait), `downloading` (those that have their turn) and `wait` (about how many seconds a new one would wait, when the bridge can tell). It counts consoles and names none. |
 | **Version**, **Reachable** | Diagnostics: the bridge's version, and whether it is on the broker (its last will). |
 | **Rescan** (button) | Orders the bridge to read all its sources again now. |
 | **Lantern bridge** (update) | The bridge's version, and `on` when the bridge's own check (daily, GitHub's latest release; it can be turned off in the bridge) found a newer one, with the release page (*unknown* while no check was made). Nothing is installed from Home Assistant. |
@@ -193,13 +194,13 @@ goes through the bridge's API, off until you turn it on:
 2. In Home Assistant, *Settings › Devices & services › Boréale › ⚙ (Configure)*
    on the bridge's line: the address of its pages, and the token.
 
-The bridge's device then has the *Maintenance* sensor, and
-[two actions](actions-and-events.md#-actions) start and end a maintenance. The
-sensor is read every minute, and right away when the bridge says so on the
-broker. While the maintenance lasts, no repair is raised for a source that does
+The bridge's device then has the *Maintenance* and *Consoles waiting* sensors, and
+[two actions](actions-and-events.md#-actions) start and end a maintenance. Both
+sensors are read every minute, and *Maintenance* right away when the bridge says
+so on the broker. While the maintenance lasts, no repair is raised for a source that does
 not answer nor for a bridge that left the broker. A token that expired or was
 revoked asks for another one (*Reauthenticate*). Clear the address to go back:
-the sensor goes with it. The token stays in Home Assistant and is never in the
+both sensors go with it. The token stays in Home Assistant and is never in the
 diagnostics; over plain `http://`, it crosses your network in clear, so keep that
 to your home network.
 

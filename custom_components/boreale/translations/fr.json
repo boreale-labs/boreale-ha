@@ -202,14 +202,14 @@
         }
       },
       "maintenance": {
-        "title": "Maintenance",
-        "description": "Voyez d'ici si le pont est en maintenance, commencez-en une ou terminez-la avec une action. Facultatif : cela passe par l'API du pont, coupée d'office. Dans le pont, *Réglages › API* : activez-la, puis *Créer un jeton*, *Personnalisé*, avec **Voir l'état du pont** et **Mettre le pont en maintenance**.",
+        "title": "Maintenance et file d'attente",
+        "description": "Voyez d'ici si le pont est en maintenance, commencez-en une ou terminez-la avec une action. Le nombre de consoles qui attendent leur tour pour télécharger s'y voit aussi. Facultatif : cela passe par l'API du pont, coupée d'office. Dans le pont, *Réglages › API* : activez-la, puis *Créer un jeton*, *Personnalisé*, avec **Voir l'état du pont** et **Mettre le pont en maintenance**.",
         "data": {
           "url": "Adresse du pont",
           "token": "Jeton"
         },
         "data_description": {
-          "url": "Celle de ses pages, comme 192.168.1.20:8080. Vide : rien de tout cela, et le capteur Maintenance s'en va.",
+          "url": "Celle de ses pages, comme 192.168.1.20:8080. Vide : rien de tout cela, et les deux capteurs s'en vont.",
           "token": "Il commence par lbr_. Laissé vide, celui déjà donné reste."
         }
       }
@@ -701,6 +701,20 @@
       },
       "app_last_close": {
         "name": "Dernière fermeture de PlayGuard"
+      },
+      "bridge_waiting": {
+        "name": "Consoles en attente",
+        "state_attributes": {
+          "open": {
+            "name": "Une console qui arrive attend"
+          },
+          "downloading": {
+            "name": "Consoles qui téléchargent"
+          },
+          "wait": {
+            "name": "Attente d'une console qui arrive"
+          }
+        }
       },
       "bridge_maintenance": {
         "name": "Maintenance",
