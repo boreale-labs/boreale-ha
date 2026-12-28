@@ -241,7 +241,10 @@ async def test_the_week_is_everyone_s_or_one_player_s(opened: Any) -> None:
     await expect(living.locator(".title")).to_have_text("11 h 54 in 7 days")
     await expect(living.locator(".games li")).to_have_count(2)
     await days(living).nth(4).click()
-    await expect(living.locator(".detail").first).to_contain_text("3 h 12 of 2 h 30 · 42 min over")
+    # Two days ago, under that day's limit: the lab's is half an hour more at the weekend.
+    weekend = (datetime.date.today() - datetime.timedelta(days=2)).weekday() >= 5
+    limit = "3 h · 12" if weekend else "2 h 30 · 42"
+    await expect(living.locator(".detail").first).to_contain_text(f"3 h 12 of {limit} min over")
     await expect(living.locator(".games li").first).to_contain_text("2 h")
     await days(living).nth(4).click()
     await expect(living.locator(".detail").first).to_have_text("1 h 42 a day on average")
