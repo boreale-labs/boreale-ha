@@ -1,5 +1,5 @@
 {
-  "a1": "Нет. PlayGuard работает на Nintendo Switch (первая модель, OLED или Lite) с Atmosphère. Для приложения родительского контроля от Nintendo в Home Assistant есть <a href=\"https://www.home-assistant.io/integrations/nintendo_parental_controls/\" rel=\"noreferrer\">другая интеграция</a>.",
+  "a1": "Не в выпущенных версиях. Релизы PlayGuard работают на Nintendo Switch (оригинальной, OLED-модели или Lite) с Atmosphère. Для Switch 2 с kaiHEN есть только экспериментальная сборка, не проверенная на консоли. Для приложения родительского контроля от Nintendo в Home Assistant есть <a href=\"https://www.home-assistant.io/integrations/nintendo_parental_controls/\" rel=\"noreferrer\">другая интеграция</a>.",
   "a2": "Нет, если установить дополнительный модуль, агент Boréale: он поддерживает связь во время игры. Без него команды ждут, пока кто-нибудь не откроет PlayGuard. <a href=\"{{guide}}\">Руководство PlayGuard</a> показывает, как его установить.",
   "a3": "В <em>Настройки › Система › Исправления</em>. Когда нужно ваше действие, Home Assistant говорит, что делать, а <a href=\"{{repairs_page}}\">этот сайт объясняет каждое исправление</a>.",
   "a4": "Решаете вы. Консоль спрашивает, прежде чем выполнить команду, если вы не велели выполнять их сразу или отклонять все. Для сети в <a href=\"{{broker}}\">руководстве по брокеру</a> есть список доступа, с которым команды отправляет только Home Assistant.",
@@ -33,7 +33,7 @@
   "day_title": "Готовые автоматизации",
   "description": "Boréale for Home Assistant, интеграция для хоумбрю Boréale: игровое время, лимиты, дополнительное время и статистика PlayGuard через ваш собственный MQTT-брокер.",
   "fact1": "Switch с PlayGuard",
-  "fact1_text": "Это хоумбрю работает с Atmosphère. Switch 2 не поддерживается.",
+  "fact1_text": "Это хоумбрю работает с Atmosphère. Для Switch 2 есть только экспериментальная версия.",
   "fact2": "Home Assistant {{ha_version}}",
   "fact2_text": "Или новее, с интеграцией MQTT и брокером.",
   "fact3": "Ваша собственная сеть",

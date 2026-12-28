@@ -500,7 +500,8 @@
           "mariko": "Switch (2019)",
           "lite": "Switch Lite",
           "oled": "Switch OLED款式",
-          "other": "開發機"
+          "other": "開發機",
+          "switch2": "Nintendo Switch 2"
         }
       },
       "nickname": {
@@ -519,6 +520,18 @@
       },
       "hekate": {
         "name": "hekate"
+      },
+      "kaihen": {
+        "name": "kaiHEN"
+      },
+      "kaihen_fork": {
+        "name": "kaiHEN 分支",
+        "state": {
+          "sean": "Sean",
+          "okaihen": "okaihen",
+          "ouncebrew": "原版（ouncebrew）",
+          "unknown": "未知"
+        }
       },
       "system_storage": {
         "name": "系統",

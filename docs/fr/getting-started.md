@@ -16,8 +16,12 @@ Retour au [README](../../README.fr.md).
 - La **sysMMC et l'emuMMC** d'une console sont deux appareils : chacune a son
   propre contrôle parental et son propre identifiant de console.
 - Un **pont Lantern** ([lantern-bridge](https://github.com/boreale-labs/lantern-bridge), 0.1 ou plus récent) : son état, sa version et ses compteurs, poussés par MQTT. Voir *Configuration › Un pont Lantern*.
-- **Non pris en charge** : la Nintendo Switch 2 (Atmosphère n'existe pas pour
-  elle), et une console sans PlayGuard. Pour l'application et le compte
+- **Nintendo Switch 2 : expérimental.** Aucune version publiée de PlayGuard n'y
+  tourne encore. Une [version expérimentale](https://github.com/boreale-labs/PlayGuard/blob/main/docs/compatibility.md)
+  pour kaiHEN, à compiler depuis les sources, est reconnue ici (*Nintendo
+  Switch 2*, sa version de kaiHEN et son fork) ; sa liaison avec Home Assistant
+  n'est pas prouvée sur console.
+- **Non pris en charge** : une console sans PlayGuard. Pour l'application et le compte
   Contrôle parental de Nintendo, voyez plutôt l'intégration *Nintendo Switch
   Parental Controls* de Home Assistant.
 - **Home Assistant 2026.11 ou plus récent**, et un broker MQTT en version 5.0

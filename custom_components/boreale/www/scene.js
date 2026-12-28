@@ -140,6 +140,7 @@ export const STYLE = `
 .name { flex: 0 1 auto; min-width: 30%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .name:has(+ .badge:not([hidden])) { min-width: 0; }
 .badge { flex: none; padding: 0 6px; border: 1px solid currentColor; border-radius: 6px; font-size: 11px; line-height: 16px; white-space: nowrap; color: var(--muted); }
+.kaihen { font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
 .now { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex: 1 1 0; min-width: 0; font-weight: 500; font-size: 14px; color: var(--muted); }
 .now span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .now img { width: 26px; height: 26px; border-radius: 7px; flex: none; }

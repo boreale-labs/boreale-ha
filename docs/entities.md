@@ -141,6 +141,7 @@ while PlayGuard is closed):
 | SD card free space, Internal storage free space | The space left on the SD card and on the system's user storage (the emuMMC's on an emuMMC), shown in GiB. | read every 5 minutes; their sizes are diagnostic, disabled by default, on a new console¹ the SD card's is diagnostic, the internal storage's is off |
 | Model | Switch (2017), Switch (2019), Switch Lite, Switch OLED, Development unit. | diagnostic, disabled by default |
 | Console nickname, Region, System, hekate | System Settings' nickname, the region, sysMMC or emuMMC, hekate on the SD card. | diagnostic, disabled by default |
+| kaiHEN, kaiHEN fork | **Switch 2 only**, in place of Atmosphère and hekate (see [supported devices](getting-started.md)): the kaiHEN release on the SD card, and whose it is: Sean, okaihen, Original (ouncebrew), or Unknown when the release alone cannot tell. The device's software shows both (*23.0.1 · kaiHEN 20261219.1 (Sean)*). | diagnostic |
 | PRODINFO blanked | Atmosphère hides the console's identity. | diagnostic, disabled by default |
 | Temperature, Connection, IP address, Wi-Fi signal | The internal sensor, Wi-Fi or ethernet, the console's address, 0–3 bars. | diagnostic, disabled by default |
 | Last started | When the console started (not when it last woke up). | diagnostic, disabled by default |

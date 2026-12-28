@@ -33,7 +33,14 @@ async def test_the_console_itself(hass: HomeAssistant, setup) -> None:
     await hass.async_block_till_done()
 
     assert _state(hass, "sensor", "model").state == "oled"
-    assert _state(hass, "sensor", "model").attributes["options"] == ["erista", "mariko", "lite", "oled", "other"]
+    assert _state(hass, "sensor", "model").attributes["options"] == [
+        "erista",
+        "mariko",
+        "lite",
+        "oled",
+        "other",
+        "switch2",
+    ]
     assert _state(hass, "sensor", "region").state == "eur"
     assert _state(hass, "sensor", "system_storage").state == "emummc"
     assert _state(hass, "sensor", "nickname").state == "Switch de Léa"

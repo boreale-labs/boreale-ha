@@ -141,12 +141,13 @@ export class BorealeCard extends HTMLElement {
     this.scene = s("svg", { class: "scene", "aria-hidden": "true" }, this.definitions, this.air, this.back, this.light, this.front);
     this.name = h("span", { className: "name" });
     this.badge = h("span", { className: "badge", hidden: true }, "Switch 2");
+    this.kaihen = h("div", { className: "kaihen", hidden: true }); // a Switch 2's, under its name
     this.now = h("span", { className: "now" });
     this.words = h("div");
     this.controls = h("div", {}, ...under);
     this.reload = h("button", { type: "button", className: "chosen", hidden: true, onclick: () => location.reload() });
     this.under = h("div", { className: "under" }, this.controls, this.reload);
-    this.upper = h("div", { className: "top" }, h("div", { className: "head" }, this.name, this.badge, this.now), this.words);
+    this.upper = h("div", { className: "top" }, h("div", { className: "head" }, this.name, this.badge, this.now), this.kaihen, this.words);
     const veil = h("div", { className: "veil" });
     this.card = h("div", { className: "card", hidden: true }, this.sky, veil, this.scene, this.upper, this.under);
     dress(this.shadowRoot);
@@ -168,6 +169,8 @@ export class BorealeCard extends HTMLElement {
     if (!this.feast) this.dress();
     this.controls.hidden = !shown;
     this.badge.hidden = !(shown && c.switch2);
+    this.kaihen.hidden = !(shown && c.kaihen);
+    this.kaihen.textContent = this.kaihen.hidden ? "" : `kaiHEN ${c.kaihen}`;
     this.reload.hidden = !store.outdated;
     this.under.hidden = !shown && !store.outdated;
     if (shown) this.show(c);

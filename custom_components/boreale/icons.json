@@ -91,6 +91,12 @@
       }
     },
     "sensor": {
+      "kaihen": {
+        "default": "mdi:chip"
+      },
+      "kaihen_fork": {
+        "default": "mdi:source-fork"
+      },
       "now_playing": {
         "default": "mdi:gamepad-variant"
       },

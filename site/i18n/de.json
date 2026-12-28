@@ -1,5 +1,5 @@
 {
-  "a1": "Nein. PlayGuard läuft auf einer Nintendo Switch (dem Original, dem OLED-Modell oder der Lite) mit Atmosphère. Für Nintendos eigene Altersbeschränkungs-App hat Home Assistant <a href=\"https://www.home-assistant.io/integrations/nintendo_parental_controls/\" rel=\"noreferrer\">eine andere Integration</a>.",
+  "a1": "In keiner veröffentlichten Version. Die Releases von PlayGuard laufen auf einer Nintendo Switch (Original, OLED-Modell oder Lite) mit Atmosphère. Für eine Switch 2 mit kaiHEN gibt es nur eine experimentelle Version, die nicht auf einer Konsole nachgewiesen ist. Für Nintendos eigene Altersbeschränkungs-App hat Home Assistant <a href=\"https://www.home-assistant.io/integrations/nintendo_parental_controls/\" rel=\"noreferrer\">eine andere Integration</a>.",
   "a2": "Nicht mit dem optionalen Modul, dem Boréale-Agenten: Er hält die Verbindung während des Spiels. Ohne ihn warten Befehle, bis jemand PlayGuard öffnet. <a href=\"{{guide}}\">Die Anleitung von PlayGuard</a> zeigt, wie Sie ihn installieren.",
   "a3": "Unter <em>Einstellungen › System › Reparaturen</em>. Wenn Sie etwas tun müssen, sagt Home Assistant, was, und <a href=\"{{repairs_page}}\">diese Website erklärt jede Reparatur</a>.",
   "a4": "Das entscheiden Sie. Die Konsole fragt nach, bevor sie einen Befehl ausführt, außer Sie lassen Befehle sofort ausführen oder lehnen alle ab. Für das Netzwerk enthält die <a href=\"{{broker}}\">Broker-Anleitung</a> eine Zugriffsliste, mit der nur Home Assistant Befehle senden darf.",
@@ -33,7 +33,7 @@
   "day_title": "Fertige Automationen für den Abend",
   "description": "Boréale for Home Assistant, die Integration der Boréale-Homebrews: Spielzeit, Limits, Extrazeit und Statistiken von PlayGuard, über Ihren eigenen MQTT-Broker.",
   "fact1": "Eine Switch mit PlayGuard",
-  "fact1_text": "Das Homebrew läuft mit Atmosphère. Die Switch 2 wird nicht unterstützt.",
+  "fact1_text": "Das Homebrew läuft mit Atmosphère. Für die Switch 2 gibt es nur eine experimentelle Version.",
   "fact2": "Home Assistant {{ha_version}}",
   "fact2_text": "Oder neuer, mit MQTT-Integration und einem Broker.",
   "fact3": "Ihr eigenes Netzwerk",

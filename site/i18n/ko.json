@@ -1,5 +1,5 @@
 {
-  "a1": "아니요. PlayGuard는 Atmosphère를 설치한 Nintendo Switch(초기 모델, OLED 모델, Lite)에서 실행됩니다. Nintendo의 자녀 보호 앱에는 Home Assistant의 <a href=\"https://www.home-assistant.io/integrations/nintendo_parental_controls/\" rel=\"noreferrer\">다른 통합</a>이 있습니다.",
+  "a1": "정식 출시 버전에서는 안 됩니다. PlayGuard 출시 버전은 Atmosphère가 설치된 Nintendo Switch(초기 모델, OLED 모델, Lite)에서 실행됩니다. kaiHEN이 설치된 Switch 2에는 실험 버전만 있으며 본체에서 검증되지 않았습니다. Nintendo의 자녀 보호 앱에는 Home Assistant의 <a href=\"https://www.home-assistant.io/integrations/nintendo_parental_controls/\" rel=\"noreferrer\">다른 통합</a>이 있습니다.",
   "a2": "추가 모듈인 Boréale 에이전트를 쓰면 그럴 필요가 없습니다. 게임하는 동안에도 연결을 유지합니다. 에이전트가 없으면 누군가 PlayGuard를 열 때까지 명령이 기다립니다. 설치 방법은 <a href=\"{{guide}}\">PlayGuard 안내서</a>에 있습니다.",
   "a3": "<em>설정 › 시스템 › 복구</em>입니다. 조치가 필요하면 Home Assistant가 할 일을 알려 주고, <a href=\"{{repairs_page}}\">이 사이트가 복구를 하나씩 설명합니다</a>.",
   "a4": "여러분이 정합니다. 본체는 명령을 적용하기 전에 묻지만, 바로 실행하거나 모두 거부하게 할 수도 있습니다. 네트워크 쪽은 <a href=\"{{broker}}\">브로커 안내서</a>에 Home Assistant만 명령을 보낼 수 있게 하는 접근 목록이 있습니다.",
@@ -33,7 +33,7 @@
   "day_title": "바로 쓰는 자동화",
   "description": "Boréale for Home Assistant는 Boréale 홈브루를 위한 통합입니다. PlayGuard의 플레이 시간, 제한, 추가 시간, 통계를 여러분의 MQTT 브로커로.",
   "fact1": "PlayGuard를 설치한 Switch",
-  "fact1_text": "이 홈브루는 Atmosphère에서 실행됩니다. Switch 2는 지원하지 않습니다.",
+  "fact1_text": "이 홈브루는 Atmosphère에서 실행됩니다. Switch 2에는 실험 버전만 있습니다.",
   "fact2": "Home Assistant {{ha_version}}",
   "fact2_text": "또는 그 이후 버전, 그리고 MQTT 통합과 브로커.",
   "fact3": "우리 집 네트워크",

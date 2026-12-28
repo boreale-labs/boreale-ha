@@ -1,5 +1,5 @@
 {
-  "a1": "いいえ。PlayGuard は Atmosphère を入れた Nintendo Switch（初代、有機ELモデル、Lite）で動きます。任天堂のみまもり設定アプリには、Home Assistant に<a href=\"https://www.home-assistant.io/integrations/nintendo_parental_controls/\" rel=\"noreferrer\">別のインテグレーション</a>があります。",
+  "a1": "公開版では動きません。PlayGuard の公開版は Atmosphère を入れた Nintendo Switch（初代、有機EL モデル、Lite）で動きます。kaiHEN を入れた Switch 2 には実験版があるだけで、本体での動作は確認されていません。任天堂のみまもり設定アプリには、Home Assistant に<a href=\"https://www.home-assistant.io/integrations/nintendo_parental_controls/\" rel=\"noreferrer\">別のインテグレーション</a>があります。",
   "a2": "追加モジュールの Boréale エージェントを使えば、必要ありません。ゲーム中も接続を保ちます。使わない場合、指示は誰かが PlayGuard を開くまで待ちます。入れ方は <a href=\"{{guide}}\">PlayGuard のガイド</a>にあります。",
   "a3": "<em>設定 › システム › 修復</em> です。対応が必要なときは Home Assistant がやることを示し、<a href=\"{{repairs_page}}\">このサイトがそれぞれの修復を説明します</a>。",
   "a4": "あなたが決めます。本体は指示を反映する前に確認しますが、すぐに実行させることも、すべて拒否することもできます。ネットワーク側では、<a href=\"{{broker}}\">ブローカーのガイド</a>に、Home Assistant だけが指示を送れるアクセスリストがあります。",
@@ -33,7 +33,7 @@
   "day_title": "すぐ使えるオートメーション",
   "description": "Boréale for Home Assistant は Boréale の自作ソフトのためのインテグレーションです。PlayGuard のプレイ時間、制限、延長時間、統計を、あなた自身の MQTT ブローカー経由で。",
   "fact1": "PlayGuard を入れた Switch",
-  "fact1_text": "この自作ソフトは Atmosphère で動きます。Switch 2 には対応していません。",
+  "fact1_text": "この自作ソフトは Atmosphère で動きます。Switch 2 には実験版しかありません。",
   "fact2": "Home Assistant {{ha_version}}",
   "fact2_text": "またはそれ以降。MQTT インテグレーションとブローカーも必要です。",
   "fact3": "自宅のネットワーク",

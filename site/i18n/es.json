@@ -1,5 +1,5 @@
 {
-  "a1": "No. PlayGuard funciona en una Nintendo Switch (la original, el modelo OLED o la Lite) con Atmosphère. Para la aplicación de control parental de Nintendo, Home Assistant tiene <a href=\"https://www.home-assistant.io/integrations/nintendo_parental_controls/\" rel=\"noreferrer\">otra integración</a>.",
+  "a1": "No en una versión publicada. Las versiones de PlayGuard funcionan en una Nintendo Switch (la original, el modelo OLED o la Lite) con Atmosphère. En una Switch 2 con kaiHEN solo hay una versión experimental, sin comprobar en consola. Para la aplicación de control parental de Nintendo, Home Assistant tiene <a href=\"https://www.home-assistant.io/integrations/nintendo_parental_controls/\" rel=\"noreferrer\">otra integración</a>.",
   "a2": "No con su módulo opcional, el agente Boréale: mantiene la conexión durante la partida. Sin él, las órdenes esperan a que alguien abra PlayGuard. <a href=\"{{guide}}\">La guía de PlayGuard</a> explica cómo instalarlo.",
   "a3": "En <em>Ajustes › Sistema › Reparaciones</em>. Cuando hay que hacer algo, Home Assistant dice qué, y <a href=\"{{repairs_page}}\">este sitio explica cada reparación</a>.",
   "a4": "Lo decides tú. La consola pregunta antes de aplicar una orden, salvo que le digas que las ejecute enseguida o que las rechace todas. En la red, la <a href=\"{{broker}}\">guía del bróker</a> incluye una lista de acceso que solo deja a Home Assistant enviar órdenes.",
@@ -33,7 +33,7 @@
   "day_title": "Automatizaciones listas para usar",
   "description": "Boréale for Home Assistant, la integración de los homebrews Boréale: el tiempo de juego, los límites, el tiempo extra y las estadísticas de PlayGuard, a través de tu propio bróker MQTT.",
   "fact1": "Una Switch con PlayGuard",
-  "fact1_text": "Este homebrew funciona con Atmosphère. La Switch 2 no es compatible.",
+  "fact1_text": "Este homebrew funciona con Atmosphère. En Switch 2 solo existe una versión experimental.",
   "fact2": "Home Assistant {{ha_version}}",
   "fact2_text": "O posterior, con su integración MQTT y un bróker.",
   "fact3": "Tu propia red",

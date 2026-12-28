@@ -1,5 +1,5 @@
 {
-  "a1": "No. PlayGuard gira su una Nintendo Switch (l’originale, il modello OLED o la Lite) con Atmosphère. Per l’app di controllo parentale di Nintendo, Home Assistant ha <a href=\"https://www.home-assistant.io/integrations/nintendo_parental_controls/\" rel=\"noreferrer\">un’altra integrazione</a>.",
+  "a1": "Non in una versione pubblicata. Le versioni di PlayGuard girano su una Nintendo Switch (l’originale, il modello OLED o la Lite) con Atmosphère. Su una Switch 2 con kaiHEN c’è solo una versione sperimentale, non verificata su console. Per l’app di controllo parentale di Nintendo, Home Assistant ha <a href=\"https://www.home-assistant.io/integrations/nintendo_parental_controls/\" rel=\"noreferrer\">un’altra integrazione</a>.",
   "a2": "Non con il suo modulo facoltativo, l’agente Boréale: mantiene il collegamento durante la partita. Senza, i comandi aspettano che qualcuno apra PlayGuard. <a href=\"{{guide}}\">La guida di PlayGuard</a> mostra come installarlo.",
   "a3": "In <em>Impostazioni › Sistema › Riparazioni</em>. Quando devi intervenire, Home Assistant dice cosa fare, e <a href=\"{{repairs_page}}\">questo sito spiega ogni riparazione</a>.",
   "a4": "Decidi tu. La console chiede prima di applicare un comando, a meno che tu non le dica di eseguirli subito o di rifiutarli tutti. Sulla rete, la <a href=\"{{broker}}\">guida del broker</a> contiene una lista di accesso che permette solo a Home Assistant di inviare comandi.",
@@ -33,7 +33,7 @@
   "day_title": "Automazioni pronte all’uso",
   "description": "Boréale for Home Assistant, l'integrazione degli homebrew Boréale: il tempo di gioco, i limiti, il tempo extra e le statistiche di PlayGuard, tramite il tuo broker MQTT.",
   "fact1": "Una Switch con PlayGuard",
-  "fact1_text": "Questo homebrew gira con Atmosphère. La Switch 2 non è supportata.",
+  "fact1_text": "Questo homebrew gira con Atmosphère. Su Switch 2 esiste solo una versione sperimentale.",
   "fact2": "Home Assistant {{ha_version}}",
   "fact2_text": "O più recente, con la sua integrazione MQTT e un broker.",
   "fact3": "La tua rete",

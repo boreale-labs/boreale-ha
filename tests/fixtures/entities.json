@@ -775,7 +775,8 @@
           "mariko",
           "lite",
           "oled",
-          "other"
+          "other",
+          "switch2"
         ],
         "ent_cat": "diagnostic",
         "en": false

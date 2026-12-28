@@ -152,6 +152,7 @@ quand PlayGuard est fermé) :
 | Espace libre de la carte SD, Espace libre du stockage interne | L'espace restant sur la carte SD et sur le stockage utilisateur du système (celui de l'emuMMC sur un emuMMC), affiché en Gio. | lus toutes les 5 minutes ; leurs tailles sont de diagnostic, désactivées par défaut, sur une nouvelle console¹, celui de la carte SD est en diagnostic, celui du stockage interne désactivé |
 | Modèle | Switch (2017), Switch (2019), Switch Lite, Switch OLED, Unité de développement. | diagnostic, désactivé par défaut |
 | Surnom de la console, Région, Système, hekate | Le surnom des Paramètres de la console, la région, sysMMC ou emuMMC, hekate sur la carte SD. | diagnostic, désactivés par défaut |
+| kaiHEN, Fork de kaiHEN | **Switch 2 seulement**, à la place d'Atmosphère et d'hekate (voir [les appareils pris en charge](getting-started.md)) : la version de kaiHEN sur la carte SD, et son fork : Sean, okaihen, Original (ouncebrew), ou Inconnu quand la version seule ne permet pas de le dire. Le logiciel de l'appareil montre les deux (*23.0.1 · kaiHEN 20261219.1 (Sean)*). | diagnostic |
 | PRODINFO masqué | Atmosphère cache l'identité de la console. | diagnostic, désactivé par défaut |
 | Température, Connexion, Adresse IP, Signal Wi-Fi | Le capteur interne, Wi-Fi ou ethernet, l'adresse de la console, 0 à 3 barres. | diagnostic, désactivés par défaut |
 | Dernier démarrage | Quand la console a démarré (pas quand elle est sortie de veille). | diagnostic, désactivé par défaut |
