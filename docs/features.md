@@ -114,6 +114,9 @@ install, nothing to write. It shows every console you added, and each new one by
   way nor the reason, and its paused downloads are resumed on the console. Beside PlayGuard's
   day, its card shows while Pulka is open. The games from before a restart of Home Assistant come
   from its history of *Pulka events*.
+- **The Pulka view**, when a console has Pulka: one card per console, there while Pulka is closed too, with up to
+  twelve games of the last seven days and how many came in all. In a dashboard of your own, `full: true` on
+  `custom:boreale-pulka` gives the same card.
 
 It is drawn as a landscape, light or dark as your theme. *Edit dashboard* offers **Theme
 colours** instead, for a theme of your own.

@@ -99,7 +99,10 @@ export const TEXT = {
     "about_week": "Die letzten sieben Tage, für alle oder für einen Spieler",
     "about_rules": "Das Limit jedes Tages, direkt zu ändern",
     "about_pulka": "Die Downloads von Pulka und der freie Speicher",
-    "about_section": "Eine Konsole: ihr Tag und ihre Woche"
+    "about_section": "Eine Konsole: ihr Tag und ihre Woche",
+    "pulka": "Pulka",
+    "arrived_week": "{n} in dieser Woche",
+    "offline_switch2": "Nicht verbunden: PlayGuard auf der Konsole öffnen"
   },
   "en": {
     "hours_minutes": "{h} h {mm}",
@@ -199,7 +202,10 @@ export const TEXT = {
     "about_week": "The last seven days, for everyone or for one player",
     "about_rules": "Each day’s limit, to change in place",
     "about_pulka": "Pulka’s downloads and the space left",
-    "about_section": "A console: its day and its week"
+    "about_section": "A console: its day and its week",
+    "pulka": "Pulka",
+    "arrived_week": "{n} this week",
+    "offline_switch2": "Not connected: open PlayGuard on it"
   },
   "es": {
     "hours_minutes": "{h} h {mm}",
@@ -299,7 +305,10 @@ export const TEXT = {
     "about_week": "Los últimos siete días, de todos o de un jugador",
     "about_rules": "El límite de cada día, para cambiarlo ahí mismo",
     "about_pulka": "Las descargas de Pulka y el espacio libre",
-    "about_section": "Una consola: su día y su semana"
+    "about_section": "Una consola: su día y su semana",
+    "pulka": "Pulka",
+    "arrived_week": "{n} esta semana",
+    "offline_switch2": "Sin conexión: abre PlayGuard en la consola"
   },
   "es-419": {
     "hours_minutes": "{h} h {mm}",
@@ -399,7 +408,10 @@ export const TEXT = {
     "about_week": "Los últimos siete días, de todos o de un jugador",
     "about_rules": "El límite de cada día, para cambiarlo ahí mismo",
     "about_pulka": "Las descargas de Pulka y el espacio libre",
-    "about_section": "Una consola: su día y su semana"
+    "about_section": "Una consola: su día y su semana",
+    "pulka": "Pulka",
+    "arrived_week": "{n} esta semana",
+    "offline_switch2": "Sin conexión: abre PlayGuard en la consola"
   },
   "fr": {
     "hours_minutes": "{h} h {mm}",
@@ -499,7 +511,10 @@ export const TEXT = {
     "about_week": "Les sept derniers jours, pour tous ou pour un joueur",
     "about_rules": "La limite de chaque jour, à changer sur place",
     "about_pulka": "Les téléchargements de Pulka et l’espace libre",
-    "about_section": "Une console : sa journée et sa semaine"
+    "about_section": "Une console : sa journée et sa semaine",
+    "pulka": "Pulka",
+    "arrived_week": "{n} cette semaine",
+    "offline_switch2": "Non connectée : ouvrez PlayGuard dessus"
   },
   "it": {
     "hours_minutes": "{h} h {mm}",
@@ -599,7 +614,10 @@ export const TEXT = {
     "about_week": "Gli ultimi sette giorni, di tutti o di un giocatore",
     "about_rules": "Il limite di ogni giorno, da cambiare sul posto",
     "about_pulka": "I download di Pulka e lo spazio libero",
-    "about_section": "Una console: la sua giornata e la sua settimana"
+    "about_section": "Una console: la sua giornata e la sua settimana",
+    "pulka": "Pulka",
+    "arrived_week": "{n} questa settimana",
+    "offline_switch2": "Non connessa: apri PlayGuard sulla console"
   },
   "ja": {
     "hours_minutes": "{h}時間{m}分",
@@ -699,7 +717,10 @@ export const TEXT = {
     "about_week": "直近7日間。全員またはプレイヤーごと",
     "about_rules": "曜日ごとの制限をその場で変更",
     "about_pulka": "Pulka のダウンロードと空き容量",
-    "about_section": "本体の1日と1週間"
+    "about_section": "本体の1日と1週間",
+    "pulka": "Pulka",
+    "arrived_week": "今週 {n} 件",
+    "offline_switch2": "未接続：本体で PlayGuard を開いてください"
   },
   "ko": {
     "hours_minutes": "{h}시간 {m}분",
@@ -799,7 +820,10 @@ export const TEXT = {
     "about_week": "최근 7일, 모두 또는 플레이어별",
     "about_rules": "요일별 제한을 바로 변경",
     "about_pulka": "Pulka의 다운로드와 남은 공간",
-    "about_section": "본체의 하루와 한 주"
+    "about_section": "본체의 하루와 한 주",
+    "pulka": "Pulka",
+    "arrived_week": "이번 주 {n}개",
+    "offline_switch2": "연결 안 됨: 본체에서 PlayGuard를 여세요"
   },
   "nl": {
     "hours_minutes": "{h} u {mm}",
@@ -899,7 +923,10 @@ export const TEXT = {
     "about_week": "De laatste zeven dagen, van iedereen of van één speler",
     "about_rules": "De limiet van elke dag, ter plekke te wijzigen",
     "about_pulka": "De downloads van Pulka en de vrije ruimte",
-    "about_section": "Een console: haar dag en haar week"
+    "about_section": "Een console: haar dag en haar week",
+    "pulka": "Pulka",
+    "arrived_week": "{n} deze week",
+    "offline_switch2": "Niet verbonden: open PlayGuard op de console"
   },
   "pt": {
     "hours_minutes": "{h} h {mm}",
@@ -999,7 +1026,10 @@ export const TEXT = {
     "about_week": "Os últimos sete dias, de todos ou de um jogador",
     "about_rules": "O limite de cada dia, a mudar no próprio sítio",
     "about_pulka": "As transferências do Pulka e o espaço livre",
-    "about_section": "Uma consola: o seu dia e a sua semana"
+    "about_section": "Uma consola: o seu dia e a sua semana",
+    "pulka": "Pulka",
+    "arrived_week": "{n} esta semana",
+    "offline_switch2": "Sem ligação: abra o PlayGuard na consola"
   },
   "pt-BR": {
     "hours_minutes": "{h} h {mm}",
@@ -1099,7 +1129,10 @@ export const TEXT = {
     "about_week": "Os últimos sete dias, de todos ou de um jogador",
     "about_rules": "O limite de cada dia, para mudar ali mesmo",
     "about_pulka": "Os downloads do Pulka e o espaço livre",
-    "about_section": "Um console: seu dia e sua semana"
+    "about_section": "Um console: seu dia e sua semana",
+    "pulka": "Pulka",
+    "arrived_week": "{n} nesta semana",
+    "offline_switch2": "Sem conexão: abra o PlayGuard no console"
   },
   "ru": {
     "hours_minutes": "{h} ч {mm} мин",
@@ -1199,7 +1232,10 @@ export const TEXT = {
     "about_week": "Последние семь дней: все игроки или один",
     "about_rules": "Лимит на каждый день, меняется на месте",
     "about_pulka": "Загрузки Pulka и свободное место",
-    "about_section": "Консоль: её день и её неделя"
+    "about_section": "Консоль: её день и её неделя",
+    "pulka": "Pulka",
+    "arrived_week": "За неделю: {n}",
+    "offline_switch2": "Нет связи: откройте PlayGuard на консоли"
   },
   "zh-Hans": {
     "hours_minutes": "{h} 小时 {m} 分钟",
@@ -1299,7 +1335,10 @@ export const TEXT = {
     "about_week": "最近七天，所有人或某位玩家",
     "about_rules": "每天的限制，可就地更改",
     "about_pulka": "Pulka 的下载和可用空间",
-    "about_section": "一台主机：它的一天和一周"
+    "about_section": "一台主机：它的一天和一周",
+    "pulka": "Pulka",
+    "arrived_week": "本周 {n} 个",
+    "offline_switch2": "未连接：请在主机上打开 PlayGuard"
   },
   "zh-Hant": {
     "hours_minutes": "{h} 小時 {m} 分鐘",
@@ -1399,6 +1438,9 @@ export const TEXT = {
     "about_week": "最近七天，所有人或某位玩家",
     "about_rules": "每天的限制，可就地更改",
     "about_pulka": "Pulka 的下載和可用空間",
-    "about_section": "一台主機：它的一天和一週"
+    "about_section": "一台主機：它的一天和一週",
+    "pulka": "Pulka",
+    "arrived_week": "本週 {n} 個",
+    "offline_switch2": "未連線：請在主機上開啟 PlayGuard"
   }
 };

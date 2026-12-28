@@ -58,7 +58,7 @@ SCRIPT: HassKey[str] = HassKey(f"{DOMAIN}_script")
 NO_LIMIT: Final = 1440  # minutes: a limit of a whole day is no limit
 COOLDOWN: Final = 1.0  # seconds: a console's documents come in bursts
 REFRESH: Final = timedelta(minutes=1)  # bedtime and midnight come without news from the console
-ARRIVED: Final = 4  # games on Pulka's card
+ARRIVED: Final = 12  # games Pulka's card may list: four beside the day, all of these on its own view
 ARRIVED_WITHIN: Final = timedelta(days=7)
 AHEAD: Final = 60  # seconds a console's clock may be ahead of Home Assistant's
 
@@ -316,6 +316,7 @@ async def _async_pulka(
     if not isinstance(failure, dict):
         failure = {}
     told = await async_told(hass, console, now - ARRIVED_WITHIN)
+    home = arrivals(told)
     app_ids = {name: app_id for app_id, name in (console.names.get("games") or {}).items()}
     midnight = dt_util.start_of_local_day(now)
     return {
@@ -329,8 +330,9 @@ async def _async_pulka(
         "last_installed": _text(doc.get("last_installed")),
         "arrived": [
             {**_game(console, app_ids.get(title), title), "at": int(when.timestamp()), "today": when >= midnight}
-            for title, when in arrivals(told)[:ARRIVED]
+            for title, when in home[:ARRIVED]
         ],
+        "week": len(home),  # arrived over the last seven days, the ones not listed too
         # A build from before `failure` only tells it in its events, without a cause.
         "missed": _text(failure.get("title")) or missed(told),
         "cause": _text(failure.get("cause")),
@@ -362,6 +364,7 @@ async def async_console(hass: HomeAssistant, console: PlayGuardConsole, user: Us
         "device_id": device.id if device else None,
         "name": (device and (device.name_by_user or device.name)) or console.entry.title,
         "online": console.reachable,
+        "switch2": console.switch2 is True,
         "seen": spoke if isinstance(spoke, int) and 0 < spoke <= now.timestamp() + AHEAD else None,
         "control": may(online, POLICY_CONTROL),
         "playguard": day,

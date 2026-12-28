@@ -105,6 +105,11 @@ export class BorealeCard extends HTMLElement {
     });
   }
 
+  /** Why a console says nothing. A Switch 2 does not start its agent by itself: PlayGuard does. */
+  away(c) {
+    return this.format.t(c.switch2 ? "offline_switch2" : "asleep");
+  }
+
   get format() {
     return this.#format;
   }
@@ -135,12 +140,13 @@ export class BorealeCard extends HTMLElement {
     this.definitions = s("defs");
     this.scene = s("svg", { class: "scene", "aria-hidden": "true" }, this.definitions, this.air, this.back, this.light, this.front);
     this.name = h("span", { className: "name" });
+    this.badge = h("span", { className: "badge", hidden: true }, "Switch 2");
     this.now = h("span", { className: "now" });
     this.words = h("div");
     this.controls = h("div", {}, ...under);
     this.reload = h("button", { type: "button", className: "chosen", hidden: true, onclick: () => location.reload() });
     this.under = h("div", { className: "under" }, this.controls, this.reload);
-    this.upper = h("div", { className: "top" }, h("div", { className: "head" }, this.name, this.now), this.words);
+    this.upper = h("div", { className: "top" }, h("div", { className: "head" }, this.name, this.badge, this.now), this.words);
     const veil = h("div", { className: "veil" });
     this.card = h("div", { className: "card", hidden: true }, this.sky, veil, this.scene, this.upper, this.under);
     dress(this.shadowRoot);
@@ -161,6 +167,7 @@ export class BorealeCard extends HTMLElement {
     this.feast = shown ? feast(this.config, this.#format) : null;
     if (!this.feast) this.dress();
     this.controls.hidden = !shown;
+    this.badge.hidden = !(shown && c.switch2);
     this.reload.hidden = !store.outdated;
     this.under.hidden = !shown && !store.outdated;
     if (shown) this.show(c);

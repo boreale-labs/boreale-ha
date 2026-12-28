@@ -30,6 +30,7 @@ from .const import (
     PUBLISH_SERIAL,
     RESTRICTION_OPTIONS,
     RESTRICTION_RENAMED,
+    SWITCH2,
     WRITE_FREE,
     WRITE_NONE,
     WRITE_TIMER,
@@ -67,6 +68,7 @@ class EntityDef:
     publish: str = PUBLISH_CONTROLS  # what it shows: there while PlayGuard publishes it (link.publishes)
     latest: tuple[str, ...] | None = None  # an update: where the newest version is (the system document)
     extra: bool = False  # this integration's own: not in PlayGuard's table
+    switch1: bool = False  # Atmosphère's, hekate's or an emuMMC's: never there on a Switch 2
 
 
 def _binary(key: str, path: tuple[str, ...], **kw: Any) -> EntityDef:
@@ -193,6 +195,7 @@ ENTITIES: tuple[EntityDef, ...] = (
     ),
     EntityDef(
         key="atmosphere",
+        switch1=True,
         platform=Platform.SENSOR,
         path=("console", "atmosphere"),
         category="diagnostic",
@@ -332,7 +335,7 @@ ENTITIES: tuple[EntityDef, ...] = (
         category="diagnostic",
         enabled=False,
     ),
-    _system("hekate", ("versions", "hekate"), PUBLISH_HARDWARE, category="diagnostic", enabled=False),
+    _system("hekate", ("versions", "hekate"), PUBLISH_HARDWARE, category="diagnostic", enabled=False, switch1=True),
     _system(
         "system_storage",
         ("hardware", "system"),
@@ -341,6 +344,7 @@ ENTITIES: tuple[EntityDef, ...] = (
         options=("sysmmc", "emummc"),
         category="diagnostic",
         enabled=False,
+        switch1=True,
     ),
     _system(
         "prodinfo_blanked",
@@ -349,6 +353,7 @@ ENTITIES: tuple[EntityDef, ...] = (
         Platform.BINARY_SENSOR,
         category="diagnostic",
         enabled=False,
+        switch1=True,
     ),
     # Only with "Publish the serial number" on the console.
     _system("serial", ("hardware", "serial"), PUBLISH_SERIAL, category="diagnostic", enabled=False),
@@ -497,6 +502,7 @@ ENTITIES: tuple[EntityDef, ...] = (
         latest=("latest", "atmosphere"),
         category="diagnostic",
         extra=True,
+        switch1=True,
     ),
     _system(
         "hekate_update",
@@ -506,6 +512,7 @@ ENTITIES: tuple[EntityDef, ...] = (
         latest=("latest", "hekate"),
         category="diagnostic",
         extra=True,
+        switch1=True,
     ),
     # This integration's own version: the one installed here, against the
     # newest the agent found (it has no installed version on the console).
@@ -650,7 +657,7 @@ def for_platform(platform: Platform, unpublished: frozenset[str] = frozenset()) 
 
 def is_published(definition: EntityDef, unpublished: frozenset[str]) -> bool:
     """Whether the console gives what `definition` shows."""
-    return definition.publish not in unpublished
+    return definition.publish not in unpublished and not (definition.switch1 and SWITCH2 in unpublished)
 
 
 def dig(doc: dict[str, Any] | None, path: tuple[str, ...] | None) -> Any:

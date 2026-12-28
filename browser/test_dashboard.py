@@ -78,6 +78,15 @@ async def test_each_console_has_its_place(opened: Any) -> None:
     await expect(living.locator("ul.unseen li")).to_have_count(3)
 
 
+async def test_pulka_has_its_own_view(opened: Any) -> None:
+    page = await opened("/pulka")
+    cards = page.locator("boreale-pulka")
+    await expect(cards.locator(".name")).to_have_text(["Pulka · Living room", "Pulka · Upstairs"])
+    await expect(cards.first).to_contain_text("42%")
+    await expect(cards.first.locator("h3")).to_contain_text("this week")
+    await expect(cards.first.locator("ul.games li").first).to_be_visible()
+
+
 async def test_more_time_takes_two_presses(lab: dashboard_lab.Lab, opened: Any) -> None:
     living = card(await opened(), "Living room")
     before = len(lab.agents[LIVING].orders)

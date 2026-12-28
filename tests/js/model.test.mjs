@@ -113,7 +113,7 @@ test("a console that said nothing yet has nothing but that", () => {
   assert.deepEqual([day.kind, day.give, day.stop], ["waiting", false, false]);
 });
 
-const WORDS = { today: "Today", week: "Week", rules: "Rules", gone: "gone", empty: "none", silent: "no answer" };
+const WORDS = { today: "Today", week: "Week", rules: "Rules", pulka: "Pulka", gone: "gone", empty: "none", silent: "no answer" };
 const PULKA = { open: true, entity: "sensor.progress" };
 
 test("a console has its section, by name, whoever plays", () => {
@@ -205,9 +205,12 @@ test("the days and the hours in the user's words", () => {
 test("the week and the rules have their views, for the consoles with PlayGuard", () => {
   const consoles = [console_(), console_({}, { name: "Upstairs", device_id: "u", playguard: null, pulka: PULKA })];
   const { views } = generate({}, consoles, WORDS, "en");
-  assert.deepEqual(views.map((v) => [v.path, v.title, v.sections.length]), [["today", "Today", 2], ["week", "Week", 1], ["rules", "Rules", 1]]);
+  assert.deepEqual(views.map((v) => [v.path, v.title, v.sections.length]), [["today", "Today", 2], ["week", "Week", 1], ["rules", "Rules", 1], ["pulka", "Pulka", 1]]);
   assert.deepEqual(views[2].sections[0].cards, [{ type: "custom:boreale-rules", device_id: "d1" }]);
-  assert.equal(generate({}, consoles.slice(1), WORDS, "en").views.length, 1);
+  // Pulka's own view keeps its card there while it is closed, with the whole week.
+  assert.deepEqual(views[3].sections[0].cards, [{ type: "custom:boreale-pulka", device_id: "u", full: true }]);
+  assert.deepEqual(generate({}, consoles.slice(1), WORDS, "en").views.map((v) => v.path), ["today", "pulka"]);
+  assert.equal(generate({}, consoles.slice(0, 1), WORDS, "en").views.length, 3);
 });
 
 test("a section shows one console: the one chosen, else the first with PlayGuard", () => {

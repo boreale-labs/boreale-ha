@@ -29,6 +29,9 @@ export function generate(config, consoles, words, lang) {
   if (guarded.length) {
     views.push(view("week", guarded, (c) => [card(config, c, "week")]), view("rules", guarded, (c) => [card(config, c, "rules")]));
   }
+  // Pulka's own view: its card stays there while it is closed, with all that came home this week.
+  const shelved = shown.filter((c) => c.pulka);
+  if (shelved.length) views.push(view("pulka", shelved, (c) => [card(config, c, "pulka", { full: true })]));
   return { title: "Boréale", views };
 }
 
