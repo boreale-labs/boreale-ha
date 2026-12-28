@@ -1,5 +1,5 @@
 {
-  "a1": "Nee. PlayGuard draait op een Nintendo Switch (de originele, het OLED-model of de Lite) met Atmosphère. Voor Nintendo’s eigen app voor ouderlijk toezicht heeft Home Assistant <a href=\"https://www.home-assistant.io/integrations/nintendo_parental_controls/\" rel=\"noreferrer\">een andere integratie</a>.",
+  "a1": "Niet in een uitgebrachte versie. De releases van PlayGuard draaien op een Nintendo Switch (het origineel, het OLED-model of de Lite) met Atmosphère. Voor een Switch 2 met kaiHEN is er alleen een experimentele versie, niet bewezen op een console. Voor Nintendo’s eigen app voor ouderlijk toezicht heeft Home Assistant <a href=\"https://www.home-assistant.io/integrations/nintendo_parental_controls/\" rel=\"noreferrer\">een andere integratie</a>.",
   "a2": "Niet met de optionele module, de Boréale-agent: die houdt de verbinding tijdens het spelen. Zonder agent wachten opdrachten tot iemand PlayGuard opent. <a href=\"{{guide}}\">De handleiding van PlayGuard</a> laat zien hoe je hem installeert.",
   "a3": "Bij <em>Instellingen › Systeem › Reparaties</em>. Als je iets moet doen, zegt Home Assistant wat, en <a href=\"{{repairs_page}}\">deze site legt elke reparatie uit</a>.",
   "a4": "Dat bepaal jij. De console vraagt het voordat ze een opdracht uitvoert, tenzij je ze meteen laat uitvoeren of allemaal weigert. Voor het netwerk heeft de <a href=\"{{broker}}\">brokerhandleiding</a> een toegangslijst waarmee alleen Home Assistant opdrachten mag sturen.",
@@ -33,7 +33,7 @@
   "day_title": "Automatiseringen, klaar voor gebruik",
   "description": "Boréale for Home Assistant, de integratie van de Boréale-homebrews: de speeltijd, limieten, extra tijd en statistieken van PlayGuard, via je eigen MQTT-broker.",
   "fact1": "Een Switch met PlayGuard",
-  "fact1_text": "Deze homebrew draait met Atmosphère. De Switch 2 wordt niet ondersteund.",
+  "fact1_text": "Deze homebrew draait met Atmosphère. Voor de Switch 2 is er alleen een experimentele versie.",
   "fact2": "Home Assistant {{ha_version}}",
   "fact2_text": "Of nieuwer, met de MQTT-integratie en een broker.",
   "fact3": "Je eigen netwerk",

@@ -4,8 +4,9 @@ Retour au [README](../../README.fr.md).
 
 ## 🚧 Limites connues
 
-- PlayGuard tourne sur une console sous firmware personnalisé (Atmosphère) ; il
-  n'y en a pas pour la Nintendo Switch 2.
+- Les versions publiées de PlayGuard tournent sur une console sous Atmosphère.
+  Sur Nintendo Switch 2, il n'y a qu'une version expérimentale pour kaiHEN, hors
+  des versions publiées.
 - Certaines choses ne sont jamais possibles depuis Home Assistant, par
   conception de PlayGuard : lire, définir ou changer le code PIN, supprimer le
   contrôle parental, dissocier l'application mobile.

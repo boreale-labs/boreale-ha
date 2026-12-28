@@ -47,6 +47,7 @@ from .const import (
     DOMAIN,
     EVENT_PLAYGUARD,
     EVENT_TYPES,
+    KAIHEN_FORK_NAMES,
     LIMIT_ORDERS,
     MANUFACTURER,
     MODEL,
@@ -648,6 +649,17 @@ class PlayGuardConsole:
             return True
         return None if self.capabilities is None and self.system is None else False
 
+    @property
+    def kaihen(self) -> str | None:
+        """A Switch 2's kaiHEN release, followed by the fork it comes from when
+        it can be told ("20261219.1 (Sean)"). None on a Switch 1."""
+        release = dig(self.system, ("versions", "kaihen"))
+        if not self.switch2 or not isinstance(release, str) or not release:
+            return None
+        fork = dig(self.system, ("versions", "kaihen_fork"))
+        name = KAIHEN_FORK_NAMES.get(fork) if isinstance(fork, str) else None
+        return f"{release} ({name})" if name else release
+
     def document(self, topic: str) -> dict[str, Any] | None:
         """The last document of `topic`: "state", "system" or "games"."""
         return {"system": self.system, "games": self.games}.get(topic, self.state)
@@ -877,7 +889,7 @@ class PlayGuardConsole:
         name, number = MODEL_NAMES.get(model, (MODEL, None)) if isinstance(model, str) else (MODEL, None)
         firmware = dig(self.system, ("versions", "firmware")) or dig(self.state, ("console", "firmware"))
         atmosphere = dig(self.system, ("versions", "atmosphere")) or dig(self.state, ("console", "atmosphere"))
-        kaihen = dig(self.system, ("versions", "kaihen"))
+        kaihen = self.kaihen
         if self.switch2:
             atmosphere = None  # there is none there
         system = None
@@ -885,7 +897,7 @@ class PlayGuardConsole:
             if isinstance(atmosphere, str):
                 system = f"{firmware} \u00b7 Atmosph\u00e8re {atmosphere}"
             else:
-                system = f"{firmware} \u00b7 kaiHEN {kaihen}" if isinstance(kaihen, str) else firmware
+                system = f"{firmware} \u00b7 kaiHEN {kaihen}" if kaihen else firmware
         return {"name": self.name, "model": name, "model_id": number, "sw_version": system, "hw_version": None}
 
     @property
@@ -949,7 +961,8 @@ class PlayGuardConsole:
         if unpublished == self.unpublished:
             self._remove_unpublished()
             return
-        back = self.unpublished - unpublished
+        # What only a Switch 2 has comes with the reload, as what comes back does.
+        back = (self.unpublished - unpublished) | ({SWITCH2} & (unpublished - self.unpublished))
         self.unpublished = unpublished
         self.hass.config_entries.async_update_entry(
             self.entry, data={**self.entry.data, CONF_UNPUBLISHED: sorted(unpublished)}

@@ -1,5 +1,5 @@
 {
-  "a1": "No. PlayGuard runs on a Nintendo Switch (the original, the OLED model or the Lite) with Atmosphère. For Nintendo’s own Parental Controls app, Home Assistant has <a href=\"https://www.home-assistant.io/integrations/nintendo_parental_controls/\" rel=\"noreferrer\">another integration</a>.",
+  "a1": "Not in a release. PlayGuard’s releases run on a Nintendo Switch (the original, the OLED model or the Lite) with Atmosphère. On a Switch 2 with kaiHEN there is only an experimental build, not proven on a console. For Nintendo’s own Parental Controls app, Home Assistant has <a href=\"https://www.home-assistant.io/integrations/nintendo_parental_controls/\" rel=\"noreferrer\">another integration</a>.",
   "a2": "Not with its optional module, the Boréale agent: it keeps the link up during a game. Without it, orders wait until somebody opens PlayGuard. <a href=\"{{guide}}\">PlayGuard’s guide</a> shows how to install it.",
   "a3": "In <em>Settings › System › Repairs</em>. When you need to act, Home Assistant says what to do, and <a href=\"{{repairs_page}}\">this site explains each repair</a>.",
   "a4": "You decide. The console asks before it applies an order, unless you tell it to carry them out at once, or to refuse them all. On the network, the <a href=\"{{broker}}\">broker guide</a> has an access list that lets only Home Assistant send orders.",
@@ -33,7 +33,7 @@
   "day_title": "Automations ready to use",
   "description": "Boréale for Home Assistant, the integration of the Boréale homebrews: PlayGuard's play time, limits, extra time and statistics, over your own MQTT broker.",
   "fact1": "A Switch with PlayGuard",
-  "fact1_text": "The homebrew runs with Atmosphère. The Switch 2 is not supported.",
+  "fact1_text": "The homebrew runs with Atmosphère. On a Switch 2, only an experimental build exists.",
   "fact2": "Home Assistant {{ha_version}}",
   "fact2_text": "Or newer, with its MQTT integration and a broker.",
   "fact3": "Your own network",

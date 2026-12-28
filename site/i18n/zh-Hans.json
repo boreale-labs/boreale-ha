@@ -1,5 +1,5 @@
 {
-  "a1": "不能。PlayGuard 在装有 Atmosphère 的 Nintendo Switch（初代、OLED 款或 Lite）上运行。对于任天堂自己的家长控制应用，Home Assistant 有<a href=\"https://www.home-assistant.io/integrations/nintendo_parental_controls/\" rel=\"noreferrer\">另一个集成</a>。",
+  "a1": "正式版本还不支持。PlayGuard 的发布版本运行在装有 Atmosphère 的 Nintendo Switch（初版、OLED 版或 Lite）上。装有 kaiHEN 的 Switch 2 只有实验版本，尚未在主机上得到验证。对于任天堂自己的家长控制应用，Home Assistant 有<a href=\"https://www.home-assistant.io/integrations/nintendo_parental_controls/\" rel=\"noreferrer\">另一个集成</a>。",
   "a2": "装上可选模块 Boréale 代理就不必：游戏进行时，它会保持连接。没有它，指令会等到有人打开 PlayGuard。<a href=\"{{guide}}\">PlayGuard 指南</a>介绍了如何安装。",
   "a3": "看<em>设置 › 系统 › 修复</em>。需要你处理时，Home Assistant 会说明该怎么做，<a href=\"{{repairs_page}}\">本站也解释了每一项修复</a>。",
   "a4": "由你决定。主机在执行指令前会先询问，你也可以让它立即执行，或全部拒绝。在网络一侧，<a href=\"{{broker}}\">MQTT 代理指南</a>提供了访问列表，只允许 Home Assistant 发送指令。",
@@ -33,7 +33,7 @@
   "day_title": "开箱即用的自动化",
   "description": "Boréale for Home Assistant 是 Boréale 自制软件的集成：通过你自己的 MQTT 代理，获得 PlayGuard 的游戏时间、限制、额外时间和统计。",
   "fact1": "装有 PlayGuard 的 Switch",
-  "fact1_text": "这款自制软件在 Atmosphère 上运行。不支持 Switch 2。",
+  "fact1_text": "这款自制软件在 Atmosphère 上运行。Switch 2 上只有实验版本。",
   "fact2": "Home Assistant {{ha_version}}",
   "fact2_text": "或更新版本，配有 MQTT 集成和一个 MQTT 代理。",
   "fact3": "你自己的网络",

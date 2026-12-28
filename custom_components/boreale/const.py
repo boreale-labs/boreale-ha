@@ -236,6 +236,10 @@ MODEL_NAMES: Final = {
     SWITCH2: ("Nintendo Switch 2", "BEE-001"),
 }
 
+# A Switch 2's kaiHEN, by versions.kaihen_fork, as PlayGuard names it beside
+# the release; an unknown one is not named. "ouncebrew" is the original.
+KAIHEN_FORK_NAMES: Final = {"sean": "Sean", "okaihen": "okaihen", "ouncebrew": "ouncebrew"}
+
 # States that may still say the console's own discovery is on after it was
 # asked off (one published before the order was handled): more mean the
 # same entities twice, and a repair issue.

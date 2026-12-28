@@ -69,6 +69,7 @@ class EntityDef:
     latest: tuple[str, ...] | None = None  # an update: where the newest version is (the system document)
     extra: bool = False  # this integration's own: not in PlayGuard's table
     switch1: bool = False  # Atmosphère's, hekate's or an emuMMC's: never there on a Switch 2
+    switch2: bool = False  # kaiHEN's: only there on a Switch 2
 
 
 def _binary(key: str, path: tuple[str, ...], **kw: Any) -> EntityDef:
@@ -133,7 +134,9 @@ def _space(key: str, path: tuple[str, ...], **kw: Any) -> EntityDef:
     )
 
 
-MODELS = ("erista", "mariko", "lite", "oled", "other")
+MODELS = ("erista", "mariko", "lite", "oled", "other", SWITCH2)
+# Whose kaiHEN runs on a Switch 2; "ouncebrew" is the original.
+KAIHEN_FORKS = ("sean", "okaihen", "ouncebrew", "unknown")
 REGIONS = ("jpn", "usa", "eur", "aus", "htk", "chn")
 
 
@@ -336,6 +339,19 @@ ENTITIES: tuple[EntityDef, ...] = (
         enabled=False,
     ),
     _system("hekate", ("versions", "hekate"), PUBLISH_HARDWARE, category="diagnostic", enabled=False, switch1=True),
+    # A Switch 2's homebrew enabler and the fork it comes from (PlayGuard's
+    # device only shows them as its software version).
+    _system("kaihen", ("versions", "kaihen"), PUBLISH_HARDWARE, category="diagnostic", extra=True, switch2=True),
+    _system(
+        "kaihen_fork",
+        ("versions", "kaihen_fork"),
+        PUBLISH_HARDWARE,
+        device_class="enum",
+        options=KAIHEN_FORKS,
+        category="diagnostic",
+        extra=True,
+        switch2=True,
+    ),
     _system(
         "system_storage",
         ("hardware", "system"),
@@ -657,7 +673,9 @@ def for_platform(platform: Platform, unpublished: frozenset[str] = frozenset()) 
 
 def is_published(definition: EntityDef, unpublished: frozenset[str]) -> bool:
     """Whether the console gives what `definition` shows."""
-    return definition.publish not in unpublished and not (definition.switch1 and SWITCH2 in unpublished)
+    if definition.publish in unpublished:
+        return False
+    return not (definition.switch1 if SWITCH2 in unpublished else definition.switch2)
 
 
 def dig(doc: dict[str, Any] | None, path: tuple[str, ...] | None) -> Any:

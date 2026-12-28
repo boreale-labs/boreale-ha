@@ -365,6 +365,7 @@ async def async_console(hass: HomeAssistant, console: PlayGuardConsole, user: Us
         "name": (device and (device.name_by_user or device.name)) or console.entry.title,
         "online": console.reachable,
         "switch2": console.switch2 is True,
+        "kaihen": console.kaihen,
         "seen": spoke if isinstance(spoke, int) and 0 < spoke <= now.timestamp() + AHEAD else None,
         "control": may(online, POLICY_CONTROL),
         "playguard": day,

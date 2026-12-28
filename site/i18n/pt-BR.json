@@ -1,5 +1,5 @@
 {
-  "a1": "Não. O PlayGuard roda em um Nintendo Switch (o original, o modelo OLED ou o Lite) com o Atmosphère. Para o aplicativo de controle dos pais da Nintendo, o Home Assistant tem <a href=\"https://www.home-assistant.io/integrations/nintendo_parental_controls/\" rel=\"noreferrer\">outra integração</a>.",
+  "a1": "Não em uma versão publicada. As versões do PlayGuard rodam em um Nintendo Switch (o original, o modelo OLED ou o Lite) com Atmosphère. Em um Switch 2 com kaiHEN há apenas uma versão experimental, não comprovada em um console. Para o aplicativo de controle dos pais da Nintendo, o Home Assistant tem <a href=\"https://www.home-assistant.io/integrations/nintendo_parental_controls/\" rel=\"noreferrer\">outra integração</a>.",
   "a2": "Não com o módulo opcional, o agente Boréale: ele mantém a conexão durante o jogo. Sem ele, as ordens esperam alguém abrir o PlayGuard. <a href=\"{{guide}}\">O guia do PlayGuard</a> mostra como instalá-lo.",
   "a3": "Em <em>Configurações › Sistema › Reparos</em>. Quando é preciso agir, o Home Assistant diz o que fazer, e <a href=\"{{repairs_page}}\">este site explica cada reparo</a>.",
   "a4": "Você decide. O console pergunta antes de aplicar uma ordem, a menos que você mande executá-las imediatamente ou recusar todas. Na rede, o <a href=\"{{broker}}\">guia do broker</a> traz uma lista de acesso que só deixa o Home Assistant enviar ordens.",
@@ -33,7 +33,7 @@
   "day_title": "Automações prontas para usar",
   "description": "Boréale for Home Assistant, a integração dos homebrews Boréale: o tempo de jogo, os limites, o tempo extra e as estatísticas do PlayGuard, pelo seu próprio broker MQTT.",
   "fact1": "Um Switch com o PlayGuard",
-  "fact1_text": "Este homebrew roda com o Atmosphère. O Switch 2 não é compatível.",
+  "fact1_text": "Este homebrew roda com o Atmosphère. No Switch 2 só existe uma versão experimental.",
   "fact2": "Home Assistant {{ha_version}}",
   "fact2_text": "Ou mais recente, com a integração MQTT e um broker.",
   "fact3": "A sua própria rede",

@@ -1,5 +1,5 @@
 {
-  "a1": "Não. O PlayGuard funciona numa Nintendo Switch (a original, o modelo OLED ou a Lite) com o Atmosphère. Para a aplicação de controlo parental da Nintendo, o Home Assistant tem <a href=\"https://www.home-assistant.io/integrations/nintendo_parental_controls/\" rel=\"noreferrer\">outra integração</a>.",
+  "a1": "Não numa versão publicada. As versões do PlayGuard funcionam numa Nintendo Switch (a original, o modelo OLED ou a Lite) com Atmosphère. Numa Switch 2 com kaiHEN há apenas uma versão experimental, não comprovada numa consola. Para a aplicação de controlo parental da Nintendo, o Home Assistant tem <a href=\"https://www.home-assistant.io/integrations/nintendo_parental_controls/\" rel=\"noreferrer\">outra integração</a>.",
   "a2": "Não com o módulo opcional, o agente Boréale: mantém a ligação durante o jogo. Sem ele, as ordens esperam que alguém abra o PlayGuard. <a href=\"{{guide}}\">O guia do PlayGuard</a> mostra como o instalar.",
   "a3": "Em <em>Definições › Sistema › Reparações</em>. Quando é preciso agir, o Home Assistant diz o que fazer, e <a href=\"{{repairs_page}}\">este site explica cada reparação</a>.",
   "a4": "Decide como quiser. A consola pergunta antes de aplicar uma ordem, a não ser que lhe diga para as executar de imediato ou para as recusar todas. Na rede, o <a href=\"{{broker}}\">guia do broker</a> tem uma lista de acesso que só deixa o Home Assistant enviar ordens.",
@@ -33,7 +33,7 @@
   "day_title": "Automatizações prontas a usar",
   "description": "Boréale for Home Assistant, a integração dos homebrews Boréale: o tempo de jogo, os limites, o tempo extra e as estatísticas do PlayGuard, através do seu próprio broker MQTT.",
   "fact1": "Uma Switch com o PlayGuard",
-  "fact1_text": "Este homebrew funciona com o Atmosphère. A Switch 2 não é suportada.",
+  "fact1_text": "Este homebrew funciona com o Atmosphère. Na Switch 2 só existe uma versão experimental.",
   "fact2": "Home Assistant {{ha_version}}",
   "fact2_text": "Ou mais recente, com a integração MQTT e um broker.",
   "fact3": "A sua própria rede",

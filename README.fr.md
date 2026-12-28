@@ -28,7 +28,7 @@ Une intégration Home Assistant pour [PlayGuard](https://github.com/boreale-labs
 
 ## Prérequis
 
-- Une Nintendo Switch sous Atmosphère, avec PlayGuard. La Switch 2 n'est pas prise en charge.
+- Une Nintendo Switch sous Atmosphère, avec PlayGuard. Sur Switch 2 (kaiHEN), seule une version expérimentale de PlayGuard existe.
 - Home Assistant 2026.11 ou plus récent, avec son intégration MQTT.
 - Un broker MQTT, 5.0 ou 3.1.1, joignable par les deux (l'application Mosquitto, par exemple).
 

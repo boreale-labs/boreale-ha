@@ -500,7 +500,8 @@
           "mariko": "Switch (2019)",
           "lite": "Switch Lite",
           "oled": "Switch OLED",
-          "other": "Unidade de desenvolvimento"
+          "other": "Unidade de desenvolvimento",
+          "switch2": "Nintendo Switch 2"
         }
       },
       "nickname": {
@@ -519,6 +520,18 @@
       },
       "hekate": {
         "name": "hekate"
+      },
+      "kaihen": {
+        "name": "kaiHEN"
+      },
+      "kaihen_fork": {
+        "name": "Fork do kaiHEN",
+        "state": {
+          "sean": "Sean",
+          "okaihen": "okaihen",
+          "ouncebrew": "Original (ouncebrew)",
+          "unknown": "Desconhecido"
+        }
       },
       "system_storage": {
         "name": "Sistema",

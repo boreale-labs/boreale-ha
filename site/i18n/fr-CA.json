@@ -1,5 +1,5 @@
 {
-  "a1": "Non. PlayGuard fonctionne sur une Nintendo Switch (l’originale, le modèle OLED ou la Lite) avec Atmosphère. Pour l’application Contrôle parental de Nintendo, Home Assistant a <a href=\"https://www.home-assistant.io/integrations/nintendo_parental_controls/\" rel=\"noreferrer\">une autre intégration</a>.",
+  "a1": "Pas dans une version publiée. Les versions de PlayGuard fonctionnent sur une Nintendo Switch (l’originale, le modèle OLED ou la Lite) avec Atmosphère. Sur une Switch 2 avec kaiHEN, il n’y a qu’une version expérimentale, non éprouvée sur console. Pour l’application Contrôle parental de Nintendo, Home Assistant a <a href=\"https://www.home-assistant.io/integrations/nintendo_parental_controls/\" rel=\"noreferrer\">une autre intégration</a>.",
   "a2": "Pas avec son module facultatif, l’agent Boréale : il garde le lien pendant une partie. Sans lui, les ordres attendent que quelqu’un ouvre PlayGuard. <a href=\"{{guide}}\">Le guide de PlayGuard</a> montre comment l’installer.",
   "a3": "Dans <em>Paramètres › Système › Réparations</em>. Quand il faut agir, Home Assistant dit quoi faire, et <a href=\"{{repairs_page}}\">ce site explique chaque réparation</a>.",
   "a4": "Vous décidez. La console demande avant d’appliquer un ordre, sauf si vous lui dites de les exécuter aussitôt, ou de tous les refuser. Sur le réseau, le <a href=\"{{broker}}\">guide du broker</a> a une liste d’accès qui laisse seulement Home Assistant envoyer des ordres.",
@@ -33,7 +33,7 @@
   "day_title": "Des automatisations prêtes à l’emploi",
   "description": "Boréale for Home Assistant, l'intégration des homebrews Boréale : le temps de jeu, les limites, le temps en plus et les statistiques de PlayGuard, par votre propre broker MQTT.",
   "fact1": "Une Switch avec PlayGuard",
-  "fact1_text": "Ce homebrew fonctionne avec Atmosphère. La Switch 2 n’est pas prise en charge.",
+  "fact1_text": "Ce homebrew fonctionne avec Atmosphère. Sur Switch 2, seule une version expérimentale existe.",
   "fact2": "Home Assistant {{ha_version}}",
   "fact2_text": "Ou plus récent, avec son intégration MQTT et un broker.",
   "fact3": "Votre propre réseau",
