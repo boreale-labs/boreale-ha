@@ -127,6 +127,9 @@ suivantes d'elles-mêmes.
   ne donne ni le jeu en cours ni la raison, et ses téléchargements en pause se reprennent sur la
   console. À côté de la journée de PlayGuard, sa carte s'affiche quand Pulka est ouvert. Les jeux
   d'avant un redémarrage de Home Assistant viennent de son historique des *Événements Pulka*.
+- **La vue Pulka**, quand une console a Pulka : une carte par console, affichée aussi quand Pulka est fermé, avec
+  jusqu'à douze jeux des sept derniers jours et leur nombre total. Dans un tableau de bord à vous, `full: true` sur
+  `custom:boreale-pulka` donne la même carte.
 
 Il est dessiné comme un paysage, clair ou sombre comme votre thème. *Modifier le tableau de
 bord* propose à la place les **couleurs du thème**, pour un thème à vous.

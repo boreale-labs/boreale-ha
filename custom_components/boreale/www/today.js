@@ -50,7 +50,7 @@ export class TodayCard extends BorealeCard {
     const image = icon(c, day.playing);
     this.now.replaceChildren(
       ...(image ? [h("img", { alt: "", src: image })] : []),
-      h("span", {}, day.playing ? day.playing.name : format.t(c.online ? "idle" : "asleep")),
+      h("span", {}, day.playing ? day.playing.name : c.online ? format.t("idle") : this.away(c)),
     );
     this.words.replaceChildren(...this.#say(c, day, now));
     this.played.replaceChildren(
@@ -77,7 +77,7 @@ export class TodayCard extends BorealeCard {
     if (day.kind === "waiting" || day.kind === "closed") return [title(format.t(day.kind))];
     const said = [];
     const heard = c.online || c.seen == null ? null : detail(format.t("seen", { t: format.since(c.seen, now) }));
-    if (day.kind === "hidden") return [title(format.t("asleep")), heard];
+    if (day.kind === "hidden") return [title(this.away(c)), heard];
     if (day.kind === "night") said.push(title(format.t("night")), line(format.t("until", { t: format.clock(day.until) })));
     else if (day.kind === "locked") said.push(title(format.t("locked")));
     else if (day.kind === "free") said.push(title(format.t("free")));

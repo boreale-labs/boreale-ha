@@ -5,6 +5,7 @@ import { icon } from "./store.js";
 
 const ANSWER = 6000;
 const PARCELS = 3; // at the door, at most
+const BESIDE = 4; // games listed beside the day; `full` (Pulka's own view) lists all it is given
 // Pulka's own codes (its download::cause_name). Another one, "other" too, is left unsaid.
 const CAUSES = [
   "cause_network",
@@ -58,10 +59,12 @@ export class PulkaCard extends BorealeCard {
     const open = p.open && c.online;
     const busy = open && p.pending > 0;
     const paused = busy && !p.running && p.paused === p.pending;
-    const arrived = p.arrived ?? [];
+    const full = this.config.full === true;
+    const all = p.arrived ?? [];
+    const arrived = full ? all : all.slice(0, BESIDE);
     this.frame(shore, 34);
-    this.name.textContent = this.config.device_id && !c.playguard ? `Pulka · ${c.name}` : "Pulka";
-    this.now.replaceChildren(h("span", {}, c.online ? "" : format.t("asleep")));
+    this.name.textContent = full || (this.config.device_id && !c.playguard) ? `Pulka · ${c.name}` : "Pulka";
+    this.now.replaceChildren(h("span", {}, c.online ? "" : this.away(c)));
 
     const title = (text) => h("div", { className: "title" }, text);
     const lines = [];
@@ -120,7 +123,7 @@ export class PulkaCard extends BorealeCard {
     const note = this.#answer || (wrong && missed) || (paused && !p.resume && format.t("resume")) || "";
     if (this.note.textContent !== note) this.note.textContent = note;
     this.note.classList.toggle("strong", !!this.#answer || wrong);
-    this.heading.textContent = format.t("arrived");
+    this.heading.textContent = full && p.week ? `${format.t("arrived")} · ${format.t("arrived_week", { n: p.week })}` : format.t("arrived");
     this.heading.hidden = this.games.hidden = !arrived.length;
     const now = Date.now() / 1000;
     this.games.replaceChildren(

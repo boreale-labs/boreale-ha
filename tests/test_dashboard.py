@@ -394,6 +394,7 @@ async def test_pulka(hass: HomeAssistant, freezer: FrozenDateTimeFactory, mqtt_m
         "current": None,
         "last_installed": "Pixel Cats",
         "arrived": [],
+        "week": 0,
         "missed": None,
         "cause": None,
         "free": 5368709120,
@@ -427,7 +428,7 @@ async def test_pulka(hass: HomeAssistant, freezer: FrozenDateTimeFactory, mqtt_m
     ]
     assert said["missed"] == "Moonhop Odyssey"
     said = await event("download_finished", "Moonhop Odyssey")
-    assert said["missed"] is None and len(said["arrived"]) == 3
+    assert said["missed"] is None and len(said["arrived"]) == said["week"] == 3
 
     # The day after they are not today's any more; a week later, no longer there.
     freezer.tick(timedelta(days=1))

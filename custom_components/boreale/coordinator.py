@@ -70,6 +70,7 @@ from .const import (
     SHELF_EVENT_TYPES,
     SHELF_PAUSE,
     STATISTICS_DELAY,
+    SWITCH2,
     TOPIC_INTEGRATION,
     WRITE_NONE,
     WRITE_TIMER,
@@ -461,6 +462,7 @@ class PlayGuardConsole:
             return
         self.system = doc
         self._check_agent()
+        self._follow_publishes()
         self._update_device()
         self._changed()
 
@@ -481,6 +483,8 @@ class PlayGuardConsole:
         was_absent = self.playguard_absent
         had_pulka = self.has_pulka
         self.capabilities = doc
+        self._follow_publishes()
+        self._update_device()
         if self.has_pulka != had_pulka:
             if self.has_pulka:
                 _LOGGER.info("%s: Pulka is announced, its entities come back", self.base)
@@ -634,6 +638,15 @@ class PlayGuardConsole:
             if isinstance(platform := (doc or {}).get("platform"), str) and platform:
                 return platform
         return "switch"
+
+    @property
+    def switch2(self) -> bool | None:
+        """Whether it is a Switch 2: its platform, or its hardware model. None
+        while no document says which (just after a restart)."""
+        model = dig(self.system, ("hardware", "model"))
+        if model == SWITCH2 or SWITCH2 in (dig(self.capabilities, ("platform",)), dig(self.system, ("platform",))):
+            return True
+        return None if self.capabilities is None and self.system is None else False
 
     def document(self, topic: str) -> dict[str, Any] | None:
         """The last document of `topic`: "state", "system" or "games"."""
@@ -859,12 +872,20 @@ class PlayGuardConsole:
         runs as its software ("23.0.1 · Atmosphère 1.10.1"). Unknown while
         PlayGuard does not publish its versions and hardware."""
         model = dig(self.system, ("hardware", "model"))
+        if self.switch2:
+            model = SWITCH2  # an agent may name the platform before the model
         name, number = MODEL_NAMES.get(model, (MODEL, None)) if isinstance(model, str) else (MODEL, None)
         firmware = dig(self.system, ("versions", "firmware")) or dig(self.state, ("console", "firmware"))
         atmosphere = dig(self.system, ("versions", "atmosphere")) or dig(self.state, ("console", "atmosphere"))
+        kaihen = dig(self.system, ("versions", "kaihen"))
+        if self.switch2:
+            atmosphere = None  # there is none there
         system = None
         if isinstance(firmware, str):
-            system = f"{firmware} \u00b7 Atmosph\u00e8re {atmosphere}" if isinstance(atmosphere, str) else firmware
+            if isinstance(atmosphere, str):
+                system = f"{firmware} \u00b7 Atmosph\u00e8re {atmosphere}"
+            else:
+                system = f"{firmware} \u00b7 kaiHEN {kaihen}" if isinstance(kaihen, str) else firmware
         return {"name": self.name, "model": name, "model_id": number, "sw_version": system, "hw_version": None}
 
     @property
@@ -910,11 +931,20 @@ class PlayGuardConsole:
         closed is not that: its entities stay, unavailable, see
         `playguard_absent`.)"""
         publishes = dig(self.state, ("link", "publishes"))
-        if not isinstance(publishes, dict):
+        switch2 = self.switch2
+        if isinstance(publishes, dict):
+            off = {k for k, v in publishes.items() if v is False}
+            if PUBLISH_HARDWARE in off:
+                off.add(PUBLISH_SERIAL)  # the serial number goes with the hardware
+        elif switch2 is not None and switch2 != (SWITCH2 in self.unpublished):
+            off = set(self.unpublished)
+        else:
             return
-        off = {k for k, v in publishes.items() if v is False}
-        if PUBLISH_HARDWARE in off:
-            off.add(PUBLISH_SERIAL)  # the serial number goes with the hardware
+        # Kept while no document says which console it is.
+        if switch2 or (switch2 is None and SWITCH2 in self.unpublished):
+            off.add(SWITCH2)
+        else:
+            off.discard(SWITCH2)
         unpublished = frozenset(off)
         if unpublished == self.unpublished:
             self._remove_unpublished()

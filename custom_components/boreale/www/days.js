@@ -39,13 +39,13 @@ export class DaysCard extends BorealeCard {
     this.back.replaceChildren();
     this.light.replaceChildren();
     this.front.replaceChildren(this.silence(172, c.online));
-    this.words.replaceChildren(this.title(this.format.t(status === "hidden" ? "asleep" : status)));
+    this.words.replaceChildren(this.title(status === "hidden" ? this.away(c) : this.format.t(status)));
     return true;
   }
 
   head(c) {
     this.name.textContent = c.name;
-    this.now.replaceChildren(h("span", {}, c.online ? "" : this.format.t("asleep")));
+    this.now.replaceChildren(h("span", {}, c.online ? "" : this.away(c)));
   }
 
   title(text) {

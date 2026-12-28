@@ -220,6 +220,9 @@ PUBLISH_CONSOLE: Final = "console"
 PUBLISH_NETWORK: Final = "network"
 PUBLISH_HARDWARE: Final = "hardware"
 PUBLISH_SERIAL: Final = "serial"
+# Not a publish option: kept beside those a console turned off, on a Switch 2,
+# where what only Atmosphère gives has nothing to show.
+SWITCH2: Final = "switch2"
 
 # The device is the console as Nintendo names it (PlayGuard's discovery):
 # hardware.model -> (model, model number).
@@ -230,6 +233,7 @@ MODEL_NAMES: Final = {
     "mariko": ("Nintendo Switch", "HAC-001(-01)"),
     "lite": ("Nintendo Switch Lite", "HDH-001"),
     "oled": ("Nintendo Switch \u2013 OLED Model", "HEG-001"),
+    SWITCH2: ("Nintendo Switch 2", "BEE-001"),
 }
 
 # States that may still say the console's own discovery is on after it was
