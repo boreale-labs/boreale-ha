@@ -22,6 +22,10 @@ def _list(value: Any) -> bool:
     return isinstance(value, list)
 
 
+def _flag(value: Any) -> bool:
+    return isinstance(value, bool)
+
+
 def _dates(value: Any) -> bool:
     return isinstance(value, list) and all(isinstance(day, str) for day in value)
 
@@ -62,6 +66,25 @@ SHAPES: Final[dict[str, Any]] = {
     "capabilities": {"modules": {}},
     "notices": {"homebrews": [{}]},
     "pulka": {"downloads": {}, "storage": {}},
+    "common": {
+        "group": _text,
+        "active": _flag,
+        "status": _text,
+        "conflict": _flag,
+        "applied": _flag,
+        **dict.fromkeys(("quota_min", "offline_cap_min", "reserved_min", "limit_min"), _COUNT),
+        **dict.fromkeys(("own_min", "others_min", "played_min", "left_min"), _COUNT),
+        "members": [
+            {
+                "id": _text,
+                "online": _flag,
+                "how": _text,
+                "used_min": _COUNT,
+                "buffer_min": _COUNT,
+                "counted_min": _COUNT,
+            }
+        ],
+    },
     "bridge": {"bridge": {"name": _text, "version": _text}, "checks": _list, "sources": _list},
 }
 

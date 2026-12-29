@@ -285,6 +285,17 @@
       },
       "shelf_failed": {
         "name": "Pulka 다운로드 문제"
+      },
+      "common_console_lost": {
+        "name": "연결된 본체에 닿지 않음",
+        "state_attributes": {
+          "consoles": {
+            "name": "닿지 않는 본체"
+          },
+          "set_aside": {
+            "name": "따로 둔 분"
+          }
+        }
       }
     },
     "button": {
@@ -753,6 +764,47 @@
             "name": "진행 중인 다운로드"
           }
         }
+      },
+      "common_time": {
+        "name": "공동 플레이 시간",
+        "state": {
+          "waiting": "다른 본체를 기다리는 중",
+          "ok": "최신 상태",
+          "degraded": "본체 한 대가 빠짐",
+          "isolated": "이 본체가 그룹에서 끊겼음"
+        },
+        "state_attributes": {
+          "limit": {
+            "name": "공동 제한"
+          },
+          "offline_buffer": {
+            "name": "오프라인 여유 시간"
+          },
+          "reserved": {
+            "name": "온라인이 되지 않는 본체 몫"
+          },
+          "this_console": {
+            "name": "이 본체에서 플레이"
+          },
+          "other_consoles": {
+            "name": "다른 본체 몫"
+          },
+          "applied": {
+            "name": "이 본체에 제한 적용 중"
+          },
+          "conflict": {
+            "name": "설정 충돌"
+          },
+          "consoles": {
+            "name": "연결된 본체"
+          }
+        }
+      },
+      "common_played": {
+        "name": "오늘 플레이 시간(가정)"
+      },
+      "common_left": {
+        "name": "남은 플레이 시간(가정)"
       }
     },
     "switch": {
@@ -1046,6 +1098,12 @@
     },
     "which_bridge": {
       "message": "점검할 수 있는 브리지가 여러 개입니다. 하나를 선택하세요."
+    },
+    "alert_lost": {
+      "message": "{name}이(가) 그룹에서 빠졌습니다"
+    },
+    "alert_lost_text": {
+      "message": "연결할 수 없거나 절전 중입니다. 돌아올 때까지 공동 플레이 시간 중 {minutes}분을 남겨 둡니다. 그동안 집계가 맞지 않을 수 있습니다."
     }
   },
   "issues": {
@@ -1140,6 +1198,10 @@
     "bridge_newer_schema": {
       "title": "{name}이(가) 더 새로운 프로토콜을 사용합니다",
       "description": "{name}이(가) 스키마 {schema}을(를) 게시하지만 이 통합은 스키마 {known}까지만 압니다. Boréale 통합을 업데이트하세요. 그때까지 값이 표시되지 않습니다."
+    },
+    "common_conflict": {
+      "title": "{name}: 연결된 본체들의 공동 플레이 시간 설정이 서로 다릅니다",
+      "description": "공동 제한 또는 오프라인 여유 시간이 연결된 본체 두 대에서 동시에 변경되어 설정이 서로 다릅니다. 그동안 각 본체에는 더 엄격한 설정이 적용됩니다. 그중 한 본체에서 PlayGuard를 열고 연결된 본체의 설정을 다시 저장하세요. 다른 본체가 그 설정을 따릅니다."
     }
   },
   "selector": {
@@ -1188,7 +1250,8 @@
       "options": {
         "time_left": "시간이 거의 끝났을 때",
         "time_up": "시간이 끝났을 때",
-        "bedtime": "취침 시간에 아직 플레이 중일 때"
+        "bedtime": "취침 시간에 아직 플레이 중일 때",
+        "console_lost": "연결된 본체에 닿지 않을 때"
       }
     }
   },

@@ -48,6 +48,12 @@
         "state": {
           "on": "mdi:database-alert-outline"
         }
+      },
+      "common_console_lost": {
+        "default": "mdi:lan-check",
+        "state": {
+          "on": "mdi:lan-disconnect"
+        }
       }
     },
     "button": {
@@ -246,6 +252,20 @@
           "planned": "mdi:wrench-clock",
           "active": "mdi:wrench"
         }
+      },
+      "common_time": {
+        "default": "mdi:account-group",
+        "state": {
+          "degraded": "mdi:account-alert",
+          "isolated": "mdi:lan-disconnect",
+          "waiting": "mdi:timer-sand"
+        }
+      },
+      "common_played": {
+        "default": "mdi:home-clock"
+      },
+      "common_left": {
+        "default": "mdi:home-clock-outline"
       }
     },
     "switch": {

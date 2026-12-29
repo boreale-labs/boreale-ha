@@ -59,6 +59,8 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: PlayGua
             # `last_installed` only, redacted), and what the integration told the
             # console and still waits for.
             "pulka": {"announced": console.has_pulka, "module": console.pulka_module, "state": console.pulka},
+            # The common play time of its group of linked consoles (the consoles by their ids).
+            "common": console.common,
             "integration": {"published_version": console.published_version},
             "orders_waiting": console.orders_waiting,
             "games": {

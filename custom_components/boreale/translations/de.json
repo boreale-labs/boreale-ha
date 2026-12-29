@@ -285,6 +285,17 @@
       },
       "shelf_failed": {
         "name": "Pulka-Download-Problem"
+      },
+      "common_console_lost": {
+        "name": "Verknüpfte Konsole nicht erreichbar",
+        "state_attributes": {
+          "consoles": {
+            "name": "Nicht erreichbare Konsolen"
+          },
+          "set_aside": {
+            "name": "Zurückgehaltene Minuten"
+          }
+        }
       }
     },
     "button": {
@@ -753,6 +764,47 @@
             "name": "Laufende Downloads"
           }
         }
+      },
+      "common_time": {
+        "name": "Gemeinsame Spielzeit",
+        "state": {
+          "waiting": "Wartet auf die anderen Konsolen",
+          "ok": "Aktuell",
+          "degraded": "Eine Konsole fehlt",
+          "isolated": "Diese Konsole war abgeschnitten"
+        },
+        "state_attributes": {
+          "limit": {
+            "name": "Gemeinsames Limit"
+          },
+          "offline_buffer": {
+            "name": "Offline-Puffer"
+          },
+          "reserved": {
+            "name": "Reserviert für eine Konsole, die nie online ist"
+          },
+          "this_console": {
+            "name": "Auf dieser Konsole gespielt"
+          },
+          "other_consoles": {
+            "name": "Für die anderen Konsolen gezählt"
+          },
+          "applied": {
+            "name": "Limit auf dieser Konsole angewendet"
+          },
+          "conflict": {
+            "name": "Einstellungen im Konflikt"
+          },
+          "consoles": {
+            "name": "Verknüpfte Konsolen"
+          }
+        }
+      },
+      "common_played": {
+        "name": "Spielzeit heute (Haushalt)"
+      },
+      "common_left": {
+        "name": "Verbleibende Spielzeit (Haushalt)"
       }
     },
     "switch": {
@@ -1046,6 +1098,12 @@
     },
     "which_bridge": {
       "message": "Mehrere Bridges können in Wartung versetzt werden: Wähle eine aus."
+    },
+    "alert_lost": {
+      "message": "{name} ist nicht mehr in der Gruppe"
+    },
+    "alert_lost_text": {
+      "message": "Nicht erreichbar oder im Standby: {minutes} Min. der gemeinsamen Spielzeit bleiben für sie reserviert, bis sie zurück ist. Die Zählung kann bis dahin abweichen."
     }
   },
   "issues": {
@@ -1140,6 +1198,10 @@
     "bridge_newer_schema": {
       "title": "{name} spricht ein neueres Protokoll",
       "description": "{name} veröffentlicht Schema {schema}; diese Integration kennt Schema {known}. Aktualisieren Sie die Boréale-Integration: Bis dahin werden ihre Werte nicht angezeigt."
+    },
+    "common_conflict": {
+      "title": "{name}: Die verknüpften Konsolen sind sich über die gemeinsame Spielzeit uneinig",
+      "description": "Das gemeinsame Limit oder der Offline-Puffer wurde auf zwei verknüpften Konsolen gleichzeitig geändert: Sie haben nicht mehr dieselben Einstellungen. Bis dahin gelten auf jeder Konsole die strengeren. Öffne PlayGuard auf einer von ihnen und speichere die Einstellungen der verknüpften Konsolen erneut: Die anderen übernehmen sie."
     }
   },
   "selector": {
@@ -1188,7 +1250,8 @@
       "options": {
         "time_left": "Wenn die Zeit fast um ist",
         "time_up": "Wenn die Zeit um ist",
-        "bedtime": "Wenn zur Schlafenszeit noch gespielt wird"
+        "bedtime": "Wenn zur Schlafenszeit noch gespielt wird",
+        "console_lost": "Wenn eine verknüpfte Konsole nicht erreichbar ist"
       }
     }
   },

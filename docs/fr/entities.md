@@ -250,6 +250,33 @@ n'est pas redit ensuite. Il demande un Pulka qui les publie ; avec un plus
 ancien, l'entité reste sans valeur. Le blueprint *Pulka : un téléchargement
 terminé* s'en sert.
 
+**Temps commun** *(à partir de la version 0.11 ; demande des consoles liées dans PlayGuard, et un agent
+qui partage leur temps)* : des consoles liées entre elles dans PlayGuard partagent une seule limite
+par jour. L'agent de chaque console compte ce que les autres ont joué, abaisse la limite de sa console
+et dit ce qu'il a calculé ; Home Assistant ne fait que l'afficher, sur l'appareil de chaque console.
+Les entités apparaissent la première fois qu'une console annonce un temps commun (une console non
+liée ne les a jamais), et sont masquées tant qu'elle n'a pas de groupe, comme celles de Pulka. *Temps
+de jeu aujourd'hui (foyer)* est ce que toutes les consoles liées ont joué aujourd'hui, *Temps de jeu
+restant (foyer)* ce que cette console peut encore jouer de la limite commune, et *Temps commun* dit où
+en est le compte : *À jour*, *En attente des autres consoles*, *Une console manque* ou *Cette console
+a été coupée du groupe* (elle a perdu le broker : elle le dit à son retour). Ses attributs donnent la
+limite commune, le tampon hors ligne, ce qui est réservé à une console jamais en ligne, ce qui a été
+joué ici et ce qui est compté pour les autres, si la limite est appliquée sur cette console, si les
+réglages sont en conflit, et chaque console liée (son nom quand elle est installée dans Home
+Assistant, sinon son identifiant ; en ligne ou non ; comment elle compte ; ses minutes).
+
+*Console liée hors de portée* est activé tant qu'une console liée est sortie du réseau ou en veille
+(les agents ne distinguent pas les deux), deux minutes après son dernier signe. Jusqu'à son retour,
+les autres consoles comptent ce qu'elle avait joué **plus son tampon hors ligne** (15 minutes, sauf
+réglage dans PlayGuard) : c'est le temps qu'elle peut encore jouer seule, le foyer ne dépasse donc
+jamais sa limite, et le compte peut être faux d'ici là. Ses attributs nomment les consoles hors de
+portée et les minutes mises de côté. Utilisez-le dans une automatisation, ou laissez les
+[alertes](features.md#les-alertes-sur-votre-téléphone) prévenir votre téléphone. Une réparation dit
+quand deux consoles liées n'ont pas les mêmes réglages (modifiés sur les deux en même temps) : les
+plus stricts s'appliquent jusqu'à ce que vous enregistriez à nouveau les réglages des consoles liées
+dans PlayGuard. La limite commune et le tampon se règlent dans PlayGuard ; Home Assistant ne les
+modifie pas encore.
+
 Pulka s'appelait PlayShelf pendant son développement. Une console qui a encore
 une version PlayShelf remplit les mêmes entités, et une entité créée avant le
 nouveau nom garde son identifiant, son historique et vos automatisations : seul

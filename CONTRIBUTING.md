@@ -59,11 +59,12 @@ pip install paho-mqtt        # already there with the test requirements
 python3 tools/fake_agent.py --host <broker> [--username … --password …] --scenario both
 ```
 
-`--scenario` is `playguard`, `pulka`, `both` (a console with the two, the default) or
-`bridge`. Add the integration in Home Assistant (*A Nintendo Switch*, its id is `a1b2c3d4`; *A Lantern bridge*
+`--scenario` is `playguard`, `pulka`, `both` (a console with the two, the default), `group`
+(the same console, sharing its play time with a linked one) or `bridge`. Add the integration in Home Assistant (*A Nintendo Switch*, its id is `a1b2c3d4`; *A Lantern bridge*
 for the bridge) and its entities appear. While it runs, type `bump` (the figures move),
 `crash` then `return` (the last will, then the agent back), `leave` (a clean goodbye),
-`online` (publishes everything again), `reject` (the next order is refused) or `quit`;
+`online` (publishes everything again), `reject` (the next order is refused), `lose` then `find`
+(with `group`: the linked console goes out of reach, then is back) or `quit`;
 Home Assistant's orders are logged as they arrive. The broker scenarios of `tests/broker/`
 publish the same documents, so what you see is what they check.
 

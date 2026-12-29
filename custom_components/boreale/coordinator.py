@@ -72,6 +72,7 @@ from .const import (
     SHELF_PAUSE,
     STATISTICS_DELAY,
     SWITCH2,
+    TOPIC_COMMON,
     TOPIC_INTEGRATION,
     WRITE_NONE,
     WRITE_TIMER,
@@ -179,6 +180,9 @@ class PlayGuardConsole:
         # Pulka's state, while it publishes through the agent (tree 2 only).
         # By module: the app's name, and the one it had before (const.PULKA_FORMER).
         self._pulka_states: dict[str, dict[str, Any] | None] = {}
+        # The play time its group of linked consoles shares, as its agent works it out (tree 2 only): group.py.
+        self.common: dict[str, Any] | None = None
+        self.common_told = False  # the topic said something, were it "no group"
         # The version of the integration last told to the console (retained), for the diagnostics.
         self.published_version: str | None = None
         self.online: bool | None = None
@@ -220,6 +224,7 @@ class PlayGuardConsole:
         self._issue_native = f"native_discovery_{self.console_id}"
         self._issue_agent = f"agent_version_{self.console_id}"
         self._issue_functions = f"functions_back_{self.console_id}"
+        self._issue_conflict = f"common_conflict_{self.console_id}"
         self._notification = f"{DOMAIN}_{self.console_id}_refused"
 
     # ---- topics ----
@@ -263,6 +268,7 @@ class PlayGuardConsole:
         if tree >= 2:
             topics["capabilities"] = self._on_capabilities
             topics["notices"] = self._on_notices
+            topics[TOPIC_COMMON] = self._on_common
             for module in PULKA_MODULES:
                 topics[f"{module}/state"] = partial(self._on_pulka, module)
                 topics[f"{module}/event"] = partial(self._on_pulka_event, module)
@@ -506,6 +512,53 @@ class PlayGuardConsole:
         self._changed()
 
     @callback
+    def _on_common(self, msg: ReceiveMessage) -> None:
+        """What the agent worked out of the group's common play time (`playguard/common`, retained). Cleared
+        when PlayGuard's module leaves the broker; `"active":false` once the console has no group."""
+        doc = self._document(msg, "common")
+        if not self._readable(TOPIC_COMMON, doc):
+            return
+        if doc is not None:
+            self._seen(msg)
+        before = self.common
+        self.common, self.common_told = doc, True
+        self._follow_conflict()
+        if doc != before:
+            _LOGGER.debug(
+                "%s: common play time: %s",
+                self.base,
+                "cleared"
+                if doc is None
+                else f"group {doc.get('group')}, {doc.get('status')}, {doc.get('played_min')} min played, "
+                f"{doc.get('left_min')} min left, {len(doc.get('members') or [])} linked console(s)",
+            )
+        self._changed()
+
+    @callback
+    def _follow_conflict(self) -> None:
+        """Linked consoles whose group settings differ at the same revision (changed on two of them at once):
+        the stricter ones apply until a parent saves the group again. A repair issue says so meanwhile."""
+        if self.common_active and (self.common or {}).get("conflict") is True:
+            ir.async_create_issue(
+                self.hass,
+                DOMAIN,
+                self._issue_conflict,
+                config_entry_id=self.entry.entry_id,
+                is_fixable=False,
+                severity=ir.IssueSeverity.WARNING,
+                translation_key="common_conflict",
+                learn_more_url=learn_more(self.hass, "common_conflict"),
+                translation_placeholders={"name": self.name},
+            )
+        else:
+            ir.async_delete_issue(self.hass, DOMAIN, self._issue_conflict)
+
+    @property
+    def common_active(self) -> bool:
+        """Whether this console shares its play time with linked consoles now."""
+        return self.common is not None and self.common.get("active") is True
+
+    @callback
     def _on_pulka(self, module: str, msg: ReceiveMessage) -> None:
         doc = self._document(msg, "pulka")
         if not self._readable(f"{module}/state", doc):
@@ -662,7 +715,7 @@ class PlayGuardConsole:
 
     def document(self, topic: str) -> dict[str, Any] | None:
         """The last document of `topic`: "state", "system" or "games"."""
-        return {"system": self.system, "games": self.games}.get(topic, self.state)
+        return {"system": self.system, "games": self.games, TOPIC_COMMON: self.common}.get(topic, self.state)
 
     @callback
     def _on_availability(self, msg: ReceiveMessage) -> None:

@@ -10,11 +10,13 @@ same documents.
 
     python3 tools/fake_agent.py --host 192.168.1.10 --scenario both
     python3 tools/fake_agent.py --scenario bridge --username ha --password '…'
+    python3 tools/fake_agent.py --scenario group    # a console that shares its play time with another
 
 While it runs, type a command on its input: `crash` (vanish, the broker
 publishes the will), `return`, `leave` (clean goodbye), `online`, `bump`
 (more Pulka downloads, a minute more of play), `reject` (refuse the next
-order), `quit`. Orders from Home Assistant are logged, and accepted unless
+order), `lose` and `find` (the linked console of `--scenario group` goes out
+of reach, comes back), `quit`. Orders from Home Assistant are logged, and accepted unless
 `reject` was typed. Needs `paho-mqtt` (installed with the test requirements).
 """
 
@@ -56,6 +58,7 @@ BRIDGE_STATE: dict[str, Any] = {
     "index": {"ok": True, "rebuilt": False},
     "backup": {"last": 1_000_000 - 3600, "ok": True, "count": 3},
 }
+LINKED_ID = "1a2b3c4d"  # the console linked to ours in the group scenario
 MODULES = {"playguard": {"schema": 1, "version": "1.4.0"}, "pulka": {"version": "1.2.0"}}
 
 
@@ -88,6 +91,32 @@ def console_documents(with_playguard: bool = True, with_shelf: bool = True) -> d
     if with_shelf:
         docs["pulka/state"] = copy.deepcopy(SHELF_STATE)
     return docs
+
+
+def common_time(away: bool = False) -> dict[str, Any]:
+    """What the agent tells of the play time its console shares with one linked console
+    (`playguard/common`, boreale-link's reference): two hours a day for the household, 40 minutes played
+    here and 35 on the other console. Away, the other console's offline buffer is set aside too."""
+    buffer = 15 if away else 0
+    member = {"id": LINKED_ID, "online": not away, "how": "away" if away else "live", "used_min": 35}
+    return {
+        "schema": 1,
+        "group": "7f3a9c21",
+        "active": True,
+        "status": "degraded" if away else "ok",
+        "local_date": "2026-10-05",
+        "quota_min": 120,
+        "offline_cap_min": 15,
+        "reserved_min": 0,
+        "conflict": False,
+        "applied": True,
+        "limit_min": 85 - buffer,
+        "own_min": 40,
+        "others_min": 35 + buffer,
+        "played_min": 75 + buffer,
+        "left_min": 45 - buffer,
+        "members": [{**member, "buffer_min": buffer, "counted_min": 35 + buffer}],
+    }
 
 
 class FakeAgent:
@@ -213,6 +242,13 @@ class FakeAgent:
         self.up = False
         log("left (offline published)")
 
+    def lose(self, away: bool) -> None:
+        """The linked console goes out of reach, or comes back (the group scenario)."""
+        if "playguard/common" in self.docs:
+            self.docs["playguard/common"] = common_time(away)
+            self.publish("playguard/common", self.docs["playguard/common"])
+            log("the linked console is out of reach" if away else "the linked console is back")
+
     def bump(self) -> None:
         """Something moved: more downloads, one more minute of play, a newer timestamp."""
         shelf = self.docs.get("pulka/state")
@@ -238,8 +274,10 @@ def log(text: str) -> None:
 def build(args: argparse.Namespace) -> list[FakeAgent]:
     auth = (args.username, args.password) if args.username else None
     agents: list[FakeAgent] = []
-    if args.scenario in ("playguard", "pulka", "both"):
+    if args.scenario in ("playguard", "pulka", "both", "group"):
         docs = console_documents(with_playguard=args.scenario != "pulka", with_shelf=args.scenario != "playguard")
+        if args.scenario == "group":
+            docs["playguard/common"] = common_time()
         agents.append(FakeAgent(f"{args.prefix}/{args.console_id}", docs, args.host, args.port, auth))
     if args.scenario == "bridge":
         uid = args.bridge_uid
@@ -256,9 +294,10 @@ def parse(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--password", default="")
     p.add_argument(
         "--scenario",
-        choices=("playguard", "pulka", "both", "bridge"),
+        choices=("playguard", "pulka", "both", "group", "bridge"),
         default="both",
-        help="what the agent is: PlayGuard, Pulka, a console with both (default) or a Lantern bridge",
+        help="what the agent is: PlayGuard, Pulka, a console with both (default), the same console sharing "
+        "its play time with a linked one, or a Lantern bridge",
     )
     p.add_argument("--prefix", default="boreale", help="the console's topic prefix (default boreale)")
     p.add_argument("--console-id", default=CONSOLE_ID)
@@ -273,7 +312,7 @@ def main(argv: list[str] | None = None) -> int:
     for agent in agents:
         agent.obeys = True
         agent.connect()
-    log("commands: crash, return, leave, online, bump, reject, quit")
+    log("commands: crash, return, leave, online, bump, reject, lose, find, quit")
     try:
         for line in sys.stdin:
             command = line.strip()
@@ -288,6 +327,8 @@ def main(argv: list[str] | None = None) -> int:
                     agent.publish_all()
                 elif command == "bump":
                     agent.bump()
+                elif command in ("lose", "find"):
+                    agent.lose(command == "lose")
                 elif command == "reject":
                     agent.reject_next = True
                     log("the next order will be refused")

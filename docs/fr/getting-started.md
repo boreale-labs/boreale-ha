@@ -241,7 +241,7 @@ disent est dans [Fonctionnalités](features.md#les-alertes-sur-votre-téléphone
 | Option | Par défaut | Ce qu'elle fait |
 |---|---|---|
 | **Téléphones** | aucun | Les téléphones à prévenir, parmi ceux qui ont l'application Home Assistant et ses notifications autorisées. Chaque téléphone ajouté reçoit tout de suite une première notification. Aucun : pas d'alertes. |
-| **Me prévenir** | les trois | Quand le temps est bientôt écoulé, quand le temps est écoulé, quand un jeu est en cours à l'heure du coucher. |
+| **Me prévenir** | les quatre | Quand le temps est bientôt écoulé, quand le temps est écoulé, quand un jeu est en cours à l'heure du coucher, quand une console liée est hors de portée. |
 | **Combien de temps avant la fin** | 10 min | Pour « bientôt écoulé » : de 5 à 60 minutes avant la limite du jour ou le coucher, le premier des deux. |
 | **Temps en plus** | 15 min | Ce que donne le bouton de la notification, de 5 à 180 minutes. |
 

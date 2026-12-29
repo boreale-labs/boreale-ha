@@ -86,6 +86,12 @@ notifications autorisées.
 - **Temps écoulé** : la limite du jour bloque le jeu en cours.
 - **Coucher** : il bloque le jeu en cours, ou un jeu tourne encore deux minutes après (quand
   la console avertit seulement, ou que son minuteur est désactivé).
+- **Une console liée est hors de portée** : une console liée à celle-ci dans PlayGuard est
+  sortie du réseau ou en veille, son tampon hors ligne est donc mis de côté et le compte du
+  foyer peut être faux jusqu'à son retour (voir [Temps commun](entities.md)). Elle a sa propre
+  notification, une par console perdue, qui disparaît au retour de la console. Proposée avec
+  les autres alertes ; une entrée dont les alertes ont été choisies avant ne l'a pas tant que
+  vous ne la cochez pas.
 
 Quand c'est la limite du jour qui arrête le jeu, la notification a un **bouton pour donner
 du temps en plus** (+15 min, ou ce que vous réglez). Le téléphone demande d'abord à être

@@ -285,6 +285,17 @@
       },
       "shelf_failed": {
         "name": "Pulka download problem"
+      },
+      "common_console_lost": {
+        "name": "Linked console out of reach",
+        "state_attributes": {
+          "consoles": {
+            "name": "Consoles out of reach"
+          },
+          "set_aside": {
+            "name": "Minutes set aside"
+          }
+        }
       }
     },
     "button": {
@@ -753,6 +764,47 @@
             "name": "Downloads under way"
           }
         }
+      },
+      "common_time": {
+        "name": "Common play time",
+        "state": {
+          "waiting": "Waiting for the other consoles",
+          "ok": "Up to date",
+          "degraded": "A console is missing",
+          "isolated": "This console was cut off"
+        },
+        "state_attributes": {
+          "limit": {
+            "name": "Common limit"
+          },
+          "offline_buffer": {
+            "name": "Offline buffer"
+          },
+          "reserved": {
+            "name": "Reserved for a console never online"
+          },
+          "this_console": {
+            "name": "Played on this console"
+          },
+          "other_consoles": {
+            "name": "Counted for the other consoles"
+          },
+          "applied": {
+            "name": "Limit applied on this console"
+          },
+          "conflict": {
+            "name": "Settings in conflict"
+          },
+          "consoles": {
+            "name": "Linked consoles"
+          }
+        }
+      },
+      "common_played": {
+        "name": "Play time today (household)"
+      },
+      "common_left": {
+        "name": "Play time left (household)"
       }
     },
     "switch": {
@@ -1046,6 +1098,12 @@
     },
     "which_bridge": {
       "message": "Several bridges can be put in maintenance: choose one."
+    },
+    "alert_lost": {
+      "message": "{name} is out of the group"
+    },
+    "alert_lost_text": {
+      "message": "Out of reach or asleep: {minutes} min of the common play time are kept for it until it is back. The count may be off meanwhile."
     }
   },
   "issues": {
@@ -1140,6 +1198,10 @@
     "bridge_newer_schema": {
       "title": "{name} speaks a newer protocol",
       "description": "{name} publishes schema {schema}; this integration knows schema {known}. Update the Boréale integration: its values are not shown until then."
+    },
+    "common_conflict": {
+      "title": "{name}: the linked consoles disagree on the common play time",
+      "description": "The common limit or the offline buffer was changed on two linked consoles at the same time, so they no longer hold the same settings. The stricter ones apply on each console meanwhile. Open PlayGuard on one of them and save the linked consoles' settings again: the others take them."
     }
   },
   "selector": {
@@ -1188,7 +1250,8 @@
       "options": {
         "time_left": "When time is almost up",
         "time_up": "When time is up",
-        "bedtime": "When a game is on at bedtime"
+        "bedtime": "When a game is on at bedtime",
+        "console_lost": "When a linked console is out of reach"
       }
     }
   },

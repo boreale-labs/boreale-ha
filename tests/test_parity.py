@@ -15,6 +15,7 @@ from homeassistant.util.yaml import load_yaml
 
 from custom_components.boreale.const import RETIRED
 from custom_components.boreale.entities import ACCOUNT_ENTITIES, BY_KEY, ENTITIES, EntityDef
+from custom_components.boreale.group import GROUP_ENTITIES
 from custom_components.boreale.pulka import SHELF_ENTITIES
 
 from .conftest import fixture
@@ -113,6 +114,14 @@ def test_every_pulka_entity_is_named_and_has_an_icon() -> None:
         assert d.key in icons[str(d.platform)], d.key
 
 
+def test_every_common_time_entity_is_named_and_has_an_icon() -> None:
+    names = json.loads(STRINGS.read_text(encoding="utf-8"))["entity"]
+    icons = json.loads(ICONS.read_text(encoding="utf-8"))["entity"]
+    for d in GROUP_ENTITIES:
+        assert d.key in names[str(d.platform)], d.key
+        assert d.key in icons[str(d.platform)], d.key
+
+
 def test_icons_are_for_entities_and_actions() -> None:
     icons = json.loads(ICONS.read_text(encoding="utf-8"))
     for platform, keys in icons["entity"].items():
@@ -121,6 +130,8 @@ def test_icons_are_for_entities_and_actions() -> None:
                 continue
             if key.startswith("shelf_"):  # Pulka's module (tests/test_pulka.py)
                 continue
+            if any(g.key == key and str(g.platform) == platform for g in GROUP_ENTITIES):
+                continue  # the group's common play time (tests/test_group.py)
             d = BY_KEY.get(key) or next((a for a in ACCOUNT_ENTITIES if a.key == key), None)
             assert d and str(d.platform) == platform, key
     assert set(icons["services"]) == set(load_yaml(INTEGRATION / "services.yaml"))

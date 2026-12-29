@@ -14,6 +14,7 @@ from unittest.mock import patch
 
 from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
@@ -788,3 +789,33 @@ async def test_a_former_id_that_cannot_be_emptied_is_only_logged(hass, mqtt_up, 
     with patch("custom_components.boreale.leftovers.LISTEN_TIME", 1.5):
         await async_clear_leftovers(hass, "Salon", "boreale", [FORMER_ID])
         assert await hass.async_add_executor_job(_retained, broker, FORMER_ID) == set()
+
+
+# ---- the play time a group of linked consoles shares ----
+
+
+async def test_common_time_and_a_linked_console_out_of_reach(hass, mqtt_up, agent, state) -> None:
+    """The agent's retained common time gives its entities; the linked console lost, then back; a restart
+    of the entry finds what the broker kept; unlinked, they are unavailable."""
+    agent_publishes_everything(agent, state)
+    agent.publish("playguard/common", fake_agent.common_time())
+    await set_up(hass, console_entry())
+    await until(hass, lambda: value(hass, "sensor", "common_played") == "75", "the household's play time")
+    assert value(hass, "sensor", "common_left") == "45"
+    assert value(hass, "sensor", "common_time") == "ok"
+    assert value(hass, "binary_sensor", "common_console_lost") == STATE_OFF
+
+    agent.publish("playguard/common", fake_agent.common_time(away=True))
+    await until(hass, lambda: value(hass, "binary_sensor", "common_console_lost") == STATE_ON, "the console lost")
+    assert value(hass, "sensor", "common_time") == "degraded"
+    assert value(hass, "sensor", "common_left") == "30"  # its buffer of 15 minutes is set aside
+
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await until(hass, lambda: value(hass, "binary_sensor", "common_console_lost") == STATE_ON, "kept by the broker")
+
+    agent.publish("playguard/common", fake_agent.common_time())
+    await until(hass, lambda: value(hass, "binary_sensor", "common_console_lost") == STATE_OFF, "the console back")
+
+    agent.publish("playguard/common", {"schema": 1, "group": None, "active": False, "status": "off"})
+    await until(hass, lambda: value(hass, "sensor", "common_played") == STATE_UNAVAILABLE, "no group any more")
