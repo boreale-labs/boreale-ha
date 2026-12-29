@@ -30,6 +30,11 @@ Retour au [README](../../README.fr.md).
   Celles de chaque compte viennent de la semaine de PlayGuard (ses 7 derniers
   jours, PlayGuard lui-même doit avoir tourné) : une semaine sans PlayGuard
   laisse un trou.
+- Le temps commun des consoles liées est calculé par les agents des consoles, pas par Home
+  Assistant, qui affiche ce que chaque console annonce. Une console en veille compte comme hors
+  de portée : les autres mettent son tampon hors ligne de côté tant qu'elle est absente. La
+  limite commune et le tampon se règlent dans PlayGuard, et le temps supplémentaire reste sur
+  la console qui l'a reçu.
 - Les identifiants d'entités peuvent différer de ceux de l'appareil MQTT
   d'origine de la console.
 

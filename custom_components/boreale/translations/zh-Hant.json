@@ -285,6 +285,17 @@
       },
       "shelf_failed": {
         "name": "Pulka 下載問題"
+      },
+      "common_console_lost": {
+        "name": "已連結的主機無法連線",
+        "state_attributes": {
+          "consoles": {
+            "name": "無法連線的主機"
+          },
+          "set_aside": {
+            "name": "預留的分鐘數"
+          }
+        }
       }
     },
     "button": {
@@ -753,6 +764,47 @@
             "name": "進行中的下載"
           }
         }
+      },
+      "common_time": {
+        "name": "共用遊戲時間",
+        "state": {
+          "waiting": "正在等待其他主機",
+          "ok": "已是最新",
+          "degraded": "有一台主機缺席",
+          "isolated": "本主機曾與群組斷開"
+        },
+        "state_attributes": {
+          "limit": {
+            "name": "共用上限"
+          },
+          "offline_buffer": {
+            "name": "離線緩衝"
+          },
+          "reserved": {
+            "name": "為從不連線的主機預留"
+          },
+          "this_console": {
+            "name": "本主機已玩"
+          },
+          "other_consoles": {
+            "name": "其他主機計入"
+          },
+          "applied": {
+            "name": "本主機已套用上限"
+          },
+          "conflict": {
+            "name": "設定衝突"
+          },
+          "consoles": {
+            "name": "已連結的主機"
+          }
+        }
+      },
+      "common_played": {
+        "name": "今日遊戲時間（全家）"
+      },
+      "common_left": {
+        "name": "剩餘遊戲時間（全家）"
       }
     },
     "switch": {
@@ -1046,6 +1098,12 @@
     },
     "which_bridge": {
       "message": "有多個橋接器可以進入維護：請選擇一個。"
+    },
+    "alert_lost": {
+      "message": "{name} 已脫離群組"
+    },
+    "alert_lost_text": {
+      "message": "無法連線或處於睡眠：在它回來之前，為它保留 {minutes} 分鐘的共用遊戲時間。在此期間統計可能不準。"
     }
   },
   "issues": {
@@ -1140,6 +1198,10 @@
     "bridge_newer_schema": {
       "title": "{name} 使用了較新的協定",
       "description": "{name} 發布的是結構描述 {schema}，而此整合只認得結構描述 {known}。請更新 Boréale 整合：在此之前不會顯示其值。"
+    },
+    "common_conflict": {
+      "title": "{name}：已連結的主機在共用遊戲時間上不一致",
+      "description": "共用上限或離線緩衝在兩台已連結的主機上被同時修改，它們的設定不再相同。在此期間，每台主機都採用較嚴格的設定。請在其中一台上開啟 PlayGuard，重新儲存已連結主機的設定：其他主機會採用它。"
     }
   },
   "selector": {
@@ -1188,7 +1250,8 @@
       "options": {
         "time_left": "時間快用完時",
         "time_up": "時間用完時",
-        "bedtime": "到了就寢時間仍在遊玩時"
+        "bedtime": "到了就寢時間仍在遊玩時",
+        "console_lost": "已連結的主機無法連線時"
       }
     }
   },

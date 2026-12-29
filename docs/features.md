@@ -77,6 +77,11 @@ need the Home Assistant app, with its notifications allowed.
 - **Time is up**: the day's limit blocks the game being played.
 - **Bedtime**: it blocks the game being played, or a game is still on two minutes later (when
   the console only warns, or its play timer is off).
+- **A linked console is out of reach**: a console linked to this one in PlayGuard left the
+  network or sleeps, so its offline buffer is set aside and the household's count may be off
+  until it is back (see [Common play time](entities.md)). It has its own notification, one
+  per lost console, which goes away when the console is back. Offered with the other alerts;
+  an entry whose alerts were chosen before does not have it until you tick it.
 
 When the day's limit is what ends play, the notification has a **button for extra time**
 (+15 min, or what you set). The phone asks to be unlocked first, and the answer takes the

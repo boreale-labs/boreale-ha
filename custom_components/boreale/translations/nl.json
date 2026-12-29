@@ -285,6 +285,17 @@
       },
       "shelf_failed": {
         "name": "Pulka-downloadprobleem"
+      },
+      "common_console_lost": {
+        "name": "Gekoppelde console buiten bereik",
+        "state_attributes": {
+          "consoles": {
+            "name": "Consoles buiten bereik"
+          },
+          "set_aside": {
+            "name": "Opzijgezette minuten"
+          }
+        }
       }
     },
     "button": {
@@ -753,6 +764,47 @@
             "name": "Lopende downloads"
           }
         }
+      },
+      "common_time": {
+        "name": "Gezamenlijke speeltijd",
+        "state": {
+          "waiting": "Wacht op de andere consoles",
+          "ok": "Bijgewerkt",
+          "degraded": "Er ontbreekt een console",
+          "isolated": "Deze console was afgesneden"
+        },
+        "state_attributes": {
+          "limit": {
+            "name": "Gezamenlijke limiet"
+          },
+          "offline_buffer": {
+            "name": "Offlinebuffer"
+          },
+          "reserved": {
+            "name": "Gereserveerd voor een console die nooit online is"
+          },
+          "this_console": {
+            "name": "Gespeeld op deze console"
+          },
+          "other_consoles": {
+            "name": "Geteld voor de andere consoles"
+          },
+          "applied": {
+            "name": "Limiet toegepast op deze console"
+          },
+          "conflict": {
+            "name": "Instellingen in conflict"
+          },
+          "consoles": {
+            "name": "Gekoppelde consoles"
+          }
+        }
+      },
+      "common_played": {
+        "name": "Speeltijd vandaag (huishouden)"
+      },
+      "common_left": {
+        "name": "Resterende speeltijd (huishouden)"
       }
     },
     "switch": {
@@ -1046,6 +1098,12 @@
     },
     "which_bridge": {
       "message": "Meerdere bridges kunnen in onderhoud worden gezet: kies er een."
+    },
+    "alert_lost": {
+      "message": "{name} is uit de groep"
+    },
+    "alert_lost_text": {
+      "message": "Buiten bereik of in slaapstand: {minutes} min van de gezamenlijke speeltijd blijft ervoor gereserveerd tot hij terug is. De telling kan intussen afwijken."
     }
   },
   "issues": {
@@ -1140,6 +1198,10 @@
     "bridge_newer_schema": {
       "title": "{name} spreekt een nieuwer protocol",
       "description": "{name} publiceert schema {schema}; deze integratie kent schema {known}. Werk de Boréale-integratie bij: tot dan worden de waarden niet getoond."
+    },
+    "common_conflict": {
+      "title": "{name}: de gekoppelde consoles zijn het oneens over de gezamenlijke speeltijd",
+      "description": "De gezamenlijke limiet of de offlinebuffer is op twee gekoppelde consoles tegelijk gewijzigd: ze hebben niet meer dezelfde instellingen. Intussen gelden op elke console de strengste. Open PlayGuard op een ervan en sla de instellingen van de gekoppelde consoles opnieuw op: de andere nemen ze over."
     }
   },
   "selector": {
@@ -1188,7 +1250,8 @@
       "options": {
         "time_left": "Als de tijd bijna om is",
         "time_up": "Als de tijd om is",
-        "bedtime": "Als er op bedtijd nog wordt gespeeld"
+        "bedtime": "Als er op bedtijd nog wordt gespeeld",
+        "console_lost": "Wanneer een gekoppelde console buiten bereik is"
       }
     }
   },

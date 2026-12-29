@@ -582,6 +582,7 @@
       'ts': 1791000000,
     }),
     'capabilities': None,
+    'common': None,
     'entry': dict({
       'data': dict({
         'console_id': 'a1b2c3d4',

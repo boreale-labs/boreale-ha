@@ -18,6 +18,7 @@ from custom_components.boreale.const import CONF_CONSOLE_ID, CONF_PREFIX, CONF_T
 from custom_components.boreale.entities import ENTITIES
 from custom_components.boreale.shapes import shaped
 
+from .broker.conftest import fake_agent
 from .conftest import CONSOLE_ID, fixture, publish
 from .test_bridge import BASE as BRIDGE_BASE, STATE as BRIDGE, _set_up as bridge_set_up
 
@@ -45,6 +46,7 @@ DOCUMENTS: dict[str, dict[str, Any]] = {
         "downloads": {"pending": 1, "failure": {"title": "Kart Rally Deluxe", "cause": "cause_network"}},
         "storage": {"free": 3},
     },
+    "playguard/common": fake_agent.common_time(away=True),
     "notices": {"schema": 1, "todo": 1, "error": 0, "homebrews": [{"module": "pulka", "notices": [{"title": "t"}]}]},
     "capabilities": {"schema": 1, "platform": "switch", "modules": {"playguard": {"version": "1.4.0"}, "pulka": {}}},
 }
@@ -91,7 +93,7 @@ async def test_a_wrong_value_fails_nobody(
         say(topic, doc)
     await hass.async_block_till_done()
     console = entry.runtime_data
-    assert console.state and console.week and console.pulka_reports
+    assert console.state and console.week and console.pulka_reports and console.common_active
     caplog.set_level(logging.ERROR)
     caplog.clear()
     for what, doc in _damaged(DOCUMENTS[sub]):

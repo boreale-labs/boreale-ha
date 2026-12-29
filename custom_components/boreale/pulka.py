@@ -29,12 +29,9 @@ from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import PlayGuardConfigEntry
-from .const import DOMAIN, SHELF_EVENT_TYPES, SHELF_PAUSE, SHELF_RESUME
+from .const import DOMAIN, HIDDEN_HERE, SHELF_EVENT_TYPES, SHELF_PAUSE, SHELF_RESUME
 from .coordinator import PlayGuardConsole
 from .entities import dig
-
-# In an entity's registry options (under DOMAIN): it was hidden here, not by the user.
-HIDDEN_HERE = "hidden_while_closed"
 
 
 @dataclass(frozen=True, kw_only=True)

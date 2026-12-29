@@ -285,6 +285,17 @@
       },
       "shelf_failed": {
         "name": "Problema de download do Pulka"
+      },
+      "common_console_lost": {
+        "name": "Console vinculado fora de alcance",
+        "state_attributes": {
+          "consoles": {
+            "name": "Consoles fora de alcance"
+          },
+          "set_aside": {
+            "name": "Minutos separados"
+          }
+        }
       }
     },
     "button": {
@@ -753,6 +764,47 @@
             "name": "Downloads em andamento"
           }
         }
+      },
+      "common_time": {
+        "name": "Tempo em comum",
+        "state": {
+          "waiting": "Aguardando os outros consoles",
+          "ok": "Em dia",
+          "degraded": "Falta um console",
+          "isolated": "Este console ficou isolado"
+        },
+        "state_attributes": {
+          "limit": {
+            "name": "Limite em comum"
+          },
+          "offline_buffer": {
+            "name": "Margem offline"
+          },
+          "reserved": {
+            "name": "Reservado para um console nunca online"
+          },
+          "this_console": {
+            "name": "Jogado neste console"
+          },
+          "other_consoles": {
+            "name": "Contado para os outros consoles"
+          },
+          "applied": {
+            "name": "Limite aplicado neste console"
+          },
+          "conflict": {
+            "name": "Configurações em conflito"
+          },
+          "consoles": {
+            "name": "Consoles vinculados"
+          }
+        }
+      },
+      "common_played": {
+        "name": "Tempo de jogo hoje (casa)"
+      },
+      "common_left": {
+        "name": "Tempo de jogo restante (casa)"
       }
     },
     "switch": {
@@ -1046,6 +1098,12 @@
     },
     "which_bridge": {
       "message": "Várias pontes podem ser colocadas em manutenção: escolha uma."
+    },
+    "alert_lost": {
+      "message": "{name} saiu do grupo"
+    },
+    "alert_lost_text": {
+      "message": "Fora de alcance ou em repouso: {minutes} min do tempo em comum ficam guardados para ele até voltar. Enquanto isso, a contagem pode não estar certa."
     }
   },
   "issues": {
@@ -1140,6 +1198,10 @@
     "bridge_newer_schema": {
       "title": "{name} fala um protocolo mais recente",
       "description": "{name} publica o esquema {schema}; esta integração conhece o esquema {known}. Atualize a integração Boréale: até lá os valores não são exibidos."
+    },
+    "common_conflict": {
+      "title": "{name}: os consoles vinculados não concordam sobre o tempo em comum",
+      "description": "O limite em comum ou a margem offline foi alterado em dois consoles vinculados ao mesmo tempo: eles não têm mais as mesmas configurações. Enquanto isso, valem as mais restritivas em cada console. Abra o PlayGuard em um deles e salve de novo as configurações dos consoles vinculados: os outros as adotam."
     }
   },
   "selector": {
@@ -1188,7 +1250,8 @@
       "options": {
         "time_left": "Quando o tempo está quase acabando",
         "time_up": "Quando o tempo acaba",
-        "bedtime": "Quando ainda há um jogo aberto na hora de dormir"
+        "bedtime": "Quando ainda há um jogo aberto na hora de dormir",
+        "console_lost": "Quando um console vinculado está fora de alcance"
       }
     }
   },

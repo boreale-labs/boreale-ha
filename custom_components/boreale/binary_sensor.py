@@ -10,7 +10,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from . import PlayGuardConfigEntry, bridge, is_bridge, pulka
+from . import PlayGuardConfigEntry, bridge, group, is_bridge, pulka
 from .bridge import BridgeConfigEntry
 from .coordinator import PlayGuardConsole
 from .entities import EntityDef, dig, for_platform
@@ -36,6 +36,7 @@ async def async_setup_entry(
         for d in for_platform(Platform.BINARY_SENSOR, console.unpublished)
     )
     pulka.async_add(entry, Platform.BINARY_SENSOR, async_add_entities)
+    group.async_add(entry, Platform.BINARY_SENSOR, async_add_entities)
 
 
 class PlayGuardBinarySensor(PlayGuardEntity, BinarySensorEntity):

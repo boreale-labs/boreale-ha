@@ -25,6 +25,10 @@ Back to the [README](../README.md).
   last 14) once the integration was set up. Each account's come from
   PlayGuard's week (its last 7 days, PlayGuard itself must have run): a week
   without PlayGuard leaves a gap.
+- The common play time of linked consoles is worked out by the consoles' agents, not by Home
+  Assistant, which shows what each console tells. A console that sleeps counts as out of reach:
+  the others set its offline buffer aside while it is away. The common limit and the buffer are
+  set in PlayGuard, and extra time stays on the console it was given to.
 - The entity ids may differ from those of the console's own MQTT device.
 
 ## 🩺 Troubleshooting

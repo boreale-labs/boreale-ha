@@ -231,6 +231,30 @@ said while Home Assistant was off is not told again afterwards. It needs a Pulka
 that publishes them; with an older one, the entity stays without a value. The
 blueprint *Pulka: a download finished* uses them.
 
+**Common play time** *(from version 0.11; needs consoles linked in PlayGuard, and an agent that shares
+their time)*: consoles linked to each other in PlayGuard share one daily limit. Each console's agent
+counts what the others played, lowers its own console's limit and says what it worked out; Home
+Assistant only shows it, on each console's own device. The entities appear the first time a console
+tells a common time (a console that is not linked never has them), and are hidden while it has no
+group, like Pulka's. *Play time today (household)* is what all the linked consoles played today,
+*Play time left (household)* what this console may still play of the common limit, and *Common play
+time* says how the count stands: *Up to date*, *Waiting for the other consoles*, *A console is
+missing* or *This console was cut off* (it lost the broker: it says so once it is back). Its
+attributes give the common limit, the offline buffer, what is reserved for a console that is never
+online, what was played here and what is counted for the others, whether the limit is applied on
+this console, whether the settings are in conflict, and each linked console (its name when it is set
+up in Home Assistant, else its id; online or not; how it counts; its minutes).
+
+*Linked console out of reach* is on while a linked console left the network or sleeps (the agents
+cannot tell the two apart), two minutes after it was last heard. Until it is back, the other consoles
+count what it had played **plus its offline buffer** (15 minutes unless you changed it in PlayGuard):
+that is the time it may still play alone, so the household never goes over its limit, and the count
+may be off meanwhile. Its attributes name the consoles out of reach and the minutes set aside. Use it
+in an automation, or let the [alerts](features.md#alerts-on-your-phone) tell your phone. A repair
+says when two linked consoles hold different settings (changed on both at once): the stricter ones
+apply until you save the linked consoles' settings again in PlayGuard. The common limit and the
+buffer are set in PlayGuard; Home Assistant does not change them yet.
+
 Pulka was called PlayShelf during its development. A console that still runs a
 PlayShelf build fills the same entities, and an entity created before the new
 name keeps its id, its history and your automations: only its displayed name

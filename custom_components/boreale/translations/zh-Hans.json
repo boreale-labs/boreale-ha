@@ -285,6 +285,17 @@
       },
       "shelf_failed": {
         "name": "Pulka 下载问题"
+      },
+      "common_console_lost": {
+        "name": "已关联的主机无法连接",
+        "state_attributes": {
+          "consoles": {
+            "name": "无法连接的主机"
+          },
+          "set_aside": {
+            "name": "预留的分钟数"
+          }
+        }
       }
     },
     "button": {
@@ -753,6 +764,47 @@
             "name": "进行中的下载"
           }
         }
+      },
+      "common_time": {
+        "name": "共用游戏时间",
+        "state": {
+          "waiting": "正在等待其他主机",
+          "ok": "已是最新",
+          "degraded": "有一台主机缺席",
+          "isolated": "本主机曾与群组断开"
+        },
+        "state_attributes": {
+          "limit": {
+            "name": "共用上限"
+          },
+          "offline_buffer": {
+            "name": "离线缓冲"
+          },
+          "reserved": {
+            "name": "为从不联网的主机预留"
+          },
+          "this_console": {
+            "name": "本主机已玩"
+          },
+          "other_consoles": {
+            "name": "其他主机计入"
+          },
+          "applied": {
+            "name": "本主机已应用上限"
+          },
+          "conflict": {
+            "name": "设置冲突"
+          },
+          "consoles": {
+            "name": "已关联的主机"
+          }
+        }
+      },
+      "common_played": {
+        "name": "今日游戏时间（全家）"
+      },
+      "common_left": {
+        "name": "剩余游戏时间（全家）"
       }
     },
     "switch": {
@@ -1046,6 +1098,12 @@
     },
     "which_bridge": {
       "message": "有多个桥可以进入维护：请选择一个。"
+    },
+    "alert_lost": {
+      "message": "{name} 已脱离群组"
+    },
+    "alert_lost_text": {
+      "message": "无法连接或处于休眠：在它回来之前，为它保留 {minutes} 分钟的共用游戏时间。在此期间统计可能不准。"
     }
   },
   "issues": {
@@ -1140,6 +1198,10 @@
     "bridge_newer_schema": {
       "title": "{name} 使用了更新的协议",
       "description": "{name} 发布的是架构 {schema}，而此集成只认识架构 {known}。请更新 Boréale 集成：在此之前不会显示其值。"
+    },
+    "common_conflict": {
+      "title": "{name}：已关联的主机在共用游戏时间上不一致",
+      "description": "共用上限或离线缓冲在两台已关联的主机上被同时修改，它们的设置不再相同。在此期间，每台主机都采用更严格的设置。请在其中一台上打开 PlayGuard，重新保存已关联主机的设置：其他主机会采用它。"
     }
   },
   "selector": {
@@ -1188,7 +1250,8 @@
       "options": {
         "time_left": "时间快用完时",
         "time_up": "时间用完时",
-        "bedtime": "到了就寝时间仍在游玩时"
+        "bedtime": "到了就寝时间仍在游玩时",
+        "console_lost": "已关联的主机无法连接时"
       }
     }
   },

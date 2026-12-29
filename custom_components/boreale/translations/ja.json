@@ -285,6 +285,17 @@
       },
       "shelf_failed": {
         "name": "Pulka のダウンロードの問題"
+      },
+      "common_console_lost": {
+        "name": "リンクした本体に届きません",
+        "state_attributes": {
+          "consoles": {
+            "name": "届かない本体"
+          },
+          "set_aside": {
+            "name": "取り置いた分数"
+          }
+        }
       }
     },
     "button": {
@@ -753,6 +764,47 @@
             "name": "進行中のダウンロード"
           }
         }
+      },
+      "common_time": {
+        "name": "共通のプレイ時間",
+        "state": {
+          "waiting": "ほかの本体を待っています",
+          "ok": "最新",
+          "degraded": "本体が1台見つかりません",
+          "isolated": "この本体はグループから切れていました"
+        },
+        "state_attributes": {
+          "limit": {
+            "name": "共通の上限"
+          },
+          "offline_buffer": {
+            "name": "オフライン時の予備"
+          },
+          "reserved": {
+            "name": "オンラインにならない本体の取り分"
+          },
+          "this_console": {
+            "name": "この本体でのプレイ"
+          },
+          "other_consoles": {
+            "name": "ほかの本体の分"
+          },
+          "applied": {
+            "name": "この本体に上限を適用中"
+          },
+          "conflict": {
+            "name": "設定の食い違い"
+          },
+          "consoles": {
+            "name": "リンクした本体"
+          }
+        }
+      },
+      "common_played": {
+        "name": "今日のプレイ時間（家庭）"
+      },
+      "common_left": {
+        "name": "残りのプレイ時間（家庭）"
       }
     },
     "switch": {
@@ -1046,6 +1098,12 @@
     },
     "which_bridge": {
       "message": "メンテナンス中にできるブリッジが複数あります。1 つ選んでください。"
+    },
+    "alert_lost": {
+      "message": "{name} がグループから外れました"
+    },
+    "alert_lost_text": {
+      "message": "通信圏外またはスリープ中です。戻るまで共通のプレイ時間のうち {minutes} 分を取り置きます。その間、集計がずれることがあります。"
     }
   },
   "issues": {
@@ -1140,6 +1198,10 @@
     "bridge_newer_schema": {
       "title": "{name} はより新しいプロトコルを使っています",
       "description": "{name} はスキーマ {schema} を公開していますが、この統合はスキーマ {known} までしか知りません。Boréale 統合を更新してください。それまで値は表示されません。"
+    },
+    "common_conflict": {
+      "title": "{name}：リンクした本体どうしで共通のプレイ時間の設定が食い違っています",
+      "description": "共通の上限またはオフライン時の予備が、リンクした2台の本体で同時に変更されたため、設定が一致していません。それまでは各本体で厳しいほうが適用されます。どちらかの本体で PlayGuard を開き、リンクした本体の設定を保存し直してください。ほかの本体がそれを引き継ぎます。"
     }
   },
   "selector": {
@@ -1188,7 +1250,8 @@
       "options": {
         "time_left": "もうすぐ時間切れのとき",
         "time_up": "時間切れになったとき",
-        "bedtime": "おやすみ時刻にまだ遊んでいるとき"
+        "bedtime": "おやすみ時刻にまだ遊んでいるとき",
+        "console_lost": "リンクした本体に届かないとき"
       }
     }
   },

@@ -227,7 +227,7 @@ bridge's line, it asks for the address and the token of its *Maintenance*.
 | Option | Default | What it does |
 |---|---|---|
 | **Phones** | none | The phones to tell, among those with the Home Assistant app and its notifications allowed. Each one you add gets a first notification right away. None: no alerts. |
-| **Tell me** | all three | When time is almost up, when time is up, when a game is on at bedtime. |
+| **Tell me** | all four | When time is almost up, when time is up, when a game is on at bedtime, when a linked console is out of reach. |
 | **How long before the end** | 10 min | For "almost up": 5 to 60 minutes before the day's limit or bedtime, whichever comes first. |
 | **Extra time** | 15 min | What the notification's button gives, 5 to 180 minutes. |
 

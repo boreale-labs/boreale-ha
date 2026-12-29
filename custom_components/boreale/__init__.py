@@ -33,6 +33,7 @@ from homeassistant.loader import IntegrationNotFound, async_get_integration
 from . import bridge, dashboard
 from .alerts import Alerts
 from .const import (
+    ALERT_CONSOLE_LOST,
     CONF_ALERTS,
     CONF_CONSOLE_ID,
     CONF_FORMER_IDS,
@@ -42,6 +43,7 @@ from .const import (
     CONF_PREFIX,
     CONF_TREE,
     CONF_UNPUBLISHED,
+    CONF_WHEN,
     CONSOLE_ID_RE,
     DOMAIN,
     KIND_BRIDGE,
@@ -50,6 +52,7 @@ from .const import (
 )
 from .coordinator import PlayGuardConsole
 from .docs import learn_more
+from .group import LostWatch
 from .services import async_setup_services
 from .statistics import async_move_statistics
 
@@ -333,6 +336,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: PlayGuardConfigEntry) ->
         alerts = Alerts(console, options)
         alerts.async_start()
         entry.async_on_unload(alerts.async_stop)
+        if ALERT_CONSOLE_LOST in options[CONF_WHEN]:
+            watch = LostWatch(console, options[CONF_PHONES])
+            watch.async_start()
+            entry.async_on_unload(watch.async_stop)
     # After the platforms: the retained documents arrive at once.
     _LOGGER.debug("%s: platforms up in %.2f s (MQTT wait and take-over included)", entry.title, monotonic() - started)
     await _async_start(entry, console.async_start)

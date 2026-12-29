@@ -86,7 +86,8 @@ CONF_MINUTES: Final = "minutes"
 ALERT_TIME_LEFT: Final = "time_left"
 ALERT_TIME_UP: Final = "time_up"
 ALERT_BEDTIME: Final = "bedtime"
-ALERTS: Final = (ALERT_TIME_LEFT, ALERT_TIME_UP, ALERT_BEDTIME)
+ALERT_CONSOLE_LOST: Final = "console_lost"  # a console linked to this one is out of reach (group.py)
+ALERTS: Final = (ALERT_TIME_LEFT, ALERT_TIME_UP, ALERT_BEDTIME, ALERT_CONSOLE_LOST)
 
 CONSOLE_ID_RE: Final = re.compile(r"^[0-9a-f]{8}$")
 
@@ -256,7 +257,13 @@ RETIRED: Final = (("binary_sensor", "temp_unlocked"), ("switch", "unlocked"), ("
 # Where the integration tells the console which version runs (retained, at
 # every set-up; cleared when the entry is removed): PlayGuard warns of a
 # newer release of the integration.
+# In an entity's registry options (under DOMAIN): it was hidden by the integration, not by the user
+# (Pulka's entities while it is closed, the common time's while the console has no group).
+HIDDEN_HERE: Final = "hidden_while_closed"
 TOPIC_INTEGRATION: Final = "integration"
+# The play time a group of linked consoles shares, as this console's agent works it out (retained, PlayGuard's
+# module: `<prefix>/<id>/playguard/common`, schema 1).
+TOPIC_COMMON: Final = "common"
 
 
 def tree_prefix(prefix: str) -> str:

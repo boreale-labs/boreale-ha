@@ -285,6 +285,17 @@
       },
       "shelf_failed": {
         "name": "Problème de téléchargement Pulka"
+      },
+      "common_console_lost": {
+        "name": "Console liée hors de portée",
+        "state_attributes": {
+          "consoles": {
+            "name": "Consoles hors de portée"
+          },
+          "set_aside": {
+            "name": "Minutes mises de côté"
+          }
+        }
       }
     },
     "button": {
@@ -753,6 +764,47 @@
             "name": "Téléchargements en cours"
           }
         }
+      },
+      "common_time": {
+        "name": "Temps commun",
+        "state": {
+          "waiting": "En attente des autres consoles",
+          "ok": "À jour",
+          "degraded": "Une console manque",
+          "isolated": "Cette console a été coupée du groupe"
+        },
+        "state_attributes": {
+          "limit": {
+            "name": "Limite commune"
+          },
+          "offline_buffer": {
+            "name": "Tampon hors ligne"
+          },
+          "reserved": {
+            "name": "Réservé à une console jamais en ligne"
+          },
+          "this_console": {
+            "name": "Joué sur cette console"
+          },
+          "other_consoles": {
+            "name": "Compté pour les autres consoles"
+          },
+          "applied": {
+            "name": "Limite appliquée sur cette console"
+          },
+          "conflict": {
+            "name": "Réglages en conflit"
+          },
+          "consoles": {
+            "name": "Consoles liées"
+          }
+        }
+      },
+      "common_played": {
+        "name": "Temps de jeu aujourd'hui (foyer)"
+      },
+      "common_left": {
+        "name": "Temps de jeu restant (foyer)"
       }
     },
     "switch": {
@@ -1046,6 +1098,12 @@
     },
     "which_bridge": {
       "message": "Plusieurs ponts peuvent être mis en maintenance : choisissez-en un."
+    },
+    "alert_lost": {
+      "message": "{name} est sortie du groupe"
+    },
+    "alert_lost_text": {
+      "message": "Hors de portée ou en veille : {minutes} min du temps commun lui sont gardées jusqu'à son retour. Le compte peut être faux d'ici là."
     }
   },
   "issues": {
@@ -1140,6 +1198,10 @@
     "bridge_newer_schema": {
       "title": "{name} parle un protocole plus récent",
       "description": "{name} publie le schéma {schema} ; cette intégration connaît le schéma {known}. Mettez l'intégration Boréale à jour : ses valeurs ne sont pas affichées d'ici là."
+    },
+    "common_conflict": {
+      "title": "{name} : les consoles liées ne sont pas d'accord sur le temps commun",
+      "description": "La limite commune ou le tampon hors ligne a été modifié sur deux consoles liées en même temps : elles n'ont plus les mêmes réglages. Les plus stricts s'appliquent sur chaque console en attendant. Ouvrez PlayGuard sur l'une d'elles et enregistrez à nouveau les réglages des consoles liées : les autres les reprennent."
     }
   },
   "selector": {
@@ -1188,7 +1250,8 @@
       "options": {
         "time_left": "Quand le temps est bientôt écoulé",
         "time_up": "Quand le temps est écoulé",
-        "bedtime": "Quand un jeu est en cours à l'heure du coucher"
+        "bedtime": "Quand un jeu est en cours à l'heure du coucher",
+        "console_lost": "Quand une console liée est hors de portée"
       }
     }
   },
