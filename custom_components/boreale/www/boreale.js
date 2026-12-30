@@ -1,6 +1,7 @@
 // The Boréale dashboard for Home Assistant: its cards and its strategies (dashboard.py serves this folder).
 // Plain modules: no library, no build step, nothing loaded from outside.
 import { BorealeDashboard, BorealeSection, CARDS, DashboardEditor, STRATEGIES, SectionEditor } from "./dashboard.js";
+import { HouseholdCard } from "./household.js";
 import { PulkaCard } from "./pulka.js";
 import { RulesCard } from "./rules.js";
 import { TodayCard } from "./today.js";
@@ -11,6 +12,7 @@ for (const [name, element] of [
   ["boreale-week", WeekCard],
   ["boreale-rules", RulesCard],
   ["boreale-pulka", PulkaCard],
+  ["boreale-household", HouseholdCard],
   ["boreale-dashboard-editor", DashboardEditor],
   ["boreale-section-editor", SectionEditor],
   ["ll-strategy-dashboard-boreale", BorealeDashboard],

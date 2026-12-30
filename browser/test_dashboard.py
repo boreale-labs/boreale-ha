@@ -381,6 +381,8 @@ async def test_the_card_picker_shows_the_cards(lab: dashboard_lab.Lab, opened: A
     await picker.get_by_role("textbox").first.fill("Boréale")
     for kind, says in (("today", "Living room"), ("week", "in 7 days"), ("rules", "on weekdays"), ("pulka", "Pulka")):
         await expect(picker.locator(f"boreale-{kind}")).to_contain_text(says)
+    # The household's card is offered too; it shows nothing while no console is linked.
+    await expect(picker.locator("boreale-household")).to_have_count(1)
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
@@ -419,6 +421,76 @@ async def test_the_theme_s_colours(lab: dashboard_lab.Lab, opened: Any) -> None:
     living = card(page, "Living room")
     await expect(living.locator(".card")).to_have_class(re.compile("plain"))
     await expect(living.locator(".sky")).to_be_hidden()
+
+
+@pytest.fixture
+def linked(lab: dashboard_lab.Lab) -> Any:
+    """The living room and the playroom linked in PlayGuard: three hours a day for both. Apart again after the test."""
+    lab.link()
+    yield lab
+    lab.sleep(PLAYROOM)
+    lab.unlink()
+
+
+async def test_the_household_has_its_view(linked: dashboard_lab.Lab, opened: Any) -> None:
+    page = await opened("/household")
+    home = page.locator("boreale-household")
+    # The playroom sleeps: the living room counts without it, and keeps its offline buffer for it.
+    await expect(home.locator(".figure")).to_have_text("30 min")
+    await expect(home).to_contain_text("Played by the household: 2 h 30 of 3 h")
+    await expect(home.locator(".now")).to_have_text("A console is missing")
+    await expect(home.get_by_role("status")).to_have_text(
+        "Playroom is out of reach: 15 min kept for it until it is back"
+    )
+    rows = home.locator(".parts li")
+    await expect(rows).to_have_count(2)
+    for text in ("Living room", "1 h 35", "Starlit Garden", "Léa 53 min", "Tom 42 min"):
+        await expect(rows.nth(0)).to_contain_text(text)
+    for text in ("Playroom", "40 min", "Out of reach · 15 min kept for it"):
+        await expect(rows.nth(1)).to_contain_text(text)
+    settings = home.locator(".settings div")
+    await expect(settings).to_have_text(["Common limit3 h", "Offline buffer15 min"])
+    await expect(home.get_by_role("button")).to_have_count(0)  # read only: the consoles take no order for these yet
+
+    # The day of a linked console says the household's too.
+    await page.goto(linked.url)
+    living = card(page, "Living room")
+    await expect(living.locator(".figure")).to_have_text("30 min")
+    await expect(living).to_contain_text("Played by the household: 2 h 30 of 3 h")
+
+    # The playroom is back: nothing is kept any more, both are counted as they tell.
+    await page.goto(f"{linked.url}/household")
+    await asyncio.to_thread(linked.wake, PLAYROOM)
+    await asyncio.to_thread(linked.link, False)
+    await expect(home.locator(".figure")).to_have_text("45 min")
+    await expect(home.locator(".now")).to_have_text("Up to date")
+    await expect(home.get_by_role("status")).to_be_empty()
+    await expect(rows.nth(1)).not_to_contain_text("Out of reach")
+
+    # Settings changed on both at once, and a limit the living room has not written yet.
+    await asyncio.to_thread(lambda: linked.link(False, conflict=True, applied=False))
+    await expect(home.get_by_role("status")).to_contain_text("hold different settings")
+    await expect(home.get_by_role("status")).to_contain_text("Living room has not applied this limit yet")
+
+
+async def test_no_household_without_linked_consoles(opened: Any) -> None:
+    page = await opened()
+    await expect(card(page, "Living room").locator(".figure")).to_have_text("55 min")
+    await expect(page.locator("boreale-household")).to_have_count(0)
+    await expect(page.get_by_role("tab", name="Household")).to_have_count(0)
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+async def test_the_household_fits_a_small_phone(linked: dashboard_lab.Lab, opened: Any, language: str) -> None:
+    await asyncio.to_thread(lambda: linked.link(True, conflict=True, applied=False, reserved_min=10))
+    page = await opened("/household", language=language, viewport={"width": 320, "height": 800})
+    home = page.locator("boreale-household")
+    await expect(home.locator(".figure")).to_be_visible()
+    await expect(home.locator(".settings div")).to_have_count(3)
+    cut = """all => all.filter((e) => e.clientWidth && (e.scrollWidth > e.clientWidth + 1
+      || e.getBoundingClientRect().right > innerWidth - 8)).map((e) => e.textContent)"""
+    parts = home.locator(".name, .now span, .figure, .line, .detail, .note, h3, .parts small, .settings div")
+    assert await parts.evaluate_all(cut) == []
 
 
 async def test_the_dashboard_is_offered(opened: Any) -> None:

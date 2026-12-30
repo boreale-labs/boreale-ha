@@ -276,6 +276,8 @@ quand deux consoles liées n'ont pas les mêmes réglages (modifiés sur les deu
 plus stricts s'appliquent jusqu'à ce que vous enregistriez à nouveau les réglages des consoles liées
 dans PlayGuard. La limite commune et le tampon se règlent dans PlayGuard ; Home Assistant ne les
 modifie pas encore.
+[Le tableau de bord Boréale](features.md#le-tableau-de-bord-boréale) a une vue *Foyer* qui montre
+tout cela sur une carte pour le groupe.
 
 Pulka s'appelait PlayShelf pendant son développement. Une console qui a encore
 une version PlayShelf remplit les mêmes entités, et une entité créée avant le

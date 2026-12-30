@@ -1,5 +1,5 @@
 // The views of the dashboard, as Home Assistant reads them, from the data: no page, no call.
-import { order } from "./model.js";
+import { households, order } from "./model.js";
 
 const styled = ({ look, feasts }) => ({ ...(look === "theme" && { look }), ...(feasts === false && { feasts }) });
 const card = (config, c, type, more) => ({ type: `custom:boreale-${type}`, device_id: c.device_id, ...styled(config), ...more });
@@ -26,6 +26,9 @@ export function generate(config, consoles, words, lang) {
     return { title: words[path], path, type: "sections", max_columns: Math.min(4, Math.max(2, list.length)), sections };
   };
   const views = [view("today", shown, (c) => day(config, c))];
+  // The household: one card for each group of linked consoles, held by the first of its consoles.
+  const homes = households(shown).map((group) => group[0]);
+  if (homes.length) views.push(view("household", homes, (c) => [card(config, c, "household")]));
   if (guarded.length) {
     views.push(view("week", guarded, (c) => [card(config, c, "week")]), view("rules", guarded, (c) => [card(config, c, "rules")]));
   }

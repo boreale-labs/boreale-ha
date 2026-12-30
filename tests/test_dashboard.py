@@ -444,6 +444,86 @@ async def test_pulka(hass: HomeAssistant, freezer: FrozenDateTimeFactory, mqtt_m
     assert console["pulka"]["open"] is False
 
 
+async def test_the_common_time_of_linked_consoles(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, mqtt_mock, state: dict, hass_admin_user: User
+) -> None:
+    """What the household's card reads: the common time as the console's agent tells it, nothing worked out."""
+    other = "1a2b3c4d"
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Salon",
+        unique_id=CONSOLE_ID,
+        data={CONF_CONSOLE_ID: CONSOLE_ID, CONF_PREFIX: "boreale", CONF_TREE: 2},
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    base = f"boreale/{CONSOLE_ID}"
+
+    async def tell(sub: str, doc: Any) -> dict[str, Any] | None:
+        async_fire_mqtt_message(hass, f"{base}/{sub}", doc if isinstance(doc, str) else json.dumps(doc), retain=False)
+        await hass.async_block_till_done()
+        return (await _consoles(hass, entry, hass_admin_user))["common"]
+
+    assert await tell("playguard/state", state) is None  # not linked: no household
+    await tell("availability", "online")
+    member = {"id": other, "online": False, "how": "away", "used_min": 35, "buffer_min": 15, "counted_min": 50}
+    doc = {
+        "schema": 1,
+        "group": "7f3a9c21",
+        "active": True,
+        "status": "degraded",
+        "local_date": "2026-10-05",
+        "quota_min": 120,
+        "offline_cap_min": 15,
+        "reserved_min": 0,
+        "conflict": False,
+        "applied": True,
+        "limit_min": 70,
+        "own_min": 40,
+        "others_min": 50,
+        "played_min": 90,
+        "left_min": 30,
+        "members": [member],
+    }
+    assert await tell("playguard/common", doc) == {
+        "id": CONSOLE_ID,
+        "group": "7f3a9c21",
+        "status": "degraded",
+        "stale": False,
+        "played": 90,
+        "left": 30,
+        "limit": 120,
+        "buffer": 15,
+        "reserved": 0,
+        "own": 40,
+        "applied": True,
+        "conflict": False,
+        "consoles": [{"id": other, "name": other, "how": "away", "minutes": 35, "set_aside": 15}],
+    }
+
+    # Values of another kind are not known, and a way of counting this version has not heard of is "unknown".
+    odd = doc | {"status": "new", "quota_min": "120", "conflict": True, "applied": False}
+    said = await tell("playguard/common", odd | {"members": [{**member, "how": "later", "used_min": None}, {"id": ""}]})
+    assert (said["status"], said["limit"], said["conflict"], said["applied"]) == (None, None, True, False)
+    assert said["consoles"] == [{"id": other, "name": other, "how": "unknown", "minutes": None, "set_aside": 15}]
+
+    # Asleep: what it told stays while it is from today (its values are kept), then it is another day's.
+    assert (await tell("availability", "offline"))["stale"] is False
+    freezer.move_to(NOW + timedelta(days=1))
+    assert (await tell("availability", "offline"))["stale"] is True
+    hass.config_entries.async_update_entry(entry, options={CONF_KEEP_VALUES: False})
+    await hass.async_block_till_done()
+    freezer.move_to(NOW)
+    assert (await tell("availability", "offline"))["stale"] is True  # hidden while it sleeps
+    assert (await tell("availability", "online"))["stale"] is False
+
+    # Out of its group again.
+    assert (
+        await tell("playguard/common", {"schema": 1, "group": None, "active": False, "status": "off", "members": []})
+        is None
+    )
+
+
 async def test_playguard_closed(hass: HomeAssistant, setup, hass_admin_user: User) -> None:
     with patch.object(type(setup.runtime_data), "playguard_absent", True):
         assert (await _consoles(hass, setup, hass_admin_user))["playguard"] == {"status": "closed"}

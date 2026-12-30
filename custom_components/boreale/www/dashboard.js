@@ -141,4 +141,5 @@ export const CARDS = [
   card("boreale-week", null, "about_week"),
   card("boreale-rules", null, "about_rules"),
   card("boreale-pulka", "Pulka", "about_pulka"),
+  card("boreale-household", null, "about_household"),
 ];
