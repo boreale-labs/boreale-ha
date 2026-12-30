@@ -1,9 +1,9 @@
 """The play time a group of linked consoles shares: what each console's agent works out and tells.
 
-Consoles linked in PlayGuard share one daily quota. Each agent counts what the other consoles played, lowers
+Consoles linked in PlayGuard share their play-time settings and each day's limit. Each agent counts what the other consoles played, lowers
 its own console's limit, and publishes the result, retained, on `<prefix>/<id>/playguard/common` (schema 1):
 played and left for the household, the settings in force, and each linked console as it sees it. Nothing is
-worked out here. A console that leaves the network (or sleeps) is `away` for the others, which set its offline
+worked out here. An order for the group goes to one console of it, and the others follow. A console that leaves the network (or sleeps) is `away` for the others, which set its offline
 buffer aside until it is back: the common time may be off meanwhile, and this is what the parents are told.
 
 The entities are created with the first common time a console tells, on the console's own device, and are
@@ -13,22 +13,27 @@ hidden while it has no group (like Pulka's while it is closed): they keep their 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 import logging
 from typing import TYPE_CHECKING, Any, Final
 
 from homeassistant.components.binary_sensor import BinarySensorEntity
 from homeassistant.components.binary_sensor.const import BinarySensorDeviceClass
+from homeassistant.components.button import ButtonEntity
+from homeassistant.components.number import NumberDeviceClass, NumberEntity, NumberMode
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import Platform, UnitOfTime
+from homeassistant.const import EntityCategory, Platform, UnitOfTime
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.helpers.event import async_call_later
 
 from .alerts import COLOR, async_notify
-from .const import DOMAIN, HIDDEN_HERE
+from .const import DOMAIN, HIDDEN_HERE, WRITE_TIMER
 from .coordinator import PlayGuardConsole
+from .docs import learn_more
 from .entities import dig
 
 if TYPE_CHECKING:
@@ -36,11 +41,19 @@ if TYPE_CHECKING:
 
 _LOGGER = logging.getLogger(__name__)
 
-# What the common time is, as the agent says it ("off" is a console without a group: `active` false).
-STATUSES: Final = ("waiting", "ok", "degraded", "isolated")
+# What the common time is, as the agent says it ("off": no limit today; a console without a group says it too,
+# with `active` false).
+STATUSES: Final = ("off", "waiting", "ok", "degraded", "isolated")
 # How a linked console counts: told now, told on another day, nothing told, out of reach (its buffer set aside).
 HOWS: Final = ("live", "stale", "unknown", "away")
 AWAY: Final = "away"
+# The orders for the group (boreale-link's reference, "Orders for the group").
+ORDER_BUFFER: Final = "group_offline_cap"
+ORDER_EXTRA: Final = "group_add_bonus_time"
+EXTRA_PRESSES: Final = (15, 30, 60)
+# How long two linked consoles may hold different play-time settings before a repair says so: the one that is
+# behind takes the others' within a minute, or when PlayGuard leaves its screen.
+STEP_DELAY_S: Final = 300
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -50,6 +63,7 @@ class GroupDef:
     key: str  # object id, and the unique id's end
     platform: Platform
     path: tuple[str, ...] | None = None  # the minutes it shows, in the document
+    press: int | None = None  # a button: the extra minutes it gives
 
 
 GROUP_ENTITIES: tuple[GroupDef, ...] = (
@@ -57,6 +71,9 @@ GROUP_ENTITIES: tuple[GroupDef, ...] = (
     GroupDef(key="common_played", platform=Platform.SENSOR, path=("played_min",)),
     GroupDef(key="common_left", platform=Platform.SENSOR, path=("left_min",)),
     GroupDef(key="common_console_lost", platform=Platform.BINARY_SENSOR),
+    GroupDef(key="common_extra", platform=Platform.SENSOR, path=("extra_min",)),
+    GroupDef(key=ORDER_BUFFER, platform=Platform.NUMBER, path=("offline_cap_min",)),
+    *(GroupDef(key=f"{ORDER_EXTRA}_{m}", platform=Platform.BUTTON, press=m) for m in EXTRA_PRESSES),
 )
 
 
@@ -102,6 +119,123 @@ def lost(console: PlayGuardConsole) -> list[dict[str, Any]]:
     return [member for member in members(console) if member["how"] == AWAY]
 
 
+def consoles(hass: HomeAssistant) -> list[PlayGuardConsole]:
+    """The consoles set up in Home Assistant."""
+    return [
+        entry.runtime_data
+        for entry in hass.config_entries.async_entries(DOMAIN)
+        if entry.state is ConfigEntryState.LOADED and isinstance(entry.runtime_data, PlayGuardConsole)
+    ]
+
+
+def linked(console: PlayGuardConsole) -> list[PlayGuardConsole]:
+    """The consoles linked to `console` that are set up here."""
+    ids = {member["id"] for member in members(console)}
+    return [other for other in consoles(console.hass) if other.console_id in ids]
+
+
+def group_id(console: PlayGuardConsole) -> str:
+    """What tells one group from another: its id, else the console's own."""
+    name = (console.common or {}).get("group")
+    return name if isinstance(name, str) and name else console.console_id
+
+
+def speaker(console: PlayGuardConsole) -> PlayGuardConsole:
+    """The console an order for the group goes to: this one while it is on the broker, else a linked one that
+    is, else this one (the order waits for it)."""
+    if console.online is True:
+        return console
+    return next((other for other in linked(console) if other.online is True), console)
+
+
+async def async_group_order(console: PlayGuardConsole, key: str, payload: str) -> None:
+    """Sends an order for `console`'s group, to one console only: sent to two, they would hold different
+    settings at the same revision."""
+    target = speaker(console)
+    if target is not console:
+        _LOGGER.debug("%s: order %s for the group goes to %s, which is there", console.name, key, target.name)
+    await target.async_order(key, WRITE_TIMER, payload)
+
+
+def time_rev(console: PlayGuardConsole) -> int | None:
+    """The revision of the play-time settings the console's card tells."""
+    return minutes(dig(console.group_card, ("time", "rev")))
+
+
+def behind(console: PlayGuardConsole) -> list[str]:
+    """The linked consoles, on the broker, whose play-time settings are older than this one's."""
+    if console.online is not True or (mine := time_rev(console)) is None:
+        return []
+    return [o.name for o in linked(console) if o.online is True and (rev := time_rev(o)) is not None and rev < mine]
+
+
+class StepWatch:
+    """A repair while a linked console has not taken the group's play-time settings for a few minutes. The
+    console ahead raises it, naming those behind. Consoles not set up here cannot be told."""
+
+    def __init__(self, console: PlayGuardConsole) -> None:
+        self.console = console
+        self.hass = console.hass
+        self._issue = f"common_out_of_step_{console.console_id}"
+        self._timer: CALLBACK_TYPE | None = None
+        self._unsubscribe: CALLBACK_TYPE | None = None
+
+    @callback
+    def async_start(self) -> None:
+        self._unsubscribe = self.console.async_add_listener(self._update)
+
+    @callback
+    def async_stop(self) -> None:
+        if self._unsubscribe is not None:
+            self._unsubscribe()
+            self._unsubscribe = None
+        self._cancel()
+
+    @callback
+    def _cancel(self) -> None:
+        if self._timer is not None:
+            self._timer()
+            self._timer = None
+
+    @callback
+    def _update(self) -> None:
+        # What one console says changes what another's watch should find: each of them looks again.
+        for console in consoles(self.hass):
+            if console.step_watch is not None:
+                console.step_watch.check()
+
+    @callback
+    def check(self) -> None:
+        if not (names := behind(self.console)):
+            self._cancel()
+            ir.async_delete_issue(self.hass, DOMAIN, self._issue)
+        elif ir.async_get(self.hass).async_get_issue(DOMAIN, self._issue) is not None:
+            self._raise(names)  # its names may have changed
+        elif self._timer is None:
+            self._timer = async_call_later(self.hass, STEP_DELAY_S, self._late)
+
+    @callback
+    def _late(self, _now: datetime) -> None:
+        self._timer = None
+        if names := behind(self.console):
+            _LOGGER.info("%s: %s has not taken the group's play-time settings", self.console.name, ", ".join(names))
+            self._raise(names)
+
+    @callback
+    def _raise(self, names: list[str]) -> None:
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            self._issue,
+            config_entry_id=self.console.entry.entry_id,
+            is_fixable=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key="common_out_of_step",
+            learn_more_url=learn_more(self.hass, "common_out_of_step"),
+            translation_placeholders={"name": self.console.name, "behind": ", ".join(names)},
+        )
+
+
 class GroupEntity(Entity):
     """An entity reading the console's common play time."""
 
@@ -116,6 +250,7 @@ class GroupEntity(Entity):
         self._attr_device_info = console.device_info
 
     async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
         self.async_on_remove(self.console.async_add_listener(self._handle_update))
         self._sync_hidden()
 
@@ -201,6 +336,32 @@ class ConsoleLostSensor(GroupEntity, BinarySensorEntity):
         return {"consoles": [member["name"] for member in away], "set_aside": sum(m["buffer_min"] for m in away)}
 
 
+class GroupBufferNumber(GroupEntity, NumberEntity):
+    """What a console that lost the others may still play: the group's, set through this console or a linked one."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_device_class = NumberDeviceClass.DURATION
+    _attr_native_unit_of_measurement = UnitOfTime.MINUTES
+    _attr_native_min_value = 0
+    _attr_native_max_value = 1440
+    _attr_native_step = 5
+    _attr_mode = NumberMode.BOX
+
+    @property
+    def native_value(self) -> int | None:
+        return minutes(dig(self.console.common, self.definition.path))
+
+    async def async_set_native_value(self, value: float) -> None:
+        await async_group_order(self.console, ORDER_BUFFER, str(int(round(value))))
+
+
+class GroupExtraButton(GroupEntity, ButtonEntity):
+    """Extra time for the whole group today, counted once whichever console plays it."""
+
+    async def async_press(self) -> None:
+        await async_group_order(self.console, self.definition.key, "PRESS")
+
+
 @callback
 def async_add(
     entry: PlayGuardConfigEntry, platform: Platform, async_add_entities: AddConfigEntryEntitiesCallback
@@ -214,6 +375,10 @@ def async_add(
     def build(definition: GroupDef) -> GroupEntity:
         if platform == Platform.BINARY_SENSOR:
             return ConsoleLostSensor(console, definition)
+        if platform == Platform.NUMBER:
+            return GroupBufferNumber(console, definition)
+        if platform == Platform.BUTTON:
+            return GroupExtraButton(console, definition)
         return (CommonMinutesSensor if definition.path else CommonTimeSensor)(console, definition)
 
     @callback

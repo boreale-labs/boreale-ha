@@ -66,13 +66,14 @@ SHAPES: Final[dict[str, Any]] = {
     "capabilities": {"modules": {}},
     "notices": {"homebrews": [{}]},
     "pulka": {"downloads": {}, "storage": {}},
+    "group": {"name": _text, "model": _text, "time": {"rev": _COUNT}},
     "common": {
         "group": _text,
         "active": _flag,
         "status": _text,
         "conflict": _flag,
         "applied": _flag,
-        **dict.fromkeys(("quota_min", "offline_cap_min", "reserved_min", "limit_min"), _COUNT),
+        **dict.fromkeys(("quota_min", "offline_cap_min", "reserved_min", "extra_min", "limit_min"), _COUNT),
         **dict.fromkeys(("own_min", "others_min", "played_min", "left_min"), _COUNT),
         "members": [
             {

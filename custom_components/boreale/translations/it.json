@@ -328,6 +328,15 @@
       },
       "shelf_resume": {
         "name": "Riprendi i download Pulka"
+      },
+      "group_add_bonus_time_15": {
+        "name": "Tempo extra per la famiglia +15 min"
+      },
+      "group_add_bonus_time_30": {
+        "name": "Tempo extra per la famiglia +30 min"
+      },
+      "group_add_bonus_time_60": {
+        "name": "Tempo extra per la famiglia +1 h"
       }
     },
     "calendar": {
@@ -429,6 +438,9 @@
       },
       "week_budget": {
         "name": "Limite settimanale"
+      },
+      "group_offline_cap": {
+        "name": "Margine offline (famiglia)"
       }
     },
     "select": {
@@ -768,6 +780,7 @@
       "common_time": {
         "name": "Tempo comune",
         "state": {
+          "off": "Oggi nessun limite",
           "waiting": "In attesa delle altre console",
           "ok": "Aggiornato",
           "degraded": "Manca una console",
@@ -775,7 +788,7 @@
         },
         "state_attributes": {
           "limit": {
-            "name": "Limite comune"
+            "name": "Limite di oggi della famiglia"
           },
           "offline_buffer": {
             "name": "Margine offline"
@@ -805,6 +818,9 @@
       },
       "common_left": {
         "name": "Tempo di gioco rimasto (famiglia)"
+      },
+      "common_extra": {
+        "name": "Tempo extra (famiglia)"
       }
     },
     "switch": {
@@ -1104,6 +1120,18 @@
     },
     "alert_lost_text": {
       "message": "Non raggiungibile o in standby: {minutes} min del tempo comune le restano riservati fino al suo ritorno. Nel frattempo il conteggio può non essere esatto."
+    },
+    "reason_no_group": {
+      "message": "la console non è collegata a nessun'altra console"
+    },
+    "reason_no_common_limit": {
+      "message": "oggi le console collegate non condividono tempo: non c'è un limite o le regole sono disattivate"
+    },
+    "group_needs_auto": {
+      "message": "La console esegue un comando per le console collegate solo se i comandi remoti sono automatici. Cambialo in PlayGuard."
+    },
+    "not_linked": {
+      "message": "{name} non è collegata a nessun'altra console."
     }
   },
   "issues": {
@@ -1200,8 +1228,12 @@
       "description": "{name} pubblica lo schema {schema}; questa integrazione conosce lo schema {known}. Aggiorna l'integrazione Boréale: fino ad allora i suoi valori non vengono mostrati."
     },
     "common_conflict": {
-      "title": "{name}: le console collegate non concordano sul tempo comune",
-      "description": "Il limite comune o il margine offline è stato modificato su due console collegate nello stesso momento: non hanno più le stesse impostazioni. Nel frattempo su ogni console valgono le più restrittive. Apri PlayGuard su una di esse e salva di nuovo le impostazioni delle console collegate: le altre le riprendono."
+      "title": "{name}: le console collegate hanno impostazioni diverse",
+      "description": "Le impostazioni sono state cambiate su due console collegate nello stesso momento, quindi non coincidono. Nel frattempo valgono le più severe. Cambia di nuovo l'impostazione su una: le altre la riprendono."
+    },
+    "common_out_of_step": {
+      "title": "{behind} non ha ripreso le impostazioni del tempo di {name}",
+      "description": "Le console collegate hanno le stesse impostazioni del tempo, ma {behind} ne ha ancora di più vecchie rispetto a {name}. Se lì PlayGuard è aperto, chiudilo: la console le riprende entro un minuto."
     }
   },
   "selector": {
@@ -1385,6 +1417,26 @@
         "device_id": {
           "name": "Bridge",
           "description": "Quale. Non serve con un solo bridge."
+        }
+      }
+    },
+    "add_group_bonus_time": {
+      "name": "Aggiungi tempo extra per la famiglia",
+      "description": "Minuti in più oggi per tutte le console collegate, contati una sola volta qualunque console li usi.",
+      "fields": {
+        "minutes": {
+          "name": "Minuti",
+          "description": "Da 5 a 180."
+        }
+      }
+    },
+    "set_group_offline_buffer": {
+      "name": "Imposta il margine offline della famiglia",
+      "description": "Quanto può ancora giocare una console collegata che ha perso le altre.",
+      "fields": {
+        "minutes": {
+          "name": "Minuti",
+          "description": "Da 0 a 1440."
         }
       }
     }

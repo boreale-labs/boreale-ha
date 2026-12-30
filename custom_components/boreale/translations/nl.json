@@ -328,6 +328,15 @@
       },
       "shelf_resume": {
         "name": "Pulka-downloads hervatten"
+      },
+      "group_add_bonus_time_15": {
+        "name": "Extra tijd voor het huishouden +15 min"
+      },
+      "group_add_bonus_time_30": {
+        "name": "Extra tijd voor het huishouden +30 min"
+      },
+      "group_add_bonus_time_60": {
+        "name": "Extra tijd voor het huishouden +1 u"
       }
     },
     "calendar": {
@@ -429,6 +438,9 @@
       },
       "week_budget": {
         "name": "Weeklimiet"
+      },
+      "group_offline_cap": {
+        "name": "Offlinebuffer (huishouden)"
       }
     },
     "select": {
@@ -768,6 +780,7 @@
       "common_time": {
         "name": "Gezamenlijke speeltijd",
         "state": {
+          "off": "Vandaag geen limiet",
           "waiting": "Wacht op de andere consoles",
           "ok": "Bijgewerkt",
           "degraded": "Er ontbreekt een console",
@@ -775,7 +788,7 @@
         },
         "state_attributes": {
           "limit": {
-            "name": "Gezamenlijke limiet"
+            "name": "Limiet van het huishouden vandaag"
           },
           "offline_buffer": {
             "name": "Offlinebuffer"
@@ -805,6 +818,9 @@
       },
       "common_left": {
         "name": "Resterende speeltijd (huishouden)"
+      },
+      "common_extra": {
+        "name": "Extra tijd (huishouden)"
       }
     },
     "switch": {
@@ -1104,6 +1120,18 @@
     },
     "alert_lost_text": {
       "message": "Buiten bereik of in slaapstand: {minutes} min van de gezamenlijke speeltijd blijft ervoor gereserveerd tot hij terug is. De telling kan intussen afwijken."
+    },
+    "reason_no_group": {
+      "message": "de console is aan geen andere console gekoppeld"
+    },
+    "reason_no_common_limit": {
+      "message": "de gekoppelde consoles delen vandaag geen tijd: er is geen limiet of de regels staan uit"
+    },
+    "group_needs_auto": {
+      "message": "De console voert een opdracht voor de gekoppelde consoles alleen uit als externe opdrachten automatisch zijn. Pas dit aan in PlayGuard."
+    },
+    "not_linked": {
+      "message": "{name} is aan geen andere console gekoppeld."
     }
   },
   "issues": {
@@ -1200,8 +1228,12 @@
       "description": "{name} publiceert schema {schema}; deze integratie kent schema {known}. Werk de Boréale-integratie bij: tot dan worden de waarden niet getoond."
     },
     "common_conflict": {
-      "title": "{name}: de gekoppelde consoles zijn het oneens over de gezamenlijke speeltijd",
-      "description": "De gezamenlijke limiet of de offlinebuffer is op twee gekoppelde consoles tegelijk gewijzigd: ze hebben niet meer dezelfde instellingen. Intussen gelden op elke console de strengste. Open PlayGuard op een ervan en sla de instellingen van de gekoppelde consoles opnieuw op: de andere nemen ze over."
+      "title": "{name}: de gekoppelde consoles hebben verschillende instellingen",
+      "description": "Instellingen zijn tegelijk op twee gekoppelde consoles gewijzigd, dus ze zijn niet gelijk. Zolang gelden de strengste. Wijzig de instelling opnieuw op één ervan: de andere nemen die over."
+    },
+    "common_out_of_step": {
+      "title": "{behind} heeft de speeltijdinstellingen van {name} niet overgenomen",
+      "description": "Gekoppelde consoles hebben dezelfde speeltijdinstellingen, maar {behind} heeft nog oudere dan {name}. Staat PlayGuard daar open, sluit het dan: de console neemt ze binnen een minuut over."
     }
   },
   "selector": {
@@ -1385,6 +1417,26 @@
         "device_id": {
           "name": "Bridge",
           "description": "Welke. Niet nodig met één bridge."
+        }
+      }
+    },
+    "add_group_bonus_time": {
+      "name": "Extra tijd voor het huishouden geven",
+      "description": "Extra minuten vandaag voor alle gekoppelde consoles, één keer geteld, op welke console ook gespeeld.",
+      "fields": {
+        "minutes": {
+          "name": "Minuten",
+          "description": "5 tot 180."
+        }
+      }
+    },
+    "set_group_offline_buffer": {
+      "name": "Offlinebuffer van het huishouden instellen",
+      "description": "Wat een gekoppelde console die de andere kwijt is nog mag spelen.",
+      "fields": {
+        "minutes": {
+          "name": "Minuten",
+          "description": "0 tot 1440."
         }
       }
     }

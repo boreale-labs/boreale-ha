@@ -251,31 +251,45 @@ ancien, l'entité reste sans valeur. Le blueprint *Pulka : un téléchargement
 terminé* s'en sert.
 
 **Temps commun** *(à partir de la version 0.11 ; demande des consoles liées dans PlayGuard, et un agent
-qui partage leur temps)* : des consoles liées entre elles dans PlayGuard partagent une seule limite
-par jour. L'agent de chaque console compte ce que les autres ont joué, abaisse la limite de sa console
-et dit ce qu'il a calculé ; Home Assistant ne fait que l'afficher, sur l'appareil de chaque console.
-Les entités apparaissent la première fois qu'une console annonce un temps commun (une console non
-liée ne les a jamais), et sont masquées tant qu'elle n'a pas de groupe, comme celles de Pulka. *Temps
-de jeu aujourd'hui (foyer)* est ce que toutes les consoles liées ont joué aujourd'hui, *Temps de jeu
-restant (foyer)* ce que cette console peut encore jouer de la limite commune, et *Temps commun* dit où
-en est le compte : *À jour*, *En attente des autres consoles*, *Une console manque* ou *Cette console
-a été coupée du groupe* (elle a perdu le broker : elle le dit à son retour). Ses attributs donnent la
-limite commune, le tampon hors ligne, ce qui est réservé à une console jamais en ligne, ce qui a été
-joué ici et ce qui est compté pour les autres, si la limite est appliquée sur cette console, si les
-réglages sont en conflit, et chaque console liée (son nom quand elle est installée dans Home
-Assistant, sinon son identifiant ; en ligne ou non ; comment elle compte ; ses minutes).
+qui partage leur temps)* : des consoles liées entre elles dans PlayGuard gardent **les mêmes réglages de
+temps de jeu** (la limite de chaque jour, la limite hebdomadaire, les pauses, l'heure du coucher) et
+partagent la limite de chaque jour. Un réglage modifié sur l'une d'elles, dans PlayGuard ou avec une des
+[entités et actions de limite](actions-and-events.md) d'ici, vaut pour toutes. L'agent de chaque console
+compte ce que les autres ont joué, abaisse la limite de sa console et dit ce qu'il a calculé ; Home
+Assistant ne calcule rien. Les entités sont sur l'appareil de chaque console. Elles apparaissent la première
+fois qu'une console annonce un temps commun (une console non liée ne les a jamais), et sont masquées tant
+qu'elle n'a pas de groupe, comme celles de Pulka.
 
-*Console liée hors de portée* est activé tant qu'une console liée est sortie du réseau ou en veille
-(les agents ne distinguent pas les deux), deux minutes après son dernier signe. Jusqu'à son retour,
-les autres consoles comptent ce qu'elle avait joué **plus son tampon hors ligne** (15 minutes, sauf
-réglage dans PlayGuard) : c'est le temps qu'elle peut encore jouer seule, le foyer ne dépasse donc
-jamais sa limite, et le compte peut être faux d'ici là. Ses attributs nomment les consoles hors de
-portée et les minutes mises de côté. Utilisez-le dans une automatisation, ou laissez les
-[alertes](features.md#les-alertes-sur-votre-téléphone) prévenir votre téléphone. Une réparation dit
-quand deux consoles liées n'ont pas les mêmes réglages (modifiés sur les deux en même temps) : les
-plus stricts s'appliquent jusqu'à ce que vous enregistriez à nouveau les réglages des consoles liées
-dans PlayGuard. La limite commune et le tampon se règlent dans PlayGuard ; Home Assistant ne les
-modifie pas encore.
+| Entité | Ce qu'elle est |
+|---|---|
+| *Temps de jeu aujourd'hui (foyer)* | Ce que toutes les consoles liées ont joué aujourd'hui. |
+| *Temps de jeu restant (foyer)* | Ce que cette console peut encore jouer du temps partagé. |
+| *Temps supplémentaire (foyer)* | Le temps supplémentaire donné à tout le groupe aujourd'hui. |
+| *Temps commun* | Où en est le compte : *Pas de limite aujourd'hui*, *À jour*, *En attente des autres consoles*, *Une console manque* ou *Cette console a été coupée du groupe* (elle a perdu le broker : elle le dit à son retour). Ses attributs donnent la limite du foyer aujourd'hui, le tampon hors ligne, ce qui est réservé à une console jamais en ligne, ce qui a été joué ici et ce qui est compté pour les autres, si la limite est appliquée sur cette console, si les réglages sont en conflit, et chaque console liée (son nom quand elle est installée dans Home Assistant, sinon son identifiant ; en ligne ou non ; comment elle compte ; ses minutes). |
+| *Tampon hors ligne (foyer)* | Ce qu'une console liée qui a perdu les autres peut encore jouer (15 minutes sauf réglage). |
+| *Temps en plus pour le foyer +15 min*, *+30 min*, *+1 h* | Des boutons : du temps en plus aujourd'hui pour toutes les consoles liées, compté une seule fois quelle que soit la console qui le joue. |
+| *Console liée hors de portée* | Activé tant qu'une console liée est sortie du réseau ou en veille. |
+
+**Les ordres pour le groupe.** Le tampon et le temps supplémentaire vont à **une** console, et les autres
+suivent : celle que vous utilisez quand elle est sur le broker, sinon une console liée qui y est (installée
+dans Home Assistant), sinon l'ordre attend la vôtre. Les actions `boreale.add_group_bonus_time` et
+`boreale.set_group_offline_buffer` envoient un ordre par groupe, quelle que soit la cible. Comme tout ordre
+qui change le temps de jeu, ils demandent le pilotage du minuteur à distance, et ils sont refusés tant que
+les ordres à distance de la console demandent une confirmation : l'agent les exécute seul et PlayGuard ne
+demande jamais rien. Le temps supplémentaire demande une limite ce jour-là. Celui donné à une seule console
+(*Temps en plus +15 min*, `boreale.add_bonus_time`) reste à cette console, en plus.
+
+*Console liée hors de portée* s'active deux minutes après le dernier signe de la console (les agents ne
+distinguent pas veille et absence). Jusqu'à son retour, les autres consoles comptent ce qu'elle avait joué
+**plus son tampon hors ligne** : c'est le temps qu'elle peut encore jouer seule, le foyer ne dépasse donc
+jamais sa limite, et le compte peut être faux d'ici là. Ses attributs nomment les consoles hors de portée et
+les minutes mises de côté. Utilisez-le dans une automatisation, ou laissez les
+[alertes](features.md#les-alertes-sur-votre-téléphone) prévenir votre téléphone.
+
+Deux réparations veillent sur le groupe : l'une tant que des consoles liées ont des réglages différents,
+modifiés sur les deux en même temps (les plus stricts s'appliquent jusqu'à une nouvelle modification),
+l'autre quand une console n'a pas repris les réglages de temps du groupe au bout de cinq minutes alors que
+les deux sont sur le broker (vu pour les consoles installées dans Home Assistant).
 [Le tableau de bord Boréale](features.md#le-tableau-de-bord-boréale) a une vue *Foyer* qui montre
 tout cela sur une carte pour le groupe.
 

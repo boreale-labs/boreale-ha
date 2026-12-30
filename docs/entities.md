@@ -232,28 +232,41 @@ that publishes them; with an older one, the entity stays without a value. The
 blueprint *Pulka: a download finished* uses them.
 
 **Common play time** *(from version 0.11; needs consoles linked in PlayGuard, and an agent that shares
-their time)*: consoles linked to each other in PlayGuard share one daily limit. Each console's agent
-counts what the others played, lowers its own console's limit and says what it worked out; Home
-Assistant only shows it, on each console's own device. The entities appear the first time a console
-tells a common time (a console that is not linked never has them), and are hidden while it has no
-group, like Pulka's. *Play time today (household)* is what all the linked consoles played today,
-*Play time left (household)* what this console may still play of the common limit, and *Common play
-time* says how the count stands: *Up to date*, *Waiting for the other consoles*, *A console is
-missing* or *This console was cut off* (it lost the broker: it says so once it is back). Its
-attributes give the common limit, the offline buffer, what is reserved for a console that is never
-online, what was played here and what is counted for the others, whether the limit is applied on
-this console, whether the settings are in conflict, and each linked console (its name when it is set
-up in Home Assistant, else its id; online or not; how it counts; its minutes).
+their time)*: consoles linked to each other in PlayGuard keep **the same play-time settings** (each day's
+limit, the weekly limit, the breaks, the bedtime) and share each day's limit. A setting changed on any of
+them, in PlayGuard or with one of the [limit entities and actions](actions-and-events.md) here, applies to
+all. Each console's agent counts what the others played, lowers its own console's limit and says what it
+worked out; Home Assistant works nothing out. The entities are on each console's own device. They appear the
+first time a console tells a common time (a console that is not linked never has them), and are hidden while
+it has no group, like Pulka's.
 
-*Linked console out of reach* is on while a linked console left the network or sleeps (the agents
-cannot tell the two apart), two minutes after it was last heard. Until it is back, the other consoles
-count what it had played **plus its offline buffer** (15 minutes unless you changed it in PlayGuard):
-that is the time it may still play alone, so the household never goes over its limit, and the count
-may be off meanwhile. Its attributes name the consoles out of reach and the minutes set aside. Use it
-in an automation, or let the [alerts](features.md#alerts-on-your-phone) tell your phone. A repair
-says when two linked consoles hold different settings (changed on both at once): the stricter ones
-apply until you save the linked consoles' settings again in PlayGuard. The common limit and the
-buffer are set in PlayGuard; Home Assistant does not change them yet.
+| Entity | What it is |
+|---|---|
+| *Play time today (household)* | What all the linked consoles played today. |
+| *Play time left (household)* | What this console may still play of the shared time. |
+| *Extra time (household)* | The extra time given to the whole group today. |
+| *Common play time* | How the count stands: *No limit today*, *Up to date*, *Waiting for the other consoles*, *A console is missing* or *This console was cut off* (it lost the broker: it says so once it is back). Its attributes give the household's limit today, the offline buffer, what is reserved for a console that is never online, what was played here and what is counted for the others, whether the limit is applied on this console, whether the settings are in conflict, and each linked console (its name when it is set up in Home Assistant, else its id; online or not; how it counts; its minutes). |
+| *Offline buffer (household)* | What a linked console that lost the others may still play (15 minutes unless changed). |
+| *Household extra time +15 min*, *+30 min*, *+1 h* | Buttons: more time today for all the linked consoles, counted once whichever console plays it. |
+| *Linked console out of reach* | On while a linked console left the network or sleeps. |
+
+**Ordering for the group.** The buffer and the extra time go to **one** console, and the others follow: the
+console you use when it is on the broker, else a linked one that is (set up in Home Assistant), else it
+waits for yours. The actions `boreale.add_group_bonus_time` and `boreale.set_group_offline_buffer` send one
+order per group, whatever they target. Like any order that changes play time they need the console's remote
+timer control, and they are refused while the console's remote orders ask for a confirmation: the agent
+carries them out by itself and PlayGuard never asks. Extra time needs a limit today. Extra time given to one
+console (*Extra time +15 min*, `boreale.add_bonus_time`) stays that console's, on top.
+
+*Linked console out of reach* turns on two minutes after the console was last heard (the agents cannot tell
+asleep and gone apart). Until it is back, the other consoles count what it had played **plus its offline
+buffer**: that is the time it may still play alone, so the household never goes over its limit, and the count
+may be off meanwhile. Its attributes name the consoles out of reach and the minutes set aside. Use it in an
+automation, or let the [alerts](features.md#alerts-on-your-phone) tell your phone.
+
+Two repairs watch the group: one while linked consoles hold different settings changed on both at once (the
+stricter ones apply until a setting is changed again), one when a console has not taken the group's play-time
+settings for five minutes while both are on the broker (seen for consoles set up in Home Assistant).
 [The Boréale dashboard](features.md#the-boréale-dashboard) has a *Household* view that shows all of
 this on one card for the group.
 

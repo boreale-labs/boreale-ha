@@ -39,6 +39,8 @@ elle se termine ; un refus qui arrive plus tard crée une notification (option
 | `boreale.set_limits` | `minutes` (0 à 1440 ; 1440 = pas de limite), `day` (`all`, par défaut, `today`, ou `sun` … `sat`), ou `week` (sept limites, dimanche d'abord, à la place de `minutes` et `day`) | Règle la limite d'un jour, de tous les jours, d'aujourd'hui seulement, ou de toute la semaine. |
 | `boreale.update_daily_restrictions` | `day_of_week` (`monday` … `sunday`), `max_play_time` (0 à 1440 ; 1440 = pas de limite), `bedtime_start` et `bedtime_end` (les deux, ou aucun) | Les champs de l'action `nintendo_parental_controls.update_daily_restrictions` de Home Assistant : une automatisation écrite pour l'une tourne sur l'autre en changeant l'appareil. Différences : un champ omis reste inchangé (l'action native le désactive), et le coucher est celui de la console, le même chaque jour. |
 | `boreale.add_bonus_time` | `minutes` (5 à 180, 30 par défaut) | Des minutes en plus aujourd'hui ; la limite habituelle revient demain. |
+| `boreale.add_group_bonus_time` | `minutes` (5 à 180, 30 par défaut) | Des minutes en plus aujourd'hui pour toutes les [consoles liées](entities.md), comptées une fois. Un ordre par groupe. |
+| `boreale.set_group_offline_buffer` | `minutes` (0 à 1440, 15 par défaut) | Ce qu'une console liée qui a perdu les autres peut encore jouer. Un ordre par groupe. |
 | `boreale.apply_profile` | `profile` (son nom dans PlayGuard) | Applique les limites d'un profil enregistré. |
 | `boreale.stop_today` | | 0 minute aujourd'hui ; la limite habituelle revient demain. |
 | `boreale.lock_now` | | Réactive le contrôle parental après un déverrouillage temporaire. |
@@ -64,7 +66,7 @@ actions:
       message: "{{ week.minutes }} minutes cette semaine, {{ week.games[0].name }} en tête."
 ```
 
-`set_limits`, `update_daily_restrictions`, `add_bonus_time`, `apply_profile` et `stop_today` demandent
+`set_limits`, `update_daily_restrictions`, `add_bonus_time`, `add_group_bonus_time`, `set_group_offline_buffer`, `apply_profile` et `stop_today` demandent
 *Les ordres peuvent changer le temps de jeu*.
 
 Deux autres sont pour un [pont Lantern](getting-started.md) dont vous avez donné

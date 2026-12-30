@@ -449,8 +449,9 @@ async def test_the_household_has_its_view(linked: dashboard_lab.Lab, opened: Any
     for text in ("Playroom", "40 min", "Out of reach · 15 min kept for it"):
         await expect(rows.nth(1)).to_contain_text(text)
     settings = home.locator(".settings div")
-    await expect(settings).to_have_text(["Common limit3 h", "Offline buffer15 min"])
-    await expect(home.get_by_role("button")).to_have_count(0)  # read only: the consoles take no order for these yet
+    await expect(settings).to_have_text(["Household's limit today3 h"])
+    for name in ("+15 min", "+30 min", "+1 h", "−5 min", "+5 min"):
+        await expect(home.get_by_role("button", name=name, exact=True)).to_be_enabled()
 
     # The day of a linked console says the household's too.
     await page.goto(linked.url)
@@ -473,6 +474,27 @@ async def test_the_household_has_its_view(linked: dashboard_lab.Lab, opened: Any
     await expect(home.get_by_role("status")).to_contain_text("Living room has not applied this limit yet")
 
 
+async def test_extra_time_and_the_buffer_are_for_the_household(linked: dashboard_lab.Lab, opened: Any) -> None:
+    page = await opened("/household")
+    home = page.locator("boreale-household")
+    await expect(home.locator(".figure")).to_have_text("30 min")
+    orders = linked.agents[LIVING].orders
+    before = len(orders)
+    # The first press shows what it gives, the second sends it, to one console.
+    await home.get_by_role("button", name="+30 min", exact=True).click()
+    await home.get_by_role("button", name="Give +30 min").click()
+    await expect(home.locator(".figure")).to_have_text("1 h")
+    await expect(home.locator(".settings div").nth(1)).to_have_text("Extra time for everyone30 min")
+    await expect(home).to_contain_text("Played by the household: 2 h 30 of 3 h 30")
+    topics = [topic.split("/playguard/")[1] for topic, _ in orders[before:]]
+    assert topics == ["group_add_bonus_time/set"]
+
+    await home.get_by_role("button", name="+5 min", exact=True).click()
+    await home.get_by_role("button", name="Set 20 min").click()
+    await expect(home.locator(".stepper .value")).to_have_text("20 min")
+    await expect(home.locator(".buffer button.chosen")).to_be_hidden()
+
+
 async def test_no_household_without_linked_consoles(opened: Any) -> None:
     page = await opened()
     await expect(card(page, "Living room").locator(".figure")).to_have_text("55 min")
@@ -486,7 +508,7 @@ async def test_the_household_fits_a_small_phone(linked: dashboard_lab.Lab, opene
     page = await opened("/household", language=language, viewport={"width": 320, "height": 800})
     home = page.locator("boreale-household")
     await expect(home.locator(".figure")).to_be_visible()
-    await expect(home.locator(".settings div")).to_have_count(3)
+    await expect(home.locator(".settings div")).to_have_count(2)  # the limit and what is reserved
     cut = """all => all.filter((e) => e.clientWidth && (e.scrollWidth > e.clientWidth + 1
       || e.getBoundingClientRect().right > innerWidth - 8)).map((e) => e.textContent)"""
     parts = home.locator(".name, .now span, .figure, .line, .detail, .note, h3, .parts small, .settings div")

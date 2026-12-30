@@ -328,6 +328,15 @@
       },
       "shelf_resume": {
         "name": "Reanudar las descargas de Pulka"
+      },
+      "group_add_bonus_time_15": {
+        "name": "Tiempo extra para el hogar +15 min"
+      },
+      "group_add_bonus_time_30": {
+        "name": "Tiempo extra para el hogar +30 min"
+      },
+      "group_add_bonus_time_60": {
+        "name": "Tiempo extra para el hogar +1 h"
       }
     },
     "calendar": {
@@ -429,6 +438,9 @@
       },
       "week_budget": {
         "name": "Límite semanal"
+      },
+      "group_offline_cap": {
+        "name": "Margen sin conexión (hogar)"
       }
     },
     "select": {
@@ -768,6 +780,7 @@
       "common_time": {
         "name": "Tiempo común",
         "state": {
+          "off": "Hoy sin límite",
           "waiting": "Esperando a las otras consolas",
           "ok": "Al día",
           "degraded": "Falta una consola",
@@ -775,7 +788,7 @@
         },
         "state_attributes": {
           "limit": {
-            "name": "Límite común"
+            "name": "Límite del hogar hoy"
           },
           "offline_buffer": {
             "name": "Margen sin conexión"
@@ -805,6 +818,9 @@
       },
       "common_left": {
         "name": "Tiempo de juego restante (hogar)"
+      },
+      "common_extra": {
+        "name": "Tiempo extra (hogar)"
       }
     },
     "switch": {
@@ -1104,6 +1120,18 @@
     },
     "alert_lost_text": {
       "message": "Fuera de alcance o en reposo: se le guardan {minutes} min del tiempo común hasta que vuelva. Mientras tanto, la cuenta puede no ser exacta."
+    },
+    "reason_no_group": {
+      "message": "la consola no está vinculada a ninguna otra"
+    },
+    "reason_no_common_limit": {
+      "message": "las consolas vinculadas no comparten tiempo hoy: no hay límite o las reglas están desactivadas"
+    },
+    "group_needs_auto": {
+      "message": "La consola solo ejecuta una orden para las consolas vinculadas si las órdenes remotas son automáticas. Cámbialo en PlayGuard."
+    },
+    "not_linked": {
+      "message": "{name} no está vinculada a ninguna otra consola."
     }
   },
   "issues": {
@@ -1200,8 +1228,12 @@
       "description": "{name} publica el esquema {schema}; esta integración conoce el esquema {known}. Actualice la integración Boréale: hasta entonces no se muestran sus valores."
     },
     "common_conflict": {
-      "title": "{name}: las consolas vinculadas no coinciden en el tiempo común",
-      "description": "El límite común o el margen sin conexión se cambió en dos consolas vinculadas al mismo tiempo: ya no tienen los mismos ajustes. Mientras tanto se aplican los más estrictos en cada consola. Abre PlayGuard en una de ellas y guarda de nuevo los ajustes de las consolas vinculadas: las demás los adoptan."
+      "title": "{name}: las consolas vinculadas tienen ajustes distintos",
+      "description": "Se cambiaron ajustes en dos consolas vinculadas a la vez, así que no son iguales. Mientras tanto se aplican los más estrictos. Cambia el ajuste otra vez en una: las demás lo adoptan."
+    },
+    "common_out_of_step": {
+      "title": "{behind} no ha adoptado los ajustes de tiempo de {name}",
+      "description": "Las consolas vinculadas comparten los ajustes de tiempo, pero {behind} aún tiene unos más antiguos que {name}. Si PlayGuard está abierto allí, ciérralo: la consola los adopta en menos de un minuto."
     }
   },
   "selector": {
@@ -1385,6 +1417,26 @@
         "device_id": {
           "name": "Puente",
           "description": "Cuál. No hace falta con un solo puente."
+        }
+      }
+    },
+    "add_group_bonus_time": {
+      "name": "Añadir tiempo extra para el hogar",
+      "description": "Minutos extra hoy para todas las consolas vinculadas, contados una sola vez sea cual sea la consola que los juegue.",
+      "fields": {
+        "minutes": {
+          "name": "Minutos",
+          "description": "De 5 a 180."
+        }
+      }
+    },
+    "set_group_offline_buffer": {
+      "name": "Configurar el margen sin conexión del hogar",
+      "description": "Lo que aún puede jugar una consola vinculada que ha perdido a las demás.",
+      "fields": {
+        "minutes": {
+          "name": "Minutos",
+          "description": "De 0 a 1440."
         }
       }
     }

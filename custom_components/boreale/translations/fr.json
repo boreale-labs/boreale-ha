@@ -328,6 +328,15 @@
       },
       "shelf_resume": {
         "name": "Reprendre les téléchargements Pulka"
+      },
+      "group_add_bonus_time_15": {
+        "name": "Temps en plus pour le foyer +15 min"
+      },
+      "group_add_bonus_time_30": {
+        "name": "Temps en plus pour le foyer +30 min"
+      },
+      "group_add_bonus_time_60": {
+        "name": "Temps en plus pour le foyer +1 h"
       }
     },
     "calendar": {
@@ -429,6 +438,9 @@
       },
       "week_budget": {
         "name": "Limite de la semaine"
+      },
+      "group_offline_cap": {
+        "name": "Tampon hors ligne (foyer)"
       }
     },
     "select": {
@@ -768,6 +780,7 @@
       "common_time": {
         "name": "Temps commun",
         "state": {
+          "off": "Pas de limite aujourd'hui",
           "waiting": "En attente des autres consoles",
           "ok": "À jour",
           "degraded": "Une console manque",
@@ -775,7 +788,7 @@
         },
         "state_attributes": {
           "limit": {
-            "name": "Limite commune"
+            "name": "Limite du foyer aujourd'hui"
           },
           "offline_buffer": {
             "name": "Tampon hors ligne"
@@ -805,6 +818,9 @@
       },
       "common_left": {
         "name": "Temps de jeu restant (foyer)"
+      },
+      "common_extra": {
+        "name": "Temps supplémentaire (foyer)"
       }
     },
     "switch": {
@@ -1104,6 +1120,18 @@
     },
     "alert_lost_text": {
       "message": "Hors de portée ou en veille : {minutes} min du temps commun lui sont gardées jusqu'à son retour. Le compte peut être faux d'ici là."
+    },
+    "reason_no_group": {
+      "message": "la console n'est liée à aucune autre console"
+    },
+    "reason_no_common_limit": {
+      "message": "les consoles liées ne partagent aucun temps aujourd'hui : il n'y a pas de limite, ou les règles sont désactivées"
+    },
+    "group_needs_auto": {
+      "message": "La console n'exécute un ordre pour les consoles liées que si les ordres à distance sont automatiques. Changez-le dans PlayGuard."
+    },
+    "not_linked": {
+      "message": "{name} n'est liée à aucune autre console."
     }
   },
   "issues": {
@@ -1200,8 +1228,12 @@
       "description": "{name} publie le schéma {schema} ; cette intégration connaît le schéma {known}. Mettez l'intégration Boréale à jour : ses valeurs ne sont pas affichées d'ici là."
     },
     "common_conflict": {
-      "title": "{name} : les consoles liées ne sont pas d'accord sur le temps commun",
-      "description": "La limite commune ou le tampon hors ligne a été modifié sur deux consoles liées en même temps : elles n'ont plus les mêmes réglages. Les plus stricts s'appliquent sur chaque console en attendant. Ouvrez PlayGuard sur l'une d'elles et enregistrez à nouveau les réglages des consoles liées : les autres les reprennent."
+      "title": "{name} : les consoles liées n'ont pas les mêmes réglages",
+      "description": "Des réglages ont été modifiés sur deux consoles liées en même temps : elles n'ont pas les mêmes. Les plus stricts s'appliquent en attendant. Modifiez de nouveau le réglage sur l'une d'elles : les autres le reprennent."
+    },
+    "common_out_of_step": {
+      "title": "{behind} n'a pas repris les réglages de temps de {name}",
+      "description": "Les consoles liées gardent les mêmes réglages de temps, mais {behind} en a encore de plus anciens que {name}. Si PlayGuard y est ouvert, fermez-le : la console les reprend en moins d'une minute."
     }
   },
   "selector": {
@@ -1385,6 +1417,26 @@
         "device_id": {
           "name": "Pont",
           "description": "Lequel. Inutile avec un seul pont."
+        }
+      }
+    },
+    "add_group_bonus_time": {
+      "name": "Ajouter du temps pour le foyer",
+      "description": "Des minutes en plus aujourd'hui pour toutes les consoles liées, comptées une seule fois quelle que soit la console qui les joue.",
+      "fields": {
+        "minutes": {
+          "name": "Minutes",
+          "description": "5 à 180."
+        }
+      }
+    },
+    "set_group_offline_buffer": {
+      "name": "Régler le tampon hors ligne du foyer",
+      "description": "Ce qu'une console liée qui a perdu les autres peut encore jouer.",
+      "fields": {
+        "minutes": {
+          "name": "Minutes",
+          "description": "0 à 1440."
         }
       }
     }

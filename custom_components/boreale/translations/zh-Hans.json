@@ -328,6 +328,15 @@
       },
       "shelf_resume": {
         "name": "继续 Pulka 下载"
+      },
+      "group_add_bonus_time_15": {
+        "name": "家庭加时 +15 分钟"
+      },
+      "group_add_bonus_time_30": {
+        "name": "家庭加时 +30 分钟"
+      },
+      "group_add_bonus_time_60": {
+        "name": "家庭加时 +1 小时"
       }
     },
     "calendar": {
@@ -429,6 +438,9 @@
       },
       "week_budget": {
         "name": "每周限额"
+      },
+      "group_offline_cap": {
+        "name": "离线缓冲（家庭）"
       }
     },
     "select": {
@@ -768,6 +780,7 @@
       "common_time": {
         "name": "共用游戏时间",
         "state": {
+          "off": "今天不限时",
           "waiting": "正在等待其他主机",
           "ok": "已是最新",
           "degraded": "有一台主机缺席",
@@ -775,7 +788,7 @@
         },
         "state_attributes": {
           "limit": {
-            "name": "共用上限"
+            "name": "今日家庭上限"
           },
           "offline_buffer": {
             "name": "离线缓冲"
@@ -805,6 +818,9 @@
       },
       "common_left": {
         "name": "剩余游戏时间（全家）"
+      },
+      "common_extra": {
+        "name": "加时（家庭）"
       }
     },
     "switch": {
@@ -1104,6 +1120,18 @@
     },
     "alert_lost_text": {
       "message": "无法连接或处于休眠：在它回来之前，为它保留 {minutes} 分钟的共用游戏时间。在此期间统计可能不准。"
+    },
+    "reason_no_group": {
+      "message": "此主机未与其他主机连结"
+    },
+    "reason_no_common_limit": {
+      "message": "今天已连结的主机没有共享时间：没有上限，或规则已关闭"
+    },
+    "group_needs_auto": {
+      "message": "只有当远程指令设为自动时，主机才会执行针对已连结主机的指令。请在 PlayGuard 中更改。"
+    },
+    "not_linked": {
+      "message": "{name} 未与其他主机连结。"
     }
   },
   "issues": {
@@ -1200,8 +1228,12 @@
       "description": "{name} 发布的是架构 {schema}，而此集成只认识架构 {known}。请更新 Boréale 集成：在此之前不会显示其值。"
     },
     "common_conflict": {
-      "title": "{name}：已关联的主机在共用游戏时间上不一致",
-      "description": "共用上限或离线缓冲在两台已关联的主机上被同时修改，它们的设置不再相同。在此期间，每台主机都采用更严格的设置。请在其中一台上打开 PlayGuard，重新保存已关联主机的设置：其他主机会采用它。"
+      "title": "{name}：已连结主机的设置不一致",
+      "description": "两台已连结主机同时修改了设置，因此内容不一致。在此期间采用更严格的设置。请在其中一台上再次修改，其他主机会随之采用。"
+    },
+    "common_out_of_step": {
+      "title": "{behind} 尚未采用 {name} 的游戏时间设置",
+      "description": "已连结的主机使用相同的游戏时间设置，但 {behind} 的设置仍比 {name} 旧。如果那里的 PlayGuard 处于打开状态，请关闭：主机会在一分钟内采用。"
     }
   },
   "selector": {
@@ -1385,6 +1417,26 @@
         "device_id": {
           "name": "桥",
           "description": "哪一个。只有一个桥时无需填写。"
+        }
+      }
+    },
+    "add_group_bonus_time": {
+      "name": "为家庭加时",
+      "description": "今天为所有已连结主机增加的时间，无论在哪台主机上游玩都只计一次。",
+      "fields": {
+        "minutes": {
+          "name": "分钟",
+          "description": "5 到 180。"
+        }
+      }
+    },
+    "set_group_offline_buffer": {
+      "name": "设置家庭离线缓冲",
+      "description": "与其他主机失去联系的主机还可以游玩的时间。",
+      "fields": {
+        "minutes": {
+          "name": "分钟",
+          "description": "0 到 1440。"
         }
       }
     }

@@ -718,6 +718,7 @@
       'weekday': 1,
     }),
     'system': None,
+    'time_settings_revision': None,
     'week': None,
   })
 # ---

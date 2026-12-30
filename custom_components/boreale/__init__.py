@@ -52,7 +52,7 @@ from .const import (
 )
 from .coordinator import PlayGuardConsole
 from .docs import learn_more
-from .group import LostWatch
+from .group import LostWatch, StepWatch
 from .services import async_setup_services
 from .statistics import async_move_statistics
 
@@ -332,6 +332,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: PlayGuardConfigEntry) ->
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     # Undone on unload, and when a subscription fails half way.
     entry.async_on_unload(console.async_stop)
+    console.step_watch = StepWatch(console)
+    console.step_watch.async_start()
+    entry.async_on_unload(console.step_watch.async_stop)
     if (options := entry.options.get(CONF_ALERTS)) and options[CONF_PHONES]:
         alerts = Alerts(console, options)
         alerts.async_start()

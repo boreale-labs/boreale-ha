@@ -328,6 +328,15 @@
       },
       "shelf_resume": {
         "name": "Pulka-Downloads fortsetzen"
+      },
+      "group_add_bonus_time_15": {
+        "name": "Extrazeit für den Haushalt +15 Min."
+      },
+      "group_add_bonus_time_30": {
+        "name": "Extrazeit für den Haushalt +30 Min."
+      },
+      "group_add_bonus_time_60": {
+        "name": "Extrazeit für den Haushalt +1 Std."
       }
     },
     "calendar": {
@@ -429,6 +438,9 @@
       },
       "week_budget": {
         "name": "Wochenlimit"
+      },
+      "group_offline_cap": {
+        "name": "Offline-Puffer (Haushalt)"
       }
     },
     "select": {
@@ -768,6 +780,7 @@
       "common_time": {
         "name": "Gemeinsame Spielzeit",
         "state": {
+          "off": "Heute kein Limit",
           "waiting": "Wartet auf die anderen Konsolen",
           "ok": "Aktuell",
           "degraded": "Eine Konsole fehlt",
@@ -775,7 +788,7 @@
         },
         "state_attributes": {
           "limit": {
-            "name": "Gemeinsames Limit"
+            "name": "Heutiges Limit des Haushalts"
           },
           "offline_buffer": {
             "name": "Offline-Puffer"
@@ -805,6 +818,9 @@
       },
       "common_left": {
         "name": "Verbleibende Spielzeit (Haushalt)"
+      },
+      "common_extra": {
+        "name": "Extrazeit (Haushalt)"
       }
     },
     "switch": {
@@ -1104,6 +1120,18 @@
     },
     "alert_lost_text": {
       "message": "Nicht erreichbar oder im Standby: {minutes} Min. der gemeinsamen Spielzeit bleiben für sie reserviert, bis sie zurück ist. Die Zählung kann bis dahin abweichen."
+    },
+    "reason_no_group": {
+      "message": "die Konsole ist mit keiner anderen Konsole verknüpft"
+    },
+    "reason_no_common_limit": {
+      "message": "die verknüpften Konsolen teilen heute keine Zeit: Es gibt kein Limit, oder die Regeln sind aus"
+    },
+    "group_needs_auto": {
+      "message": "Die Konsole führt einen Befehl für die verknüpften Konsolen nur aus, wenn Fernbefehle automatisch sind. Ändern Sie das in PlayGuard."
+    },
+    "not_linked": {
+      "message": "{name} ist mit keiner anderen Konsole verknüpft."
     }
   },
   "issues": {
@@ -1200,8 +1228,12 @@
       "description": "{name} veröffentlicht Schema {schema}; diese Integration kennt Schema {known}. Aktualisieren Sie die Boréale-Integration: Bis dahin werden ihre Werte nicht angezeigt."
     },
     "common_conflict": {
-      "title": "{name}: Die verknüpften Konsolen sind sich über die gemeinsame Spielzeit uneinig",
-      "description": "Das gemeinsame Limit oder der Offline-Puffer wurde auf zwei verknüpften Konsolen gleichzeitig geändert: Sie haben nicht mehr dieselben Einstellungen. Bis dahin gelten auf jeder Konsole die strengeren. Öffne PlayGuard auf einer von ihnen und speichere die Einstellungen der verknüpften Konsolen erneut: Die anderen übernehmen sie."
+      "title": "{name}: Die verknüpften Konsolen haben unterschiedliche Einstellungen",
+      "description": "Einstellungen wurden gleichzeitig auf zwei verknüpften Konsolen geändert, daher sind sie nicht gleich. Bis dahin gelten die strengeren. Ändern Sie die Einstellung auf einer erneut: Die anderen übernehmen sie."
+    },
+    "common_out_of_step": {
+      "title": "{behind} hat die Spielzeit-Einstellungen von {name} nicht übernommen",
+      "description": "Verknüpfte Konsolen haben dieselben Spielzeit-Einstellungen, aber {behind} hat noch ältere als {name}. Ist PlayGuard dort geöffnet, schließen Sie es: Die Konsole übernimmt sie innerhalb einer Minute."
     }
   },
   "selector": {
@@ -1385,6 +1417,26 @@
         "device_id": {
           "name": "Bridge",
           "description": "Welche. Bei nur einer Bridge nicht nötig."
+        }
+      }
+    },
+    "add_group_bonus_time": {
+      "name": "Extrazeit für den Haushalt geben",
+      "description": "Zusätzliche Minuten heute für alle verknüpften Konsolen, nur einmal gezählt, egal welche sie spielt.",
+      "fields": {
+        "minutes": {
+          "name": "Minuten",
+          "description": "5 bis 180."
+        }
+      }
+    },
+    "set_group_offline_buffer": {
+      "name": "Offline-Puffer des Haushalts festlegen",
+      "description": "Was eine verknüpfte Konsole ohne Kontakt zu den anderen noch spielen darf.",
+      "fields": {
+        "minutes": {
+          "name": "Minuten",
+          "description": "0 bis 1440."
         }
       }
     }

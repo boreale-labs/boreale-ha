@@ -328,6 +328,15 @@
       },
       "shelf_resume": {
         "name": "Pulka 다운로드 다시 시작"
+      },
+      "group_add_bonus_time_15": {
+        "name": "가족 추가 시간 +15 분"
+      },
+      "group_add_bonus_time_30": {
+        "name": "가족 추가 시간 +30 분"
+      },
+      "group_add_bonus_time_60": {
+        "name": "가족 추가 시간 +1 시간"
       }
     },
     "calendar": {
@@ -429,6 +438,9 @@
       },
       "week_budget": {
         "name": "주간 제한"
+      },
+      "group_offline_cap": {
+        "name": "오프라인 여유 시간(가족)"
       }
     },
     "select": {
@@ -768,6 +780,7 @@
       "common_time": {
         "name": "공동 플레이 시간",
         "state": {
+          "off": "오늘은 제한 없음",
           "waiting": "다른 본체를 기다리는 중",
           "ok": "최신 상태",
           "degraded": "본체 한 대가 빠짐",
@@ -775,7 +788,7 @@
         },
         "state_attributes": {
           "limit": {
-            "name": "공동 제한"
+            "name": "오늘의 가족 제한"
           },
           "offline_buffer": {
             "name": "오프라인 여유 시간"
@@ -805,6 +818,9 @@
       },
       "common_left": {
         "name": "남은 플레이 시간(가정)"
+      },
+      "common_extra": {
+        "name": "추가 시간(가족)"
       }
     },
     "switch": {
@@ -1104,6 +1120,18 @@
     },
     "alert_lost_text": {
       "message": "연결할 수 없거나 절전 중입니다. 돌아올 때까지 공동 플레이 시간 중 {minutes}분을 남겨 둡니다. 그동안 집계가 맞지 않을 수 있습니다."
+    },
+    "reason_no_group": {
+      "message": "본체가 다른 본체와 연결되어 있지 않습니다"
+    },
+    "reason_no_common_limit": {
+      "message": "오늘은 연결된 본체가 공유하는 시간이 없습니다. 제한이 없거나 규칙이 꺼져 있습니다"
+    },
+    "group_needs_auto": {
+      "message": "연결된 본체에 대한 명령은 원격 명령이 자동일 때만 실행됩니다. PlayGuard에서 변경하세요."
+    },
+    "not_linked": {
+      "message": "{name}은(는) 다른 본체와 연결되어 있지 않습니다."
     }
   },
   "issues": {
@@ -1200,8 +1228,12 @@
       "description": "{name}이(가) 스키마 {schema}을(를) 게시하지만 이 통합은 스키마 {known}까지만 압니다. Boréale 통합을 업데이트하세요. 그때까지 값이 표시되지 않습니다."
     },
     "common_conflict": {
-      "title": "{name}: 연결된 본체들의 공동 플레이 시간 설정이 서로 다릅니다",
-      "description": "공동 제한 또는 오프라인 여유 시간이 연결된 본체 두 대에서 동시에 변경되어 설정이 서로 다릅니다. 그동안 각 본체에는 더 엄격한 설정이 적용됩니다. 그중 한 본체에서 PlayGuard를 열고 연결된 본체의 설정을 다시 저장하세요. 다른 본체가 그 설정을 따릅니다."
+      "title": "{name}: 연결된 본체의 설정이 서로 다릅니다",
+      "description": "연결된 두 본체에서 동시에 설정을 바꿔 서로 다릅니다. 그동안은 더 엄격한 설정이 적용됩니다. 한 본체에서 설정을 다시 바꾸면 나머지에도 적용됩니다."
+    },
+    "common_out_of_step": {
+      "title": "{behind}이(가) {name}의 플레이 시간 설정을 아직 적용하지 않았습니다",
+      "description": "연결된 본체는 같은 플레이 시간 설정을 사용하지만 {behind}에는 {name}보다 오래된 설정이 있습니다. 그곳에서 PlayGuard가 열려 있으면 닫으세요. 1분 안에 적용됩니다."
     }
   },
   "selector": {
@@ -1385,6 +1417,26 @@
         "device_id": {
           "name": "브리지",
           "description": "어느 브리지인지. 하나뿐이면 필요 없습니다."
+        }
+      }
+    },
+    "add_group_bonus_time": {
+      "name": "가족 추가 시간 주기",
+      "description": "연결된 모든 본체에 오늘 추가되는 시간이며, 어느 본체에서 플레이해도 한 번만 계산됩니다.",
+      "fields": {
+        "minutes": {
+          "name": "분",
+          "description": "5~180."
+        }
+      }
+    },
+    "set_group_offline_buffer": {
+      "name": "가족의 오프라인 여유 시간 설정",
+      "description": "다른 본체와 연결이 끊긴 본체가 더 플레이할 수 있는 시간입니다.",
+      "fields": {
+        "minutes": {
+          "name": "분",
+          "description": "0~1440."
         }
       }
     }

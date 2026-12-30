@@ -146,6 +146,10 @@ ONE_SHOT_ORDERS: Final = frozenset(
         "add_bonus_time_15",
         "add_bonus_time_30",
         "add_bonus_time_60",
+        "group_add_bonus_time",
+        "group_add_bonus_time_15",
+        "group_add_bonus_time_30",
+        "group_add_bonus_time_60",
         "stop_today",
         "sync_now",
         "export_report",
@@ -183,6 +187,8 @@ REFUSAL_REASONS: Final = (
     "expired",
     "clock_unknown",
     "clock_behind",
+    "no_group",
+    "no_common_limit",
 )
 
 # Each of the console's events, also on Home Assistant's event bus (with the
@@ -264,6 +270,8 @@ TOPIC_INTEGRATION: Final = "integration"
 # The play time a group of linked consoles shares, as this console's agent works it out (retained, PlayGuard's
 # module: `<prefix>/<id>/playguard/common`, schema 1).
 TOPIC_COMMON: Final = "common"
+# The console's card for the consoles it may be linked to (`<prefix>/<id>/playguard/group`, schema 1).
+TOPIC_GROUP: Final = "group"
 
 
 def tree_prefix(prefix: str) -> str:

@@ -332,7 +332,9 @@ class Lab:
         today = datetime.date.today().isoformat()
         for console, other, own, used, lost in ((LIVING, PLAYROOM, 95, 40, away), (PLAYROOM, LIVING, 40, 70, False)):
             doc = fake_agent.common_time(lost, own=own, used=used, quota=180, other=other) | {"local_date": today}
-            self.agents[console].publish("playguard/common", doc | (changes if console == LIVING else {}))
+            doc |= changes if console == LIVING else {}
+            self.agents[console].docs["playguard/common"] = doc  # an order for the group changes this one
+            self.agents[console].publish("playguard/common", doc)
             if console == LIVING:  # its agent lowers its limit to what the household has left
                 self.publish(
                     console,
