@@ -1,18 +1,36 @@
 // The household: consoles linked in PlayGuard share one play time. Each has its house on the shore, lit while it
-// is there; the light stands as high as what is left for all of them.
+// is there; the light stands as high as what is left for all of them. Extra time and the offline buffer are set
+// from here for all of them: the order goes to one console, and the others follow.
 import { BorealeCard } from "./base.js";
 import { roof } from "./feasts.js";
 import { household } from "./model.js";
 import { glow, h, house, s } from "./scene.js";
 import { store } from "./store.js";
 
+const GIVES = [15, 30, 60];
+const PREVIEW = 12000; // how long a first press waits for the second
+const ANSWER = 6000; // how long what became of an order stays
+const BUFFER_STEP = 5;
 const HOUSES = 4; // on the shore, at most: the list under it has them all
 const PARTS = ["var(--part-1)", "var(--part-2)", "var(--part-3)", "var(--part-4)"];
 const part = (i) => PARTS[i % PARTS.length];
 // How the common time stands, as the agents say it.
-const STATUS = { ok: "common_ok", degraded: "common_degraded", waiting: "common_waiting", isolated: "common_isolated" };
+const STATUS = { off: "common_off", ok: "common_ok", degraded: "common_degraded", waiting: "common_waiting", isolated: "common_isolated" };
 
 export class HouseholdCard extends BorealeCard {
+  #add = 0; // the minutes a first press shows
+  #buffer = null; // the offline buffer being changed, to what
+  #answer = null; // what became of the last order: {text, strong}
+  #busy = false;
+  #undo = 0;
+  #home = null;
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    clearTimeout(this.#undo);
+    this.#clear();
+  }
+
   shows(console) {
     return console.common != null;
   }
@@ -20,11 +38,26 @@ export class HouseholdCard extends BorealeCard {
   start() {
     this.heading = h("h3", {});
     this.list = h("ul", { className: "games parts" });
-    // What is set for the group. Read only: the consoles take no order for it yet, the buttons will stand here.
+    // What is set for the group, and the two things that can be from here.
     this.facts = h("div", { className: "settings" });
     this.where = h("p", { className: "note" });
     this.note = h("div", { role: "status" });
-    this.build(this.note, this.heading, this.list, this.facts, this.where);
+    const button = (className, onclick) => h("button", { type: "button", className, onclick });
+    this.gives = GIVES.map((minutes) => button("grow", () => this.#give(minutes)));
+    this.givesTitle = h("h3", {});
+    this.row = h("div", { className: "row", role: "group" }, ...this.gives);
+    this.extra = h("div", { className: "give" }, this.givesTitle, this.row);
+    this.less = button("", () => this.#step(-BUFFER_STEP));
+    this.less.textContent = "−";
+    this.value = h("span", { className: "value" });
+    this.more = button("", () => this.#step(BUFFER_STEP));
+    this.more.textContent = "+";
+    this.set = button("chosen free", () => this.#setBuffer());
+    this.bufferTitle = h("h3", {});
+    this.stepper = h("div", { className: "stepper", role: "group" }, this.less, this.value, this.more, this.set);
+    this.buffer = h("div", { className: "buffer" }, this.bufferTitle, this.stepper);
+    this.answer = h("p", { className: "note", role: "status" });
+    this.build(this.note, this.heading, this.list, this.facts, this.extra, this.buffer, this.answer, this.where);
   }
 
   show(c) {
@@ -44,6 +77,8 @@ export class HouseholdCard extends BorealeCard {
     this.#tell(home);
     this.#rows(home);
     this.#settings(home);
+    this.#home = home;
+    this.#orders(home);
   }
 
   // ---- The words.
@@ -175,12 +210,94 @@ export class HouseholdCard extends BorealeCard {
     const fact = (key, minutes) => h("div", {}, h("span", {}, format.t(key)), h("b", {}, format.duration(minutes)));
     this.facts.replaceChildren(
       ...[
-        home.limit != null && fact("common_limit", home.limit),
-        home.buffer != null && fact("common_buffer", home.buffer),
+        home.quota != null && fact("common_limit", home.quota),
+        home.extra > 0 && fact("common_extra", home.extra),
         home.reserved > 0 && fact("common_reserved", home.reserved),
       ].filter(Boolean),
     );
     this.facts.hidden = !this.facts.childNodes.length;
-    this.where.textContent = this.facts.hidden ? "" : format.t("common_where");
+    this.where.textContent = home.quota == null ? "" : format.t("common_where");
+  }
+
+  // ---- The orders: extra time for everyone, and the offline buffer.
+
+  #orders(home) {
+    const { format } = this;
+    // Under "ask" the console would never carry an order for the group out.
+    const asks = !!home.speaker.playguard?.asks;
+    const off = this.#busy || asks;
+    this.givesTitle.textContent = format.t("common_extra");
+    this.row.setAttribute("aria-label", format.t("common_extra"));
+    this.extra.hidden = home.quota == null;
+    this.gives.forEach((button, i) => {
+      const chosen = this.#add === GIVES[i];
+      const time = `+${format.duration(GIVES[i])}`;
+      button.disabled = off;
+      button.classList.toggle("chosen", chosen);
+      button.textContent = chosen ? format.t("give", { a: time }) : time;
+    });
+    this.row.classList.toggle("picked", !!this.#add);
+    this.buffer.hidden = home.buffer == null;
+    const minutes = this.#buffer ?? home.buffer ?? 0;
+    this.bufferTitle.textContent = format.t("common_buffer");
+    this.stepper.setAttribute("aria-label", format.t("common_buffer"));
+    this.value.textContent = format.duration(minutes);
+    this.less.setAttribute("aria-label", `−${format.duration(BUFFER_STEP)}`);
+    this.more.setAttribute("aria-label", `+${format.duration(BUFFER_STEP)}`);
+    this.less.disabled = off || minutes <= 0;
+    this.more.disabled = off || minutes >= 1440;
+    this.set.hidden = this.#buffer === null || this.#buffer === home.buffer;
+    this.set.disabled = off;
+    this.set.textContent = format.t("save", { a: format.duration(minutes) });
+    const said = this.#answer?.text ?? (asks && (!this.extra.hidden || !this.buffer.hidden) ? format.t("common_asks") : "");
+    if (this.answer.textContent !== said) this.answer.textContent = said;
+    this.answer.classList.toggle("strong", !!this.#answer?.strong);
+  }
+
+  #clear() {
+    this.#add = 0;
+    this.#buffer = null;
+    this.#answer = null;
+  }
+
+  #later(delay) {
+    clearTimeout(this.#undo);
+    this.#undo = setTimeout(() => {
+      this.#clear();
+      this.draw();
+    }, delay);
+  }
+
+  /** A first press shows what it would give, the second one sends it. */
+  #give(minutes) {
+    if (this.#add === minutes) return this.#send("add_group_bonus_time", { minutes });
+    this.#clear();
+    this.#add = minutes;
+    this.#later(PREVIEW);
+    this.draw();
+  }
+
+  #step(by) {
+    const from = this.#buffer ?? this.#home.buffer ?? 0;
+    this.#clear();
+    this.#buffer = Math.min(1440, Math.max(0, from + by));
+    this.#later(PREVIEW);
+    this.draw();
+  }
+
+  #setBuffer() {
+    return this.#send("set_group_offline_buffer", { minutes: this.#buffer });
+  }
+
+  async #send(action, data) {
+    clearTimeout(this.#undo);
+    this.#clear();
+    this.#busy = true;
+    this.#answer = { text: this.format.t("sending") };
+    this.draw();
+    this.#answer = await this.order(this.#home.speaker, action, data);
+    this.#busy = false;
+    this.#later(this.#answer.strong ? 2 * ANSWER : ANSWER);
+    this.draw();
   }
 }

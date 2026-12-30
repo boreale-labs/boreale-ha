@@ -328,6 +328,15 @@
       },
       "shelf_resume": {
         "name": "Retomar os downloads do Pulka"
+      },
+      "group_add_bonus_time_15": {
+        "name": "Tempo extra para a casa +15 min"
+      },
+      "group_add_bonus_time_30": {
+        "name": "Tempo extra para a casa +30 min"
+      },
+      "group_add_bonus_time_60": {
+        "name": "Tempo extra para a casa +1 h"
       }
     },
     "calendar": {
@@ -429,6 +438,9 @@
       },
       "week_budget": {
         "name": "Limite semanal"
+      },
+      "group_offline_cap": {
+        "name": "Margem off-line (casa)"
       }
     },
     "select": {
@@ -768,6 +780,7 @@
       "common_time": {
         "name": "Tempo em comum",
         "state": {
+          "off": "Hoje sem limite",
           "waiting": "Aguardando os outros consoles",
           "ok": "Em dia",
           "degraded": "Falta um console",
@@ -775,7 +788,7 @@
         },
         "state_attributes": {
           "limit": {
-            "name": "Limite em comum"
+            "name": "Limite da casa hoje"
           },
           "offline_buffer": {
             "name": "Margem offline"
@@ -805,6 +818,9 @@
       },
       "common_left": {
         "name": "Tempo de jogo restante (casa)"
+      },
+      "common_extra": {
+        "name": "Tempo extra (casa)"
       }
     },
     "switch": {
@@ -1104,6 +1120,18 @@
     },
     "alert_lost_text": {
       "message": "Fora de alcance ou em repouso: {minutes} min do tempo em comum ficam guardados para ele até voltar. Enquanto isso, a contagem pode não estar certa."
+    },
+    "reason_no_group": {
+      "message": "o console não está vinculado a nenhum outro"
+    },
+    "reason_no_common_limit": {
+      "message": "os consoles vinculados não compartilham tempo hoje: não há limite ou as regras estão desativadas"
+    },
+    "group_needs_auto": {
+      "message": "O console só executa uma ordem para os consoles vinculados se as ordens remotas forem automáticas. Altere isso no PlayGuard."
+    },
+    "not_linked": {
+      "message": "{name} não está vinculado a nenhum outro console."
     }
   },
   "issues": {
@@ -1200,8 +1228,12 @@
       "description": "{name} publica o esquema {schema}; esta integração conhece o esquema {known}. Atualize a integração Boréale: até lá os valores não são exibidos."
     },
     "common_conflict": {
-      "title": "{name}: os consoles vinculados não concordam sobre o tempo em comum",
-      "description": "O limite em comum ou a margem offline foi alterado em dois consoles vinculados ao mesmo tempo: eles não têm mais as mesmas configurações. Enquanto isso, valem as mais restritivas em cada console. Abra o PlayGuard em um deles e salve de novo as configurações dos consoles vinculados: os outros as adotam."
+      "title": "{name}: os consoles vinculados têm ajustes diferentes",
+      "description": "Ajustes foram alterados em dois consoles vinculados ao mesmo tempo, então não são iguais. Enquanto isso valem os mais restritos. Altere o ajuste de novo em um deles: os outros o assumem."
+    },
+    "common_out_of_step": {
+      "title": "{behind} não assumiu os ajustes de tempo de {name}",
+      "description": "Os consoles vinculados têm os mesmos ajustes de tempo, mas {behind} ainda tem ajustes mais antigos que os de {name}. Se o PlayGuard estiver aberto lá, feche-o: o console os assume em menos de um minuto."
     }
   },
   "selector": {
@@ -1385,6 +1417,26 @@
         "device_id": {
           "name": "Ponte",
           "description": "Qual. Não é preciso com uma só ponte."
+        }
+      }
+    },
+    "add_group_bonus_time": {
+      "name": "Dar tempo extra à casa",
+      "description": "Minutos extras hoje para todos os consoles vinculados, contados uma só vez, seja qual for o console que os jogue.",
+      "fields": {
+        "minutes": {
+          "name": "Minutos",
+          "description": "5 a 180."
+        }
+      }
+    },
+    "set_group_offline_buffer": {
+      "name": "Definir a margem off-line da casa",
+      "description": "O que um console vinculado que perdeu os outros ainda pode jogar.",
+      "fields": {
+        "minutes": {
+          "name": "Minutos",
+          "description": "0 a 1440."
         }
       }
     }

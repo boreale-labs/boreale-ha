@@ -328,6 +328,15 @@
       },
       "shelf_resume": {
         "name": "Resume Pulka downloads"
+      },
+      "group_add_bonus_time_15": {
+        "name": "Household extra time +15 min"
+      },
+      "group_add_bonus_time_30": {
+        "name": "Household extra time +30 min"
+      },
+      "group_add_bonus_time_60": {
+        "name": "Household extra time +1 h"
       }
     },
     "calendar": {
@@ -429,6 +438,9 @@
       },
       "week_budget": {
         "name": "Weekly limit"
+      },
+      "group_offline_cap": {
+        "name": "Offline buffer (household)"
       }
     },
     "select": {
@@ -768,6 +780,7 @@
       "common_time": {
         "name": "Common play time",
         "state": {
+          "off": "No limit today",
           "waiting": "Waiting for the other consoles",
           "ok": "Up to date",
           "degraded": "A console is missing",
@@ -775,7 +788,7 @@
         },
         "state_attributes": {
           "limit": {
-            "name": "Common limit"
+            "name": "Household's limit today"
           },
           "offline_buffer": {
             "name": "Offline buffer"
@@ -805,6 +818,9 @@
       },
       "common_left": {
         "name": "Play time left (household)"
+      },
+      "common_extra": {
+        "name": "Extra time (household)"
       }
     },
     "switch": {
@@ -1104,6 +1120,18 @@
     },
     "alert_lost_text": {
       "message": "Out of reach or asleep: {minutes} min of the common play time are kept for it until it is back. The count may be off meanwhile."
+    },
+    "reason_no_group": {
+      "message": "the console is linked to no other console"
+    },
+    "reason_no_common_limit": {
+      "message": "the linked consoles share no time today: there is no limit today, or the rules are off"
+    },
+    "group_needs_auto": {
+      "message": "The console only carries out an order for the linked consoles when remote orders are automatic. Change it in PlayGuard."
+    },
+    "not_linked": {
+      "message": "{name} is not linked to another console."
     }
   },
   "issues": {
@@ -1200,8 +1228,12 @@
       "description": "{name} publishes schema {schema}; this integration knows schema {known}. Update the Boréale integration: its values are not shown until then."
     },
     "common_conflict": {
-      "title": "{name}: the linked consoles disagree on the common play time",
-      "description": "The common limit or the offline buffer was changed on two linked consoles at the same time, so they no longer hold the same settings. The stricter ones apply on each console meanwhile. Open PlayGuard on one of them and save the linked consoles' settings again: the others take them."
+      "title": "{name}: the linked consoles hold different settings",
+      "description": "Settings were changed on two linked consoles at the same time, so they do not hold the same ones. The stricter ones apply meanwhile. Change the setting again on one of them: the others take it."
+    },
+    "common_out_of_step": {
+      "title": "{behind} has not taken the play-time settings of {name}",
+      "description": "Linked consoles keep the same play-time settings, but {behind} still holds older ones than {name}. If PlayGuard is open there, close it: the console takes them within a minute."
     }
   },
   "selector": {
@@ -1385,6 +1417,26 @@
         "device_id": {
           "name": "Bridge",
           "description": "Which one. Not needed with a single bridge."
+        }
+      }
+    },
+    "add_group_bonus_time": {
+      "name": "Add extra time for the household",
+      "description": "Extra minutes today for all the linked consoles, counted once whichever console plays them.",
+      "fields": {
+        "minutes": {
+          "name": "Minutes",
+          "description": "5 to 180."
+        }
+      }
+    },
+    "set_group_offline_buffer": {
+      "name": "Set the household's offline buffer",
+      "description": "What a linked console that lost the others may still play.",
+      "fields": {
+        "minutes": {
+          "name": "Minutes",
+          "description": "0 to 1440."
         }
       }
     }

@@ -178,6 +178,9 @@ export function household(consoles, id = null) {
     ...said.consoles.map((member) => row(member.id, member.name, member.how, member.minutes, member.set_aside)),
   ];
   const limited = said.limit != null;
+  // What the group shares today: the day's limit and the extra time given to all.
+  const extra = limited ? (said.extra ?? 0) : 0;
+  const limit = limited ? said.limit + extra : null;
   const left = limited ? Math.max(0, said.left ?? 0) : null;
   const waiting = said.status === "waiting" || said.status == null || said.played == null;
   const kind = said.stale ? "asleep" : waiting ? "waiting" : !limited ? "free" : left <= 0 ? "over" : "left";
@@ -190,11 +193,13 @@ export function household(consoles, id = null) {
     status: said.stale ? null : said.status,
     played: told ? said.played : null,
     left: told ? left : null,
-    limit: said.limit,
+    limit,
+    quota: said.limit,
+    extra,
     buffer: said.buffer,
     reserved: said.reserved ?? 0,
     // How high the light stands: what is left of the common limit.
-    share: told && limited ? Math.min(1, left / Math.max(said.limit, 1)) : told ? 1 : 0,
+    share: told && limited ? Math.min(1, left / Math.max(limit, 1)) : told ? 1 : 0,
     away: told ? rows.slice(1).filter((one) => one.how === "away") : [],
     conflict: said.conflict,
     pending: told && limited && !said.applied && speaker.online,

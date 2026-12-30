@@ -328,6 +328,15 @@
       },
       "shelf_resume": {
         "name": "Pulka のダウンロードを再開"
+      },
+      "group_add_bonus_time_15": {
+        "name": "家族の追加時間 +15 分"
+      },
+      "group_add_bonus_time_30": {
+        "name": "家族の追加時間 +30 分"
+      },
+      "group_add_bonus_time_60": {
+        "name": "家族の追加時間 +1 時間"
       }
     },
     "calendar": {
@@ -429,6 +438,9 @@
       },
       "week_budget": {
         "name": "週の上限"
+      },
+      "group_offline_cap": {
+        "name": "オフライン時の猶予（家族）"
       }
     },
     "select": {
@@ -768,6 +780,7 @@
       "common_time": {
         "name": "共通のプレイ時間",
         "state": {
+          "off": "今日は上限なし",
           "waiting": "ほかの本体を待っています",
           "ok": "最新",
           "degraded": "本体が1台見つかりません",
@@ -775,7 +788,7 @@
         },
         "state_attributes": {
           "limit": {
-            "name": "共通の上限"
+            "name": "今日の家族の上限"
           },
           "offline_buffer": {
             "name": "オフライン時の予備"
@@ -805,6 +818,9 @@
       },
       "common_left": {
         "name": "残りのプレイ時間（家庭）"
+      },
+      "common_extra": {
+        "name": "追加時間（家族）"
       }
     },
     "switch": {
@@ -1104,6 +1120,18 @@
     },
     "alert_lost_text": {
       "message": "通信圏外またはスリープ中です。戻るまで共通のプレイ時間のうち {minutes} 分を取り置きます。その間、集計がずれることがあります。"
+    },
+    "reason_no_group": {
+      "message": "本体はほかの本体とリンクされていません"
+    },
+    "reason_no_common_limit": {
+      "message": "今日はリンクした本体で共有する時間がありません。上限がないか、ルールがオフです"
+    },
+    "group_needs_auto": {
+      "message": "リンクした本体への命令は、リモート命令が自動実行の場合にのみ実行されます。PlayGuard で変更してください。"
+    },
+    "not_linked": {
+      "message": "{name} はほかの本体とリンクされていません。"
     }
   },
   "issues": {
@@ -1200,8 +1228,12 @@
       "description": "{name} はスキーマ {schema} を公開していますが、この統合はスキーマ {known} までしか知りません。Boréale 統合を更新してください。それまで値は表示されません。"
     },
     "common_conflict": {
-      "title": "{name}：リンクした本体どうしで共通のプレイ時間の設定が食い違っています",
-      "description": "共通の上限またはオフライン時の予備が、リンクした2台の本体で同時に変更されたため、設定が一致していません。それまでは各本体で厳しいほうが適用されます。どちらかの本体で PlayGuard を開き、リンクした本体の設定を保存し直してください。ほかの本体がそれを引き継ぎます。"
+      "title": "{name}: リンクした本体の設定が異なります",
+      "description": "2台の本体で同時に設定が変更されたため、内容が一致していません。それまでは厳しい方が適用されます。どちらかでもう一度設定を変更すると、ほかの本体に反映されます。"
+    },
+    "common_out_of_step": {
+      "title": "{behind} が {name} のプレイ時間設定をまだ反映していません",
+      "description": "リンクした本体はプレイ時間の設定が共通ですが、{behind} には {name} より古い設定が残っています。そちらで PlayGuard を開いている場合は閉じてください。1分以内に反映されます。"
     }
   },
   "selector": {
@@ -1385,6 +1417,26 @@
         "device_id": {
           "name": "ブリッジ",
           "description": "どのブリッジか。1 台だけなら不要です。"
+        }
+      }
+    },
+    "add_group_bonus_time": {
+      "name": "家族に時間を追加",
+      "description": "今日、リンクしたすべての本体に追加する時間です。どの本体で遊んでも一度だけ数えます。",
+      "fields": {
+        "minutes": {
+          "name": "分",
+          "description": "5～180。"
+        }
+      }
+    },
+    "set_group_offline_buffer": {
+      "name": "家族のオフライン時の猶予を設定",
+      "description": "ほかの本体と通信できないリンク先の本体が、まだ遊べる時間です。",
+      "fields": {
+        "minutes": {
+          "name": "分",
+          "description": "0～1440。"
         }
       }
     }

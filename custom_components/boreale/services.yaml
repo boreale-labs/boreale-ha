@@ -76,6 +76,36 @@ add_bonus_time:
           step: 5
           unit_of_measurement: min
 
+add_group_bonus_time:
+  target:
+    entity:
+      integration: boreale
+  fields:
+    minutes:
+      required: true
+      default: 30
+      selector:
+        number:
+          min: 5
+          max: 180
+          step: 5
+          unit_of_measurement: min
+
+set_group_offline_buffer:
+  target:
+    entity:
+      integration: boreale
+  fields:
+    minutes:
+      required: true
+      default: 15
+      selector:
+        number:
+          min: 0
+          max: 1440
+          step: 5
+          unit_of_measurement: min
+
 apply_profile:
   target:
     entity:

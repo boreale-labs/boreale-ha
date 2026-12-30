@@ -36,6 +36,8 @@ raises a notification (option *Notify an order refused later*).
 | `boreale.set_limits` | `minutes` (0 to 1440; 1440 = no limit), `day` (`all`, the default, `today`, or `sun` … `sat`), or `week` (seven limits, Sunday first, in place of `minutes` and `day`) | Sets a day's limit, every day's, today's only, or the whole week's. |
 | `boreale.update_daily_restrictions` | `day_of_week` (`monday` … `sunday`), `max_play_time` (0 to 1440; 1440 = no limit), `bedtime_start` and `bedtime_end` (both, or neither) | The fields of Home Assistant's own `nintendo_parental_controls.update_daily_restrictions` action: an automation written for one runs on the other with the device changed. Differences: a field left out stays as it is (the native action turns it off), and the bedtime is the console's, the same every day. |
 | `boreale.add_bonus_time` | `minutes` (5 to 180, default 30) | Extra minutes today; the usual limit comes back tomorrow. |
+| `boreale.add_group_bonus_time` | `minutes` (5 to 180, default 30) | Extra minutes today for all the [linked consoles](entities.md), counted once. One order per group. |
+| `boreale.set_group_offline_buffer` | `minutes` (0 to 1440, default 15) | What a linked console that lost the others may still play. One order per group. |
 | `boreale.apply_profile` | `profile` (its name in PlayGuard) | Applies the limits of a saved profile. |
 | `boreale.stop_today` | | 0 minutes today; the usual limit comes back tomorrow. |
 | `boreale.lock_now` | | Turns parental controls back on after a temporary unlock. |
@@ -61,7 +63,7 @@ actions:
       message: "{{ week.minutes }} minutes this week, {{ week.games[0].name }} first."
 ```
 
-`set_limits`, `update_daily_restrictions`, `add_bonus_time`, `apply_profile` and `stop_today` need
+`set_limits`, `update_daily_restrictions`, `add_bonus_time`, `add_group_bonus_time`, `set_group_offline_buffer`, `apply_profile` and `stop_today` need
 *Orders may change the play timer*.
 
 Two more are for a [Lantern bridge](getting-started.md) whose address you gave

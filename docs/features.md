@@ -123,14 +123,16 @@ install, nothing to write. It shows every console you added, and each new one by
   twelve games of the last seven days and how many came in all. In a dashboard of your own, `full: true` on
   `custom:boreale-pulka` gives the same card.
 
-- **Household**, when consoles are linked in PlayGuard and share one daily limit
+- **Household**, when consoles are linked in PlayGuard and share their play-time settings and each day's limit
   ([Common play time](entities.md)): one card for each group of linked consoles. The common time
   left, what the household played of the common limit, and each console's part of it: its house on
   the shore, lit while the console is there, its minutes today, the game on and who played on it
   when that console is set up in Home Assistant too. A console out of reach is named, with the
   minutes the others keep for it; settings in conflict and a limit a console has not written yet
-  are said as well. The common limit and the offline buffer are shown, not changed: they are set in
-  PlayGuard for now. Nothing is worked out in Home Assistant: the card says what the console of the
+  are said as well. **Extra time for everyone** (+15, +30 or +1 h: a first press shows it, a second
+  gives it) and the **offline buffer** are set from the card, for the whole group: the order goes to
+  one console and the others follow. The day's limit is each console's rules': change it in the
+  *Rules* view of any of them, and it applies to all. Nothing is worked out in Home Assistant: the card says what the console of the
   card tells, or another one of its group while that one sleeps. The day of a linked console also
   says what the household played.
 

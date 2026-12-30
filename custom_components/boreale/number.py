@@ -7,7 +7,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from . import PlayGuardConfigEntry
+from . import PlayGuardConfigEntry, group
 from .coordinator import PlayGuardConsole
 from .entities import EntityDef, for_platform
 from .entity import PlayGuardEntity
@@ -20,6 +20,7 @@ async def async_setup_entry(
 ) -> None:
     console = entry.runtime_data
     async_add_entities(PlayGuardNumber(console, d) for d in for_platform(Platform.NUMBER, console.unpublished))
+    group.async_add(entry, Platform.NUMBER, async_add_entities)
 
 
 class PlayGuardNumber(PlayGuardEntity, NumberEntity):

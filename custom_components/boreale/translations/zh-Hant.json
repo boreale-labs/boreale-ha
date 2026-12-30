@@ -328,6 +328,15 @@
       },
       "shelf_resume": {
         "name": "繼續 Pulka 下載"
+      },
+      "group_add_bonus_time_15": {
+        "name": "家庭加時 +15 分鐘"
+      },
+      "group_add_bonus_time_30": {
+        "name": "家庭加時 +30 分鐘"
+      },
+      "group_add_bonus_time_60": {
+        "name": "家庭加時 +1 小時"
       }
     },
     "calendar": {
@@ -429,6 +438,9 @@
       },
       "week_budget": {
         "name": "每週限額"
+      },
+      "group_offline_cap": {
+        "name": "離線緩衝（家庭）"
       }
     },
     "select": {
@@ -768,6 +780,7 @@
       "common_time": {
         "name": "共用遊戲時間",
         "state": {
+          "off": "今天不限時",
           "waiting": "正在等待其他主機",
           "ok": "已是最新",
           "degraded": "有一台主機缺席",
@@ -775,7 +788,7 @@
         },
         "state_attributes": {
           "limit": {
-            "name": "共用上限"
+            "name": "今日家庭上限"
           },
           "offline_buffer": {
             "name": "離線緩衝"
@@ -805,6 +818,9 @@
       },
       "common_left": {
         "name": "剩餘遊戲時間（全家）"
+      },
+      "common_extra": {
+        "name": "加時（家庭）"
       }
     },
     "switch": {
@@ -1104,6 +1120,18 @@
     },
     "alert_lost_text": {
       "message": "無法連線或處於睡眠：在它回來之前，為它保留 {minutes} 分鐘的共用遊戲時間。在此期間統計可能不準。"
+    },
+    "reason_no_group": {
+      "message": "此主機未與其他主機連結"
+    },
+    "reason_no_common_limit": {
+      "message": "今天已連結的主機沒有共享時間：沒有上限，或規則已關閉"
+    },
+    "group_needs_auto": {
+      "message": "只有當遠端指令設為自動時，主機才會執行針對已連結主機的指令。請在 PlayGuard 中變更。"
+    },
+    "not_linked": {
+      "message": "{name} 未與其他主機連結。"
     }
   },
   "issues": {
@@ -1200,8 +1228,12 @@
       "description": "{name} 發布的是結構描述 {schema}，而此整合只認得結構描述 {known}。請更新 Boréale 整合：在此之前不會顯示其值。"
     },
     "common_conflict": {
-      "title": "{name}：已連結的主機在共用遊戲時間上不一致",
-      "description": "共用上限或離線緩衝在兩台已連結的主機上被同時修改，它們的設定不再相同。在此期間，每台主機都採用較嚴格的設定。請在其中一台上開啟 PlayGuard，重新儲存已連結主機的設定：其他主機會採用它。"
+      "title": "{name}：已連結主機的設定不一致",
+      "description": "兩台已連結主機同時修改了設定，因此內容不一致。在此期間採用較嚴格的設定。請在其中一台上再次修改，其他主機會隨之採用。"
+    },
+    "common_out_of_step": {
+      "title": "{behind} 尚未採用 {name} 的遊玩時間設定",
+      "description": "已連結的主機使用相同的遊玩時間設定，但 {behind} 的設定仍比 {name} 舊。如果那裡的 PlayGuard 正在開啟，請關閉：主機會在一分鐘內採用。"
     }
   },
   "selector": {
@@ -1385,6 +1417,26 @@
         "device_id": {
           "name": "橋接器",
           "description": "哪一個。只有一個橋接器時不需填寫。"
+        }
+      }
+    },
+    "add_group_bonus_time": {
+      "name": "為家庭加時",
+      "description": "今天為所有已連結主機增加的時間，無論在哪台主機上遊玩都只計一次。",
+      "fields": {
+        "minutes": {
+          "name": "分鐘",
+          "description": "5 到 180。"
+        }
+      }
+    },
+    "set_group_offline_buffer": {
+      "name": "設定家庭離線緩衝",
+      "description": "與其他主機失去聯繫的主機還可以遊玩的時間。",
+      "fields": {
+        "minutes": {
+          "name": "分鐘",
+          "description": "0 到 1440。"
         }
       }
     }

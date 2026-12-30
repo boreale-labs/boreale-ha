@@ -19,7 +19,7 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util.json import JsonValueType
 import probatio
 
-from . import play
+from . import group, play
 from .bridge import BridgeHub
 from .bridge_maintenance import MAX_MESSAGE, BridgeMaintenance
 from .const import DAYS, DOMAIN, WRITE_FREE, WRITE_TIMER
@@ -80,6 +80,7 @@ BONUS_SCHEMA = probatio.Schema(
         probatio.Required(ATTR_MINUTES): probatio.All(probatio.Coerce(int), probatio.Range(min=5, max=180)),
     }
 )
+GROUP_BUFFER_SCHEMA = probatio.Schema({**_TARGET, probatio.Required(ATTR_MINUTES): _LIMIT})
 PROFILE_SCHEMA = probatio.Schema(
     {
         **_TARGET,
@@ -155,6 +156,19 @@ async def _to_order(hass: HomeAssistant, call: ServiceCall) -> list[PlayGuardCon
     consoles = await _consoles(hass, call)
     await _may_control(hass, call, [console.online_entity for console in consoles])
     return consoles
+
+
+async def _to_groups(hass: HomeAssistant, call: ServiceCall) -> list[PlayGuardConsole]:
+    """One console of each group the call designates: an order for a group is sent once. A console that says
+    it has no group is refused."""
+    chosen: dict[str, PlayGuardConsole] = {}
+    for console in await _to_order(hass, call):
+        if console.common_told and not console.common_active:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="not_linked", translation_placeholders={"name": console.name}
+            )
+        chosen.setdefault(group.group_id(console), console)
+    return list(chosen.values())
 
 
 async def _may_control(hass: HomeAssistant, call: ServiceCall, entity_ids: list[str]) -> None:
@@ -250,6 +264,14 @@ def async_setup_services(hass: HomeAssistant) -> None:
             await _to_order(hass, call), lambda console: console.async_order("add_bonus_time", WRITE_TIMER, minutes)
         )
 
+    async def add_group_bonus_time(call: ServiceCall) -> None:
+        minutes = str(call.data[ATTR_MINUTES])
+        await _each(await _to_groups(hass, call), lambda c: group.async_group_order(c, group.ORDER_EXTRA, minutes))
+
+    async def set_group_offline_buffer(call: ServiceCall) -> None:
+        minutes = str(call.data[ATTR_MINUTES])
+        await _each(await _to_groups(hass, call), lambda c: group.async_group_order(c, group.ORDER_BUFFER, minutes))
+
     async def apply_profile(call: ServiceCall) -> None:
         consoles = await _to_order(hass, call)
         profile = call.data[ATTR_PROFILE]
@@ -303,6 +325,10 @@ def async_setup_services(hass: HomeAssistant) -> None:
         DOMAIN, "update_daily_restrictions", update_daily_restrictions, schema=DAILY_RESTRICTIONS_SCHEMA
     )
     hass.services.async_register(DOMAIN, "add_bonus_time", add_bonus_time, schema=BONUS_SCHEMA)
+    hass.services.async_register(DOMAIN, "add_group_bonus_time", add_group_bonus_time, schema=BONUS_SCHEMA)
+    hass.services.async_register(
+        DOMAIN, "set_group_offline_buffer", set_group_offline_buffer, schema=GROUP_BUFFER_SCHEMA
+    )
     hass.services.async_register(DOMAIN, "apply_profile", apply_profile, schema=PROFILE_SCHEMA)
     hass.services.async_register(
         DOMAIN, "get_play_time", get_play_time, schema=PLAY_TIME_SCHEMA, supports_response=SupportsResponse.ONLY

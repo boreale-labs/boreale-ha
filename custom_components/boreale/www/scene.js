@@ -177,6 +177,7 @@ h3 { margin: 16px 0 0; font: 600 14px/1.3 var(--ha-font-family-body, Roboto, san
 .settings { display: grid; gap: 6px; margin-top: 18px; font-size: 14px; } .wide .settings { max-width: 440px; }
 .settings div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
 .settings span { color: var(--muted); } .settings b { font-weight: 600; white-space: nowrap; }
+.give, .buffer { margin-top: 18px; } .give h3, .buffer h3 { margin: 0 0 8px; } .wide .give { max-width: 440px; }
 .editor { display: grid; gap: 10px; }
 .stepper, .confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .stepper button { width: 48px; padding: 0; font-size: 22px; flex: none; }

@@ -9,9 +9,10 @@ from unittest.mock import AsyncMock, patch
 
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
 import pytest
-from pytest_homeassistant.common import MockConfigEntry, async_fire_mqtt_message
+from pytest_homeassistant.common import MockConfigEntry, async_fire_mqtt_message, async_fire_time_changed
 from pytest_homeassistant.components.diagnostics import get_diagnostics_for_config_entry
 
 from custom_components.boreale.const import (
@@ -24,7 +25,7 @@ from custom_components.boreale.const import (
     DOMAIN,
     HIDDEN_HERE,
 )
-from custom_components.boreale.group import GROUP_ENTITIES
+from custom_components.boreale.group import GROUP_ENTITIES, STEP_DELAY_S
 
 from .conftest import CONSOLE_ID
 from .test_alerts import Phones, add_phone
@@ -127,7 +128,7 @@ async def test_common_time(hass: HomeAssistant, mqtt_mock, tree_entry, state: di
     assert _state(hass, "common_left").state == "45"
     status = _state(hass, "common_time")
     assert status.state == "ok"
-    assert status.attributes["options"] == ["waiting", "ok", "degraded", "isolated"]
+    assert status.attributes["options"] == ["off", "waiting", "ok", "degraded", "isolated"]
     assert status.attributes["limit"] == 120
     assert status.attributes["offline_buffer"] == 15
     assert status.attributes["reserved"] == 0
@@ -383,4 +384,124 @@ async def test_phones_alert_not_chosen(hass: HomeAssistant, mqtt_mock, state: di
 
 
 async def test_platform_is_only_the_ones_it_has() -> None:
-    assert {d.platform for d in GROUP_ENTITIES} == {Platform.SENSOR, Platform.BINARY_SENSOR}
+    assert {d.platform for d in GROUP_ENTITIES} == {
+        Platform.SENSOR,
+        Platform.BINARY_SENSOR,
+        Platform.NUMBER,
+        Platform.BUTTON,
+    }
+
+
+PLAYROOM = f"boreale/{OTHER}"
+
+
+def _auto(state: dict) -> dict:
+    """A console that carries remote orders out without asking."""
+    return {**state, "link": {**state.get("link", {}), "policy": "auto"}}
+
+
+def _sent(mqtt_mock) -> list[tuple[str, str]]:
+    """The orders published for a group: (topic, value)."""
+    out = []
+    for call in mqtt_mock.async_publish.call_args_list:
+        topic, payload = call.args[0], call.args[1]
+        if "/playguard/group_" in topic and topic.endswith("/set"):
+            value = json.loads(payload)["value"] if payload.startswith("{") else payload
+            out.append((topic.removesuffix("/set").replace("/playguard/", " "), value))
+    return out
+
+
+def _device(hass: HomeAssistant, console_id: str = CONSOLE_ID) -> str:
+    registry = er.async_get(hass)
+    entity_id = registry.async_get_entity_id(Platform.SENSOR, DOMAIN, f"{console_id}_common_time")
+    assert entity_id
+    return str(registry.async_get(entity_id).device_id)
+
+
+async def _linked_pair(hass: HomeAssistant, entry: MockConfigEntry, state: dict) -> None:
+    """Both consoles set up and on the broker, sharing their time."""
+    await _start(hass, _entry(OTHER), _named(_auto(state), "Chambre"), OTHER)
+    await _start(hass, entry, _auto(state))
+    await _tell(hass, SHARED)
+    await _tell(hass, {**SHARED, "members": [{**MEMBER, "id": CONSOLE_ID}]}, f"{PLAYROOM}/playguard/common")
+
+
+async def test_extra_time_is_shown(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict) -> None:
+    await _start(hass, tree_entry, state)
+    await _tell(hass, {**SHARED, "extra_min": 30})
+    assert _state(hass, "common_extra").state == "30"
+    assert _state(hass, "group_offline_cap").state == "15"
+
+
+async def test_group_orders_from_the_entities(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict) -> None:
+    """A button and the number send their order to this console; extra time is stamped as a one-shot."""
+    await _start(hass, tree_entry, _auto(state))
+    await _tell(hass, SHARED)
+    button = _id(hass, "group_add_bonus_time_30")
+    number = _id(hass, "group_offline_cap")
+    await hass.async_block_till_done()
+    with patch("custom_components.boreale.coordinator.ORDER_TIMEOUT", 0):
+        await hass.services.async_call("button", "press", {"entity_id": button}, blocking=True)
+        await hass.services.async_call("number", "set_value", {"entity_id": number, "value": 20}, blocking=True)
+    assert _sent(mqtt_mock) == [(f"{TREE} group_add_bonus_time_30", "PRESS"), (f"{TREE} group_offline_cap", "20")]
+
+
+async def test_an_action_orders_one_console_of_a_group(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict) -> None:
+    """Both consoles of a group targeted: one order; and it goes to the one that is there."""
+    await _linked_pair(hass, tree_entry, state)
+    target = {"device_id": [_device(hass), _device(hass, OTHER)], "minutes": 45}
+    with patch("custom_components.boreale.coordinator.ORDER_TIMEOUT", 0):
+        await hass.services.async_call(DOMAIN, "add_group_bonus_time", target, blocking=True)
+        assert len(_sent(mqtt_mock)) == 1
+        mqtt_mock.async_publish.reset_mock()
+        async_fire_mqtt_message(hass, f"{TREE}/availability", "offline")
+        await hass.async_block_till_done()
+        await hass.services.async_call(
+            DOMAIN, "set_group_offline_buffer", {"device_id": _device(hass), "minutes": 0}, blocking=True
+        )
+    assert _sent(mqtt_mock) == [(f"{PLAYROOM} group_offline_cap", "0")]
+
+
+async def test_no_group_order_without_a_group(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict) -> None:
+    await _start(hass, tree_entry, state)
+    await _tell(hass, SHARED)
+    device = _device(hass)
+    await _tell(hass, NO_GROUP)
+    with pytest.raises(ServiceValidationError) as error:
+        await hass.services.async_call(
+            DOMAIN, "add_group_bonus_time", {"device_id": device, "minutes": 30}, blocking=True
+        )
+    assert error.value.translation_key == "not_linked"
+    assert _sent(mqtt_mock) == []
+
+
+async def test_no_group_order_under_ask(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict) -> None:
+    """Under "ask" the console would never carry it out: refused at once, nothing left on the broker."""
+    await _start(hass, tree_entry, {**state, "link": {**state.get("link", {}), "policy": "ask"}})
+    await _tell(hass, SHARED)
+    with pytest.raises(ServiceValidationError) as error:
+        await hass.services.async_call(
+            DOMAIN, "set_group_offline_buffer", {"device_id": _device(hass), "minutes": 30}, blocking=True
+        )
+    assert error.value.translation_key == "group_needs_auto"
+    assert _sent(mqtt_mock) == []
+
+
+async def test_a_console_behind_on_the_settings(
+    hass: HomeAssistant, mqtt_mock, tree_entry, state: dict, freezer
+) -> None:
+    """A linked console that keeps older play-time settings for minutes is a repair, on the one that is ahead."""
+    await _linked_pair(hass, tree_entry, state)
+    registry = ir.async_get(hass)
+    issue = f"common_out_of_step_{CONSOLE_ID}"
+    await _tell(hass, {"schema": 1, "time": {"rev": 8}}, f"{TREE}/playguard/group")
+    await _tell(hass, {"schema": 1, "time": {"rev": 7}}, f"{PLAYROOM}/playguard/group")
+    assert registry.async_get_issue(DOMAIN, issue) is None  # it has a few minutes to take them
+    freezer.tick(STEP_DELAY_S + 1)
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    found = registry.async_get_issue(DOMAIN, issue)
+    assert found and found.translation_placeholders["behind"] == "Chambre"
+    assert registry.async_get_issue(DOMAIN, f"common_out_of_step_{OTHER}") is None
+    await _tell(hass, {"schema": 1, "time": {"rev": 8}}, f"{PLAYROOM}/playguard/group")
+    assert registry.async_get_issue(DOMAIN, issue) is None

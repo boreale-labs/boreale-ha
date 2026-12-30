@@ -34,6 +34,8 @@ export class Demo {
   #start; // midnight there
   #playing = true;
   #given = 0;
+  #shared = 0; // extra time given to the whole household
+  #buffer = 15;
   #limits = { sun: 180, mon: 150, tue: 150, wed: 150, thu: 150, fri: 150, sat: 180 };
   #left;
   #garden = 63;
@@ -126,7 +128,8 @@ export class Demo {
       played: this.#played + ELSEWHERE,
       left: this.#limit == null ? null : this.#left,
       limit: this.#limit == null ? null : this.#limit + ELSEWHERE,
-      buffer: 15,
+      extra: this.#shared,
+      buffer: this.#buffer,
       reserved: 0,
       own: this.#played,
       applied: true,
@@ -152,6 +155,12 @@ export class Demo {
       this.#given += data.minutes;
       this.#left += data.minutes;
       this.#play();
+    } else if (action === "add_group_bonus_time") {
+      this.#shared += data.minutes;
+      this.#left += data.minutes;
+      this.#play();
+    } else if (action === "set_group_offline_buffer") {
+      this.#buffer = data.minutes;
     } else if (action === "stop_today") {
       this.#left = 0;
       this.#stop();

@@ -8,7 +8,7 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceEntry
 
-from . import PlayGuardConfigEntry, is_bridge
+from . import PlayGuardConfigEntry, group, is_bridge
 from .bridge import BridgeHub
 
 # What may name someone: the console's name and nickname (often a child's),
@@ -61,6 +61,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: PlayGua
             "pulka": {"announced": console.has_pulka, "module": console.pulka_module, "state": console.pulka},
             # The common play time of its group of linked consoles (the consoles by their ids).
             "common": console.common,
+            "time_settings_revision": group.time_rev(console),
             "integration": {"published_version": console.published_version},
             "orders_waiting": console.orders_waiting,
             "games": {

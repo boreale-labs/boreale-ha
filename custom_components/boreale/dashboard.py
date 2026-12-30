@@ -366,6 +366,7 @@ def _common(console: PlayGuardConsole, now: datetime) -> dict[str, Any] | None:
         "limit": group.minutes(doc.get("quota_min")),
         "buffer": group.minutes(doc.get("offline_cap_min")),
         "reserved": group.minutes(doc.get("reserved_min")),
+        "extra": group.minutes(doc.get("extra_min")) or 0,
         "own": group.minutes(doc.get("own_min")),
         "applied": doc.get("applied") is True,
         "conflict": doc.get("conflict") is True,

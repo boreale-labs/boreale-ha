@@ -27,8 +27,10 @@ Back to the [README](../README.md).
   without PlayGuard leaves a gap.
 - The common play time of linked consoles is worked out by the consoles' agents, not by Home
   Assistant, which shows what each console tells. A console that sleeps counts as out of reach:
-  the others set its offline buffer aside while it is away. The common limit and the buffer are
-  set in PlayGuard, and extra time stays on the console it was given to.
+  the others set its offline buffer aside while it is away.
+- *Extra time for everyone*, the household's offline buffer and the *Household extra time* buttons are
+  refused while the console's remote orders ask for a confirmation: make them automatic in PlayGuard.
+  The extra time of one console (*Extra time +15 min*, `boreale.add_bonus_time`) stays that console's.
 - The entity ids may differ from those of the console's own MQTT device.
 
 ## 🩺 Troubleshooting

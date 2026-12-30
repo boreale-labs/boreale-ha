@@ -495,6 +495,7 @@ async def test_the_common_time_of_linked_consoles(
         "limit": 120,
         "buffer": 15,
         "reserved": 0,
+        "extra": 0,
         "own": 40,
         "applied": True,
         "conflict": False,

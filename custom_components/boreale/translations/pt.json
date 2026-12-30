@@ -328,6 +328,15 @@
       },
       "shelf_resume": {
         "name": "Retomar as transferências do Pulka"
+      },
+      "group_add_bonus_time_15": {
+        "name": "Tempo extra para a casa +15 min"
+      },
+      "group_add_bonus_time_30": {
+        "name": "Tempo extra para a casa +30 min"
+      },
+      "group_add_bonus_time_60": {
+        "name": "Tempo extra para a casa +1 h"
       }
     },
     "calendar": {
@@ -429,6 +438,9 @@
       },
       "week_budget": {
         "name": "Limite semanal"
+      },
+      "group_offline_cap": {
+        "name": "Margem offline (casa)"
       }
     },
     "select": {
@@ -768,6 +780,7 @@
       "common_time": {
         "name": "Tempo comum",
         "state": {
+          "off": "Hoje sem limite",
           "waiting": "À espera das outras consolas",
           "ok": "Em dia",
           "degraded": "Falta uma consola",
@@ -775,7 +788,7 @@
         },
         "state_attributes": {
           "limit": {
-            "name": "Limite comum"
+            "name": "Limite da casa hoje"
           },
           "offline_buffer": {
             "name": "Margem offline"
@@ -805,6 +818,9 @@
       },
       "common_left": {
         "name": "Tempo de jogo restante (casa)"
+      },
+      "common_extra": {
+        "name": "Tempo extra (casa)"
       }
     },
     "switch": {
@@ -1104,6 +1120,18 @@
     },
     "alert_lost_text": {
       "message": "Fora de alcance ou em suspensão: ficam-lhe guardados {minutes} min do tempo comum até voltar. Entretanto, a contagem pode não estar certa."
+    },
+    "reason_no_group": {
+      "message": "a consola não está ligada a nenhuma outra"
+    },
+    "reason_no_common_limit": {
+      "message": "as consolas ligadas não partilham tempo hoje: não há limite ou as regras estão desativadas"
+    },
+    "group_needs_auto": {
+      "message": "A consola só executa uma ordem para as consolas ligadas se as ordens remotas forem automáticas. Altere isso no PlayGuard."
+    },
+    "not_linked": {
+      "message": "{name} não está ligada a nenhuma outra consola."
     }
   },
   "issues": {
@@ -1200,8 +1228,12 @@
       "description": "{name} publica o esquema {schema}; esta integração conhece o esquema {known}. Atualize a integração Boréale: até lá os seus valores não são mostrados."
     },
     "common_conflict": {
-      "title": "{name}: as consolas ligadas não estão de acordo sobre o tempo comum",
-      "description": "O limite comum ou a margem offline foi alterado em duas consolas ligadas ao mesmo tempo: já não têm as mesmas definições. Entretanto aplicam-se as mais restritivas em cada consola. Abra o PlayGuard numa delas e guarde de novo as definições das consolas ligadas: as outras adotam-nas."
+      "title": "{name}: as consolas ligadas têm definições diferentes",
+      "description": "Alteraram-se definições em duas consolas ligadas ao mesmo tempo, por isso não são iguais. Entretanto aplicam-se as mais restritivas. Altere de novo a definição numa delas: as outras adotam-na."
+    },
+    "common_out_of_step": {
+      "title": "{behind} não adotou as definições de tempo de {name}",
+      "description": "As consolas ligadas têm as mesmas definições de tempo, mas {behind} ainda tem umas mais antigas do que {name}. Se o PlayGuard estiver aberto lá, feche-o: a consola adota-as em menos de um minuto."
     }
   },
   "selector": {
@@ -1385,6 +1417,26 @@
         "device_id": {
           "name": "Ponte",
           "description": "Qual. Não é preciso com uma só ponte."
+        }
+      }
+    },
+    "add_group_bonus_time": {
+      "name": "Dar tempo extra à casa",
+      "description": "Minutos extra hoje para todas as consolas ligadas, contados uma só vez, seja qual for a consola que os jogue.",
+      "fields": {
+        "minutes": {
+          "name": "Minutos",
+          "description": "5 a 180."
+        }
+      }
+    },
+    "set_group_offline_buffer": {
+      "name": "Definir a margem offline da casa",
+      "description": "O que uma consola ligada que perdeu as outras ainda pode jogar.",
+      "fields": {
+        "minutes": {
+          "name": "Minutos",
+          "description": "0 a 1440."
         }
       }
     }

@@ -17,7 +17,7 @@ from functools import partial
 import json
 import logging
 import time
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.components import mqtt, persistent_notification
 from homeassistant.components.mqtt import ReceiveMessage
@@ -73,6 +73,7 @@ from .const import (
     STATISTICS_DELAY,
     SWITCH2,
     TOPIC_COMMON,
+    TOPIC_GROUP,
     TOPIC_INTEGRATION,
     WRITE_NONE,
     WRITE_TIMER,
@@ -84,6 +85,9 @@ from .entities import ENTITIES, dig, is_older, is_playguard_agent, is_published,
 from .leftovers import async_clear_leftovers
 from .reasons import inactive_keys
 from .shapes import shaped
+
+if TYPE_CHECKING:
+    from .group import StepWatch
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -183,6 +187,9 @@ class PlayGuardConsole:
         # The play time its group of linked consoles shares, as its agent works it out (tree 2 only): group.py.
         self.common: dict[str, Any] | None = None
         self.common_told = False  # the topic said something, were it "no group"
+        # Its card for the consoles it may be linked to: the revision of its play-time settings (group.py).
+        self.group_card: dict[str, Any] | None = None
+        self.step_watch: StepWatch | None = None
         # The version of the integration last told to the console (retained), for the diagnostics.
         self.published_version: str | None = None
         self.online: bool | None = None
@@ -269,6 +276,7 @@ class PlayGuardConsole:
             topics["capabilities"] = self._on_capabilities
             topics["notices"] = self._on_notices
             topics[TOPIC_COMMON] = self._on_common
+            topics[TOPIC_GROUP] = self._on_group_card
             for module in PULKA_MODULES:
                 topics[f"{module}/state"] = partial(self._on_pulka, module)
                 topics[f"{module}/event"] = partial(self._on_pulka_event, module)
@@ -532,6 +540,17 @@ class PlayGuardConsole:
                 else f"group {doc.get('group')}, {doc.get('status')}, {doc.get('played_min')} min played, "
                 f"{doc.get('left_min')} min left, {len(doc.get('members') or [])} linked console(s)",
             )
+        self._changed()
+
+    @callback
+    def _on_group_card(self, msg: ReceiveMessage) -> None:
+        """The console's card (`playguard/group`, retained). Cleared when PlayGuard's module leaves the broker."""
+        doc = self._document(msg, "group")
+        if not self._readable(TOPIC_GROUP, doc):
+            return
+        if doc is not None:
+            self._seen(msg)
+        self.group_card = doc
         self._changed()
 
     @callback
@@ -1275,6 +1294,10 @@ class PlayGuardConsole:
             if refusing(self.state):
                 self._refusal_issue(reason)
                 raise ServiceValidationError(translation_domain=DOMAIN, translation_key=reason)
+        # The agent carries an order for the group out by itself and never hands it to PlayGuard to be
+        # confirmed: under "ask" it would wait for nothing.
+        if key.startswith("group_") and dig(self.state, ("link", "policy")) == "ask":
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="group_needs_auto")
 
     @property
     def timer_refusal(self) -> str | None:
@@ -1450,8 +1473,10 @@ class PlayGuardConsole:
 
     def _order_name(self, key: str) -> str:
         """An order by its entity's name, else by its key (an action's own order)."""
+        from .group import GROUP_ENTITIES  # noqa: PLC0415  (it imports this module)
+
         registry = er.async_get(self.hass)
-        for definition in ENTITIES:
+        for definition in (*ENTITIES, *GROUP_ENTITIES):
             if definition.key != key:
                 continue
             entity_id = registry.async_get_entity_id(definition.platform, DOMAIN, f"{self.console_id}_{key}")

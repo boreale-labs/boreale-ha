@@ -86,6 +86,15 @@
       },
       "shelf_resume": {
         "default": "mdi:play-circle-outline"
+      },
+      "group_add_bonus_time_15": {
+        "default": "mdi:account-group"
+      },
+      "group_add_bonus_time_30": {
+        "default": "mdi:account-group"
+      },
+      "group_add_bonus_time_60": {
+        "default": "mdi:account-group"
       }
     },
     "calendar": {
@@ -266,6 +275,9 @@
       },
       "common_left": {
         "default": "mdi:home-clock-outline"
+      },
+      "common_extra": {
+        "default": "mdi:timer-plus-outline"
       }
     },
     "switch": {
@@ -341,6 +353,9 @@
       },
       "week_budget": {
         "default": "mdi:calendar-clock"
+      },
+      "group_offline_cap": {
+        "default": "mdi:lan-disconnect"
       }
     }
   },
@@ -377,6 +392,12 @@
     },
     "end_maintenance": {
       "service": "mdi:wrench-check"
+    },
+    "add_group_bonus_time": {
+      "service": "mdi:account-group"
+    },
+    "set_group_offline_buffer": {
+      "service": "mdi:lan-disconnect"
     }
   },
   "triggers": {

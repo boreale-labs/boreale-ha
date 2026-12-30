@@ -68,6 +68,11 @@ async def test_the_cards_answer_on_the_site(site: str, path: str, theme: str, wi
         await page.locator("[data-view=household]").click()
         home = page.locator("boreale-household")
         await expect(home.locator(".parts li")).to_have_count(2)
+        await expect(home.locator(".settings div")).to_have_count(1)
+        # Extra time for everyone: the demonstration takes it too (a first press shows it, a second gives it).
+        half = home.locator(".row button").nth(1)
+        await half.click()
+        await half.click()
         await expect(home.locator(".settings div")).to_have_count(2)
         await page.locator("[data-view=today]").click()
         await expect(today.locator(".detail")).to_have_count(1)

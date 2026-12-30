@@ -31,10 +31,12 @@ Retour au [README](../../README.fr.md).
   jours, PlayGuard lui-même doit avoir tourné) : une semaine sans PlayGuard
   laisse un trou.
 - Le temps commun des consoles liées est calculé par les agents des consoles, pas par Home
-  Assistant, qui affiche ce que chaque console annonce. Une console en veille compte comme hors
-  de portée : les autres mettent son tampon hors ligne de côté tant qu'elle est absente. La
-  limite commune et le tampon se règlent dans PlayGuard, et le temps supplémentaire reste sur
-  la console qui l'a reçu.
+  Assistant, qui affiche ce que dit chacune. Une console en veille compte comme hors de portée :
+  les autres mettent son tampon hors ligne de côté pendant son absence.
+- *Du temps en plus pour tous*, le tampon du foyer et les boutons *Temps en plus pour le foyer* sont
+  refusés tant que les ordres à distance de la console demandent une confirmation : rendez-les
+  automatiques dans PlayGuard. Le temps en plus d'une console (*Temps en plus +15 min*,
+  `boreale.add_bonus_time`) reste à cette console.
 - Les identifiants d'entités peuvent différer de ceux de l'appareil MQTT
   d'origine de la console.
 

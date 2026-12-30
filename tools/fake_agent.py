@@ -181,12 +181,31 @@ class FakeAgent:
             topic, payload = self._kept.popitem()
             entity = topic.removesuffix("/set").rsplit("/", 1)[-1]
             timer = self.docs["playguard/state"]["timer"]
-            if (day := entity.removeprefix("limit_")) in timer["limits"]:
+            if entity.startswith("group_"):
+                self._group_order(entity, payload)
+            elif (day := entity.removeprefix("limit_")) in timer["limits"]:
                 timer["limits"][day] = int(payload)
                 self.docs["playguard/state"]["ts"] = int(time.time())
                 self.publish("playguard/state", self.docs["playguard/state"])
             self.event("playguard/event", entity, payload)
             self._client.publish(topic, "", qos=1, retain=True)
+
+    def _group_order(self, entity: str, payload: str) -> None:
+        """An order for the group (boreale-link's reference): the buffer, or extra time for everyone, told back
+        in the common time."""
+        doc = self.docs.get("playguard/common")
+        if doc is None:
+            return
+        if payload.startswith("{"):
+            payload = json.loads(payload)["value"]  # a one-shot's envelope
+        if entity == "group_offline_cap":
+            doc["offline_cap_min"] = int(payload)
+        else:
+            extra = int(payload) if entity == "group_add_bonus_time" else int(entity.rsplit("_", 1)[-1])
+            doc["extra_min"] = doc.get("extra_min", 0) + extra
+            doc["limit_min"] += extra
+            doc["left_min"] += extra
+        self.publish("playguard/common", doc)
 
     def event(self, sub: str, entity: str, payload: str, reason: str | None = None) -> None:
         self.publish(
