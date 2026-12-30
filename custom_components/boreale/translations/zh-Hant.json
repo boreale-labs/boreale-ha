@@ -516,6 +516,12 @@
       "account_week": {
         "name": "{account} 最近 7 天的遊玩時間"
       },
+      "person_today": {
+        "name": "{person} 今天的遊玩時間（全家）"
+      },
+      "person_week": {
+        "name": "{person} 最近 7 天的遊玩時間（全家）"
+      },
       "model": {
         "name": "型號",
         "state": {

@@ -75,6 +75,7 @@ from .const import (
     TOPIC_COMMON,
     TOPIC_GROUP,
     TOPIC_INTEGRATION,
+    TOPIC_PEOPLE,
     WRITE_NONE,
     WRITE_TIMER,
     tree_prefix,
@@ -190,6 +191,8 @@ class PlayGuardConsole:
         # Its card for the consoles it may be linked to: the revision of its play-time settings (group.py).
         self.group_card: dict[str, Any] | None = None
         self.step_watch: StepWatch | None = None
+        # Who plays on the linked consoles, as PlayGuard says it (people.py).
+        self.people: dict[str, Any] | None = None
         # The version of the integration last told to the console (retained), for the diagnostics.
         self.published_version: str | None = None
         self.online: bool | None = None
@@ -277,6 +280,7 @@ class PlayGuardConsole:
             topics["notices"] = self._on_notices
             topics[TOPIC_COMMON] = self._on_common
             topics[TOPIC_GROUP] = self._on_group_card
+            topics[TOPIC_PEOPLE] = self._on_people
             for module in PULKA_MODULES:
                 topics[f"{module}/state"] = partial(self._on_pulka, module)
                 topics[f"{module}/event"] = partial(self._on_pulka_event, module)
@@ -551,6 +555,24 @@ class PlayGuardConsole:
         if doc is not None:
             self._seen(msg)
         self.group_card = doc
+        self._changed()
+
+    @callback
+    def _on_people(self, msg: ReceiveMessage) -> None:
+        """Which accounts of the linked consoles are the same person (`playguard/people`, retained). Cleared
+        with the group."""
+        doc = self._document(msg, "people")
+        if not self._readable(TOPIC_PEOPLE, doc):
+            return
+        if doc is not None:
+            self._seen(msg)
+        if doc != self.people:
+            _LOGGER.debug(
+                "%s: who plays: %s",
+                self.base,
+                "cleared" if doc is None else f"revision {doc.get('rev')}, {len(doc.get('people') or [])} person(s)",
+            )
+        self.people = doc
         self._changed()
 
     @callback

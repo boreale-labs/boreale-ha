@@ -516,6 +516,12 @@
       "account_week": {
         "name": "{account}'s play time last 7 days"
       },
+      "person_today": {
+        "name": "{person}'s household play time today"
+      },
+      "person_week": {
+        "name": "{person}'s household play time last 7 days"
+      },
       "model": {
         "name": "Model",
         "state": {

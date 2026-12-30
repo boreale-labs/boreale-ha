@@ -140,8 +140,10 @@ suivantes d'elles-mêmes.
 - **Foyer**, quand des consoles sont liées dans PlayGuard et partagent leurs réglages et la limite de
   chaque jour ([Temps commun](entities.md)) : une carte par groupe de consoles liées. Le temps commun
   qui reste, ce que le foyer a joué de la limite, et la part de chaque console : sa maison
-  sur la rive, éclairée tant que la console est là, ses minutes du jour, le jeu en cours et qui y
-  a joué quand cette console est aussi installée dans Home Assistant. Une console hors de portée
+  sur la rive, éclairée tant que la console est là, ses minutes du jour et le jeu en cours, et, sous **Qui
+  a joué**, le temps de chaque personne sur toutes les consoles, aujourd'hui ou sur sept jours, aux
+  couleurs des consoles, d'après les comptes appariés dans PlayGuard ([Le temps de chaque
+  personne](entities.md)). Les comptes pas encore appariés sont montrés à part, chacun sur sa console. Une console hors de portée
   est nommée, avec les minutes que les autres lui gardent ; des réglages en conflit et une limite
   qu'une console n'a pas encore écrite sont dits aussi. **Du temps en plus pour tous** (+15, +30 ou
   +1 h : un premier appui le montre, le second le donne) et le **tampon hors ligne** se règlent depuis
@@ -151,7 +153,7 @@ suivantes d'elles-mêmes.
   une autre de son groupe pendant qu'elle dort. La journée d'une console liée dit aussi ce que le
   foyer a joué.
 
-![La carte Foyer : 45 minutes de temps commun restant, deux maisons sur la rive, la part du salon et celle du sous-sol dans la journée, la limite commune et le tampon hors ligne](../../.github/readme/dashboard-household-fr-dark.webp)
+![La carte Foyer : 45 minutes de temps commun restant, deux maisons sur la rive, qui a joué (le temps de Léa sur les deux consoles, les deux comptes de Tom pas encore appariés), la part de chaque console dans la journée, la limite commune et le tampon hors ligne](../../.github/readme/dashboard-household-fr-dark.webp)
 
 Il est dessiné comme un paysage, clair ou sombre comme votre thème. *Modifier le tableau de
 bord* propose à la place les **couleurs du thème**, pour un thème à vous.

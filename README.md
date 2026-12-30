@@ -49,7 +49,7 @@ PlayGuard also publishes Home Assistant's MQTT discovery by itself, so the conso
 
 - **Entities**: play time (console and each account), time left, game being played with its icon, limits, bedtime, profile, installed games, play sessions as a calendar, PlayGuard's updates. [List](docs/entities.md)
 - **Long-term statistics**: every finished day, per game and per account, in the recorder. The console itself keeps 14 days.
-- **Dashboard** *(from 0.11)*: a card per console with the time left, the day's games on a timeline and extra time buttons, the last seven days per account, each day's limit, a Pulka view and a household view for consoles linked in PlayGuard, generated from the consoles you added. The cards are also in the card picker. [Dashboard](docs/features.md#the-boréale-dashboard)
+- **Dashboard** *(from 0.11)*: a card per console with the time left, the day's games on a timeline and extra time buttons, the last seven days per account, each day's limit, a Pulka view and a household view for consoles linked in PlayGuard, with each person's time across them, generated from the consoles you added. The cards are also in the card picker. [Dashboard](docs/features.md#the-boréale-dashboard)
 - **Actions**: `set_limits`, `add_bonus_time`, `apply_profile`, `stop_today`, `lock_now`, `get_play_time`… An order the console refuses fails with its reason. [Actions](docs/actions-and-events.md)
 - **Queued orders**: while the console sleeps, the last values stay and an order waits on the broker until it wakes up.
 - **Triggers, conditions and events**: game started or stopped, time running out, limit reached, order refused.

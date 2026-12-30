@@ -442,12 +442,24 @@ async def test_the_household_has_its_view(linked: dashboard_lab.Lab, opened: Any
     await expect(home.get_by_role("status")).to_have_text(
         "Playroom is out of reach: 15 min kept for it until it is back"
     )
-    rows = home.locator(".parts li")
+    rows = home.locator(".parts:not(.who) li")
     await expect(rows).to_have_count(2)
-    for text in ("Living room", "1 h 35", "Starlit Garden", "Léa 53 min", "Tom 42 min"):
+    for text in ("Living room", "1 h 35", "Starlit Garden"):
         await expect(rows.nth(0)).to_contain_text(text)
     for text in ("Playroom", "40 min", "Out of reach · 15 min kept for it"):
         await expect(rows.nth(1)).to_contain_text(text)
+    # Who played: Léa's two accounts are one person, Tom's are not matched yet and stay apart.
+    who = home.locator(".who li")
+    await expect(who.nth(0)).to_contain_text("Léa")
+    await expect(who.nth(0)).to_contain_text("Living room 53 min · Playroom")
+    await expect(home.get_by_role("heading", name="Not matched yet")).to_be_visible()
+    await expect(who.filter(has_text="Tom")).to_have_count(2)
+    await expect(home.locator(".players")).to_contain_text("Linked consoles, Who plays")
+    total = await who.nth(0).locator("span").text_content()
+    await home.get_by_role("button", name="Week", exact=True).click()
+    await expect(who.nth(0).locator("span")).not_to_have_text(total or "")
+    await home.get_by_role("button", name="Today", exact=True).click()
+
     settings = home.locator(".settings div")
     await expect(settings).to_have_text(["Household's limit today3 h"])
     for name in ("+15 min", "+30 min", "+1 h", "−5 min", "+5 min"):
@@ -511,7 +523,9 @@ async def test_the_household_fits_a_small_phone(linked: dashboard_lab.Lab, opene
     await expect(home.locator(".settings div")).to_have_count(2)  # the limit and what is reserved
     cut = """all => all.filter((e) => e.clientWidth && (e.scrollWidth > e.clientWidth + 1
       || e.getBoundingClientRect().right > innerWidth - 8)).map((e) => e.textContent)"""
-    parts = home.locator(".name, .now span, .figure, .line, .detail, .note, h3, .parts small, .settings div")
+    parts = home.locator(
+        ".name, .now span, .figure, .line, .detail, .note, h3, .parts small, .parts span, .periods button, .settings div"
+    )
     assert await parts.evaluate_all(cut) == []
 
 

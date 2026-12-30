@@ -499,8 +499,16 @@ async def test_the_common_time_of_linked_consoles(
         "own": 40,
         "applied": True,
         "conflict": False,
+        "people": None,  # who is who: not told yet
         "consoles": [{"id": other, "name": other, "how": "away", "minutes": 35, "set_aside": 15}],
     }
+
+    accounts = [{"console": CONSOLE_ID, "uid": "a" * 32}, {"console": other, "uid": "b" * 32}]
+    table = {"schema": 1, "group": "7f3a9c21", "rev": 1, "by": CONSOLE_ID}
+    said = await tell("playguard/people", table | {"people": [{"id": "p1", "name": "Ana", "accounts": accounts}]})
+    assert said["people"] == [
+        {"id": "p1", "name": "Ana", "accounts": [{"console": a["console"], "uid": a["uid"].upper()} for a in accounts]}
+    ]
 
     # Values of another kind are not known, and a way of counting this version has not heard of is "unknown".
     odd = doc | {"status": "new", "quota_min": "120", "conflict": True, "applied": False}

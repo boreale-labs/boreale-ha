@@ -109,7 +109,7 @@ export class Demo {
       day_start: this.#start,
       day_end: this.#start + 24 * HOUR,
       sessions: this.#sessions.map((s) => ({ ...s })),
-      week,
+      week: { ...week, accounts_known: true },
       rules: {
         on: true,
         limits: { ...this.#limits },
@@ -134,10 +134,25 @@ export class Demo {
       own: this.#played,
       applied: true,
       conflict: false,
+      // Who is who, said in PlayGuard: Léa's account on each console is one person. Tom's two are not matched yet.
+      people: [{ id: "p1", name: "Léa", accounts: [{ console: "demo", uid: "a" }, { console: "other", uid: "a" }] }],
       consoles: [{ id: "other", name: this.linked, how: "live", minutes: ELSEWHERE, set_aside: 0 }],
     };
     const console = { entry_id: "demo", device_id: "demo", name: this.name, online: true, seen: now, control: true };
-    return { schema: SCHEMA, consoles: [{ ...console, playguard, common: common || null, pulka: null }] };
+    const consoles = [{ ...console, playguard, common: common || null, pulka: null }];
+    if (common) consoles.push(this.#other(console, week.days, common));
+    return { schema: SCHEMA, consoles };
+  }
+
+  /** The console linked to this one, as the household's card reads it: who played there, today and before. */
+  #other(console, days, common) {
+    const played = (today, before) => [...days.slice(1).map((_, i) => before[i % before.length]), today];
+    const people = [
+      { id: "a", name: "Léa", minutes: played(ELSEWHERE - 15, [30, 0, 45]) },
+      { id: "b", name: "Tom", minutes: played(15, [0, 20, 0]) },
+    ];
+    const week = { days, accounts_known: true, people };
+    return { ...console, entry_id: "other", device_id: "other", name: this.linked, playguard: { week }, common: { ...common, id: "other" }, pulka: null };
   }
 
   /** A minute goes by. */

@@ -272,6 +272,8 @@ TOPIC_INTEGRATION: Final = "integration"
 TOPIC_COMMON: Final = "common"
 # The console's card for the consoles it may be linked to (`<prefix>/<id>/playguard/group`, schema 1).
 TOPIC_GROUP: Final = "group"
+# Which accounts of the linked consoles are the same person (`<prefix>/<id>/playguard/people`, schema 1).
+TOPIC_PEOPLE: Final = "people"
 
 
 def tree_prefix(prefix: str) -> str:

@@ -281,6 +281,21 @@ actions:
       message: The weekly backup is running.
 ```
 
+A person who plays on several linked consoles has one total for all of them
+([Each person's time](entities.md)). Tell a parent's phone past two hours:
+
+```yaml
+alias: Léa played two hours today
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.living_room_lea_s_household_play_time_today
+    above: 120
+actions:
+  - action: notify.mobile_app_phone
+    data:
+      message: Léa has played two hours today, on all the consoles together.
+```
+
 ## 📘 Blueprints
 
 Ready-made automations: import one, then *Create automation* from it and pick

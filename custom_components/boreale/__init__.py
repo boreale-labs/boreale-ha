@@ -12,6 +12,7 @@ the integration "playguard" before Boréale: its entries are taken over.
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
+from functools import partial
 import logging
 from time import monotonic  # (not `import time`: the platform module time.py is in the package)
 from typing import Any, cast
@@ -27,10 +28,11 @@ from homeassistant.helpers import (
     entity_registry as er,
     issue_registry as ir,
 )
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import IntegrationNotFound, async_get_integration
 
-from . import bridge, dashboard
+from . import bridge, dashboard, people
 from .alerts import Alerts
 from .const import (
     ALERT_CONSOLE_LOST,
@@ -332,6 +334,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: PlayGuardConfigEntry) ->
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     # Undone on unload, and when a subscription fails half way.
     entry.async_on_unload(console.async_stop)
+    # A person's time comes from several consoles: each one's news reaches their sensors.
+    said = partial(async_dispatcher_send, hass, people.SIGNAL)
+    entry.async_on_unload(console.async_add_listener(said))
+    entry.async_on_unload(said)  # gone: what it counted is not any more
     console.step_watch = StepWatch(console)
     console.step_watch.async_start()
     entry.async_on_unload(console.step_watch.async_stop)

@@ -67,7 +67,8 @@ async def test_the_cards_answer_on_the_site(site: str, path: str, theme: str, wi
         # The household: the living room linked to another console, which the other views do not show.
         await page.locator("[data-view=household]").click()
         home = page.locator("boreale-household")
-        await expect(home.locator(".parts li")).to_have_count(2)
+        await expect(home.locator(".parts:not(.who) li")).to_have_count(2)
+        await expect(home.locator(".who li")).to_have_count(3)  # Léa, one person, and Tom's two accounts apart
         await expect(home.locator(".settings div")).to_have_count(1)
         # Extra time for everyone: the demonstration takes it too (a first press shows it, a second gives it).
         half = home.locator(".row button").nth(1)

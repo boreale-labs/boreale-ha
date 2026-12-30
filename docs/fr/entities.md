@@ -293,6 +293,23 @@ les deux sont sur le broker (vu pour les consoles installées dans Home Assistan
 [Le tableau de bord Boréale](features.md#le-tableau-de-bord-boréale) a une vue *Foyer* qui montre
 tout cela sur une carte pour le groupe.
 
+**Le temps de chaque personne.** Un compte n'existe que sur sa console : pour additionner ce qu'une
+personne a joué sur toutes, dites dans PlayGuard quels comptes sont la même personne (*Consoles liées*,
+*Qui joue*). Il faut un PlayGuard qui a cet écran ; sans cette table, chaque compte garde ses capteurs sur
+sa console.
+
+| Entité | Ce qu'elle est |
+|---|---|
+| Temps de jeu de *personne* aujourd'hui (foyer) | Ce que cette personne a joué aujourd'hui sur toutes les consoles liées. |
+| Temps de jeu de *personne* sur 7 jours (foyer) | La même chose sur les sept derniers jours. |
+
+Une personne qui a des comptes sur deux consoles reçoit cette paire sur l'appareil de chaque console où
+elle a un compte : c'est le même total sur les deux, prenez-en un, jamais leur somme. L'attribut `consoles`
+donne les minutes sur chaque console, `not_counted` les consoles dont le temps n'est pas dans le total (pas
+installées dans Home Assistant, ou temps par compte non publié). Chaque compte compte une fois, et un compte
+non apparié n'est jamais ajouté à un autre. Une personne séparée dans PlayGuard garde ses capteurs, masqués,
+avec leur historique.
+
 Pulka s'appelait PlayShelf pendant son développement. Une console qui a encore
 une version PlayShelf remplit les mêmes entités, et une entité créée avant le
 nouveau nom garde son identifiant, son historique et vos automatisations : seul
