@@ -110,6 +110,13 @@ attributs ci-dessus), que le **journal** affiche sur l'appareil de la console :
 *Salon a lancé Comet Kart Racers*, *Salon a refusé Limite lundi : 5000 :
 valeur hors limites*.
 
+Les événements de Pulka (entité *Événements Pulka* : `download_finished`,
+`download_failed`, `queue_empty`) sont émis de la même façon sous le nom
+`pulka_event` (`device_id`, `console_id`, `event_type`, `title`, `reason`,
+`cause`, `pending`), et le journal les affiche aussi : *Salon a téléchargé
+Comet Kart Racers*, *Salon n'a pas pu télécharger Comet Kart Racers : espace
+libre insuffisant*.
+
 ## 🎯 Déclencheurs et conditions
 
 Dans l'éditeur d'automatisations, *Ajouter un déclencheur* et *Ajouter une
@@ -124,10 +131,16 @@ l'appareil de la console (ou sa pièce, ou l'entité elle-même).
 | `boreale.time_added` | Du temps en plus a été accordé pour aujourd'hui. |
 | `boreale.games_blocked` | Les jeux sont bloqués ; `blocked_by` : `limit` (la limite du jour, ou *Fin du jeu pour aujourd'hui*), `bedtime`, ou les deux (par défaut). |
 | `boreale.order_refused` | La console refuse un ordre. |
+| `boreale.download_finished` | Pulka termine un téléchargement. |
+| `boreale.download_failed` | Un téléchargement de Pulka échoue. |
+| `boreale.queue_emptied` | Un téléchargement terminé ou échoué laisse la file de Pulka vide. |
 
 Le `trigger.to_state` du déclencheur est l'état de l'entité *Événements*, avec
 les attributs de l'événement (`game`, `minutes_left`, `reason`…, voir
 [événements](#-événements)).
+Les trois déclencheurs de Pulka transmettent l'état de l'entité *Événements
+Pulka* (`title`, `reason`, `cause`, `pending`) ; Pulka doit être ouvert sur la
+console.
 
 | Condition | Remplie quand |
 |---|---|

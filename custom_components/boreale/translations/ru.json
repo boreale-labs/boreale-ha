@@ -1141,6 +1141,45 @@
     },
     "not_linked": {
       "message": "{name} не связана ни с одной другой консолью."
+    },
+    "logbook_download_finished": {
+      "message": "загружена игра {game}"
+    },
+    "logbook_download_failed": {
+      "message": "не удалось загрузить {game}"
+    },
+    "logbook_download_failed_why": {
+      "message": "не удалось загрузить {game}: {why}"
+    },
+    "logbook_queue_empty": {
+      "message": "в Pulka больше нечего загружать"
+    },
+    "shelf_cause_network": {
+      "message": "соединение потеряно"
+    },
+    "shelf_cause_server": {
+      "message": "сервер недоступен"
+    },
+    "shelf_cause_auth": {
+      "message": "доступ запрещён"
+    },
+    "shelf_cause_gone": {
+      "message": "больше нет на сервере"
+    },
+    "shelf_cause_certificate": {
+      "message": "ключ сервера не доверенный"
+    },
+    "shelf_cause_no_space": {
+      "message": "недостаточно свободного места"
+    },
+    "shelf_cause_corrupt": {
+      "message": "пакет повреждён"
+    },
+    "shelf_cause_server_gone": {
+      "message": "сервер удалён"
+    },
+    "shelf_cause_unsigned": {
+      "message": "не подписано Nintendo"
     }
   },
   "issues": {
@@ -1480,6 +1519,18 @@
     "order_refused": {
       "name": "Команда отклонена",
       "description": "Срабатывает, когда консоль отклоняет команду."
+    },
+    "download_finished": {
+      "name": "Загрузка завершена",
+      "description": "Срабатывает, когда Pulka завершает загрузку."
+    },
+    "download_failed": {
+      "name": "Загрузка не удалась",
+      "description": "Срабатывает, когда загрузка Pulka завершается ошибкой."
+    },
+    "queue_emptied": {
+      "name": "Очередь загрузок пуста",
+      "description": "Срабатывает, когда после завершённой или неудачной загрузки очередь Pulka пуста."
     }
   },
   "conditions": {

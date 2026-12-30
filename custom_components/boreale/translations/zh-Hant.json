@@ -1141,6 +1141,45 @@
     },
     "not_linked": {
       "message": "{name} 未與其他主機連結。"
+    },
+    "logbook_download_finished": {
+      "message": "下載了 {game}"
+    },
+    "logbook_download_failed": {
+      "message": "無法下載 {game}"
+    },
+    "logbook_download_failed_why": {
+      "message": "無法下載 {game}：{why}"
+    },
+    "logbook_queue_empty": {
+      "message": "Pulka 已沒有要下載的內容"
+    },
+    "shelf_cause_network": {
+      "message": "連線中斷"
+    },
+    "shelf_cause_server": {
+      "message": "伺服器無法使用"
+    },
+    "shelf_cause_auth": {
+      "message": "存取遭拒"
+    },
+    "shelf_cause_gone": {
+      "message": "伺服器上已沒有"
+    },
+    "shelf_cause_certificate": {
+      "message": "伺服器金鑰不受信任"
+    },
+    "shelf_cause_no_space": {
+      "message": "可用空間不足"
+    },
+    "shelf_cause_corrupt": {
+      "message": "封包已損毀"
+    },
+    "shelf_cause_server_gone": {
+      "message": "伺服器已刪除"
+    },
+    "shelf_cause_unsigned": {
+      "message": "未經 Nintendo 簽署"
     }
   },
   "issues": {
@@ -1480,6 +1519,18 @@
     "order_refused": {
       "name": "指令遭拒絕",
       "description": "主機拒絕指令時觸發。"
+    },
+    "download_finished": {
+      "name": "下載完成",
+      "description": "當 Pulka 完成一項下載時觸發。"
+    },
+    "download_failed": {
+      "name": "下載失敗",
+      "description": "當 Pulka 的一項下載失敗時觸發。"
+    },
+    "queue_emptied": {
+      "name": "下載佇列已清空",
+      "description": "當一項完成或失敗的下載使 Pulka 的佇列清空時觸發。"
     }
   },
   "conditions": {

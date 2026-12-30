@@ -1,5 +1,6 @@
 """The console's events in the logbook: "Salon started Kart Rally Deluxe",
-"Salon refused Limit Monday: 5000: value out of range"."""
+"Salon refused Limit Monday: 5000: value out of range". Pulka's too: "Salon
+downloaded Kart Rally Deluxe"."""
 
 from __future__ import annotations
 
@@ -11,7 +12,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers.translation import async_get_cached_translations
 
-from .const import DOMAIN, EVENT_PLAYGUARD
+from .const import DOMAIN, EVENT_PLAYGUARD, EVENT_PULKA, SHELF_CAUSES
 from .coordinator import PlayGuardConsole
 
 
@@ -50,4 +51,25 @@ def async_describe_events(
             LOGBOOK_ENTRY_MESSAGE: text.format(**values) if text else event_type,
         }
 
+    @callback
+    def describe_shelf(event: Event) -> dict[str, str]:
+        data = event.data
+        event_type = str(data.get("event_type"))
+        console = _console(hass, data.get("console_id"))
+        texts = async_get_cached_translations(hass, hass.config.language, "exceptions", DOMAIN)
+
+        def told(key: str) -> str | None:
+            return texts.get(f"component.{DOMAIN}.exceptions.{key}.message")
+
+        why = None
+        if event_type == "download_failed":
+            cause = data.get("cause")
+            why = (told(f"shelf_cause_{cause}") if cause in SHELF_CAUSES else None) or data.get("reason")
+        text = told(f"logbook_{event_type}_why" if why else f"logbook_{event_type}")
+        return {
+            LOGBOOK_ENTRY_NAME: console.name if console else "Pulka",
+            LOGBOOK_ENTRY_MESSAGE: text.format(game=data.get("title") or "?", why=why) if text else event_type,
+        }
+
     async_describe_event(DOMAIN, EVENT_PLAYGUARD, describe)
+    async_describe_event(DOMAIN, EVENT_PULKA, describe_shelf)

@@ -33,7 +33,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import PlayGuardConfigEntry
 from .const import DOMAIN, HIDDEN_HERE, SHELF_EVENT_TYPES, SHELF_PAUSE, SHELF_RESUME
-from .coordinator import PlayGuardConsole
+from .coordinator import PlayGuardConsole, shelf_details
 from .entities import dig
 
 
@@ -220,12 +220,7 @@ class ShelfEventEntity(ShelfEntity, EventEntity):
         event_type = doc.get("event_type")
         if event_type not in SHELF_EVENT_TYPES:
             return
-        attributes: dict[str, Any] = {"ts": doc.get("ts")}
-        for key in ("title", "reason", "cause"):
-            value = doc.get(key)
-            attributes[key] = value if isinstance(value, str) and value else None
-        pending = doc.get("pending")
-        attributes["pending"] = pending if isinstance(pending, int) and not isinstance(pending, bool) else None
+        attributes = {"ts": doc.get("ts"), **shelf_details(doc)}
         self._trigger_event(event_type, attributes)
         self.async_write_ha_state()
 

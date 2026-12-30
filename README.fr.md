@@ -52,7 +52,7 @@ PlayGuard publie aussi lui-même la découverte MQTT de Home Assistant : la cons
 - **Tableau de bord** *(à partir de la 0.11)* : une carte par console avec le temps restant, les jeux de la journée sur une frise et des boutons de temps en plus, les sept derniers jours par compte, la limite de chaque jour, une vue Pulka et une vue du foyer pour les consoles liées dans PlayGuard, avec le temps de chaque personne sur toutes, générée depuis les consoles ajoutées. Les cartes sont aussi dans le sélecteur de cartes. [Tableau de bord](docs/fr/features.md#le-tableau-de-bord-boréale)
 - **Actions** : `set_limits`, `add_bonus_time`, `apply_profile`, `stop_today`, `lock_now`, `get_play_time`… Un ordre refusé par la console échoue avec sa raison. [Actions](docs/fr/actions-and-events.md)
 - **Ordres en attente** : quand la console dort, les dernières valeurs restent et un ordre attend son réveil sur le broker.
-- **Déclencheurs, conditions et événements** : jeu lancé ou arrêté, temps bientôt écoulé, limite atteinte, ordre refusé.
+- **Déclencheurs, conditions et événements** : jeu lancé ou arrêté, temps bientôt écoulé, limite atteinte, ordre refusé ; les téléchargements de Pulka *(à partir de la 0.11)*.
 - **Assist** : des intentions pour le temps de jeu du jour et le temps en plus.
 - **Alertes** *(à partir de la 0.11)* : une notification sur les téléphones choisis quand le temps est bientôt écoulé, quand il est écoulé et au coucher, avec un bouton pour donner du temps en plus. [Alertes](docs/fr/features.md#les-alertes-sur-votre-téléphone)
 - **Blueprints** : du temps en plus quand une corvée est faite, une autre limite les jours de repos, résumés du soir et de la semaine… [Exemples](docs/fr/examples.md)

@@ -43,7 +43,8 @@ publishes Home Assistant's MQTT discovery itself. The integration adds:
   reason, waiting for PlayGuard's confirmation), for automations.
 - **Triggers and conditions** of its own in the automation editor: a game
   started or stopped, time running out, games blocked, an order refused; a
-  game played, the limit reached, parental controls on.
+  game played, the limit reached, parental controls on. With Pulka: a
+  download finished or failed, the queue emptied.
 - **Assist and AI assistants**: today's play time, extra time, no more play
   today, by voice or chat; `get_play_time` returns the day's or the week's
   play time to a script.
@@ -58,7 +59,7 @@ publishes Home Assistant's MQTT discovery itself. The integration adds:
 - **Repairs** when you need to act (a setting on the console that refuses
   the orders included; each one links to its [explanation](https://ha.boreale.dev/repairs/), in Home Assistant's language; they belong to their console's entry, so a reload does not make them disappear and come back, an ignored one stays ignored until the problem is gone, and they are hidden while the entry is disabled and removed with it), **diagnostics** with the console's last state and its
   last diagnostic report, Pulka's state when it is announced, names left out (on the entry and on the device), and
-  the console's events in the **logbook**.
+  the console's events and Pulka's in the **logbook**.
 - **[Alerts](#alerts-on-your-phone)** on the parents' phones when play time runs
   out, with a button for extra time.
 - **Blueprints**, ready-made automations: time is up or almost up with extra

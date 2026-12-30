@@ -1141,6 +1141,45 @@
     },
     "not_linked": {
       "message": "{name} não está vinculado a nenhum outro console."
+    },
+    "logbook_download_finished": {
+      "message": "baixou {game}"
+    },
+    "logbook_download_failed": {
+      "message": "não conseguiu baixar {game}"
+    },
+    "logbook_download_failed_why": {
+      "message": "não conseguiu baixar {game}: {why}"
+    },
+    "logbook_queue_empty": {
+      "message": "não tem mais nada para baixar no Pulka"
+    },
+    "shelf_cause_network": {
+      "message": "conexão perdida"
+    },
+    "shelf_cause_server": {
+      "message": "servidor indisponível"
+    },
+    "shelf_cause_auth": {
+      "message": "acesso recusado"
+    },
+    "shelf_cause_gone": {
+      "message": "não está mais no servidor"
+    },
+    "shelf_cause_certificate": {
+      "message": "chave do servidor não aceita"
+    },
+    "shelf_cause_no_space": {
+      "message": "espaço livre insuficiente"
+    },
+    "shelf_cause_corrupt": {
+      "message": "pacote danificado"
+    },
+    "shelf_cause_server_gone": {
+      "message": "servidor removido"
+    },
+    "shelf_cause_unsigned": {
+      "message": "não assinado pela Nintendo"
     }
   },
   "issues": {
@@ -1480,6 +1519,18 @@
     "order_refused": {
       "name": "Ordem recusada",
       "description": "É acionado quando o console recusa uma ordem."
+    },
+    "download_finished": {
+      "name": "Download concluído",
+      "description": "É acionado quando o Pulka conclui um download."
+    },
+    "download_failed": {
+      "name": "Falha no download",
+      "description": "É acionado quando um download do Pulka falha."
+    },
+    "queue_emptied": {
+      "name": "Fila de downloads vazia",
+      "description": "É acionado quando um download concluído ou com falha deixa a fila do Pulka vazia."
     }
   },
   "conditions": {
