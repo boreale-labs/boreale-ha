@@ -200,7 +200,8 @@ async def _async_day(hass: HomeAssistant, console: PlayGuardConsole, now: dateti
         "locked": timer.get("console_locked") is True,
         "unlocked": unlocked,
         "refused": refused,
-        "asks": (state.get("link") or {}).get("policy") == "ask",
+        "asks": console.asks,
+        "confirms": console.confirms_group,
         "day_start": _timestamp(midnight),
         "day_end": _timestamp(dt_util.start_of_local_day(now.date() + timedelta(days=1))),
         "sessions": await _async_played(hass, console, midnight, now, playing),
@@ -372,6 +373,10 @@ def _common(console: PlayGuardConsole, now: datetime) -> dict[str, Any] | None:
         "own": group.minutes(doc.get("own_min")),
         "applied": doc.get("applied") is True,
         "conflict": doc.get("conflict") is True,
+        # The orders for the group this console was to confirm: waiting, or what became of them.
+        "orders": [
+            {k: order[k] for k in ("entity", "payload", "status", "at")} for order in console.group_orders.values()
+        ],
         # Who is who across the group's consoles (people.py); None while no console told it.
         "people": None
         if (persons := people.table(console)) is None

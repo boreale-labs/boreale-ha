@@ -1134,7 +1134,7 @@
       "message": "les consoles liées ne partagent aucun temps aujourd'hui : il n'y a pas de limite, ou les règles sont désactivées"
     },
     "group_needs_auto": {
-      "message": "La console n'exécute un ordre pour les consoles liées que si les ordres à distance sont automatiques. Changez-le dans PlayGuard."
+      "message": "La console ne sait pas encore faire confirmer un ordre pour les consoles liées. Mettez à jour PlayGuard et son agent, ou rendez les ordres à distance automatiques dans PlayGuard."
     },
     "not_linked": {
       "message": "{name} n'est liée à aucune autre console."

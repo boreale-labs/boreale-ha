@@ -200,6 +200,17 @@ export function players(rows, table) {
   };
 }
 
+/** The orders for the group to be confirmed on one of its consoles, and what became of the last ones, oldest
+ * first: {entity, payload, status, at, console}. Per order's entity, the newest one among the consoles. */
+function asked(consoles) {
+  const latest = new Map();
+  for (const c of consoles)
+    for (const order of c.common.orders ?? []) {
+      if (!(latest.get(order.entity)?.at > order.at)) latest.set(order.entity, { ...order, console: c });
+    }
+  return [...latest.values()].sort((a, b) => a.at - b.at);
+}
+
 /** The play time a group shares, for the card of the console `id` (a device's; else the first group).
  *
  * Each console's agent tells the common time as it counts it, and Home Assistant works nothing out: the card says
@@ -253,5 +264,6 @@ export function household(consoles, id = null) {
     away: told ? rows.slice(1).filter((one) => one.how === "away") : [],
     conflict: said.conflict,
     pending: told && limited && !said.applied && speaker.online,
+    asked: asked(here),
   };
 }

@@ -1134,7 +1134,7 @@
       "message": "今天已连结的主机没有共享时间：没有上限，或规则已关闭"
     },
     "group_needs_auto": {
-      "message": "只有当远程指令设为自动时，主机才会执行针对已连结主机的指令。请在 PlayGuard 中更改。"
+      "message": "主机暂时无法确认针对已关联主机的指令。请更新 PlayGuard 及其代理，或在 PlayGuard 中将远程指令设为自动执行。"
     },
     "not_linked": {
       "message": "{name} 未与其他主机连结。"

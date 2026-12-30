@@ -133,7 +133,8 @@ install, nothing to write. It shows every console you added, and each new one by
   minutes the others keep for it; settings in conflict and a limit a console has not written yet
   are said as well. **Extra time for everyone** (+15, +30 or +1 h: a first press shows it, a second
   gives it) and the **offline buffer** are set from the card, for the whole group: the order goes to
-  one console and the others follow. The day's limit is each console's rules': change it in the
+  one console and the others follow. When that console asks before carrying orders out, the card says on
+  which console each change is to be confirmed, then whether it was accepted, refused or expired. The day's limit is each console's rules': change it in the
   *Rules* view of any of them, and it applies to all. Nothing is worked out in Home Assistant: the card says what the console of the
   card tells, or another one of its group while that one sleeps. The day of a linked console also
   says what the household played.

@@ -348,6 +348,18 @@ class Lab:
             "playguard/people", table | {"people": [{"id": "p1", "name": "Léa", "accounts": lea}]}
         )
 
+    def asks(self, on: bool, confirms: bool = True) -> None:
+        """The living room's console asks before it carries an order out, or no longer; `confirms`: its agent
+        can ask for an order for the group too."""
+        agent = self.agents[LIVING]
+        capabilities = agent.docs["capabilities"]
+        module = {**capabilities["modules"]["playguard"], "group_confirm": confirms}
+        agent.docs["capabilities"] = {**capabilities, "modules": {**capabilities["modules"], "playguard": module}}
+        agent.publish("capabilities", agent.docs["capabilities"])
+        state = agent.docs["playguard/state"]
+        state["link"] = {**state["link"], "policy": "ask" if on else "auto"}
+        agent.publish("playguard/state", state)
+
     def unlink(self) -> None:
         """Each console on its own again."""
         for console in (LIVING, PLAYROOM):

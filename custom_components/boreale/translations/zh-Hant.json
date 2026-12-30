@@ -1134,7 +1134,7 @@
       "message": "今天已連結的主機沒有共享時間：沒有上限，或規則已關閉"
     },
     "group_needs_auto": {
-      "message": "只有當遠端指令設為自動時，主機才會執行針對已連結主機的指令。請在 PlayGuard 中變更。"
+      "message": "主機暫時無法確認針對已連結主機的指令。請更新 PlayGuard 及其代理程式，或在 PlayGuard 中將遠端指令設為自動執行。"
     },
     "not_linked": {
       "message": "{name} 未與其他主機連結。"

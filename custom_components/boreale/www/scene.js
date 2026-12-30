@@ -215,6 +215,11 @@ button:disabled { opacity: .6; cursor: default; }
 .picked .grow { flex-basis: auto; }
 .whole { flex-basis: 100%; }
 .push { margin-left: auto; }
+.asked { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; } .asked:empty { display: none; } .wide .asked { max-width: 440px; }
+.asked li { display: flex; gap: 10px; align-items: center; padding: 9px 12px; border: 1px solid var(--edge); border-radius: 12px; font-size: 14px; font-weight: 600; }
+.asked i { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 2px solid currentColor; font: 700 12px/1 var(--ha-font-family-body, Roboto, sans-serif); color: var(--muted); }
+.asked .waiting { border-color: var(--warn); } .asked .waiting i { color: var(--warn); }
+.asked .applied i { color: var(--accent); } .asked .refused i, .asked .expired i { color: var(--warn); }
 .note { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
 .note:empty { display: none; }
 .note.strong { color: var(--warn); font-weight: 600; }

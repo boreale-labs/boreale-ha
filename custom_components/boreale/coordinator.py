@@ -47,6 +47,7 @@ from .const import (
     DOMAIN,
     EVENT_PLAYGUARD,
     EVENT_TYPES,
+    GROUP_OUTCOME_S,
     KAIHEN_FORK_NAMES,
     LIMIT_ORDERS,
     MANUFACTURER,
@@ -97,6 +98,8 @@ REPORT_MAX = 128 * 1024
 APPLIED = "command_applied"
 REFUSED = "command_rejected"
 WAITING = "command_waiting"
+# What became of an order for the group that the console asked about.
+ASK_WAITING, ASK_APPLIED, ASK_REFUSED, ASK_EXPIRED = "waiting", "applied", "refused", "expired"
 # The refusals a setting on the console explains, and whether the state still
 # says it: a repair issue tells which setting, until the state shows it changed.
 SETTINGS_REFUSING: dict[str, Callable[[dict[str, Any]], bool]] = {
@@ -225,6 +228,9 @@ class PlayGuardConsole:
         self._waiters: list[tuple[str, str, asyncio.Future[dict[str, Any] | None]]] = []
         self._unsubscribe: list[CALLBACK_TYPE] = []
         self._statistics_timer: CALLBACK_TYPE | None = None
+        # The orders for the group that were to be confirmed on the console, by entity (_follow_group_order).
+        self.group_orders: dict[str, dict[str, Any]] = {}
+        self._group_timers: dict[str, CALLBACK_TYPE] = {}
         self.statistics_right = False  # their days checked (async_right_days), once per start
         self._discovery_sent = False
         self._leftovers_cleared = False  # what it left under its former ids, once per start
@@ -387,6 +393,8 @@ class PlayGuardConsole:
         for unsub in self._unsubscribe:
             unsub()
         self._unsubscribe.clear()
+        for key in list(self._group_timers):
+            self._drop_group_order(key)
         if self._statistics_timer:
             self._statistics_timer()
             self._statistics_timer = None
@@ -1302,6 +1310,57 @@ class PlayGuardConsole:
 
     # ---- orders ----
 
+    @property
+    def asks(self) -> bool:
+        """Whether the console asks before it carries an order out (PlayGuard's *Ask on the console*)."""
+        return dig(self.state, ("link", "policy")) == "ask"
+
+    @property
+    def confirms_group(self) -> bool:
+        """Whether an order for the group can be confirmed on this console: its agent says so (`capabilities`)."""
+        return dig(self.capabilities, ("modules", MODULE, "group_confirm")) is True
+
+    @callback
+    def _follow_group_order(self, event: str, key: str, payload: str, reason: Any) -> None:
+        """Keeps what became of an order for the group that was to be confirmed on the console, for the
+        household's card: waiting for it, then applied, refused or expired. A waiting one is dropped when the
+        broker drops its order, an outcome after GROUP_OUTCOME_S."""
+        asked = self.group_orders.get(key)
+        same = (
+            asked is not None and asked["status"] == ASK_WAITING and asked["payload"].casefold() == payload.casefold()
+        )
+        if not (same or self.asks or event == WAITING):
+            return  # carried out without asking: the answer to the action says it all
+        if event == WAITING:
+            status, lasts = ASK_WAITING, ORDER_EXPIRY_S
+        elif event == APPLIED:
+            status, lasts = ASK_APPLIED, GROUP_OUTCOME_S
+        else:
+            status, lasts = (ASK_EXPIRED if reason == "expired" else ASK_REFUSED), GROUP_OUTCOME_S
+        self._drop_group_order(key)
+        self.group_orders[key] = {
+            "entity": key,
+            "payload": payload,
+            "status": status,
+            "reason": reason if isinstance(reason, str) and status != ASK_APPLIED else None,
+            "at": dt_util.utcnow().timestamp(),
+        }
+
+        @callback
+        def _forget(_now: datetime) -> None:
+            self._group_timers.pop(key, None)
+            self.group_orders.pop(key, None)
+            self._changed()
+
+        self._group_timers[key] = async_call_later(self.hass, lasts, _forget)
+        self._changed()
+
+    @callback
+    def _drop_group_order(self, key: str) -> None:
+        if timer := self._group_timers.pop(key, None):
+            timer()
+        self.group_orders.pop(key, None)
+
     def check_order(self, key: str, write: str, payload: str) -> None:
         """Refuses an order the console would refuse anyway, saying why."""
         if write == WRITE_NONE:
@@ -1316,9 +1375,9 @@ class PlayGuardConsole:
             if refusing(self.state):
                 self._refusal_issue(reason)
                 raise ServiceValidationError(translation_domain=DOMAIN, translation_key=reason)
-        # The agent carries an order for the group out by itself and never hands it to PlayGuard to be
-        # confirmed: under "ask" it would wait for nothing.
-        if key.startswith("group_") and dig(self.state, ("link", "policy")) == "ask":
+        # Under "ask", an order for the group waits for a PlayGuard that confirms it on the console. An older
+        # agent or PlayGuard never asks: the order would wait for nothing.
+        if key.startswith("group_") and self.asks and not self.confirms_group:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="group_needs_auto")
 
     @property
@@ -1435,6 +1494,8 @@ class PlayGuardConsole:
         if event_type == APPLIED:
             persistent_notification.async_dismiss(self.hass, self._notification)
         sent = payload.casefold() if isinstance(payload, str) else None
+        if isinstance(key, str) and key.startswith("group_") and isinstance(payload, str):
+            self._follow_group_order(event_type, key, payload, doc.get("reason"))
         for order, value, answer in self._waiters:
             if order == key and value == sent and not answer.done():
                 answer.set_result(doc)

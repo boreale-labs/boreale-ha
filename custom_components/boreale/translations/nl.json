@@ -1134,7 +1134,7 @@
       "message": "de gekoppelde consoles delen vandaag geen tijd: er is geen limiet of de regels staan uit"
     },
     "group_needs_auto": {
-      "message": "De console voert een opdracht voor de gekoppelde consoles alleen uit als externe opdrachten automatisch zijn. Pas dit aan in PlayGuard."
+      "message": "De console kan een opdracht voor de gekoppelde consoles nog niet laten bevestigen. Werk PlayGuard en de agent bij, of zet opdrachten op afstand in PlayGuard op automatisch."
     },
     "not_linked": {
       "message": "{name} is aan geen andere console gekoppeld."

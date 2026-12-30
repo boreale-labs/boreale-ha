@@ -12,6 +12,7 @@ const PREVIEW = 12000; // how long a first press waits for the second
 const ANSWER = 6000; // how long what became of an order stays
 const BUFFER_STEP = 5;
 const HOUSES = 4; // on the shore, at most: the list under it has them all
+const ASKED = { waiting: "ask_waiting", applied: "ask_applied", refused: "ask_refused", expired: "ask_expired" };
 const PARTS = ["var(--part-1)", "var(--part-2)", "var(--part-3)", "var(--part-4)"];
 const part = (i) => PARTS[i % PARTS.length];
 // How the common time stands, as the agents say it.
@@ -67,7 +68,9 @@ export class HouseholdCard extends BorealeCard {
     this.stepper = h("div", { className: "stepper", role: "group" }, this.less, this.value, this.more, this.set);
     this.buffer = h("div", { className: "buffer" }, this.bufferTitle, this.stepper);
     this.answer = h("p", { className: "note", role: "status" });
-    this.build(this.note, this.who, this.heading, this.list, this.facts, this.extra, this.buffer, this.answer, this.where);
+    // The orders a console is to confirm, then what became of them.
+    this.asked = h("ul", { className: "asked", role: "status" });
+    this.build(this.note, this.who, this.heading, this.list, this.facts, this.extra, this.buffer, this.asked, this.answer, this.where);
   }
 
   show(c) {
@@ -288,9 +291,10 @@ export class HouseholdCard extends BorealeCard {
 
   #orders(home) {
     const { format } = this;
-    // Under "ask" the console would never carry an order for the group out.
+    // Under "ask" each order is confirmed on the console; an older agent or PlayGuard cannot, and takes none.
     const asks = !!home.speaker.playguard?.asks;
-    const off = this.#busy || asks;
+    const confirms = asks && !!home.speaker.playguard.confirms;
+    const off = this.#busy || (asks && !confirms);
     this.givesTitle.textContent = format.t("common_extra");
     this.row.setAttribute("aria-label", format.t("common_extra"));
     this.extra.hidden = home.quota == null;
@@ -314,9 +318,31 @@ export class HouseholdCard extends BorealeCard {
     this.set.hidden = this.#buffer === null || this.#buffer === home.buffer;
     this.set.disabled = off;
     this.set.textContent = format.t("save", { a: format.duration(minutes) });
-    const said = this.#answer?.text ?? (asks && (!this.extra.hidden || !this.buffer.hidden) ? format.t("common_asks") : "");
+    this.#asked(home);
+    const usable = !this.extra.hidden || !this.buffer.hidden;
+    // Once the list says what the console is asked, "sent" has nothing to add.
+    const answer = this.#answer && (this.#answer.strong || this.#busy || !home.asked.length) ? this.#answer : null;
+    const hint = asks && usable ? format.t(confirms ? "common_confirm" : "common_asks", { a: home.speaker.name }) : "";
+    const said = answer?.text ?? hint;
     if (this.answer.textContent !== said) this.answer.textContent = said;
-    this.answer.classList.toggle("strong", !!this.#answer?.strong);
+    this.answer.classList.toggle("strong", !!answer?.strong);
+  }
+
+  #asked(home) {
+    const { format } = this;
+    const mark = { waiting: "…", applied: "✓", refused: "✕", expired: "✕" };
+    const said = home.asked.map((order) => {
+      // The amount is in the name of the fixed buttons, else in the value.
+      const amount = format.duration(Number(order.entity.match(/_(\d+)$/)?.[1] ?? order.payload));
+      const what = format.t(order.entity === "group_offline_cap" ? "ask_buffer" : "ask_extra", { a: amount });
+      return { status: order.status, text: format.t(ASKED[order.status], { a: order.console.name, b: what }) };
+    });
+    const key = JSON.stringify(said);
+    if (this.asked.dataset.said === key) return; // a screen reader is told once
+    this.asked.dataset.said = key;
+    this.asked.replaceChildren(
+      ...said.map(({ status, text }) => h("li", { className: status }, h("i", { "aria-hidden": "true" }, mark[status]), h("span", {}, text))),
+    );
   }
 
   #clear() {

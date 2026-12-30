@@ -507,6 +507,36 @@ async def test_extra_time_and_the_buffer_are_for_the_household(linked: dashboard
     await expect(home.locator(".buffer button.chosen")).to_be_hidden()
 
 
+async def test_an_order_for_the_household_is_confirmed_on_a_console(linked: dashboard_lab.Lab, opened: Any) -> None:
+    await asyncio.to_thread(linked.asks, True)
+    page = await opened("/household")
+    home = page.locator("boreale-household")
+    await expect(home).to_contain_text("Each change is confirmed on Living room")
+    give = home.get_by_role("button", name="+15 min", exact=True)
+    await expect(give).to_be_enabled()
+    asked = home.locator(".asked li")
+    for refusal, said in (
+        (None, "accepted on"),
+        ("not_confirmed", "refused on"),
+        ("expired", "expired, not confirmed on"),
+    ):
+        await home.get_by_role("button", name="+15 min", exact=True).click()
+        await home.get_by_role("button", name="Give +15 min").click()
+        await expect(asked).to_have_text("…+15 min for everyone: confirm it on Living room")
+        await asyncio.to_thread(linked.agents[LIVING].answer, refusal)
+        await expect(asked).to_contain_text(f"+15 min for everyone: {said} Living room")
+    await asyncio.to_thread(linked.asks, False)
+
+
+async def test_a_console_that_cannot_confirm_takes_no_order(linked: dashboard_lab.Lab, opened: Any) -> None:
+    await asyncio.to_thread(linked.asks, True, False)
+    page = await opened("/household")
+    home = page.locator("boreale-household")
+    await expect(home).to_contain_text("update PlayGuard and its agent")
+    await expect(home.get_by_role("button", name="+15 min", exact=True)).to_be_disabled()
+    await asyncio.to_thread(linked.asks, False)
+
+
 async def test_no_household_without_linked_consoles(opened: Any) -> None:
     page = await opened()
     await expect(card(page, "Living room").locator(".figure")).to_have_text("55 min")

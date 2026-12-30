@@ -274,10 +274,17 @@ qu'elle n'a pas de groupe, comme celles de Pulka.
 suivent : celle que vous utilisez quand elle est sur le broker, sinon une console liée qui y est (installée
 dans Home Assistant), sinon l'ordre attend la vôtre. Les actions `boreale.add_group_bonus_time` et
 `boreale.set_group_offline_buffer` envoient un ordre par groupe, quelle que soit la cible. Comme tout ordre
-qui change le temps de jeu, ils demandent le pilotage du minuteur à distance, et ils sont refusés tant que
-les ordres à distance de la console demandent une confirmation : l'agent les exécute seul et PlayGuard ne
-demande jamais rien. Le temps supplémentaire demande une limite ce jour-là. Celui donné à une seule console
-(*Temps en plus +15 min*, `boreale.add_bonus_time`) reste à cette console, en plus.
+qui change le temps de jeu, ils demandent le pilotage du minuteur à distance. Le temps supplémentaire
+demande une limite ce jour-là. Celui donné à une seule console liée (*Temps en plus +15 min*,
+`boreale.add_bonus_time`) vaut aussi pour le groupe.
+
+**Quand la console demande d'abord.** Avec *Demander sur la console*, un ordre pour le groupe attend
+(événement `command_waiting`) que PlayGuard soit à l'écran sur la console qui l'a reçu ; le parent l'y
+confirme avec le code parental, une fois pour toutes les consoles liées. La carte *Foyer* dit de quelle
+console il s'agit, puis si l'ordre a été accepté, refusé ou s'il a expiré. L'ordre attend tant que
+PlayGuard reste fermé, et un ordre envoyé depuis trop longtemps est abandonné (expiré) à l'ouverture de
+PlayGuard. Il faut un PlayGuard et un agent capables de demander pour le groupe : avec des versions plus
+anciennes, Home Assistant refuse l'ordre tout de suite, puisque rien ne serait jamais demandé.
 
 *Console liée hors de portée* s'active deux minutes après le dernier signe de la console (les agents ne
 distinguent pas veille et absence). Jusqu'à son retour, les autres consoles comptent ce qu'elle avait joué

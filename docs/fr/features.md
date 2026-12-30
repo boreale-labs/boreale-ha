@@ -147,7 +147,9 @@ suivantes d'elles-mêmes.
   est nommée, avec les minutes que les autres lui gardent ; des réglages en conflit et une limite
   qu'une console n'a pas encore écrite sont dits aussi. **Du temps en plus pour tous** (+15, +30 ou
   +1 h : un premier appui le montre, le second le donne) et le **tampon hors ligne** se règlent depuis
-  la carte, pour tout le groupe : l'ordre va à une console et les autres suivent. La limite du jour
+  la carte, pour tout le groupe : l'ordre va à une console et les autres suivent. Quand cette console
+  demande avant d'exécuter les ordres, la carte dit sur quelle console confirmer chaque changement, puis
+  s'il a été accepté, refusé ou s'il a expiré. La limite du jour
   est celle des règles de chaque console : changez-la dans la vue *Règles* de l'une d'elles, elle vaut
   pour toutes. Home Assistant ne calcule rien : la carte dit ce qu'annonce la console de la carte, ou
   une autre de son groupe pendant qu'elle dort. La journée d'une console liée dit aussi ce que le
