@@ -1141,6 +1141,45 @@
     },
     "not_linked": {
       "message": "{name} is aan geen andere console gekoppeld."
+    },
+    "logbook_download_finished": {
+      "message": "heeft {game} gedownload"
+    },
+    "logbook_download_failed": {
+      "message": "kon {game} niet downloaden"
+    },
+    "logbook_download_failed_why": {
+      "message": "kon {game} niet downloaden: {why}"
+    },
+    "logbook_queue_empty": {
+      "message": "heeft in Pulka niets meer te downloaden"
+    },
+    "shelf_cause_network": {
+      "message": "verbinding verbroken"
+    },
+    "shelf_cause_server": {
+      "message": "server niet beschikbaar"
+    },
+    "shelf_cause_auth": {
+      "message": "toegang geweigerd"
+    },
+    "shelf_cause_gone": {
+      "message": "niet meer op de server"
+    },
+    "shelf_cause_certificate": {
+      "message": "serversleutel niet vertrouwd"
+    },
+    "shelf_cause_no_space": {
+      "message": "niet genoeg vrije ruimte"
+    },
+    "shelf_cause_corrupt": {
+      "message": "beschadigd pakket"
+    },
+    "shelf_cause_server_gone": {
+      "message": "server verwijderd"
+    },
+    "shelf_cause_unsigned": {
+      "message": "niet ondertekend door Nintendo"
     }
   },
   "issues": {
@@ -1480,6 +1519,18 @@
     "order_refused": {
       "name": "Opdracht geweigerd",
       "description": "Activeert wanneer de console een opdracht weigert."
+    },
+    "download_finished": {
+      "name": "Download voltooid",
+      "description": "Wordt geactiveerd wanneer Pulka een download voltooit."
+    },
+    "download_failed": {
+      "name": "Download mislukt",
+      "description": "Wordt geactiveerd wanneer een download van Pulka mislukt."
+    },
+    "queue_emptied": {
+      "name": "Downloadwachtrij leeg",
+      "description": "Wordt geactiveerd wanneer een voltooide of mislukte download de wachtrij van Pulka leeg achterlaat."
     }
   },
   "conditions": {

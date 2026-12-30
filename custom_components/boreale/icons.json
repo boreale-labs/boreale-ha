@@ -427,6 +427,15 @@
     },
     "order_refused": {
       "trigger": "mdi:close-octagon-outline"
+    },
+    "download_finished": {
+      "trigger": "mdi:download-circle-outline"
+    },
+    "download_failed": {
+      "trigger": "mdi:alert-circle-outline"
+    },
+    "queue_emptied": {
+      "trigger": "mdi:tray-remove"
     }
   },
   "conditions": {

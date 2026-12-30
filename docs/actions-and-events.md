@@ -105,6 +105,12 @@ Each event is also fired on Home Assistant's event bus as `playguard_event`
 **logbook** shows on the console's device: *Salon started Comet Kart
 Racers*, *Salon refused Limit Monday: 5000: value out of range*.
 
+Pulka's events (*Pulka events* entity: `download_finished`, `download_failed`,
+`queue_empty`) are fired the same way as `pulka_event` (`device_id`,
+`console_id`, `event_type`, `title`, `reason`, `cause`, `pending`), and the
+logbook shows them too: *Salon downloaded Comet Kart Racers*, *Salon could not
+download Comet Kart Racers: not enough free space*.
+
 ## 🎯 Triggers and conditions
 
 In the automation editor, *Add trigger* and *Add condition* offer the
@@ -119,9 +125,14 @@ area, or the entity itself).
 | `boreale.time_added` | Extra time was given for today. |
 | `boreale.games_blocked` | Games are blocked; `blocked_by`: `limit` (the day's limit, or *No more play today*), `bedtime`, or both (the default). |
 | `boreale.order_refused` | The console refuses an order. |
+| `boreale.download_finished` | Pulka finishes a download. |
+| `boreale.download_failed` | A download of Pulka fails. |
+| `boreale.queue_emptied` | A finished or failed download leaves Pulka's queue empty. |
 
 The trigger's `trigger.to_state` is the *Events* entity's state, with the
 event's attributes (`game`, `minutes_left`, `reason` …, see [events](#-events)).
+Pulka's three triggers hand over the *Pulka events* entity's state (`title`,
+`reason`, `cause`, `pending`); Pulka has to be open on the console.
 
 | Condition | Passes when |
 |---|---|

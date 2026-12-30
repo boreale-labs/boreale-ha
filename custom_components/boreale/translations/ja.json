@@ -1141,6 +1141,45 @@
     },
     "not_linked": {
       "message": "{name} はほかの本体とリンクされていません。"
+    },
+    "logbook_download_finished": {
+      "message": "{game} をダウンロードしました"
+    },
+    "logbook_download_failed": {
+      "message": "{game} をダウンロードできませんでした"
+    },
+    "logbook_download_failed_why": {
+      "message": "{game} をダウンロードできませんでした：{why}"
+    },
+    "logbook_queue_empty": {
+      "message": "Pulka のダウンロードはすべて終わりました"
+    },
+    "shelf_cause_network": {
+      "message": "接続が切れました"
+    },
+    "shelf_cause_server": {
+      "message": "サーバーが応答しません"
+    },
+    "shelf_cause_auth": {
+      "message": "アクセスが拒否されました"
+    },
+    "shelf_cause_gone": {
+      "message": "サーバーにもうありません"
+    },
+    "shelf_cause_certificate": {
+      "message": "サーバーの鍵が信頼されていません"
+    },
+    "shelf_cause_no_space": {
+      "message": "空き容量が足りません"
+    },
+    "shelf_cause_corrupt": {
+      "message": "パッケージが破損しています"
+    },
+    "shelf_cause_server_gone": {
+      "message": "サーバーが削除されました"
+    },
+    "shelf_cause_unsigned": {
+      "message": "Nintendo の署名がありません"
     }
   },
   "issues": {
@@ -1480,6 +1519,18 @@
     "order_refused": {
       "name": "指示を拒否",
       "description": "本体が指示を拒否したときにトリガーします。"
+    },
+    "download_finished": {
+      "name": "ダウンロード完了",
+      "description": "Pulka がダウンロードを完了したときに実行されます。"
+    },
+    "download_failed": {
+      "name": "ダウンロード失敗",
+      "description": "Pulka のダウンロードが失敗したときに実行されます。"
+    },
+    "queue_emptied": {
+      "name": "ダウンロード待ちがなくなった",
+      "description": "完了または失敗したダウンロードで Pulka の待ち行列が空になったときに実行されます。"
     }
   },
   "conditions": {

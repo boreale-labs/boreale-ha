@@ -95,7 +95,8 @@ async def test_descriptions(hass: HomeAssistant, setup) -> None:
     assert await async_setup_component(hass, automation.DOMAIN, {})
     triggers = await trigger.async_get_all_descriptions(hass)
     conditions = await condition.async_get_all_descriptions(hass)
-    for key in ("game_started", "game_stopped", "time_running_out", "games_blocked", "order_refused"):
+    keys = ("game_started", "game_stopped", "time_running_out", "games_blocked", "order_refused")
+    for key in (*keys, "download_finished", "download_failed", "queue_emptied"):
         assert triggers[f"{DOMAIN}.{key}"]["target"], key
     assert triggers[f"{DOMAIN}.games_blocked"]["fields"]["blocked_by"]["default"] == ["limit", "bedtime"]
     for key in ("is_playing", "limit_reached", "parental_controls_on"):

@@ -1,5 +1,6 @@
 """The console's triggers: a game started or stopped, a few minutes left,
-games blocked, an order refused (its Events entity, by event type)."""
+games blocked, an order refused (its Events entity, by event type); a download
+of Pulka finished or failed, its queue emptied (its Pulka events entity)."""
 
 from __future__ import annotations
 
@@ -24,14 +25,15 @@ BLOCKED_BY = ("limit", "bedtime")
 
 
 class ConsoleEventTrigger(StatelessEntityTriggerBase):
-    """One of the console's events, on its Events entity."""
+    """One of the console's events, on one of its two event entities."""
 
     _domain_specs = {"event": DomainSpec()}
     _event_type: str
+    _key = "events"
 
     @override
     def entity_filter(self, entities: set[str]) -> set[str]:
-        return console_entities(self._hass, super().entity_filter(entities), "events")
+        return console_entities(self._hass, super().entity_filter(entities), self._key)
 
     @override
     def is_valid_state(self, state: State, report_not_triggered: NotTriggeredReasonReporter) -> bool:
@@ -41,6 +43,14 @@ class ConsoleEventTrigger(StatelessEntityTriggerBase):
 def _event_trigger(event_type: str) -> type[ConsoleEventTrigger]:
     class _Trigger(ConsoleEventTrigger):
         _event_type = event_type
+
+    return _Trigger
+
+
+def _shelf_trigger(event_type: str) -> type[ConsoleEventTrigger]:
+    class _Trigger(ConsoleEventTrigger):
+        _event_type = event_type
+        _key = "shelf_events"
 
     return _Trigger
 
@@ -78,6 +88,9 @@ TRIGGERS: dict[str, type[Trigger]] = {
     "time_added": _event_trigger("time_added"),
     "games_blocked": GamesBlockedTrigger,
     "order_refused": _event_trigger("command_rejected"),
+    "download_finished": _shelf_trigger("download_finished"),
+    "download_failed": _shelf_trigger("download_failed"),
+    "queue_emptied": _shelf_trigger("queue_empty"),
 }
 
 

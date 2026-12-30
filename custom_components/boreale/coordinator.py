@@ -46,6 +46,7 @@ from .const import (
     DEFAULT_PREFIX,
     DOMAIN,
     EVENT_PLAYGUARD,
+    EVENT_PULKA,
     EVENT_TYPES,
     GROUP_OUTCOME_S,
     KAIHEN_FORK_NAMES,
@@ -164,6 +165,14 @@ def order_clock() -> float:
 def _without_time(doc: dict[str, Any]) -> dict[str, Any]:
     """A state without its build time (`ts`), the one key that moves with no news."""
     return {k: v for k, v in doc.items() if k != "ts"}
+
+
+def shelf_details(doc: dict[str, Any]) -> dict[str, Any]:
+    """What one of Pulka's events says beside its type; a value of the wrong
+    kind, or an empty one, is None."""
+    texts = {key: v if isinstance(v := doc.get(key), str) and v else None for key in ("title", "reason", "cause")}
+    pending = doc.get("pending")
+    return texts | {"pending": pending if isinstance(pending, int) and not isinstance(pending, bool) else None}
 
 
 class PlayGuardConsole:
@@ -645,6 +654,7 @@ class PlayGuardConsole:
             self.shelf_told.append((dt_util.utcnow(), doc))
         for listener in list(self._shelf_event_listeners):
             listener(doc)
+        self._fire_shelf(doc)
 
     @property
     def playguard_absent(self) -> bool:
@@ -953,6 +963,23 @@ class PlayGuardConsole:
                 **data,
                 "app_id": app_id,
                 "game": self.game_name(app_id) if isinstance(app_id, str) else None,
+            },
+        )
+
+    @callback
+    def _fire_shelf(self, doc: dict[str, Any]) -> None:
+        """What Pulka did, on Home Assistant's bus with the console's device
+        (the logbook describes it)."""
+        if doc.get("event_type") not in SHELF_EVENT_TYPES:
+            return
+        device = dr.async_get(self.hass).async_get_device_by_identifier((DOMAIN, self.console_id), self.entry.entry_id)
+        self.hass.bus.async_fire(
+            EVENT_PULKA,
+            {
+                "device_id": device.id if device else None,
+                "console_id": self.console_id,
+                "event_type": doc["event_type"],
+                **shelf_details(doc),
             },
         )
 

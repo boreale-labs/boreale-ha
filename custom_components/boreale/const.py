@@ -196,6 +196,20 @@ REFUSAL_REASONS: Final = (
 # Each of the console's events, also on Home Assistant's event bus (with the
 # console's device), for the logbook.
 EVENT_PLAYGUARD: Final = "playguard_event"
+# The same for what Pulka does, with the causes of a failed download it names
+# and the logbook puts in words (the others are told as Pulka wrote them).
+EVENT_PULKA: Final = "pulka_event"
+SHELF_CAUSES: Final = (
+    "network",
+    "server",
+    "auth",
+    "gone",
+    "certificate",
+    "no_space",
+    "corrupt",
+    "server_gone",
+    "unsigned",
+)
 
 # What the console is doing (the state's activity_today.now, PlayGuard 1.5),
 # and "offline" while it is off the broker (asleep, off, out of reach).

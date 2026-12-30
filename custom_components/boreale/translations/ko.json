@@ -1141,6 +1141,45 @@
     },
     "not_linked": {
       "message": "{name}은(는) 다른 본체와 연결되어 있지 않습니다."
+    },
+    "logbook_download_finished": {
+      "message": "{game} 다운로드 완료"
+    },
+    "logbook_download_failed": {
+      "message": "{game} 다운로드 실패"
+    },
+    "logbook_download_failed_why": {
+      "message": "{game} 다운로드 실패: {why}"
+    },
+    "logbook_queue_empty": {
+      "message": "Pulka에 남은 다운로드 없음"
+    },
+    "shelf_cause_network": {
+      "message": "연결 끊김"
+    },
+    "shelf_cause_server": {
+      "message": "서버 사용 불가"
+    },
+    "shelf_cause_auth": {
+      "message": "접근 거부됨"
+    },
+    "shelf_cause_gone": {
+      "message": "더 이상 서버에 없음"
+    },
+    "shelf_cause_certificate": {
+      "message": "서버 키를 신뢰할 수 없음"
+    },
+    "shelf_cause_no_space": {
+      "message": "여유 공간 부족"
+    },
+    "shelf_cause_corrupt": {
+      "message": "손상된 패키지"
+    },
+    "shelf_cause_server_gone": {
+      "message": "서버 삭제됨"
+    },
+    "shelf_cause_unsigned": {
+      "message": "Nintendo의 서명 없음"
     }
   },
   "issues": {
@@ -1480,6 +1519,18 @@
     "order_refused": {
       "name": "명령 거부됨",
       "description": "본체가 명령을 거부하면 트리거됩니다."
+    },
+    "download_finished": {
+      "name": "다운로드 완료",
+      "description": "Pulka가 다운로드를 마치면 실행됩니다."
+    },
+    "download_failed": {
+      "name": "다운로드 실패",
+      "description": "Pulka의 다운로드가 실패하면 실행됩니다."
+    },
+    "queue_emptied": {
+      "name": "다운로드 대기열 비움",
+      "description": "완료되거나 실패한 다운로드로 Pulka의 대기열이 비면 실행됩니다."
     }
   },
   "conditions": {

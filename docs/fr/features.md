@@ -49,7 +49,8 @@ publie elle-même la découverte MQTT de Home Assistant. L'intégration ajoute :
   raison, en attente de la confirmation de PlayGuard), pour les automatisations.
 - Des **déclencheurs et conditions** propres dans l'éditeur d'automatisations :
   jeu lancé ou arrêté, temps bientôt écoulé, jeux bloqués, ordre refusé ; jeu
-  en cours, limite atteinte, contrôle parental activé.
+  en cours, limite atteinte, contrôle parental activé. Avec Pulka : un
+  téléchargement terminé ou échoué, la file vidée.
 - **Assist et assistants IA** : le temps de jeu du jour, du temps en plus,
   plus de jeu aujourd'hui, à la voix ou par écrit ; `get_play_time` renvoie le
   temps de jeu du jour ou de la semaine à un script.
@@ -65,7 +66,7 @@ publie elle-même la découverte MQTT de Home Assistant. L'intégration ajoute :
 - Des **réparations** quand vous devez agir (un réglage de la console qui
   refuse les ordres compris ; chacune renvoie à son [explication](https://ha.boreale.dev/fr/repairs/), dans la langue de Home Assistant ; elles appartiennent à l'entrée de leur console : un rechargement ne les fait pas disparaître puis revenir, une réparation ignorée le reste jusqu'à ce que le problème soit réglé, et elles sont masquées quand l'entrée est désactivée et supprimées avec elle), des **diagnostics** avec le dernier état de la
   console et son dernier rapport de diagnostic, l'état de Pulka quand il est annoncé, sans les noms (sur l'entrée et
-  sur l'appareil), et les événements de la console dans le **journal**.
+  sur l'appareil), et les événements de la console et de Pulka dans le **journal**.
 - Des **[alertes](#les-alertes-sur-votre-téléphone)** sur le téléphone des parents
   quand le temps de jeu se termine, avec un bouton pour donner du temps en plus.
 - Des **blueprints**, des automatisations toutes prêtes : temps écoulé ou

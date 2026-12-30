@@ -6,16 +6,24 @@ from __future__ import annotations
 import json
 from unittest.mock import patch
 
+from homeassistant.components import automation
 from homeassistant.components.button import SERVICE_PRESS
 from homeassistant.components.diagnostics import REDACTED
 from homeassistant.const import ATTR_ENTITY_ID, STATE_OFF, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.setup import async_setup_component
 import pytest
-from pytest_homeassistant.common import MockConfigEntry, async_fire_mqtt_message
+from pytest_homeassistant.common import (
+    MockConfigEntry,
+    async_capture_events,
+    async_fire_mqtt_message,
+    async_mock_service,
+)
 from pytest_homeassistant.components.diagnostics import get_diagnostics_for_config_entry
 
+from custom_components.boreale import logbook
 from custom_components.boreale.const import (
     CONF_CONSOLE_ID,
     CONF_KEEP_VALUES,
@@ -23,6 +31,7 @@ from custom_components.boreale.const import (
     CONF_TAKE_OVER,
     CONF_TREE,
     DOMAIN,
+    EVENT_PULKA,
 )
 
 from .conftest import CONSOLE_ID
@@ -572,3 +581,74 @@ async def test_no_update_is_made_up(
     update = hass.states.get(_id(hass, Platform.UPDATE, "shelf_update"))
     assert update.state == STATE_UNKNOWN
     assert update.attributes["installed_version"] == installed
+
+
+async def test_events_on_the_bus_and_logbook(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict) -> None:
+    """Each of Pulka's events is fired on the bus and worded for the logbook."""
+    await _announced(hass, tree_entry, state)
+    events = async_capture_events(hass, EVENT_PULKA)
+    described = {}
+    logbook.async_describe_events(hass, lambda domain, event, fn: described.setdefault(event, fn))
+
+    for doc in (
+        {"event_type": "download_finished", "title": "Pixel Cats", "pending": 2},
+        {"event_type": "download_failed", "title": "Pixel Cats", "reason": "no room", "cause": "no_space"},
+        {"event_type": "download_failed", "title": "Pixel Cats", "reason": "odd thing", "cause": "other"},
+        {"event_type": "download_failed", "title": "Pixel Cats"},
+        {"event_type": "queue_empty", "title": None, "pending": 0},
+        {"event_type": "something_new"},
+    ):
+        async_fire_mqtt_message(hass, f"{SHELF}/event", json.dumps(doc))
+    async_fire_mqtt_message(hass, f"{SHELF}/event", json.dumps({"event_type": "queue_empty"}), retain=True)
+    await hass.async_block_till_done()
+
+    assert [e.data["event_type"] for e in events] == [
+        "download_finished",
+        "download_failed",
+        "download_failed",
+        "download_failed",
+        "queue_empty",
+    ]
+    device = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, CONSOLE_ID), tree_entry.entry_id)
+    assert device
+    assert events[0].data["device_id"] == device.id
+    assert [described[EVENT_PULKA](e)["message"] for e in events] == [
+        "downloaded Pixel Cats",
+        "could not download Pixel Cats: not enough free space",
+        "could not download Pixel Cats: odd thing",
+        "could not download Pixel Cats",
+        "has no download left in Pulka",
+    ]
+    assert described[EVENT_PULKA](events[0])["name"] == "Salon"
+
+
+@pytest.mark.parametrize(
+    ("trigger", "event_type"),
+    [
+        ("download_finished", "download_finished"),
+        ("download_failed", "download_failed"),
+        ("queue_emptied", "queue_empty"),
+    ],
+)
+async def test_triggers(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict, trigger: str, event_type: str) -> None:
+    """The console's device as the target, set while Pulka is closed (its entity
+    hidden): the trigger follows once Pulka is back."""
+    await _announced(hass, tree_entry, state)
+    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard"), retain=True)
+    await hass.async_block_till_done()
+    device = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, CONSOLE_ID), tree_entry.entry_id)
+    assert device
+    calls = async_mock_service(hass, "test", "automation")
+    config = {
+        "triggers": [{"trigger": f"boreale.{trigger}", "target": {"device_id": device.id}}],
+        "actions": [{"action": "test.automation", "data": {"event": "{{ trigger.to_state.attributes.event_type }}"}}],
+    }
+    assert await async_setup_component(hass, automation.DOMAIN, {automation.DOMAIN: config})
+    await hass.async_block_till_done()
+
+    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "pulka"), retain=True)
+    await hass.async_block_till_done()
+    for ts, kind in enumerate(("download_finished", "download_failed", "queue_empty")):
+        async_fire_mqtt_message(hass, f"{SHELF}/event", json.dumps({"event_type": kind, "ts": ts}))
+        await hass.async_block_till_done()
+    assert [c.data["event"] for c in calls] == [event_type]

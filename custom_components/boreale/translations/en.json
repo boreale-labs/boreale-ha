@@ -1141,6 +1141,45 @@
     },
     "not_linked": {
       "message": "{name} is not linked to another console."
+    },
+    "logbook_download_finished": {
+      "message": "downloaded {game}"
+    },
+    "logbook_download_failed": {
+      "message": "could not download {game}"
+    },
+    "logbook_download_failed_why": {
+      "message": "could not download {game}: {why}"
+    },
+    "logbook_queue_empty": {
+      "message": "has no download left in Pulka"
+    },
+    "shelf_cause_network": {
+      "message": "connection lost"
+    },
+    "shelf_cause_server": {
+      "message": "server unavailable"
+    },
+    "shelf_cause_auth": {
+      "message": "access refused"
+    },
+    "shelf_cause_gone": {
+      "message": "no longer on the server"
+    },
+    "shelf_cause_certificate": {
+      "message": "server key not trusted"
+    },
+    "shelf_cause_no_space": {
+      "message": "not enough free space"
+    },
+    "shelf_cause_corrupt": {
+      "message": "damaged package"
+    },
+    "shelf_cause_server_gone": {
+      "message": "server removed"
+    },
+    "shelf_cause_unsigned": {
+      "message": "not signed by Nintendo"
     }
   },
   "issues": {
@@ -1480,6 +1519,18 @@
     "order_refused": {
       "name": "Order refused",
       "description": "Triggers when the console refuses an order."
+    },
+    "download_finished": {
+      "name": "Download finished",
+      "description": "Triggers when Pulka finishes a download."
+    },
+    "download_failed": {
+      "name": "Download failed",
+      "description": "Triggers when a download of Pulka fails."
+    },
+    "queue_emptied": {
+      "name": "Download queue emptied",
+      "description": "Triggers when a finished or failed download leaves Pulka's queue empty."
     }
   },
   "conditions": {
