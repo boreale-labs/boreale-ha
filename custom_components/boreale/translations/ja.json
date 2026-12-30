@@ -516,6 +516,12 @@
       "account_week": {
         "name": "{account} の過去7日間のプレイ時間"
       },
+      "person_today": {
+        "name": "{person} の今日のプレイ時間（家庭）"
+      },
+      "person_week": {
+        "name": "{person} の過去7日間のプレイ時間（家庭）"
+      },
       "model": {
         "name": "モデル",
         "state": {

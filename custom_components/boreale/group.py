@@ -259,6 +259,11 @@ class GroupEntity(Entity):
         self._sync_hidden()
         self.async_write_ha_state()
 
+    @property
+    def wanted(self) -> bool:
+        """Whether the entity is shown: while the console has a group."""
+        return self.console.common_active
+
     @callback
     def _sync_hidden(self) -> None:
         """Hidden while the console has no group, shown again when it has one. Nothing changes until the
@@ -269,7 +274,7 @@ class GroupEntity(Entity):
         if (entry := registry.async_get(self.entity_id)) is None:
             return
         hidden_here = HIDDEN_HERE in entry.options.get(DOMAIN, {})
-        if self.console.common_active:
+        if self.wanted:
             if entry.hidden_by is er.RegistryEntryHider.INTEGRATION:
                 registry.async_update_entity(self.entity_id, hidden_by=None)
                 registry.async_update_entity_options(self.entity_id, DOMAIN, None)

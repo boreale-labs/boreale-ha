@@ -516,6 +516,12 @@
       "account_week": {
         "name": "Время игры {account} за 7 дней"
       },
+      "person_today": {
+        "name": "Время игры {person} сегодня (семья)"
+      },
+      "person_week": {
+        "name": "Время игры {person} за 7 дней (семья)"
+      },
       "model": {
         "name": "Модель",
         "state": {

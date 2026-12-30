@@ -256,6 +256,8 @@ def _week(console: PlayGuardConsole, now: datetime, minutes: int | None) -> dict
     return {
         "days": days,
         "minutes": totals,
+        # None: the console does not say who played (its accounts' time is not published).
+        "accounts_known": people is not None,
         "people": [
             {"id": uid, "name": console.account_name(uid) or uid[:8], "minutes": spread(row)}
             for uid, row in (people or {}).items()
@@ -348,7 +350,7 @@ def _common(console: PlayGuardConsole, now: datetime) -> dict[str, Any] | None:
 
     `id` is the console's own, by which the others name it in `consoles`: a page puts the consoles of one
     group together with it. Nothing is worked out here either."""
-    from . import group  # noqa: PLC0415  (its alerts import this module)
+    from . import group, people  # noqa: PLC0415  (their alerts import this module)
 
     if not console.common_active:
         return None
@@ -370,6 +372,12 @@ def _common(console: PlayGuardConsole, now: datetime) -> dict[str, Any] | None:
         "own": group.minutes(doc.get("own_min")),
         "applied": doc.get("applied") is True,
         "conflict": doc.get("conflict") is True,
+        # Who is who across the group's consoles (people.py); None while no console told it.
+        "people": None
+        if (persons := people.table(console)) is None
+        else [
+            {"id": p.id, "name": p.name, "accounts": [{"console": w, "uid": u} for w, u in p.accounts]} for p in persons
+        ],
         "consoles": [
             {
                 "id": member["id"],

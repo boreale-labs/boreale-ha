@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { household, households, played, rules, step, stops, today, week, weekday } from "../../custom_components/boreale/www/model.js";
+import { household, households, players, played, rules, step, stops, today, week, weekday } from "../../custom_components/boreale/www/model.js";
 import { Format } from "../../custom_components/boreale/www/format.js";
 import { generate, section } from "../../custom_components/boreale/www/views.js";
 
@@ -254,8 +254,7 @@ test("a household is the consoles of one group, said by one of them", () => {
   assert.equal(home.speaker, play);
   assert.deepEqual([home.kind, home.left, home.played, home.limit, home.share], ["left", 45, 75, 120, 45 / 120]);
   assert.deepEqual(home.rows.map((row) => [row.name, row.how, row.minutes, row.console]), [["Playroom", "live", 35, play], ["Living room", "live", 40, living]]);
-  // Who played on each today, and what is on: from the consoles Home Assistant has.
-  assert.deepEqual(home.rows[0].people, [{ name: "Léa", minutes: 53 }, { name: "Tom", minutes: 42 }]);
+  // What is on: from the consoles Home Assistant has.
   assert.equal(home.rows[0].playing, GAME);
   assert.equal(household(all).speaker, living);
   assert.equal(household(all, "d3").rows.length, 1);
@@ -290,6 +289,27 @@ test("what the household's card says", () => {
   assert.equal(kind({ conflict: true }).conflict, true);
   const unknown = household([linked("d1", "Living room", shared("aa", [member("bb", { how: "unknown", minutes: null })]))]);
   assert.deepEqual([unknown.rows[1].minutes, unknown.rows[1].there], [null, false]);
+});
+
+test("who played on the household's consoles, each account once", () => {
+  const days = ["2026-10-03", "2026-10-04", "2026-10-05"];
+  const played = (people, more = {}) => ({ playguard: { week: { days, accounts_known: true, people, ...more } } });
+  const account = (id, name, minutes) => ({ id, name, minutes });
+  const rows = [
+    { id: "aa", name: "Living room", console: played([account("A".repeat(32), "Lea", [10, 0, 40]), account("C".repeat(32), "Tom", [0, 5, 0])]) },
+    // Its week stops a day earlier: nothing of it counts for today.
+    { id: "bb", name: "Playroom", console: played([account("B".repeat(32), "lea", [0, 25, 30])], { days: ["2026-10-02", "2026-10-03", "2026-10-04"] }) },
+    { id: "cc", name: "Attic", console: null },
+  ];
+  const table = [{ id: "p1", name: "Léa", accounts: [{ console: "aa", uid: "a".repeat(32) }, { console: "bb", uid: "b".repeat(32) }] }];
+  const { persons, uncounted, matched } = players(rows, table);
+  assert.equal(matched, true);
+  assert.deepEqual(uncounted, ["Attic"]);
+  assert.deepEqual(persons.map((p) => [p.name, p.matched, p.today.minutes, p.week.minutes]), [["Léa", true, 40, 105], ["Tom", false, 0, 5]]);
+  assert.deepEqual(persons[0].week.parts, [{ console: 0, minutes: 50 }, { console: 1, minutes: 55 }]);
+  // No table yet: every account on its own, none added to another.
+  assert.deepEqual(players(rows, null).persons.map((p) => [p.name, p.week.minutes]), [["Lea", 50], ["Tom", 5], ["lea", 55]]);
+  assert.deepEqual(players([{ id: "aa", name: "Living room", console: played([], { accounts_known: false }) }], null).uncounted, ["Living room"]);
 });
 
 test("the household has its view, one card for each group", () => {

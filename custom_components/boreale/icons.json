@@ -130,6 +130,12 @@
       "account_week": {
         "default": "mdi:account-clock-outline"
       },
+      "person_today": {
+        "default": "mdi:account-group"
+      },
+      "person_week": {
+        "default": "mdi:account-group-outline"
+      },
       "nickname": {
         "default": "mdi:tag-text-outline"
       },

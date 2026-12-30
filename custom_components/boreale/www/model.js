@@ -148,6 +148,58 @@ export function households(consoles) {
   return [...groups.values()];
 }
 
+/** Who played on the group's consoles, today and over the seven days up to the latest day one of them tells.
+ *
+ * `table` is who is who (a parent says it in PlayGuard; null while no console told it). Each account counts once,
+ * on its own console: under its person, else on its own, `matched` false. A person the table gives one account is
+ * one the parent keeps apart. `parts` are the minutes on each console, by its row in `rows`. `uncounted` are the
+ * consoles whose time by account is not known here. */
+export function players(rows, table) {
+  const weeks = rows.map((row) => row.console?.playguard?.week ?? null);
+  const last = weeks.map((w) => w?.days.at(-1)).filter(Boolean).sort().at(-1) ?? null;
+  const from = last && new Date(Date.parse(`${last}T12:00:00Z`) - 6 * 86400000).toISOString().slice(0, 10);
+  const persons = new Map();
+  const owner = new Map();
+  for (const person of table ?? []) {
+    for (const account of person.accounts) owner.set(`${account.console}/${account.uid.toUpperCase()}`, person);
+  }
+  const uncounted = [];
+  rows.forEach((row, i) => {
+    const week = weeks[i];
+    if (!week?.accounts_known) {
+      uncounted.push(row.name);
+      return;
+    }
+    for (const account of week.people) {
+      const key = `${row.id}/${account.id.toUpperCase()}`;
+      const person = owner.get(key);
+      const at = person ? `person:${person.id}` : `account:${key}`;
+      let found = persons.get(at);
+      if (!found) {
+        found = { key: at, name: person?.name ?? account.name, matched: !!person, console: person ? null : i, today: new Map(), week: new Map() };
+        persons.set(at, found);
+      }
+      week.days.forEach((day, d) => {
+        const minutes = account.minutes[d] ?? 0;
+        if (!minutes || day < from || day > last) return;
+        found.week.set(i, (found.week.get(i) ?? 0) + minutes);
+        if (day === last) found.today.set(i, (found.today.get(i) ?? 0) + minutes);
+      });
+    }
+  });
+  const played = (by) => [...by].sort(([a], [b]) => a - b).map(([console, minutes]) => ({ console, minutes }));
+  const total = (by) => [...by.values()].reduce((sum, minutes) => sum + minutes, 0);
+  return {
+    matched: table != null,
+    uncounted,
+    persons: [...persons.values()].map(({ today, week, ...person }) => ({
+      ...person,
+      today: { minutes: total(today), parts: played(today) },
+      week: { minutes: total(week), parts: played(week) },
+    })),
+  };
+}
+
 /** The play time a group shares, for the card of the console `id` (a device's; else the first group).
  *
  * Each console's agent tells the common time as it counts it, and Home Assistant works nothing out: the card says
@@ -167,11 +219,8 @@ export function household(consoles, id = null) {
   const said = speaker.common;
   const row = (console_id, name, how, minutes, kept) => {
     const c = here.find((one) => one.common.id === console_id) ?? null;
-    const people = (c?.playguard?.week?.people ?? [])
-      .map((person) => ({ name: person.name, minutes: person.minutes.at(-1) ?? 0 }))
-      .filter((person) => person.minutes > 0);
     const there = how === "live" && (c ? c.online : true);
-    return { id: console_id, name: c?.name ?? name, console: c, how, there, minutes, kept, people, playing: (there && c?.playguard?.playing) || null };
+    return { id: console_id, name: c?.name ?? name, console: c, how, there, minutes, kept, playing: (there && c?.playguard?.playing) || null };
   };
   const rows = [
     row(said.id, speaker.name, speaker.online ? "live" : "away", said.own, 0),
@@ -189,6 +238,7 @@ export function household(consoles, id = null) {
     speaker,
     consoles: here,
     rows,
+    players: players(rows, said.people),
     kind,
     status: said.stale ? null : said.status,
     played: told ? said.played : null,

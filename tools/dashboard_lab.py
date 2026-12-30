@@ -341,12 +341,19 @@ class Lab:
                     "playguard/state",
                     timer={"limit_today_min": doc["limit_min"], "remaining_min": doc["left_min"]},
                 )
+        # Who is who, said in PlayGuard: Léa's account on each console is one person. Tom's two are not matched yet.
+        lea = [{"console": console, "uid": ha.LEA.lower()} for console in (LIVING, PLAYROOM)]
+        table = {"schema": 1, "group": "7f3a9c21", "rev": 1, "by": LIVING}
+        self.agents[LIVING].publish(
+            "playguard/people", table | {"people": [{"id": "p1", "name": "Léa", "accounts": lea}]}
+        )
 
     def unlink(self) -> None:
         """Each console on its own again."""
         for console in (LIVING, PLAYROOM):
             alone = {"schema": 1, "group": None, "active": False, "status": "off", "members": []}
             self.agents[console].publish("playguard/common", alone)
+        self.agents[LIVING].publish("playguard/people", "")
         self.publish(LIVING, "playguard/state")
 
     def sleep(self, console: str) -> None:
@@ -401,7 +408,7 @@ async def views(lab: Lab, browser: Any, url: str, theme: str) -> Image.Image:
 
 async def household(lab: Lab, browser: Any, url: str, theme: str) -> Image.Image:
     """The household's card: the living room and the playroom linked, both there."""
-    page = await lab.page(browser, viewport={"width": 1180, "height": 900}, color_scheme=theme, device_scale_factor=2)
+    page = await lab.page(browser, viewport={"width": 1180, "height": 1300}, color_scheme=theme, device_scale_factor=2)
     await page.goto(f"{url}/household")
     card = page.locator("boreale-household").first
     await card.locator(".parts li").first.wait_for(timeout=60000)

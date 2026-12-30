@@ -270,6 +270,21 @@ settings for five minutes while both are on the broker (seen for consoles set up
 [The Boréale dashboard](features.md#the-boréale-dashboard) has a *Household* view that shows all of
 this on one card for the group.
 
+**Each person's time.** An account is one console's: to add up what a person played on all of them, say in
+PlayGuard which accounts are the same person (*Linked consoles*, *Who plays*). This needs a PlayGuard that
+has that screen; without the table, each account keeps its own sensors on its own console.
+
+| Entity | What it is |
+|---|---|
+| *Person*'s household play time today | What that person played today on all the linked consoles. |
+| *Person*'s household play time last 7 days | The same over the last seven days. |
+
+A person with accounts on two consoles gets this pair on the device of each console they have an account on:
+it is the same total on both, so take one, never their sum. The attribute `consoles` gives the minutes on
+each console, `not_counted` the consoles whose time is not in the total (not set up in Home Assistant, or
+their time by account not published). Each account counts once, and an account nobody matched is never added
+to another. A person taken apart in PlayGuard keeps their sensors, hidden, with their history.
+
 Pulka was called PlayShelf during its development. A console that still runs a
 PlayShelf build fills the same entities, and an entity created before the new
 name keeps its id, its history and your automations: only its displayed name

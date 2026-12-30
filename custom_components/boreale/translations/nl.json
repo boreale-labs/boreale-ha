@@ -516,6 +516,12 @@
       "account_week": {
         "name": "Speeltijd van {account} laatste 7 dagen"
       },
+      "person_today": {
+        "name": "Speeltijd van {person} vandaag (huishouden)"
+      },
+      "person_week": {
+        "name": "Speeltijd van {person} laatste 7 dagen (huishouden)"
+      },
       "model": {
         "name": "Model",
         "state": {

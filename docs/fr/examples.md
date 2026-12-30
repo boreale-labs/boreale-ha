@@ -282,6 +282,21 @@ actions:
       message: La sauvegarde de la semaine est en cours.
 ```
 
+Une personne qui joue sur plusieurs consoles liées a un total pour toutes
+([Le temps de chaque personne](entities.md)). Prévenir le téléphone d'un parent après deux heures :
+
+```yaml
+alias: Léa a joué deux heures aujourd'hui
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.salon_temps_de_jeu_de_lea_aujourd_hui_foyer
+    above: 120
+actions:
+  - action: notify.mobile_app_telephone
+    data:
+      message: Léa a joué deux heures aujourd'hui, toutes consoles confondues.
+```
+
 ## 📘 Blueprints
 
 Des automatisations toutes prêtes : importez-en une, puis *Créer une

@@ -24,6 +24,7 @@ export class HouseholdCard extends BorealeCard {
   #busy = false;
   #undo = 0;
   #home = null;
+  #period = "today"; // of who played: "today" or "week"
 
   disconnectedCallback() {
     super.disconnectedCallback();
@@ -37,6 +38,15 @@ export class HouseholdCard extends BorealeCard {
 
   start() {
     this.heading = h("h3", {});
+    this.whoTitle = h("h3", {});
+    const period = (name) => h("button", { type: "button", onclick: () => this.#see(name) });
+    this.periods = { today: period("today"), week: period("week") };
+    this.tabs = h("div", { className: "periods", role: "group" }, this.periods.today, this.periods.week);
+    this.people = h("ul", { className: "games parts who" });
+    this.apartTitle = h("h3", {});
+    this.apart = h("ul", { className: "games parts who" });
+    this.whoNote = h("div", {});
+    this.who = h("div", { className: "players" }, h("div", { className: "head" }, this.whoTitle, this.tabs), this.people, this.apartTitle, this.apart, this.whoNote);
     this.list = h("ul", { className: "games parts" });
     // What is set for the group, and the two things that can be from here.
     this.facts = h("div", { className: "settings" });
@@ -57,7 +67,7 @@ export class HouseholdCard extends BorealeCard {
     this.stepper = h("div", { className: "stepper", role: "group" }, this.less, this.value, this.more, this.set);
     this.buffer = h("div", { className: "buffer" }, this.bufferTitle, this.stepper);
     this.answer = h("p", { className: "note", role: "status" });
-    this.build(this.note, this.heading, this.list, this.facts, this.extra, this.buffer, this.answer, this.where);
+    this.build(this.note, this.who, this.heading, this.list, this.facts, this.extra, this.buffer, this.answer, this.where);
   }
 
   show(c) {
@@ -75,6 +85,7 @@ export class HouseholdCard extends BorealeCard {
     this.words.replaceChildren(...this.#say(home));
     this.#paint(home, shore, width, wide);
     this.#tell(home);
+    this.#players(home);
     this.#rows(home);
     this.#settings(home);
     this.#home = home;
@@ -180,7 +191,62 @@ export class HouseholdCard extends BorealeCard {
     this.note.replaceChildren(...said.map((text) => h("p", { className: "note strong" }, text)));
   }
 
-  /** Each console: its part of the day, how it counts, who played on it. */
+  #see(period) {
+    this.#period = period;
+    this.draw();
+  }
+
+  /** Who played, on every console together: each person's time, in the consoles' colours; then the accounts
+   * nobody matched yet, each on its console. */
+  #players(home) {
+    const { format } = this;
+    const { persons, matched, uncounted } = home.players;
+    this.whoTitle.textContent = format.t("who");
+    this.tabs.setAttribute("aria-label", format.t("who"));
+    for (const [name, button] of Object.entries(this.periods)) {
+      const on = name === this.#period;
+      button.textContent = format.t(name);
+      button.classList.toggle("chosen", on);
+      button.setAttribute("aria-pressed", String(on));
+    }
+    const shown = persons
+      .map((person) => ({ ...person, ...person[this.#period] }))
+      .filter((person) => person.minutes > 0)
+      .sort((a, b) => b.minutes - a.minutes || a.name.localeCompare(b.name, format.language));
+    const most = Math.max(1, ...shown.map((person) => person.minutes));
+    // An account is "not matched" only where matching could add it to another console's.
+    const several = new Set(persons.flatMap((person) => person.week.parts.map((one) => one.console))).size > 1;
+    const loose = several ? shown.filter((person) => !person.matched) : [];
+    const known = several ? shown.filter((person) => person.matched) : shown;
+    const item = (person) => {
+      const letter = h("i", {}, person.name.trim().charAt(0).toLocaleUpperCase(format.language));
+      const where = person.parts.map((one) => {
+        const name = home.rows[one.console].name;
+        return person.parts.length > 1 ? `${name} ${format.duration(one.minutes)}` : name;
+      });
+      const bar = h("div", { className: "split" });
+      for (const one of person.parts) {
+        const piece = h("div");
+        piece.style.width = `${(100 * one.minutes) / most}%`;
+        piece.style.background = part(one.console);
+        bar.append(piece);
+      }
+      return h("li", {}, letter, h("b", {}, person.name), h("span", {}, format.duration(person.minutes)), h("small", {}, where.join(" · ")), bar);
+    };
+    this.people.replaceChildren(...known.map(item));
+    this.apartTitle.textContent = format.t("who_apart");
+    this.apartTitle.hidden = this.apart.hidden = !loose.length;
+    this.apart.replaceChildren(...loose.map(item));
+    const notes = [];
+    if (!shown.length && uncounted.length < home.rows.length) notes.push(format.t(this.#period === "today" ? "who_nobody" : "week_empty"));
+    if (loose.length) notes.push(format.t("who_match"));
+    if (uncounted.length) notes.push(format.t("who_uncounted", { a: uncounted.join(", ") }));
+    this.whoNote.replaceChildren(...notes.map((text) => h("p", { className: "note" }, text)));
+    // Nothing to say of anyone: no section.
+    this.who.hidden = !persons.length && !matched;
+  }
+
+  /** Each console: its part of the day, how it counts. */
   #rows(home) {
     const { format } = this;
     this.heading.textContent = format.t("common_consoles");
@@ -193,7 +259,6 @@ export class HouseholdCard extends BorealeCard {
         const about = [
           how ? format.t(how) : row.playing?.name,
           row.kept ? format.t("common_kept", { a: format.duration(row.kept) }) : null,
-          ...row.people.map((person) => `${person.name} ${format.duration(person.minutes)}`),
         ].filter(Boolean);
         const share = h("div");
         share.style.width = `${(100 * (row.minutes ?? 0)) / most}%`;

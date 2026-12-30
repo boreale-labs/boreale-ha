@@ -174,6 +174,12 @@ h3 { margin: 16px 0 0; font: 600 14px/1.3 var(--ha-font-family-body, Roboto, san
 .games div div { background: var(--accent); }
 .parts i { color: var(--bg); } .parts div { height: 6px; }
 .parts b { display: flex; align-items: center; gap: 8px; } .parts .badge { font-style: normal; font-weight: 500; }
+.players { margin-bottom: 6px; } .players h3 { margin-top: 16px; }
+.players .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 12px; }
+.periods { display: flex; gap: 6px; margin-top: 10px; } .periods button { font-size: 14px; height: 40px; padding: 0 14px; }
+.parts.who i { background: var(--track); color: var(--text); }
+.who div.split { display: flex; gap: 2px; background: var(--track); }
+.who div.split div { flex: none; height: 100%; }
 .settings { display: grid; gap: 6px; margin-top: 18px; font-size: 14px; } .wide .settings { max-width: 440px; }
 .settings div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
 .settings span { color: var(--muted); } .settings b { font-weight: 600; white-space: nowrap; }

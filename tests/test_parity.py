@@ -132,6 +132,8 @@ def test_icons_are_for_entities_and_actions() -> None:
                 continue
             if any(g.key == key and str(g.platform) == platform for g in GROUP_ENTITIES):
                 continue  # the group's common play time (tests/test_group.py)
+        if key.startswith("person_"):  # a person's time on the linked consoles (tests/test_people.py)
+            continue
             d = BY_KEY.get(key) or next((a for a in ACCOUNT_ENTITIES if a.key == key), None)
             assert d and str(d.platform) == platform, key
     assert set(icons["services"]) == set(load_yaml(INTEGRATION / "services.yaml"))

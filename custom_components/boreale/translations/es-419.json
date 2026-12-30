@@ -516,6 +516,12 @@
       "account_week": {
         "name": "Tiempo de juego de {account} en 7 días"
       },
+      "person_today": {
+        "name": "Tiempo de juego de {person} hoy (hogar)"
+      },
+      "person_week": {
+        "name": "Tiempo de juego de {person} en 7 días (hogar)"
+      },
       "model": {
         "name": "Modelo",
         "state": {

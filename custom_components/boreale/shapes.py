@@ -66,6 +66,12 @@ SHAPES: Final[dict[str, Any]] = {
     "capabilities": {"modules": {}},
     "notices": {"homebrews": [{}]},
     "pulka": {"downloads": {}, "storage": {}},
+    "people": {
+        "group": _text,
+        "rev": _COUNT,
+        "by": _text,
+        "people": [{"id": _text, "name": _text, "accounts": [{"console": _text, "uid": _text}]}],
+    },
     "group": {"name": _text, "model": _text, "time": {"rev": _COUNT}},
     "common": {
         "group": _text,

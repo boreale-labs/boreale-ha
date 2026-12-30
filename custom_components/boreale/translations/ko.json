@@ -516,6 +516,12 @@
       "account_week": {
         "name": "{account}의 최근 7일 플레이 시간"
       },
+      "person_today": {
+        "name": "{person}의 오늘 플레이 시간(가정)"
+      },
+      "person_week": {
+        "name": "{person}의 최근 7일 플레이 시간(가정)"
+      },
       "model": {
         "name": "모델",
         "state": {

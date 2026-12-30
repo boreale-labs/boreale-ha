@@ -126,8 +126,10 @@ install, nothing to write. It shows every console you added, and each new one by
 - **Household**, when consoles are linked in PlayGuard and share their play-time settings and each day's limit
   ([Common play time](entities.md)): one card for each group of linked consoles. The common time
   left, what the household played of the common limit, and each console's part of it: its house on
-  the shore, lit while the console is there, its minutes today, the game on and who played on it
-  when that console is set up in Home Assistant too. A console out of reach is named, with the
+  the shore, lit while the console is there, its minutes today, the game on and, under **Who played**,
+  each person's time on all the consoles together, today or over seven days, in the consoles' colours, from
+  the accounts matched in PlayGuard ([Each person's time](entities.md)). Accounts not matched yet are shown
+  apart, each on its console. A console out of reach is named, with the
   minutes the others keep for it; settings in conflict and a limit a console has not written yet
   are said as well. **Extra time for everyone** (+15, +30 or +1 h: a first press shows it, a second
   gives it) and the **offline buffer** are set from the card, for the whole group: the order goes to
@@ -136,7 +138,7 @@ install, nothing to write. It shows every console you added, and each new one by
   card tells, or another one of its group while that one sleeps. The day of a linked console also
   says what the household played.
 
-![The Household card: 45 minutes of common time left, two houses on the shore, the living room's and the playroom's parts of the day, the common limit and the offline buffer](../.github/readme/dashboard-household-dark.webp)
+![The Household card: 45 minutes of common time left, two houses on the shore, who played (Léa's time on both consoles, Tom's two accounts not matched yet), each console's part of the day, the common limit and the offline buffer](../.github/readme/dashboard-household-dark.webp)
 
 It is drawn as a landscape, light or dark as your theme. *Edit dashboard* offers **Theme
 colours** instead, for a theme of your own.
