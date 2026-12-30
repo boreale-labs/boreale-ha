@@ -325,6 +325,28 @@ class Lab:
         }
         agent._client.publish(f"{agent.base}/pulka/event", json.dumps(doc), qos=1).wait_for_publish(5)
 
+    def link(self, away: bool = True, **changes: Any) -> None:
+        """The living room and the playroom share three hours a day (linked in PlayGuard). `away`: the living
+        room counts without the playroom, which sleeps, and keeps its offline buffer for it. What the playroom
+        told before it slept stays on the broker. `changes` go to the living room's common time."""
+        today = datetime.date.today().isoformat()
+        for console, other, own, used, lost in ((LIVING, PLAYROOM, 95, 40, away), (PLAYROOM, LIVING, 40, 70, False)):
+            doc = fake_agent.common_time(lost, own=own, used=used, quota=180, other=other) | {"local_date": today}
+            self.agents[console].publish("playguard/common", doc | (changes if console == LIVING else {}))
+            if console == LIVING:  # its agent lowers its limit to what the household has left
+                self.publish(
+                    console,
+                    "playguard/state",
+                    timer={"limit_today_min": doc["limit_min"], "remaining_min": doc["left_min"]},
+                )
+
+    def unlink(self) -> None:
+        """Each console on its own again."""
+        for console in (LIVING, PLAYROOM):
+            alone = {"schema": 1, "group": None, "active": False, "status": "off", "members": []}
+            self.agents[console].publish("playguard/common", alone)
+        self.publish(LIVING, "playguard/state")
+
     def sleep(self, console: str) -> None:
         self._available(console, "offline")
 
@@ -375,6 +397,18 @@ async def views(lab: Lab, browser: Any, url: str, theme: str) -> Image.Image:
     return both
 
 
+async def household(lab: Lab, browser: Any, url: str, theme: str) -> Image.Image:
+    """The household's card: the living room and the playroom linked, both there."""
+    page = await lab.page(browser, viewport={"width": 1180, "height": 900}, color_scheme=theme, device_scale_factor=2)
+    await page.goto(f"{url}/household")
+    card = page.locator("boreale-household").first
+    await card.locator(".parts li").first.wait_for(timeout=60000)
+    await page.wait_for_timeout(1500)
+    shot = Image.open(io.BytesIO(await card.screenshot())).convert("RGB")
+    await page.context.close()
+    return shot
+
+
 async def pictures(lab: Lab, out: Path) -> None:
     from playwright.async_api import async_playwright
 
@@ -395,6 +429,12 @@ async def pictures(lab: Lab, out: Path) -> None:
                 await page.context.close()
             both = await views(lab, browser, url, theme)
             both.save(out / f"dashboard-views{language}-{theme}.webp", quality=86, method=6)
+        # Last: linked, the living room's day is no longer the one of the pictures above.
+        await asyncio.to_thread(lab.wake, PLAYROOM)
+        await asyncio.to_thread(lab.link, False)
+        for theme in ("dark", "light"):
+            shot = await household(lab, browser, url, theme)
+            shot.save(out / f"dashboard-household{language}-{theme}.webp", quality=86, method=6)
         await browser.close()
 
 

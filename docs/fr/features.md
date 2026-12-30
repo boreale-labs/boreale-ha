@@ -137,6 +137,19 @@ suivantes d'elles-mêmes.
   jusqu'à douze jeux des sept derniers jours et leur nombre total. Dans un tableau de bord à vous, `full: true` sur
   `custom:boreale-pulka` donne la même carte.
 
+- **Foyer**, quand des consoles sont liées dans PlayGuard et partagent une limite par jour
+  ([Temps de jeu commun](entities.md)) : une carte par groupe de consoles liées. Le temps commun
+  qui reste, ce que le foyer a joué de la limite commune, et la part de chaque console : sa maison
+  sur la rive, éclairée tant que la console est là, ses minutes du jour, le jeu en cours et qui y
+  a joué quand cette console est aussi installée dans Home Assistant. Une console hors de portée
+  est nommée, avec les minutes que les autres lui gardent ; des réglages en conflit et une limite
+  qu'une console n'a pas encore écrite sont dits aussi. La limite commune et le tampon hors ligne
+  sont affichés, pas modifiés : ils se règlent dans PlayGuard pour l'instant. Home Assistant ne
+  calcule rien : la carte dit ce qu'annonce la console de la carte, ou une autre de son groupe
+  pendant qu'elle dort. La journée d'une console liée dit aussi ce que le foyer a joué.
+
+![La carte Foyer : 45 minutes de temps commun restant, deux maisons sur la rive, la part du salon et celle du sous-sol dans la journée, la limite commune et le tampon hors ligne](../../.github/readme/dashboard-household-fr-dark.webp)
+
 Il est dessiné comme un paysage, clair ou sombre comme votre thème. *Modifier le tableau de
 bord* propose à la place les **couleurs du thème**, pour un thème à vous.
 
@@ -159,7 +172,7 @@ Les cartes vont aussi dans un tableau de bord à vous. `device_id` est celui de 
 lui, la première), `look: theme` et `feasts: false` (sans les fêtes) sont facultatifs :
 
 ```yaml
-type: custom:boreale-today      # ou custom:boreale-week, custom:boreale-rules, custom:boreale-pulka
+type: custom:boreale-today      # ou custom:boreale-week, custom:boreale-rules, custom:boreale-pulka, custom:boreale-household
 device_id: 0123456789abcdef0123456789abcdef
 ```
 

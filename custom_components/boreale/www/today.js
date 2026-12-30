@@ -88,6 +88,11 @@ export class TodayCard extends BorealeCard {
       const text = day.limit == null ? format.t("played", { a: played }) : format.t("played_of", { a: played, b: format.duration(day.limit) });
       said.push(detail(text));
     }
+    // Linked to other consoles: its limit is what is left of the time they share.
+    const shared = c.common;
+    if (shared && !shared.stale && shared.played != null && shared.limit != null) {
+      said.push(detail(format.t("common_played_of", { a: format.duration(shared.played), b: format.duration(shared.limit) })));
+    }
     if (day.unlocked) said.push(line(format.t("unlocked")));
     said.push(heard);
     return said.filter(Boolean);

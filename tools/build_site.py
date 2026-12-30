@@ -94,7 +94,7 @@ SHOTS = {"fr-CA": "fr"}
 # The dashboard's own cards, live on the home page (site/assets/live.js), and
 # their texts: the integration's.
 CARDS = ROOT / "custom_components" / "boreale" / "www"
-VIEWS = ("today", "week", "rules")
+VIEWS = ("today", "week", "rules", "household")
 
 # The pages other than 404.html, by their path under each language's folder.
 PAGES = {"": "home.html", "repairs/": "repairs.html", "legal/": "legal.html"}
@@ -209,6 +209,7 @@ def live(language: str, catalog: dict) -> dict:
         "live_views": f'<div class="live-views" role="group" aria-labelledby="live-title">{views}</div>',
         "live_console": attribute(catalog["shot_living"]),
         "live_profile": attribute(catalog["shot_school"]),
+        "live_other": attribute(catalog["shot_kids"]),  # the console linked to it, in the household's view
     }
 
 

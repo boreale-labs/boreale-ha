@@ -343,6 +343,45 @@ async def _async_pulka(
     }
 
 
+def _common(console: PlayGuardConsole, now: datetime) -> dict[str, Any] | None:
+    """The play time its group shares, as its agent counts it; None for a console without a group.
+
+    `id` is the console's own, by which the others name it in `consoles`: a page puts the consoles of one
+    group together with it. Nothing is worked out here either."""
+    from . import group  # noqa: PLC0415  (its alerts import this module)
+
+    if not console.common_active:
+        return None
+    doc = console.common or {}
+    status, name = doc.get("status"), doc.get("group")
+    said = play.parse_date(doc.get("local_date"))
+    return {
+        "id": console.console_id,
+        "group": name if isinstance(name, str) and name else None,
+        "status": status if status in group.STATUSES else None,
+        # A console that left: its values are not kept, or it told them on another day than this one.
+        "stale": not console.reachable and (not console.keep_values or (said is not None and said < now.date())),
+        "played": group.minutes(doc.get("played_min")),
+        "left": group.minutes(doc.get("left_min")),
+        "limit": group.minutes(doc.get("quota_min")),
+        "buffer": group.minutes(doc.get("offline_cap_min")),
+        "reserved": group.minutes(doc.get("reserved_min")),
+        "own": group.minutes(doc.get("own_min")),
+        "applied": doc.get("applied") is True,
+        "conflict": doc.get("conflict") is True,
+        "consoles": [
+            {
+                "id": member["id"],
+                "name": member["name"],
+                "how": member["how"],
+                "minutes": member["used_min"],
+                "set_aside": member["buffer_min"],
+            }
+            for member in group.members(console)
+        ],
+    }
+
+
 async def async_console(hass: HomeAssistant, console: PlayGuardConsole, user: User) -> dict[str, Any] | None:
     """A console as `user` may see it; None when they may not."""
     prefix = f"{console.console_id}_"
@@ -369,6 +408,7 @@ async def async_console(hass: HomeAssistant, console: PlayGuardConsole, user: Us
         "seen": spoke if isinstance(spoke, int) and 0 < spoke <= now.timestamp() + AHEAD else None,
         "control": may(online, POLICY_CONTROL),
         "playguard": day,
+        "common": _common(console, now),
         "pulka": await _async_pulka(hass, console, ids, any(key.startswith("shelf_") for key in known), now),
     }
 

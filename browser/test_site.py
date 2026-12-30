@@ -64,6 +64,13 @@ async def test_the_cards_answer_on_the_site(site: str, path: str, theme: str, wi
             await expect(page.locator(f"boreale-{view} .title")).to_be_visible()
         await page.locator("boreale-rules .days button").first.click()
         await expect(page.locator("boreale-rules .editor")).to_be_visible()
+        # The household: the living room linked to another console, which the other views do not show.
+        await page.locator("[data-view=household]").click()
+        home = page.locator("boreale-household")
+        await expect(home.locator(".parts li")).to_have_count(2)
+        await expect(home.locator(".settings div")).to_have_count(2)
+        await page.locator("[data-view=today]").click()
+        await expect(today.locator(".detail")).to_have_count(1)
         assert all(url.startswith((site, "data:")) for url in asked)
         await browser.close()
     assert not wrong

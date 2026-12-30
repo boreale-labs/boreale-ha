@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { played, rules, step, stops, today, week, weekday } from "../../custom_components/boreale/www/model.js";
+import { household, households, played, rules, step, stops, today, week, weekday } from "../../custom_components/boreale/www/model.js";
 import { Format } from "../../custom_components/boreale/www/format.js";
 import { generate, section } from "../../custom_components/boreale/www/views.js";
 
@@ -113,7 +113,7 @@ test("a console that said nothing yet has nothing but that", () => {
   assert.deepEqual([day.kind, day.give, day.stop], ["waiting", false, false]);
 });
 
-const WORDS = { today: "Today", week: "Week", rules: "Rules", pulka: "Pulka", gone: "gone", empty: "none", silent: "no answer" };
+const WORDS = { today: "Today", household: "Household", week: "Week", rules: "Rules", pulka: "Pulka", gone: "gone", empty: "none", silent: "no answer" };
 const PULKA = { open: true, entity: "sensor.progress" };
 
 test("a console has its section, by name, whoever plays", () => {
@@ -219,4 +219,84 @@ test("a section shows one console: the one chosen, else the first with PlayGuard
   assert.deepEqual(cards({}, [upstairs, console_()]), ["d1", "d1"]);
   assert.deepEqual(cards({ device_id: "u" }, [upstairs, console_()]), ["u"]);
   assert.deepEqual([cards({ device_id: "x" }, [upstairs]), cards({}, []), cards({}, null)], [["gone"], ["none"], ["no answer"]]);
+});
+
+// ---- The household.
+
+const member = (id, more = {}) => ({ id, name: id, how: "live", minutes: 35, set_aside: 0, ...more });
+const shared = (id, consoles, more = {}) => ({
+  id,
+  group: "g1",
+  status: "ok",
+  stale: false,
+  played: 75,
+  left: 45,
+  limit: 120,
+  buffer: 15,
+  reserved: 0,
+  own: 40,
+  applied: true,
+  conflict: false,
+  consoles,
+  ...more,
+});
+const linked = (device_id, name, common, more = {}) => console_({}, { device_id, name, common, ...more });
+
+test("a household is the consoles of one group, said by one of them", () => {
+  const living = linked("d1", "Living room", shared("aa", [member("bb")]));
+  const play = linked("d2", "Playroom", shared("bb", [member("aa", { minutes: 40 })], { own: 35 }), { switch2: true });
+  const alone = linked("d3", "Attic", shared("cc", [], { group: "g2", played: 10, left: 50, limit: 60, own: 10 }));
+  const all = [console_(), living, play, alone];
+  assert.deepEqual(households(all).map((group) => group.map((c) => c.name)), [["Living room", "Playroom"], ["Attic"]]);
+  assert.equal(household([console_()]), null);
+
+  const home = household(all, "d2");
+  assert.equal(home.speaker, play);
+  assert.deepEqual([home.kind, home.left, home.played, home.limit, home.share], ["left", 45, 75, 120, 45 / 120]);
+  assert.deepEqual(home.rows.map((row) => [row.name, row.how, row.minutes, row.console]), [["Playroom", "live", 35, play], ["Living room", "live", 40, living]]);
+  // Who played on each today, and what is on: from the consoles Home Assistant has.
+  assert.deepEqual(home.rows[0].people, [{ name: "Léa", minutes: 53 }, { name: "Tom", minutes: 42 }]);
+  assert.equal(home.rows[0].playing, GAME);
+  assert.equal(household(all).speaker, living);
+  assert.equal(household(all, "d3").rows.length, 1);
+});
+
+test("a console that is away speaks no more, and the others keep its buffer", () => {
+  const away = member("bb", { how: "away", set_aside: 15 });
+  const living = linked("d1", "Living room", shared("aa", [away], { status: "degraded", played: 90, left: 30 }));
+  const asleep = linked("d2", "Playroom", shared("bb", [member("aa")]), { online: false });
+  const home = household([asleep, living], "d2");
+  assert.equal(home.speaker, living);
+  assert.deepEqual(home.away.map((row) => [row.name, row.kept, row.there, row.playing]), [["Playroom", 15, false, null]]);
+  assert.equal(home.status, "degraded");
+  // A console Home Assistant does not have keeps the name the others give it.
+  assert.equal(household([living]).rows[1].name, "bb");
+
+  // No console there: what the card's own last told, unless it is from another day.
+  const quiet = household([asleep], "d2");
+  assert.deepEqual([quiet.speaker, quiet.kind, quiet.rows[0].how, quiet.rows[0].there], [asleep, "left", "away", false]);
+  const old = household([linked("d2", "Playroom", shared("bb", [], { stale: true }), { online: false })]);
+  assert.deepEqual([old.kind, old.played, old.left, old.status, old.share], ["asleep", null, null, null, 0]);
+});
+
+test("what the household's card says", () => {
+  const kind = (more) => household([linked("d1", "Living room", shared("aa", [member("bb")], more))]);
+  assert.equal(kind({ left: 0, played: 120 }).kind, "over");
+  assert.deepEqual([kind({ limit: null, left: null }).kind, kind({ limit: null, left: null }).share], ["free", 1]);
+  assert.equal(kind({ status: "waiting" }).kind, "waiting");
+  assert.equal(kind({ played: null }).kind, "waiting");
+  assert.equal(kind({ status: "isolated" }).kind, "left");
+  assert.equal(kind({ applied: false }).pending, true);
+  assert.equal(kind({ conflict: true }).conflict, true);
+  const unknown = household([linked("d1", "Living room", shared("aa", [member("bb", { how: "unknown", minutes: null })]))]);
+  assert.deepEqual([unknown.rows[1].minutes, unknown.rows[1].there], [null, false]);
+});
+
+test("the household has its view, one card for each group", () => {
+  const living = linked("d1", "Living room", shared("aa", [member("bb")]));
+  const play = linked("d2", "Playroom", shared("bb", [member("aa")]));
+  const { views } = generate({ look: "theme" }, [play, living, console_({}, { device_id: "d9", name: "Attic" })], WORDS, "en");
+  assert.deepEqual(views.map((v) => v.path), ["today", "household", "week", "rules"]);
+  assert.equal(views[1].title, WORDS.household);
+  assert.deepEqual(views[1].sections, [{ type: "grid", column_span: 2, cards: [{ type: "custom:boreale-household", device_id: "d1", look: "theme" }] }]);
 });

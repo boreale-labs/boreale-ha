@@ -13,6 +13,7 @@ export const ICONS = {
   [KARTS.app_id]: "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",
 };
 // The six days before today, the oldest first: minutes of each game, and Léa's share.
+const ELSEWHERE = 40; // minutes played today on the console linked to the living room
 const BEFORE = [
   { garden: 45, karts: 20, lea: 25 },
   { garden: 90, karts: 55, lea: 100 },
@@ -38,6 +39,7 @@ export class Demo {
   #garden = 63;
   #karts = 32;
   #sessions;
+  linked = null; // the name of a console linked to this one: they share their play time (the household's card)
 
   /** `name` is the console's, `profile` its profile's, `now` a function giving the time in seconds. */
   constructor(name, profile, now = () => Date.now() / 1000) {
@@ -115,8 +117,24 @@ export class Demo {
         entities: {}, // none to open here
       },
     };
+    // Linked, the living room's limit is what the other console left of the common one.
+    const common = this.linked && {
+      id: "demo",
+      group: "home",
+      status: "ok",
+      stale: false,
+      played: this.#played + ELSEWHERE,
+      left: this.#limit == null ? null : this.#left,
+      limit: this.#limit == null ? null : this.#limit + ELSEWHERE,
+      buffer: 15,
+      reserved: 0,
+      own: this.#played,
+      applied: true,
+      conflict: false,
+      consoles: [{ id: "other", name: this.linked, how: "live", minutes: ELSEWHERE, set_aside: 0 }],
+    };
     const console = { entry_id: "demo", device_id: "demo", name: this.name, online: true, seen: now, control: true };
-    return { schema: SCHEMA, consoles: [{ ...console, playguard, pulka: null }] };
+    return { schema: SCHEMA, consoles: [{ ...console, playguard, common: common || null, pulka: null }] };
   }
 
   /** A minute goes by. */

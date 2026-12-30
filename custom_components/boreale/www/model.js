@@ -132,3 +132,71 @@ export function step(minutes, by) {
 export function order(consoles, language) {
   return [...consoles].sort((a, b) => a.name.localeCompare(b.name, language));
 }
+
+// ---- The household: consoles linked in PlayGuard, which share one play time.
+
+const groupOf = (c) => c.common.group ?? c.common.id;
+
+/** The groups among `consoles`: each one's consoles that Home Assistant has, in the order given. */
+export function households(consoles) {
+  const groups = new Map();
+  for (const c of consoles) {
+    if (!c.common) continue;
+    const key = groupOf(c);
+    groups.set(key, [...(groups.get(key) ?? []), c]);
+  }
+  return [...groups.values()];
+}
+
+/** The play time a group shares, for the card of the console `id` (a device's; else the first group).
+ *
+ * Each console's agent tells the common time as it counts it, and Home Assistant works nothing out: the card says
+ * what one of them tells, the `speaker`. It is the card's console while it is there, else the first of its group
+ * that is, else the card's own, with what it last told. `kind` is the one thing the card says: `asleep` (no console
+ * is there, and nothing is kept from today), `waiting`, `free` (no common limit), `over` or `left`.
+ *
+ * `rows` are the group's consoles, the speaker's first: `how` each one counts (`live`, `stale`: told on another
+ * day, `unknown`: nothing told, `away`: out of reach), its minutes today, what is `kept` for it while it is away,
+ * who played on it today and what is on, when Home Assistant has that console too. */
+export function household(consoles, id = null) {
+  const linked = (consoles || []).filter((c) => c.common);
+  const mine = id ? linked.find((c) => c.device_id === id) : linked[0];
+  if (!mine) return null;
+  const here = [mine, ...linked.filter((c) => c !== mine && groupOf(c) === groupOf(mine))];
+  const speaker = here.find((c) => c.online && !c.common.stale) ?? here.find((c) => !c.common.stale) ?? mine;
+  const said = speaker.common;
+  const row = (console_id, name, how, minutes, kept) => {
+    const c = here.find((one) => one.common.id === console_id) ?? null;
+    const people = (c?.playguard?.week?.people ?? [])
+      .map((person) => ({ name: person.name, minutes: person.minutes.at(-1) ?? 0 }))
+      .filter((person) => person.minutes > 0);
+    const there = how === "live" && (c ? c.online : true);
+    return { id: console_id, name: c?.name ?? name, console: c, how, there, minutes, kept, people, playing: (there && c?.playguard?.playing) || null };
+  };
+  const rows = [
+    row(said.id, speaker.name, speaker.online ? "live" : "away", said.own, 0),
+    ...said.consoles.map((member) => row(member.id, member.name, member.how, member.minutes, member.set_aside)),
+  ];
+  const limited = said.limit != null;
+  const left = limited ? Math.max(0, said.left ?? 0) : null;
+  const waiting = said.status === "waiting" || said.status == null || said.played == null;
+  const kind = said.stale ? "asleep" : waiting ? "waiting" : !limited ? "free" : left <= 0 ? "over" : "left";
+  const told = kind !== "asleep" && kind !== "waiting";
+  return {
+    speaker,
+    consoles: here,
+    rows,
+    kind,
+    status: said.stale ? null : said.status,
+    played: told ? said.played : null,
+    left: told ? left : null,
+    limit: said.limit,
+    buffer: said.buffer,
+    reserved: said.reserved ?? 0,
+    // How high the light stands: what is left of the common limit.
+    share: told && limited ? Math.min(1, left / Math.max(said.limit, 1)) : told ? 1 : 0,
+    away: told ? rows.slice(1).filter((one) => one.how === "away") : [],
+    conflict: said.conflict,
+    pending: told && limited && !said.applied && speaker.online,
+  };
+}

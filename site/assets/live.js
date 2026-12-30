@@ -6,6 +6,7 @@ const CARDS = {
   today: () => import("./cards/today.js").then((m) => m.TodayCard),
   week: () => import("./cards/week.js").then((m) => m.WeekCard),
   rules: () => import("./cards/rules.js").then((m) => m.RulesCard),
+  household: () => import("./cards/household.js").then((m) => m.HouseholdCard),
 };
 const ANSWER = 450; // how long the console takes to answer
 
@@ -51,6 +52,8 @@ async function show(view) {
   for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.view === view));
   const element = await CARDS[view]();
   if (wanted !== view) return; // another one was pressed meanwhile
+  demo.linked = view === "household" ? stage.dataset.other : null; // only there: the other views show one console
+  tell();
   const name = `boreale-${view}`;
   if (!customElements.get(name)) customElements.define(name, element);
   card = document.createElement(name);

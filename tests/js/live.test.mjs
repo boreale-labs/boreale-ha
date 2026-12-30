@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { rules, today, week } from "../../custom_components/boreale/www/model.js";
+import { household, rules, today, week } from "../../custom_components/boreale/www/model.js";
 import { SCHEMA as READ } from "../../custom_components/boreale/www/store.js";
 import { Demo, ICONS, SCHEMA } from "../../site/assets/live-data.js";
 
@@ -74,4 +74,17 @@ test("the minutes that pass are played, until none is left", () => {
     one.minute();
   }
   assert.deepEqual([day().kind, day().minutes], ["over", minutes + left]);
+});
+
+test("linked to another console, it shares its time with it", () => {
+  const { one, console } = demo();
+  assert.equal(console().common, null);
+  one.linked = "Kids room";
+  const home = household([console()]);
+  const { minutes, limit, left } = console().playguard;
+  assert.deepEqual([home.kind, home.left, home.played, home.limit], ["left", left, minutes + 40, limit + 40]);
+  assert.equal(home.played + home.left, home.limit);
+  assert.deepEqual(home.rows.map((row) => [row.name, row.minutes, row.there]), [["Living room", minutes, true], ["Kids room", 40, true]]);
+  one.order("add_bonus_time", { minutes: 30 });
+  assert.equal(household([console()]).left, left + 30);
 });

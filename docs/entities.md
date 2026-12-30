@@ -254,6 +254,8 @@ in an automation, or let the [alerts](features.md#alerts-on-your-phone) tell you
 says when two linked consoles hold different settings (changed on both at once): the stricter ones
 apply until you save the linked consoles' settings again in PlayGuard. The common limit and the
 buffer are set in PlayGuard; Home Assistant does not change them yet.
+[The Boréale dashboard](features.md#the-boréale-dashboard) has a *Household* view that shows all of
+this on one card for the group.
 
 Pulka was called PlayShelf during its development. A console that still runs a
 PlayShelf build fills the same entities, and an entity created before the new

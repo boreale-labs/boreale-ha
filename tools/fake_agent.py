@@ -93,29 +93,31 @@ def console_documents(with_playguard: bool = True, with_shelf: bool = True) -> d
     return docs
 
 
-def common_time(away: bool = False) -> dict[str, Any]:
+def common_time(
+    away: bool = False, *, own: int = 40, used: int = 35, quota: int = 120, other: str = LINKED_ID
+) -> dict[str, Any]:
     """What the agent tells of the play time its console shares with one linked console
     (`playguard/common`, boreale-link's reference): two hours a day for the household, 40 minutes played
     here and 35 on the other console. Away, the other console's offline buffer is set aside too."""
     buffer = 15 if away else 0
-    member = {"id": LINKED_ID, "online": not away, "how": "away" if away else "live", "used_min": 35}
+    member = {"id": other, "online": not away, "how": "away" if away else "live", "used_min": used}
     return {
         "schema": 1,
         "group": "7f3a9c21",
         "active": True,
         "status": "degraded" if away else "ok",
         "local_date": "2026-10-05",
-        "quota_min": 120,
+        "quota_min": quota,
         "offline_cap_min": 15,
         "reserved_min": 0,
         "conflict": False,
         "applied": True,
-        "limit_min": 85 - buffer,
-        "own_min": 40,
-        "others_min": 35 + buffer,
-        "played_min": 75 + buffer,
-        "left_min": 45 - buffer,
-        "members": [{**member, "buffer_min": buffer, "counted_min": 35 + buffer}],
+        "limit_min": max(0, quota - used - buffer),
+        "own_min": own,
+        "others_min": used + buffer,
+        "played_min": own + used + buffer,
+        "left_min": max(0, quota - own - used - buffer),
+        "members": [{**member, "buffer_min": buffer, "counted_min": used + buffer}],
     }
 
 

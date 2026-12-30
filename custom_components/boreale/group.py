@@ -60,7 +60,7 @@ GROUP_ENTITIES: tuple[GroupDef, ...] = (
 )
 
 
-def _minutes(value: Any) -> int | None:
+def minutes(value: Any) -> int | None:
     """Whole minutes, None when not known."""
     return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
 
@@ -89,9 +89,9 @@ def members(console: PlayGuardConsole) -> list[dict[str, Any]]:
                 "name": console_name(console.hass, console_id),
                 "online": online if isinstance(online := member.get("online"), bool) else None,
                 "how": how if how in HOWS else "unknown",
-                "used_min": _minutes(member.get("used_min")),
-                "buffer_min": _minutes(member.get("buffer_min")) or 0,
-                "counted_min": _minutes(member.get("counted_min")),
+                "used_min": minutes(member.get("used_min")),
+                "buffer_min": minutes(member.get("buffer_min")) or 0,
+                "counted_min": minutes(member.get("counted_min")),
             }
         )
     return out
@@ -157,7 +157,7 @@ class CommonMinutesSensor(GroupEntity, SensorEntity):
 
     @property
     def native_value(self) -> int | None:
-        return _minutes(dig(self.console.common, self.definition.path))
+        return minutes(dig(self.console.common, self.definition.path))
 
 
 class CommonTimeSensor(GroupEntity, SensorEntity):
@@ -175,11 +175,11 @@ class CommonTimeSensor(GroupEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         doc = self.console.common or {}
         return {
-            "limit": _minutes(doc.get("quota_min")),
-            "offline_buffer": _minutes(doc.get("offline_cap_min")),
-            "reserved": _minutes(doc.get("reserved_min")),
-            "this_console": _minutes(doc.get("own_min")),
-            "other_consoles": _minutes(doc.get("others_min")),
+            "limit": minutes(doc.get("quota_min")),
+            "offline_buffer": minutes(doc.get("offline_cap_min")),
+            "reserved": minutes(doc.get("reserved_min")),
+            "this_console": minutes(doc.get("own_min")),
+            "other_consoles": minutes(doc.get("others_min")),
             "applied": doc.get("applied") is True,
             "conflict": doc.get("conflict") is True,
             "consoles": members(self.console),

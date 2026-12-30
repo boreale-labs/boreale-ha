@@ -105,6 +105,7 @@ export const STYLE = `
   --action: #0e1a33; --on-action: #fff; --edge: rgb(14 26 51 / .16); --land: #2c4470; --build: #22375f; --build-2: #3a5688;
   --window: #ffe0a3; --dark: #2c4470; --glow: #ffc987; --glow-strength: .75; --track: rgb(255 255 255 / .8);
   --soon: rgb(0 134 108 / .42); --more: #8f4a00; --late: #f0a13c; --light: #fff; --path: rgb(34 55 95 / .6); --sled: #22375f; --veil: 243 246 253; --veil-strength: .6;
+  --part-1: #00866c; --part-2: #3a5fb0; --part-3: #8a4fb3; --part-4: #b8456b;
   position: relative; isolation: isolate; overflow: hidden; box-sizing: border-box; background: var(--bg); color: var(--text);
   border-radius: var(--ha-card-border-radius, var(--ha-border-radius-lg, 12px));
   font: 400 15px/1.35 var(--ha-font-family-body, Roboto, sans-serif); -webkit-font-smoothing: antialiased;
@@ -114,6 +115,7 @@ export const STYLE = `
   --action: #f3f7fc; --on-action: #0b1424; --edge: rgb(232 238 247 / .18); --land: #040916; --build: #050b18; --build-2: #19325a;
   --window: #ffc983; --dark: #0c1a33; --glow: #ffb45e; --glow-strength: .55; --track: rgb(232 238 247 / .24);
   --soon: rgb(63 224 189 / .4); --more: #ffc56b; --late: #ffc56b; --light: #eef3fb; --path: #eef3fb; --sled: #c3cfe2; --veil: 8 16 32; --veil-strength: .5;
+  --part-1: #3fe0bd; --part-2: #8db6ff; --part-3: #cfa6ff; --part-4: #ff9dbb;
 }
 .card.plain {
   --bg: var(--ha-card-background, var(--card-background-color)); --text: var(--primary-text-color);
@@ -121,7 +123,7 @@ export const STYLE = `
   --on-action: var(--text-primary-color, #fff); --panel: transparent; --edge: var(--divider-color); --track: var(--divider-color);
   --soon: color-mix(in srgb, var(--primary-color) 40%, transparent); --land: var(--divider-color);
   --build: color-mix(in srgb, var(--primary-text-color) 55%, var(--bg));
-  --build-2: color-mix(in srgb, var(--primary-text-color) 30%, var(--bg));
+  --build-2: color-mix(in srgb, var(--primary-text-color) 30%, var(--bg)); --part-1: var(--primary-color);
   border: var(--ha-card-border-width, 1px) solid var(--ha-card-border-color, var(--divider-color));
 }
 .sky { position: absolute; z-index: -2; left: 50%; max-width: none; transform: translateX(-50%); }
@@ -170,6 +172,11 @@ h3 { margin: 16px 0 0; font: 600 14px/1.3 var(--ha-font-family-body, Roboto, san
 .games span { font-weight: 600; white-space: nowrap; }
 .games div { grid-column: 2 / 4; height: 4px; border-radius: 4px; background: var(--track); overflow: hidden; }
 .games div div { background: var(--accent); }
+.parts i { color: var(--bg); } .parts div { height: 6px; }
+.parts b { display: flex; align-items: center; gap: 8px; } .parts .badge { font-style: normal; font-weight: 500; }
+.settings { display: grid; gap: 6px; margin-top: 18px; font-size: 14px; } .wide .settings { max-width: 440px; }
+.settings div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.settings span { color: var(--muted); } .settings b { font-weight: 600; white-space: nowrap; }
 .editor { display: grid; gap: 10px; }
 .stepper, .confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .stepper button { width: 48px; padding: 0; font-size: 22px; flex: none; }
