@@ -1476,10 +1476,10 @@ class PlayGuardConsole:
         from .group import GROUP_ENTITIES  # noqa: PLC0415  (it imports this module)
 
         registry = er.async_get(self.hass)
-        for definition in (*ENTITIES, *GROUP_ENTITIES):
-            if definition.key != key:
+        for known, platform in [(d.key, d.platform) for d in ENTITIES] + [(d.key, d.platform) for d in GROUP_ENTITIES]:
+            if known != key:
                 continue
-            entity_id = registry.async_get_entity_id(definition.platform, DOMAIN, f"{self.console_id}_{key}")
+            entity_id = registry.async_get_entity_id(platform, DOMAIN, f"{self.console_id}_{key}")
             state = self.hass.states.get(entity_id) if entity_id else None
             if state is not None:
                 return state.name
