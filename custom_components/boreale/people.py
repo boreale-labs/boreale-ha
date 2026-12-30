@@ -77,9 +77,7 @@ def _persons(doc: dict[str, Any], here: set[str]) -> list[Person]:
     out: list[Person] = []
     ids: set[str] = set()
     taken: set[tuple[str, str]] = set()
-    for row in doc.get("people") or []:
-        if not isinstance(row, dict):
-            continue
+    for row in doc.get("people") or []:  # shapes.py dropped what is not an object, or of another type
         person, name = row.get("id"), row.get("name")
         if not isinstance(person, str) or not _PERSON_ID.fullmatch(person) or person in ids:
             continue
@@ -87,8 +85,6 @@ def _persons(doc: dict[str, Any], here: set[str]) -> list[Person]:
             continue
         accounts = []
         for account in row.get("accounts") or []:
-            if not isinstance(account, dict):
-                continue
             where, uid = account.get("console"), account.get("uid")
             if not isinstance(where, str) or not isinstance(uid, str) or where not in here:
                 continue
@@ -188,8 +184,7 @@ class PersonSensor(group.GroupEntity, SensorEntity):
         return super().available and self.wanted and self.person is not None
 
     def _played(self) -> tuple[dict[str, int], list[str]]:
-        if (person := self.person) is None:
-            return {}, []
+        person = self.person or Person(self.person_id, "", ())  # gone: unavailable, nothing to count
         return played(self.console, person, last_days(dt_util.now().date(), 1 if self.period == "today" else DAYS))
 
     @property

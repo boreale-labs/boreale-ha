@@ -110,10 +110,13 @@ async def test_an_account_is_counted_once(hass: HomeAssistant, mqtt_mock, state:
         {"id": "p1", "name": "Ana", "accounts": [ours, ours, theirs, {"console": "ffffffff", "uid": LEO}]},
         {"id": "p3", "name": "Twice", "accounts": [ours, theirs]},
         "nobody",
+        {"id": "Not An Id", "name": "Nobody", "accounts": [ours, theirs]},
+        {"id": "p4", "name": "  ", "accounts": [ours, theirs]},
+        {"id": "p5", "name": "Ghost", "accounts": [{"console": CONSOLE_ID, "uid": "short"}, {"uid": ANA}, "none"]},
     ]
     await _tell(hass, _table(people=people), f"{TREE}/playguard/people")
     assert _state(hass).state == "75"
-    assert _entity(hass, CONSOLE_ID, "p3") is None
+    assert all(_entity(hass, CONSOLE_ID, person) is None for person in ("p3", "p4", "p5"))
 
 
 async def test_a_console_not_counted(hass: HomeAssistant, mqtt_mock, state: dict) -> None:
