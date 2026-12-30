@@ -1313,7 +1313,7 @@ class PlayGuardConsole:
     @property
     def asks(self) -> bool:
         """Whether the console asks before it carries an order out (PlayGuard's *Ask on the console*)."""
-        return dig(self.state, ("link", "policy")) == "ask"
+        return bool(dig(self.state, ("link", "policy")) == "ask")
 
     @property
     def confirms_group(self) -> bool:
