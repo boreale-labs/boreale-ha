@@ -861,6 +861,9 @@
       "playguard_update": {
         "name": "PlayGuard"
       },
+      "shelf_update": {
+        "name": "Pulka"
+      },
       "bridge_update": {
         "name": "Lantern bridge"
       },

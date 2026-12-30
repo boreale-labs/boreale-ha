@@ -108,8 +108,10 @@ async def test_pulka_entity_registry(
     tree_entry: MockConfigEntry,  # noqa: F811
     state: dict,
     snapshot: SnapshotAssertion,
+    latest_release,
 ) -> None:
     """Pulka's entities, under the console's device."""
+    latest_release.return_value = {}  # Pulka has no release yet
     await _pulka(hass, tree_entry, state)
     assert _registry(hass, tree_entry, "_shelf_") == snapshot
 
@@ -120,7 +122,9 @@ async def test_pulka_states(
     tree_entry: MockConfigEntry,  # noqa: F811
     state: dict,
     snapshot: SnapshotAssertion,
+    latest_release,
 ) -> None:
+    latest_release.return_value = {}  # Pulka has no release yet
     await _pulka(hass, tree_entry, state)
     assert _states(hass, tree_entry, "_shelf_") == snapshot
 

@@ -124,6 +124,15 @@ of reach) the entity shows *unknown*, not *up to date*. The console's build
 is not a version (`1.4.0+abc1234` is the 1.4.0 release), and a development
 build (`1.4.0-dev.7`) counts as behind the 1.4.0 release.
 
+**Update**: *Pulka*, config, on a console with Pulka: the version installed
+against Pulka's latest release on GitHub, with its release notes, as for
+*PlayGuard*. It stays while Pulka is closed (the version installed does not
+change then), neither unavailable nor hidden. Pulka updates itself on the
+console; nothing is installed from Home Assistant. **Pulka has no published
+release yet**: the newest version is unknown and no update is announced. A
+Pulka that only gives a bare number (`1.0.0`, from before it said its full
+build) shows no installed version: update it on the console.
+
 **Updates from the agent's checks**: *System firmware*, *Atmosphère*,
 *hekate* and *Boréale integration*, diagnostic: the version installed (the
 console's, or this integration's) against the newest one the agent found

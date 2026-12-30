@@ -39,7 +39,7 @@ BRIDGE_UID = "0c9c2a8e-5d3a-4c7e-8b0a-6f1d2e3c4b5a"
 
 SHELF_STATE: dict[str, Any] = {
     "schema": 1,
-    "version": "1.2.0",
+    "version": "1.2.0+abc1234",
     "downloads": {"pending": 3, "running": 1, "paused": 0, "failed": 0, "progress": 42},
     "last_installed": "Pixel Cats",
     "storage": {"free": 5368709120},
@@ -59,7 +59,7 @@ BRIDGE_STATE: dict[str, Any] = {
     "backup": {"last": 1_000_000 - 3600, "ok": True, "count": 3},
 }
 LINKED_ID = "1a2b3c4d"  # the console linked to ours in the group scenario
-MODULES = {"playguard": {"schema": 1, "version": "1.4.0", "group_confirm": True}, "pulka": {"version": "1.2.0"}}
+MODULES = {"playguard": {"schema": 1, "version": "1.4.0", "group_confirm": True}, "pulka": {"version": "1.2.0+abc1234"}}
 
 
 def fixture(name: str) -> Any:
