@@ -3447,6 +3447,21 @@
       'unique_id': 'a1b2c3d4_shelf_free',
       'unit_of_measurement': 'GiB',
     }),
+    dict({
+      'capabilities': None,
+      'device': True,
+      'disabled_by': None,
+      'entity_category': 'config',
+      'entity_id': 'update.salon_pulka',
+      'has_entity_name': True,
+      'original_device_class': None,
+      'original_icon': None,
+      'original_name': 'Pulka',
+      'supported_features': 16,
+      'translation_key': 'shelf_update',
+      'unique_id': 'a1b2c3d4_shelf_update',
+      'unit_of_measurement': None,
+    }),
   ])
 # ---
 # name: test_pulka_states
@@ -3510,6 +3525,25 @@
       }),
       'entity_id': 'sensor.salon_pulka_last_installed',
       'state': 'Pixel Cats',
+    }),
+    dict({
+      'attributes': dict({
+        'auto_update': False,
+        'display_precision': 0,
+        'entity_picture': '/api/brands/integration/boreale/icon.png',
+        'friendly_name': 'Salon Pulka',
+        'in_progress': False,
+        'installed_version': '1.2.0+abc1234',
+        'latest_version': None,
+        'release_summary': None,
+        'release_url': None,
+        'skipped_version': None,
+        'supported_features': 16,
+        'title': 'Pulka',
+        'update_percentage': None,
+      }),
+      'entity_id': 'update.salon_pulka',
+      'state': 'unknown',
     }),
   ])
 # ---

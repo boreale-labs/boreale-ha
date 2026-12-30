@@ -9,11 +9,14 @@ unavailable while the module is not announced or the console is out of reach.
 Pulka closed (or no agent), they are hidden too, so that Home Assistant's own
 dashboards do not list them (the device page still does, marked hidden); they
 stay in the registry, with their ids and history, for the dashboards and
-automations that name them.
+automations that name them. Its update entity (update.ShelfUpdate) stays
+available and visible: the version installed does not change while it is
+closed.
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -79,6 +82,7 @@ SHELF_ENTITIES: tuple[ShelfDef, ...] = (
     ShelfDef(key="shelf_pause", platform=Platform.BUTTON, order=SHELF_PAUSE),
     ShelfDef(key="shelf_resume", platform=Platform.BUTTON, order=SHELF_RESUME),
     ShelfDef(key="shelf_events", platform=Platform.EVENT),
+    ShelfDef(key="shelf_update", platform=Platform.UPDATE),  # update.ShelfUpdate
 )
 
 
@@ -228,7 +232,10 @@ class ShelfEventEntity(ShelfEntity, EventEntity):
 
 @callback
 def async_add(
-    entry: PlayGuardConfigEntry, platform: Platform, async_add_entities: AddConfigEntryEntitiesCallback
+    entry: PlayGuardConfigEntry,
+    platform: Platform,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+    factory: Callable[[PlayGuardConsole, ShelfDef], ShelfEntity] | None = None,
 ) -> None:
     """Adds the Pulka entities of `platform`: at once those the registry
     knows (they are unavailable until Pulka reports, not lost), the others with
@@ -238,6 +245,8 @@ def async_add(
     added: set[str] = set()
 
     def build(definition: ShelfDef) -> ShelfEntity:
+        if factory is not None:  # a platform whose entity lives in its own module
+            return factory(console, definition)
         match platform:
             case Platform.SENSOR:
                 return ShelfSensor(console, definition)

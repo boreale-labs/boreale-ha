@@ -14,7 +14,7 @@ from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.boreale.const import DOMAIN
-from custom_components.boreale.update import RELEASES, async_latest_release, is_newer
+from custom_components.boreale.update import RELEASES, SHELF_RELEASES, async_latest_release, is_newer
 
 from .conftest import CONSOLE_ID, fixture, publish
 
@@ -130,6 +130,9 @@ async def test_latest_release(hass: HomeAssistant, aioclient_mock: AiohttpClient
     aioclient_mock.clear_requests()
     aioclient_mock.get(RELEASES, status=403)
     assert await async_latest_release(hass) is None
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(SHELF_RELEASES, status=404)  # no release yet: an answer, not a failure
+    assert await async_latest_release(hass, SHELF_RELEASES) == {}
 
 
 def _system_id(hass: HomeAssistant, platform: str, key: str) -> str:

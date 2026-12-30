@@ -134,6 +134,16 @@ build de la console n'est pas une version (`1.4.0+abc1234` est la release
 1.4.0) et un build de développement (`1.4.0-dev.7`) compte comme en retard sur
 la release 1.4.0.
 
+**Mise à jour** : *Pulka*, configuration, sur une console avec Pulka : la
+version installée face à la dernière version publiée sur GitHub, avec ses
+notes de version, comme pour *PlayGuard*. Elle reste quand Pulka est fermé (la
+version installée ne change pas alors), ni indisponible ni masquée. Pulka se
+met à jour sur la console ; rien n'est installé depuis Home Assistant. **Pulka
+n'a pas encore de version publiée** : la dernière reste inconnue et aucune mise
+à jour n'est annoncée. Un Pulka qui ne donne qu'un numéro nu (`1.0.0`, d'avant
+qu'il dise son build complet) n'affiche aucune version installée : le mettre à
+jour sur la console.
+
 **Mises à jour des contrôles de l'agent** : *Micrologiciel système*,
 *Atmosphère*, *hekate* et *Intégration Boréale*, diagnostic : la version
 installée (celle de la console, ou de cette intégration) face à la plus

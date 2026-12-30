@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from homeassistant.components.button import SERVICE_PRESS
 from homeassistant.components.diagnostics import REDACTED
-from homeassistant.const import ATTR_ENTITY_ID, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN, Platform
+from homeassistant.const import ATTR_ENTITY_ID, STATE_OFF, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
@@ -35,10 +35,11 @@ KEYS = {
     Platform.BINARY_SENSOR: ("shelf_downloading", "shelf_failed"),
     Platform.BUTTON: ("shelf_pause",),
     Platform.EVENT: ("shelf_events",),
+    Platform.UPDATE: ("shelf_update",),
 }
 STATE = {
     "schema": 1,
-    "version": "1.2.0",
+    "version": "1.2.0+abc1234",
     "downloads": {"pending": 3, "running": 1, "paused": 0, "failed": 0, "progress": 42},
     "last_installed": "Pixel Cats",
     "storage": {"free": 5368709120},
@@ -96,7 +97,7 @@ async def test_entities_and_values(hass: HomeAssistant, mqtt_mock, tree_entry, s
     async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "pulka"), retain=True)
     await hass.async_block_till_done()
     console = tree_entry.runtime_data
-    assert console.has_pulka and console.pulka["version"] == "1.2.0"
+    assert console.has_pulka and console.pulka["version"] == "1.2.0+abc1234"
 
     def value(platform: Platform, key: str) -> str:
         entity_id = _id(hass, platform, key)
@@ -358,8 +359,8 @@ async def test_nothing_until_the_first_state(hass: HomeAssistant, mqtt_mock, tre
 async def test_hidden_while_closed(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict) -> None:
     """Pulka closed: hidden, not removed, a restart included; shown again when it opens."""
     await _announced(hass, tree_entry, state)
-    # (shelf_free is disabled by default: it is on no page.)
-    ids = [_id(hass, p, k) for p, keys in KEYS.items() for k in keys if k != "shelf_free"]
+    # (shelf_free is disabled by default: it is on no page. The update stays: test_update.)
+    ids = [_id(hass, p, k) for p, keys in KEYS.items() for k in keys if k not in ("shelf_free", "shelf_update")]
     assert {_hidden(hass, i) for i in ids} == {None}
     await _say(hass)
     assert {_hidden(hass, i) for i in ids} == {er.RegistryEntryHider.INTEGRATION}
@@ -522,3 +523,52 @@ async def test_a_broker_that_fails_while_emptying(
         async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("pulka"), retain=True)
         await hass.async_block_till_done(wait_background_tasks=True)
     assert "could not empty the former topic" in caplog.text
+
+
+async def test_update(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict, latest_release) -> None:
+    """Pulka's full build against its latest release; it stays while Pulka is closed."""
+    latest_release.return_value = {"tag_name": "v1.0.0", "html_url": "https://example.org/v1.0.0", "name": "1.0.0"}
+    await _start(hass, tree_entry, state)
+    build = {**STATE, "version": "1.0.0-dev.517+abc1234"}
+    async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps(build), retain=True)
+    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "pulka"), retain=True)
+    await hass.async_block_till_done()
+    entity_id = _id(hass, Platform.UPDATE, "shelf_update")
+    assert entity_id
+    update = hass.states.get(entity_id)
+    assert update.state == STATE_ON
+    assert update.attributes["installed_version"] == "1.0.0-dev.517+abc1234"
+    assert update.attributes["latest_version"] == "1.0.0"
+
+    # Pulka closed: the version installed is still known, nothing is hidden.
+    await _say(hass, "playguard")
+    assert hass.states.get(entity_id).state == STATE_ON
+    assert _hidden(hass, entity_id) is None
+
+    # The release installed: up to date.
+    async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps({**STATE, "version": "1.0.0+def5678"}))
+    await hass.async_block_till_done()
+    assert hass.states.get(entity_id).state == STATE_OFF
+
+
+@pytest.mark.parametrize(
+    ("version", "release", "installed"),
+    [
+        ("1.0.0", {}, None),  # a build from before it said its full build: not to be believed
+        ("1.0.0", {"tag_name": "v1.1.0"}, None),
+        ("1.0.0-dev.517+abc1234", {}, "1.0.0-dev.517+abc1234"),  # no release yet
+        (None, {}, None),
+        ("1.0.0-dev.517+abc1234", None, "1.0.0-dev.517+abc1234"),  # GitHub out of reach
+    ],
+)
+async def test_no_update_is_made_up(
+    hass: HomeAssistant, mqtt_mock, tree_entry, state: dict, latest_release, version, release, installed
+) -> None:
+    latest_release.return_value = release
+    await _start(hass, tree_entry, state)
+    async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps({**STATE, "version": version}), retain=True)
+    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "pulka"), retain=True)
+    await hass.async_block_till_done()
+    update = hass.states.get(_id(hass, Platform.UPDATE, "shelf_update"))
+    assert update.state == STATE_UNKNOWN
+    assert update.attributes["installed_version"] == installed
