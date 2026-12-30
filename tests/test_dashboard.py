@@ -103,6 +103,7 @@ async def test_what_a_card_reads(hass: HomeAssistant, setup, hass_ws_client) -> 
         "unlocked": False,
         "refused": None,
         "asks": True,
+        "confirms": False,
         "day_start": midnight,
         "day_end": midnight + 24 * 3600,
     }
@@ -477,6 +478,7 @@ async def test_the_common_time_of_linked_consoles(
         "offline_cap_min": 15,
         "reserved_min": 0,
         "conflict": False,
+        "orders": [],
         "applied": True,
         "limit_min": 70,
         "own_min": 40,
@@ -499,6 +501,7 @@ async def test_the_common_time_of_linked_consoles(
         "own": 40,
         "applied": True,
         "conflict": False,
+        "orders": [],
         "people": None,  # who is who: not told yet
         "consoles": [{"id": other, "name": other, "how": "away", "minutes": 35, "set_aside": 15}],
     }

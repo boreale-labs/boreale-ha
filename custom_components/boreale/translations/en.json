@@ -1134,7 +1134,7 @@
       "message": "the linked consoles share no time today: there is no limit today, or the rules are off"
     },
     "group_needs_auto": {
-      "message": "The console only carries out an order for the linked consoles when remote orders are automatic. Change it in PlayGuard."
+      "message": "The console cannot confirm an order for the linked consoles yet. Update PlayGuard and its agent, or make remote orders automatic in PlayGuard."
     },
     "not_linked": {
       "message": "{name} is not linked to another console."

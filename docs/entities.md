@@ -254,9 +254,16 @@ it has no group, like Pulka's.
 console you use when it is on the broker, else a linked one that is (set up in Home Assistant), else it
 waits for yours. The actions `boreale.add_group_bonus_time` and `boreale.set_group_offline_buffer` send one
 order per group, whatever they target. Like any order that changes play time they need the console's remote
-timer control, and they are refused while the console's remote orders ask for a confirmation: the agent
-carries them out by itself and PlayGuard never asks. Extra time needs a limit today. Extra time given to one
-console (*Extra time +15 min*, `boreale.add_bonus_time`) stays that console's, on top.
+timer control. Extra time needs a limit today. Extra time given to one linked console (*Extra time +15 min*,
+`boreale.add_bonus_time`) is the group's too.
+
+**When the console asks first.** With *Ask on the console*, an order for the group waits (event
+`command_waiting`) until PlayGuard is in front on the console that got it; the parent confirms it there with
+the parental PIN, once for every linked console. The *Household* card says which console that is, then
+whether the order was accepted, refused or expired. An order waits for as long as PlayGuard stays closed,
+and one pressed too long ago is dropped (expired) when PlayGuard is opened. This needs a PlayGuard and an
+agent that can ask for the group: with older ones, Home Assistant refuses the order at once, since nothing
+would ever ask.
 
 *Linked console out of reach* turns on two minutes after the console was last heard (the agents cannot tell
 asleep and gone apart). Until it is back, the other consoles count what it had played **plus its offline

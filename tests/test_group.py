@@ -15,6 +15,7 @@ import pytest
 from pytest_homeassistant.common import MockConfigEntry, async_fire_mqtt_message, async_fire_time_changed
 from pytest_homeassistant.components.diagnostics import get_diagnostics_for_config_entry
 
+from custom_components.boreale import dashboard
 from custom_components.boreale.const import (
     CONF_ALERTS,
     CONF_CONSOLE_ID,
@@ -23,6 +24,7 @@ from custom_components.boreale.const import (
     CONF_TAKE_OVER,
     CONF_TREE,
     DOMAIN,
+    GROUP_OUTCOME_S,
     HIDDEN_HERE,
 )
 from custom_components.boreale.group import GROUP_ENTITIES, STEP_DELAY_S
@@ -475,7 +477,9 @@ async def test_no_group_order_without_a_group(hass: HomeAssistant, mqtt_mock, tr
     assert _sent(mqtt_mock) == []
 
 
-async def test_no_group_order_under_ask(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict) -> None:
+async def test_no_group_order_under_ask_without_a_playguard_that_confirms(
+    hass: HomeAssistant, mqtt_mock, tree_entry, state: dict
+) -> None:
     """Under "ask" the console would never carry it out: refused at once, nothing left on the broker."""
     await _start(hass, tree_entry, {**state, "link": {**state.get("link", {}), "policy": "ask"}})
     await _tell(hass, SHARED)
@@ -485,6 +489,53 @@ async def test_no_group_order_under_ask(hass: HomeAssistant, mqtt_mock, tree_ent
         )
     assert error.value.translation_key == "group_needs_auto"
     assert _sent(mqtt_mock) == []
+
+
+async def test_a_group_order_is_confirmed_on_the_console(
+    hass: HomeAssistant, mqtt_mock, tree_entry, state: dict, hass_admin_user, freezer
+) -> None:
+    """Under "ask" with a PlayGuard that confirms for the group: the order goes out, and the card is told
+    that it waits, then what became of it, for a while."""
+    await _start(hass, tree_entry, {**state, "link": {**state.get("link", {}), "policy": "ask"}})
+    await _tell(hass, {"schema": 1, "modules": {"playguard": {"group_confirm": True}}}, f"{TREE}/capabilities")
+    await _tell(hass, SHARED)
+    console = tree_entry.runtime_data
+
+    async def card() -> list[dict]:
+        seen = await dashboard.async_console(hass, console, hass_admin_user)
+        return [{k: v for k, v in order.items() if k != "at"} for order in seen["common"]["orders"]]
+
+    with patch("custom_components.boreale.coordinator.ORDER_TIMEOUT", 0):
+        await hass.services.async_call(
+            DOMAIN, "add_group_bonus_time", {"device_id": _device(hass), "minutes": 30}, blocking=True
+        )
+    assert _sent(mqtt_mock) == [(f"{TREE} group_add_bonus_time", "30")]
+    event = {"schema": 1, "entity": "group_add_bonus_time", "payload": "30", "rc": None}
+    waiting = {"event_type": "command_waiting", "reason": "waiting_for_confirmation"}
+    order = {"entity": "group_add_bonus_time", "payload": "30"}
+    for kind, reason, status in (
+        ("command_applied", None, "applied"),
+        ("command_rejected", "not_confirmed", "refused"),
+        ("command_rejected", "expired", "expired"),
+    ):
+        await _tell(hass, event | waiting, f"{TREE}/playguard/event")
+        assert await card() == [order | {"status": "waiting"}]
+        await _tell(hass, event | {"event_type": kind, "reason": reason}, f"{TREE}/playguard/event")
+        assert await card() == [order | {"status": status}]
+    freezer.tick(GROUP_OUTCOME_S + 1)
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert await card() == []
+
+
+async def test_a_group_order_carried_out_at_once_leaves_the_card_alone(
+    hass: HomeAssistant, mqtt_mock, tree_entry, state: dict
+) -> None:
+    await _start(hass, tree_entry, {**state, "link": {**state.get("link", {}), "policy": "auto"}})
+    await _tell(hass, SHARED)
+    event = {"schema": 1, "entity": "group_offline_cap", "payload": "20", "event_type": "command_applied"}
+    await _tell(hass, event, f"{TREE}/playguard/event")
+    assert tree_entry.runtime_data.group_orders == {}
 
 
 async def test_a_console_behind_on_the_settings(

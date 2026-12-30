@@ -59,7 +59,7 @@ BRIDGE_STATE: dict[str, Any] = {
     "backup": {"last": 1_000_000 - 3600, "ok": True, "count": 3},
 }
 LINKED_ID = "1a2b3c4d"  # the console linked to ours in the group scenario
-MODULES = {"playguard": {"schema": 1, "version": "1.4.0"}, "pulka": {"version": "1.2.0"}}
+MODULES = {"playguard": {"schema": 1, "version": "1.4.0", "group_confirm": True}, "pulka": {"version": "1.2.0"}}
 
 
 def fixture(name: str) -> Any:
@@ -132,6 +132,7 @@ class FakeAgent:
         self.obeys = False  # carries the limits' orders out, and clears each order as the agent does
         self.asleep = False  # its orders wait on the broker
         self._kept: dict[str, str] = {}
+        self.to_confirm: dict[str, str] = {}  # orders for the group that wait on the console's screen, by topic
         self.up = False
         self._client = self._new_client(auth)
         self._auth = auth
@@ -181,6 +182,12 @@ class FakeAgent:
             topic, payload = self._kept.popitem()
             entity = topic.removesuffix("/set").rsplit("/", 1)[-1]
             timer = self.docs["playguard/state"]["timer"]
+            if payload.startswith("{"):
+                payload = json.loads(payload)["value"]  # a one-shot's envelope: the answer says the value
+            if entity.startswith("group_") and self.docs["playguard/state"]["link"].get("policy") == "ask":
+                self.to_confirm[topic] = payload  # the broker keeps it until it is answered
+                self.event("playguard/event", entity, payload, "waiting_for_confirmation", "command_waiting")
+                continue
             if entity.startswith("group_"):
                 self._group_order(entity, payload)
             elif (day := entity.removeprefix("limit_")) in timer["limits"]:
@@ -190,14 +197,23 @@ class FakeAgent:
             self.event("playguard/event", entity, payload)
             self._client.publish(topic, "", qos=1, retain=True)
 
+    def answer(self, refusal: str | None = None) -> None:
+        """The parent's answer to the orders that wait on the screen: accepted, else why not (`not_confirmed`,
+        `expired`)."""
+        while self.to_confirm:
+            topic, payload = self.to_confirm.popitem()
+            entity = topic.removesuffix("/set").rsplit("/", 1)[-1]
+            if refusal is None:
+                self._group_order(entity, payload)
+            self.event("playguard/event", entity, payload, refusal)
+            self._client.publish(topic, "", qos=1, retain=True)
+
     def _group_order(self, entity: str, payload: str) -> None:
         """An order for the group (boreale-link's reference): the buffer, or extra time for everyone, told back
         in the common time."""
         doc = self.docs.get("playguard/common")
         if doc is None:
             return
-        if payload.startswith("{"):
-            payload = json.loads(payload)["value"]  # a one-shot's envelope
         if entity == "group_offline_cap":
             doc["offline_cap_min"] = int(payload)
         else:
@@ -207,14 +223,14 @@ class FakeAgent:
             doc["left_min"] += extra
         self.publish("playguard/common", doc)
 
-    def event(self, sub: str, entity: str, payload: str, reason: str | None = None) -> None:
+    def event(self, sub: str, entity: str, payload: str, reason: str | None = None, kind: str | None = None) -> None:
         self.publish(
             sub,
             {
                 "schema": 1,
                 "source": "agent",
                 "ts": int(time.time()),
-                "event_type": "command_rejected" if reason else "command_applied",
+                "event_type": kind or ("command_rejected" if reason else "command_applied"),
                 "entity": entity,
                 "payload": payload,
                 "reason": reason,

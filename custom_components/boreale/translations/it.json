@@ -1134,7 +1134,7 @@
       "message": "oggi le console collegate non condividono tempo: non c'è un limite o le regole sono disattivate"
     },
     "group_needs_auto": {
-      "message": "La console esegue un comando per le console collegate solo se i comandi remoti sono automatici. Cambialo in PlayGuard."
+      "message": "La console non può ancora far confermare un ordine per le console collegate. Aggiorna PlayGuard e il suo agente, oppure rendi automatici gli ordini remoti in PlayGuard."
     },
     "not_linked": {
       "message": "{name} non è collegata a nessun'altra console."

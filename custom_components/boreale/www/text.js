@@ -131,7 +131,14 @@ export const TEXT = {
     "common_consoles": "Verknüpfte Konsolen",
     "common_extra": "Extrazeit für alle",
     "common_off": "Heute kein Limit",
-    "common_asks": "Um das hier zu ändern, stellen Sie Fernbefehle in PlayGuard auf automatisch"
+    "common_asks": "Um das hier zu ändern, aktualisieren Sie PlayGuard und seinen Agent oder stellen Sie Fernbefehle auf automatisch",
+    "common_confirm": "Jede Änderung wird auf {a} bestätigt",
+    "ask_extra": "+{a} für alle",
+    "ask_buffer": "Offline-Puffer von {a}",
+    "ask_waiting": "{b}: auf {a} bestätigen",
+    "ask_applied": "{b}: auf {a} angenommen",
+    "ask_refused": "{b}: auf {a} abgelehnt",
+    "ask_expired": "{b}: abgelaufen, nicht rechtzeitig auf {a} bestätigt"
   },
   "en": {
     "hours_minutes": "{h} h {mm}",
@@ -263,7 +270,14 @@ export const TEXT = {
     "common_consoles": "Linked consoles",
     "common_extra": "Extra time for everyone",
     "common_off": "No limit today",
-    "common_asks": "To change this from here, make remote orders automatic in PlayGuard"
+    "common_asks": "To change this from here, update PlayGuard and its agent, or make remote orders automatic",
+    "common_confirm": "Each change is confirmed on {a}",
+    "ask_extra": "+{a} for everyone",
+    "ask_buffer": "Offline buffer of {a}",
+    "ask_waiting": "{b}: confirm it on {a}",
+    "ask_applied": "{b}: accepted on {a}",
+    "ask_refused": "{b}: refused on {a}",
+    "ask_expired": "{b}: expired, not confirmed on {a} in time"
   },
   "es": {
     "hours_minutes": "{h} h {mm}",
@@ -395,7 +409,14 @@ export const TEXT = {
     "common_consoles": "Consolas vinculadas",
     "common_extra": "Tiempo extra para todos",
     "common_off": "Hoy sin límite",
-    "common_asks": "Para cambiarlo desde aquí, pon las órdenes remotas en automático en PlayGuard"
+    "common_asks": "Para cambiarlo desde aquí, actualiza PlayGuard y su agente, o pon las órdenes remotas en automático",
+    "common_confirm": "Cada cambio se confirma en {a}",
+    "ask_extra": "+{a} para todos",
+    "ask_buffer": "Margen sin conexión de {a}",
+    "ask_waiting": "{b}: confírmalo en {a}",
+    "ask_applied": "{b}: aceptado en {a}",
+    "ask_refused": "{b}: rechazado en {a}",
+    "ask_expired": "{b}: caducado, no se confirmó a tiempo en {a}"
   },
   "es-419": {
     "hours_minutes": "{h} h {mm}",
@@ -527,7 +548,14 @@ export const TEXT = {
     "common_consoles": "Consolas vinculadas",
     "common_extra": "Tiempo extra para todos",
     "common_off": "Hoy sin límite",
-    "common_asks": "Para cambiarlo desde aquí, pon las órdenes remotas en automático en PlayGuard"
+    "common_asks": "Para cambiarlo desde aquí, actualiza PlayGuard y su agente, o pon las órdenes remotas en automático",
+    "common_confirm": "Cada cambio se confirma en {a}",
+    "ask_extra": "+{a} para todos",
+    "ask_buffer": "Margen sin conexión de {a}",
+    "ask_waiting": "{b}: confírmalo en {a}",
+    "ask_applied": "{b}: aceptado en {a}",
+    "ask_refused": "{b}: rechazado en {a}",
+    "ask_expired": "{b}: venció, no se confirmó a tiempo en {a}"
   },
   "fr": {
     "hours_minutes": "{h} h {mm}",
@@ -659,7 +687,14 @@ export const TEXT = {
     "common_consoles": "Consoles liées",
     "common_extra": "Temps en plus pour tous",
     "common_off": "Pas de limite aujourd'hui",
-    "common_asks": "Pour le changer d’ici, rendez les ordres à distance automatiques dans PlayGuard"
+    "common_asks": "Pour changer cela d’ici, mettez à jour PlayGuard et son agent, ou rendez les ordres à distance automatiques",
+    "common_confirm": "Chaque changement se confirme sur {a}",
+    "ask_extra": "+{a} pour tout le monde",
+    "ask_buffer": "Tampon hors ligne de {a}",
+    "ask_waiting": "{b} : à confirmer sur {a}",
+    "ask_applied": "{b} : accepté sur {a}",
+    "ask_refused": "{b} : refusé sur {a}",
+    "ask_expired": "{b} : expiré, pas confirmé à temps sur {a}"
   },
   "it": {
     "hours_minutes": "{h} h {mm}",
@@ -791,7 +826,14 @@ export const TEXT = {
     "common_consoles": "Console collegate",
     "common_extra": "Tempo extra per tutti",
     "common_off": "Oggi nessun limite",
-    "common_asks": "Per cambiarlo da qui, rendi automatici i comandi remoti in PlayGuard"
+    "common_asks": "Per modificarlo da qui, aggiorna PlayGuard e il suo agente, oppure rendi automatici gli ordini remoti",
+    "common_confirm": "Ogni modifica si conferma su {a}",
+    "ask_extra": "+{a} per tutti",
+    "ask_buffer": "Margine offline di {a}",
+    "ask_waiting": "{b}: da confermare su {a}",
+    "ask_applied": "{b}: accettato su {a}",
+    "ask_refused": "{b}: rifiutato su {a}",
+    "ask_expired": "{b}: scaduto, non confermato in tempo su {a}"
   },
   "ja": {
     "hours_minutes": "{h}時間{m}分",
@@ -923,7 +965,14 @@ export const TEXT = {
     "common_consoles": "リンクした本体",
     "common_extra": "全員に時間を追加",
     "common_off": "今日は上限なし",
-    "common_asks": "ここから変更するには、PlayGuard でリモート命令を自動実行にしてください"
+    "common_asks": "ここから変更するには、PlayGuard とエージェントを更新するか、リモート操作を自動にしてください",
+    "common_confirm": "変更はそのつど {a} で確認します",
+    "ask_extra": "全員に +{a}",
+    "ask_buffer": "オフライン猶予 {a}",
+    "ask_waiting": "{b}：{a} で確認してください",
+    "ask_applied": "{b}：{a} で承認されました",
+    "ask_refused": "{b}：{a} で拒否されました",
+    "ask_expired": "{b}：期限切れです。{a} で時間内に確認されませんでした"
   },
   "ko": {
     "hours_minutes": "{h}시간 {m}분",
@@ -1055,7 +1104,14 @@ export const TEXT = {
     "common_consoles": "연결된 본체",
     "common_extra": "모두에게 추가 시간",
     "common_off": "오늘은 제한 없음",
-    "common_asks": "여기서 바꾸려면 PlayGuard에서 원격 명령을 자동으로 설정하세요"
+    "common_asks": "여기에서 바꾸려면 PlayGuard와 에이전트를 업데이트하거나 원격 명령을 자동으로 설정하세요",
+    "common_confirm": "변경할 때마다 {a}에서 확인합니다",
+    "ask_extra": "모두에게 +{a}",
+    "ask_buffer": "오프라인 여유 시간 {a}",
+    "ask_waiting": "{b}: {a}에서 확인하세요",
+    "ask_applied": "{b}: {a}에서 수락됨",
+    "ask_refused": "{b}: {a}에서 거부됨",
+    "ask_expired": "{b}: 만료됨, {a}에서 제때 확인하지 않았습니다"
   },
   "nl": {
     "hours_minutes": "{h} u {mm}",
@@ -1187,7 +1243,14 @@ export const TEXT = {
     "common_consoles": "Gekoppelde consoles",
     "common_extra": "Extra tijd voor iedereen",
     "common_off": "Vandaag geen limiet",
-    "common_asks": "Om dit hier te wijzigen, zet je externe opdrachten in PlayGuard op automatisch"
+    "common_asks": "Om dit hier te wijzigen: werk PlayGuard en de agent bij, of zet opdrachten op afstand op automatisch",
+    "common_confirm": "Elke wijziging wordt bevestigd op {a}",
+    "ask_extra": "+{a} voor iedereen",
+    "ask_buffer": "Offline buffer van {a}",
+    "ask_waiting": "{b}: bevestig op {a}",
+    "ask_applied": "{b}: geaccepteerd op {a}",
+    "ask_refused": "{b}: geweigerd op {a}",
+    "ask_expired": "{b}: verlopen, niet op tijd bevestigd op {a}"
   },
   "pt": {
     "hours_minutes": "{h} h {mm}",
@@ -1319,7 +1382,14 @@ export const TEXT = {
     "common_consoles": "Consolas ligadas",
     "common_extra": "Tempo extra para todos",
     "common_off": "Hoje sem limite",
-    "common_asks": "Para alterar daqui, torne as ordens remotas automáticas no PlayGuard"
+    "common_asks": "Para alterar isto aqui, atualize o PlayGuard e o agente, ou torne automáticas as ordens remotas",
+    "common_confirm": "Cada alteração é confirmada em {a}",
+    "ask_extra": "+{a} para todos",
+    "ask_buffer": "Margem offline de {a}",
+    "ask_waiting": "{b}: confirme em {a}",
+    "ask_applied": "{b}: aceite em {a}",
+    "ask_refused": "{b}: recusado em {a}",
+    "ask_expired": "{b}: expirou, não foi confirmado a tempo em {a}"
   },
   "pt-BR": {
     "hours_minutes": "{h} h {mm}",
@@ -1451,7 +1521,14 @@ export const TEXT = {
     "common_consoles": "Consoles vinculados",
     "common_extra": "Tempo extra para todos",
     "common_off": "Hoje sem limite",
-    "common_asks": "Para mudar daqui, deixe as ordens remotas automáticas no PlayGuard"
+    "common_asks": "Para mudar isso aqui, atualize o PlayGuard e o agente, ou deixe as ordens remotas automáticas",
+    "common_confirm": "Cada mudança é confirmada em {a}",
+    "ask_extra": "+{a} para todos",
+    "ask_buffer": "Margem offline de {a}",
+    "ask_waiting": "{b}: confirme em {a}",
+    "ask_applied": "{b}: aceito em {a}",
+    "ask_refused": "{b}: recusado em {a}",
+    "ask_expired": "{b}: expirou, não foi confirmado a tempo em {a}"
   },
   "ru": {
     "hours_minutes": "{h} ч {mm} мин",
@@ -1583,7 +1660,14 @@ export const TEXT = {
     "common_consoles": "Связанные консоли",
     "common_extra": "Дополнительное время для всех",
     "common_off": "Сегодня без лимита",
-    "common_asks": "Чтобы менять это здесь, сделайте удалённые команды автоматическими в PlayGuard"
+    "common_asks": "Чтобы изменить это отсюда, обновите PlayGuard и его агент или включите автоматическое выполнение удалённых команд",
+    "common_confirm": "Каждое изменение подтверждается на {a}",
+    "ask_extra": "+{a} всем",
+    "ask_buffer": "Запас без сети: {a}",
+    "ask_waiting": "{b}: подтвердите на {a}",
+    "ask_applied": "{b}: принято на {a}",
+    "ask_refused": "{b}: отклонено на {a}",
+    "ask_expired": "{b}: истекло, на {a} не подтвердили вовремя"
   },
   "zh-Hans": {
     "hours_minutes": "{h} 小时 {m} 分钟",
@@ -1715,7 +1799,14 @@ export const TEXT = {
     "common_consoles": "已关联的主机",
     "common_extra": "为所有人加时",
     "common_off": "今天不限时",
-    "common_asks": "要在此处更改，请在 PlayGuard 中将远程指令设为自动"
+    "common_asks": "要在此处更改，请更新 PlayGuard 及其代理，或将远程指令设为自动执行",
+    "common_confirm": "每项更改都在 {a} 上确认",
+    "ask_extra": "所有人 +{a}",
+    "ask_buffer": "离线缓冲 {a}",
+    "ask_waiting": "{b}：请在 {a} 上确认",
+    "ask_applied": "{b}：已在 {a} 上接受",
+    "ask_refused": "{b}：已在 {a} 上拒绝",
+    "ask_expired": "{b}：已过期，未及时在 {a} 上确认"
   },
   "zh-Hant": {
     "hours_minutes": "{h} 小時 {m} 分鐘",
@@ -1847,6 +1938,13 @@ export const TEXT = {
     "common_consoles": "已連結的主機",
     "common_extra": "為所有人加時",
     "common_off": "今天不限時",
-    "common_asks": "要在此處變更，請在 PlayGuard 中將遠端指令設為自動"
+    "common_asks": "要在此處變更，請更新 PlayGuard 及其代理程式，或將遠端指令設為自動執行",
+    "common_confirm": "每項變更都在 {a} 上確認",
+    "ask_extra": "所有人 +{a}",
+    "ask_buffer": "離線緩衝 {a}",
+    "ask_waiting": "{b}：請在 {a} 上確認",
+    "ask_applied": "{b}：已在 {a} 上接受",
+    "ask_refused": "{b}：已在 {a} 上拒絕",
+    "ask_expired": "{b}：已逾時，未及時在 {a} 上確認"
   }
 };

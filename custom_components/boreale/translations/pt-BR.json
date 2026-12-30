@@ -1134,7 +1134,7 @@
       "message": "os consoles vinculados não compartilham tempo hoje: não há limite ou as regras estão desativadas"
     },
     "group_needs_auto": {
-      "message": "O console só executa uma ordem para os consoles vinculados se as ordens remotas forem automáticas. Altere isso no PlayGuard."
+      "message": "O console ainda não consegue pedir a confirmação de uma ordem para os consoles vinculados. Atualize o PlayGuard e o agente, ou deixe as ordens remotas automáticas no PlayGuard."
     },
     "not_linked": {
       "message": "{name} não está vinculado a nenhum outro console."

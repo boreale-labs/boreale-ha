@@ -33,10 +33,10 @@ Retour au [README](../../README.fr.md).
 - Le temps commun des consoles liées est calculé par les agents des consoles, pas par Home
   Assistant, qui affiche ce que dit chacune. Une console en veille compte comme hors de portée :
   les autres mettent son tampon hors ligne de côté pendant son absence.
-- *Du temps en plus pour tous*, le tampon du foyer et les boutons *Temps en plus pour le foyer* sont
-  refusés tant que les ordres à distance de la console demandent une confirmation : rendez-les
-  automatiques dans PlayGuard. Le temps en plus d'une console (*Temps en plus +15 min*,
-  `boreale.add_bonus_time`) reste à cette console.
+- Avec *Demander sur la console*, *Du temps en plus pour tous*, le tampon du foyer et les boutons *Temps en
+  plus pour le foyer* demandent un PlayGuard et un agent capables de demander pour le groupe ; avec des
+  versions plus anciennes, ils sont refusés : mettez les deux à jour, ou rendez les ordres à distance
+  automatiques dans PlayGuard.
 - Les identifiants d'entités peuvent différer de ceux de l'appareil MQTT
   d'origine de la console.
 

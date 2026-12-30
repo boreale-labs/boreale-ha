@@ -163,6 +163,8 @@ ORDER_SCHEMA: Final = 1
 # cannot tell how old an order is; the agent's `order_ttl_min` still decides
 # the rest, and a setting or an unlock never expires.
 ORDER_EXPIRY_S: Final = 24 * 3600
+# How long the household's card says what became of an order for the group confirmed (or not) on a console.
+GROUP_OUTCOME_S: Final = 10 * 60
 # Why the console refuses an order (sync_apply.c's sync_reason_name()), each
 # with its translation (exceptions.reason_<reason>); any other is shown as is.
 REFUSAL_REASONS: Final = (

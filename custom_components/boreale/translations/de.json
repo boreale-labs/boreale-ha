@@ -1134,7 +1134,7 @@
       "message": "die verknüpften Konsolen teilen heute keine Zeit: Es gibt kein Limit, oder die Regeln sind aus"
     },
     "group_needs_auto": {
-      "message": "Die Konsole führt einen Befehl für die verknüpften Konsolen nur aus, wenn Fernbefehle automatisch sind. Ändern Sie das in PlayGuard."
+      "message": "Die Konsole kann einen Befehl für die verknüpften Konsolen noch nicht bestätigen lassen. Aktualisieren Sie PlayGuard und seinen Agent oder stellen Sie Fernbefehle in PlayGuard auf automatisch."
     },
     "not_linked": {
       "message": "{name} ist mit keiner anderen Konsole verknüpft."
