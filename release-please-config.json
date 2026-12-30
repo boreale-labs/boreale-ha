@@ -2,6 +2,8 @@
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
   "bootstrap-sha": "4455e699d50be70cb2846a7fd95057a7ba21a40e",
   "include-v-in-tag": true,
+  "draft": true,
+  "force-tag-creation": true,
   "include-component-in-tag": false,
   "bump-minor-pre-major": true,
   "changelog-sections": [
