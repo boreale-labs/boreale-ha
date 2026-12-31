@@ -14,11 +14,11 @@ topic read  lantern-bridge/#
 topic write lantern-bridge/+/order/+
 topic readwrite homeassistant/#
 
-# The console (and its agent): publishes its state, reads orders.
+# One console (PlayGuard, Pulka and their agent): its own topics only.
 user playguard
-topic readwrite boreale/#
-topic readwrite playguard/#
-topic readwrite homeassistant/#
+topic readwrite boreale/a1b2c3d4/#
+topic write homeassistant/device/boreale_a1b2c3d4/config
+topic read homeassistant/status
 
 # A Lantern bridge: publishes its state, reads its orders.
 user lantern-bridge
