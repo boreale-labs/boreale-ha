@@ -72,6 +72,8 @@
   "m1_text": "A game starts, time runs out, an order is refused: pick them as triggers in the editor.",
   "m2": "By voice or chat",
   "m2_text": "Ask your AI assistant how long they played today, or have it give thirty more minutes.",
+  "m4": "The child asks, you answer",
+  "m4_text": "A child asks for more time from the console: give it or decline from your phone. A parent turns this on in PlayGuard first.",
   "m3": "Your Lantern Bridge",
   "m3_text": "<a href=\"{{bridge}}\">Lantern Bridge</a> will be a device too: its health, its library, its maintenance, its waiting line, and a warning when a source stops answering.",
   "m3_text_out": "<a href=\"{{bridge}}\">Lantern Bridge</a> is a device too: its health, its library, its maintenance, its waiting line, and a warning when a source stops answering.",

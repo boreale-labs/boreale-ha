@@ -42,8 +42,10 @@ def async_describe_events(
         text = texts.get(f"component.{DOMAIN}.exceptions.logbook_{key}.message")
         values = {
             "game": data.get("game") or data.get("app_id") or "?",
-            "minutes": data.get("minutes") if event_type == "time_added" else data.get("minutes_left"),
-            "order": console.order_text(data) if console else str(data.get("entity")),
+            "minutes": data.get("minutes")
+            if event_type in ("time_added", "time_requested")
+            else data.get("minutes_left"),
+            "order": console.order_text(data, texts) if console else str(data.get("entity")),
             "reason": console.reason_text(data, texts) if console else str(data.get("reason")),
         }
         return {

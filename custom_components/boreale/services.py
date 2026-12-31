@@ -22,13 +22,14 @@ import probatio
 from . import group, play
 from .bridge import BridgeHub
 from .bridge_maintenance import MAX_MESSAGE, BridgeMaintenance
-from .const import DAYS, DOMAIN, WRITE_FREE, WRITE_TIMER
+from .const import DAYS, DOMAIN, ORDER_TIME_REQUEST, REQUEST_ID_RE, WRITE_FREE, WRITE_TIMER
 from .coordinator import PlayGuardConsole
 
 ATTR_MINUTES = "minutes"
 ATTR_DAY = "day"
 ATTR_WEEK = "week"
 ATTR_PROFILE = "profile"
+ATTR_REQUEST_ID = "request_id"
 ATTR_DAY_OF_WEEK = "day_of_week"
 ATTR_MAX_PLAY_TIME = "max_play_time"
 ATTR_BEDTIME_START = "bedtime_start"
@@ -78,6 +79,16 @@ BONUS_SCHEMA = probatio.Schema(
     {
         **_TARGET,
         probatio.Required(ATTR_MINUTES): probatio.All(probatio.Coerce(int), probatio.Range(min=5, max=180)),
+    }
+)
+# 0 declines; anything else is the extra time given, within the console's bounds.
+ANSWER_SCHEMA = probatio.Schema(
+    {
+        **_TARGET,
+        probatio.Required(ATTR_MINUTES): probatio.All(
+            probatio.Coerce(int), probatio.Any(0, probatio.Range(min=5, max=180))
+        ),
+        probatio.Optional(ATTR_REQUEST_ID): probatio.All(cv.string, probatio.Match(REQUEST_ID_RE.pattern)),
     }
 )
 GROUP_BUFFER_SCHEMA = probatio.Schema({**_TARGET, probatio.Required(ATTR_MINUTES): _LIMIT})
@@ -264,6 +275,18 @@ def async_setup_services(hass: HomeAssistant) -> None:
             await _to_order(hass, call), lambda console: console.async_order("add_bonus_time", WRITE_TIMER, minutes)
         )
 
+    async def answer_time_request(call: ServiceCall) -> None:
+        consoles = await _to_order(hass, call)
+        minutes, named = call.data[ATTR_MINUTES], call.data.get(ATTR_REQUEST_ID)
+        # Without an id: each console of the target that has a request waiting.
+        asked = {c.console_id: named or c.waiting_request for c in consoles}
+        if not any(asked.values()):
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="no_waiting_request")
+        await _each(
+            [c for c in consoles if asked[c.console_id]],
+            lambda c: c.async_order(ORDER_TIME_REQUEST, WRITE_TIMER, f"{asked[c.console_id]}:{minutes}"),
+        )
+
     async def add_group_bonus_time(call: ServiceCall) -> None:
         minutes = str(call.data[ATTR_MINUTES])
         await _each(await _to_groups(hass, call), lambda c: group.async_group_order(c, group.ORDER_EXTRA, minutes))
@@ -325,6 +348,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
         DOMAIN, "update_daily_restrictions", update_daily_restrictions, schema=DAILY_RESTRICTIONS_SCHEMA
     )
     hass.services.async_register(DOMAIN, "add_bonus_time", add_bonus_time, schema=BONUS_SCHEMA)
+    hass.services.async_register(DOMAIN, "answer_time_request", answer_time_request, schema=ANSWER_SCHEMA)
     hass.services.async_register(DOMAIN, "add_group_bonus_time", add_group_bonus_time, schema=BONUS_SCHEMA)
     hass.services.async_register(
         DOMAIN, "set_group_offline_buffer", set_group_offline_buffer, schema=GROUP_BUFFER_SCHEMA

@@ -47,6 +47,7 @@ from .const import (
     DOMAIN,
     EVENT_PLAYGUARD,
     EVENT_PULKA,
+    EVENT_TIME_REQUESTED,
     EVENT_TYPES,
     GROUP_OUTCOME_S,
     KAIHEN_FORK_NAMES,
@@ -61,6 +62,7 @@ from .const import (
     ORDER_DUPLICATE_WINDOW,
     ORDER_EXPIRY_S,
     ORDER_SCHEMA,
+    ORDER_TIME_REQUEST,
     ORDER_TIMEOUT,
     ORDER_WINDOW,
     PUBLISH_HARDWARE,
@@ -69,6 +71,8 @@ from .const import (
     PULKA_FORMER,
     PULKA_MODULES,
     REFUSAL_REASONS,
+    REQUEST_ID_RE,
+    REQUEST_PENDING,
     SCHEMA,
     SHELF_EVENT_TYPES,
     SHELF_PAUSE,
@@ -78,6 +82,7 @@ from .const import (
     TOPIC_GROUP,
     TOPIC_INTEGRATION,
     TOPIC_PEOPLE,
+    TOPIC_TIME_REQUEST,
     WRITE_NONE,
     WRITE_TIMER,
     tree_prefix,
@@ -167,6 +172,14 @@ def _without_time(doc: dict[str, Any]) -> dict[str, Any]:
     return {k: v for k, v in doc.items() if k != "ts"}
 
 
+def _asked(payload: Any) -> dict[str, Any]:
+    """The request's id and minutes, from a `time_requested` event's payload "<id>:<minutes>"
+    (None each when it is not of that shape: the event is still told)."""
+    request_id, _, minutes = payload.partition(":") if isinstance(payload, str) else ("", "", "")
+    good = REQUEST_ID_RE.match(request_id) is not None and minutes.isdecimal() and len(minutes) <= 4
+    return {"request_id": request_id if good else None, "minutes": int(minutes) if good else None}
+
+
 def shelf_details(doc: dict[str, Any]) -> dict[str, Any]:
     """What one of Pulka's events says beside its type; a value of the wrong
     kind, or an empty one, is None."""
@@ -203,6 +216,8 @@ class PlayGuardConsole:
         # Its card for the consoles it may be linked to: the revision of its play-time settings (group.py).
         self.group_card: dict[str, Any] | None = None
         self.step_watch: StepWatch | None = None
+        # The child's last request for more time (tree 2 only), None without one.
+        self.time_request: dict[str, Any] | None = None
         # Who plays on the linked consoles, as PlayGuard says it (people.py).
         self.people: dict[str, Any] | None = None
         # The version of the integration last told to the console (retained), for the diagnostics.
@@ -296,6 +311,7 @@ class PlayGuardConsole:
             topics[TOPIC_COMMON] = self._on_common
             topics[TOPIC_GROUP] = self._on_group_card
             topics[TOPIC_PEOPLE] = self._on_people
+            topics[TOPIC_TIME_REQUEST] = self._on_time_request
             for module in PULKA_MODULES:
                 topics[f"{module}/state"] = partial(self._on_pulka, module)
                 topics[f"{module}/event"] = partial(self._on_pulka_event, module)
@@ -743,6 +759,25 @@ class PlayGuardConsole:
         self.notices = doc
         self._changed()
 
+    @callback
+    def _on_time_request(self, msg: ReceiveMessage) -> None:
+        """The request a child made, or its removal (an empty message: none, or requests turned off)."""
+        self._seen(msg)
+        doc = self._document(msg, TOPIC_TIME_REQUEST)
+        if not self._readable(TOPIC_TIME_REQUEST, doc):
+            return
+        self.time_request = doc
+        self._changed()
+
+    @property
+    def waiting_request(self) -> str | None:
+        """The id of the request that waits for an answer, None without one."""
+        doc = self.time_request or {}
+        request_id = doc.get("id")
+        if doc.get("status") != REQUEST_PENDING or not isinstance(request_id, str):
+            return None
+        return request_id if REQUEST_ID_RE.match(request_id) else None
+
     @property
     def platform(self) -> str:
         """The device's platform, as it says it (capabilities, else its system
@@ -914,6 +949,8 @@ class PlayGuardConsole:
         if not self._readable("event", doc):
             self._release_waiters()  # an answer it cannot read: no point waiting out the delay
             return
+        if doc.get("event_type") == EVENT_TIME_REQUESTED:
+            doc = {**doc, **_asked(doc.get("payload"))}
         self.last_event = doc
         self._answer(doc)
         for listener in list(self._event_listeners):
@@ -951,10 +988,10 @@ class PlayGuardConsole:
             return
         device = dr.async_get(self.hass).async_get_device_by_identifier((DOMAIN, self.console_id), self.entry.entry_id)
         app_id = doc.get("app_id")
-        data = {
-            k: doc.get(k)
-            for k in ("event_type", "entity", "payload", "reason", "rc", "minutes_left", "blocked_by", "minutes")
-        }
+        keys = ["event_type", "entity", "payload", "reason", "rc", "minutes_left", "blocked_by", "minutes"]
+        if doc.get("event_type") == EVENT_TIME_REQUESTED:
+            keys.append("request_id")
+        data = {k: doc.get(k) for k in keys}
         self.hass.bus.async_fire(
             EVENT_PLAYGUARD,
             {
@@ -1573,9 +1610,11 @@ class PlayGuardConsole:
         text = texts.get(f"component.{DOMAIN}.exceptions.{key}.message")
         return text.format(reason=reason, rc=rc or "-") if text else str(reason)
 
-    def order_text(self, doc: dict[str, Any]) -> str:
+    def order_text(self, doc: dict[str, Any], texts: dict[str, str]) -> str:
         """An event's order, by its entity's name, with its value (but a press)."""
         payload = doc.get("payload")
+        if doc.get("entity") == ORDER_TIME_REQUEST:  # no entity of its own, and an id nobody wants to read
+            return texts.get(f"component.{DOMAIN}.exceptions.order_time_request.message") or ORDER_TIME_REQUEST
         order = self._order_name(str(doc.get("entity")))
         if isinstance(payload, str) and payload and payload.upper() != "PRESS":
             order = f"{order}: {payload}"
@@ -1599,7 +1638,7 @@ class PlayGuardConsole:
         """A refusal no action waited for, as a notification."""
         texts = await self.async_texts()
         prefix = f"component.{DOMAIN}.exceptions"
-        values = {"name": self.name, "order": self.order_text(doc), "reason": self.reason_text(doc, texts)}
+        values = {"name": self.name, "order": self.order_text(doc, texts), "reason": self.reason_text(doc, texts)}
         title = texts.get(f"{prefix}.refused_title.message", "{name}").format(**values)
         message = texts.get(f"{prefix}.refused_later.message", "{order}: {reason}").format(**values)
         persistent_notification.async_create(self.hass, message, title, self._notification)

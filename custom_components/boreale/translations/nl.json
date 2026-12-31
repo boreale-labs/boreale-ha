@@ -360,6 +360,7 @@
               "play_stopped": "Game gestopt",
               "time_warning": "Speeltijd bijna om",
               "play_blocked": "Spelen geblokkeerd",
+              "time_requested": "Gevraagde tijd",
               "time_added": "Tijd toegevoegd"
             }
           }
@@ -833,6 +834,23 @@
       },
       "common_extra": {
         "name": "Extra tijd (huishouden)"
+      },
+      "time_request": {
+        "name": "Tijdverzoek",
+        "state": {
+          "pending": "Wacht",
+          "granted": "Toegekend",
+          "declined": "Geweigerd",
+          "expired": "Verlopen"
+        },
+        "state_attributes": {
+          "request_id": {
+            "name": "Verzoek"
+          },
+          "minutes": {
+            "name": "Gevraagde minuten"
+          }
+        }
       }
     },
     "switch": {
@@ -1058,6 +1076,9 @@
     "logbook_time_added": {
       "message": "kreeg {minutes} minuten speeltijd extra"
     },
+    "logbook_time_requested": {
+      "message": "kreeg een verzoek om {minutes} minuten extra"
+    },
     "logbook_play_blocked_limit": {
       "message": "heeft de games geblokkeerd: de daglimiet is bereikt"
     },
@@ -1169,6 +1190,12 @@
     "reason_no_common_limit": {
       "message": "de gekoppelde consoles delen vandaag geen tijd: er is geen limiet of de regels staan uit"
     },
+    "reason_requests_off": {
+      "message": "tijdverzoeken staan uit in PlayGuard: zet ze daar aan, achter de pincode"
+    },
+    "reason_no_request": {
+      "message": "dit verzoek wacht niet meer"
+    },
     "group_needs_auto": {
       "message": "De console kan een opdracht voor de gekoppelde consoles nog niet laten bevestigen. Werk PlayGuard en de agent bij, of zet opdrachten op afstand in PlayGuard op automatisch."
     },
@@ -1213,6 +1240,12 @@
     },
     "shelf_cause_unsigned": {
       "message": "niet ondertekend door Nintendo"
+    },
+    "no_waiting_request": {
+      "message": "Geen van de gekozen consoles heeft een wachtend tijdverzoek."
+    },
+    "order_time_request": {
+      "message": "het antwoord op het tijdverzoek"
     }
   },
   "issues": {
@@ -1419,6 +1452,20 @@
         }
       }
     },
+    "answer_time_request": {
+      "name": "Een tijdverzoek beantwoorden",
+      "description": "Geeft de tijd die een kind vroeg, of weigert. Eerst zet een ouder tijdverzoeken aan in PlayGuard.",
+      "fields": {
+        "minutes": {
+          "name": "Minuten",
+          "description": "5 tot 180 om tijd te geven, 0 om te weigeren."
+        },
+        "request_id": {
+          "name": "Verzoek",
+          "description": "Het beantwoorde verzoek; standaard het wachtende."
+        }
+      }
+    },
     "apply_profile": {
       "name": "Een profiel toepassen",
       "description": "Past de limieten toe van een profiel dat in PlayGuard is opgeslagen.",
@@ -1538,6 +1585,10 @@
     "time_added": {
       "name": "Tijd toegevoegd",
       "description": "Gaat af wanneer er extra tijd voor vandaag wordt gegeven."
+    },
+    "time_requested": {
+      "name": "Tijd gevraagd",
+      "description": "Start wanneer een kind om meer tijd vraagt."
     },
     "games_blocked": {
       "name": "Games geblokkeerd",

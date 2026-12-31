@@ -76,6 +76,25 @@ add_bonus_time:
           step: 5
           unit_of_measurement: min
 
+answer_time_request:
+  target:
+    entity:
+      integration: boreale
+  fields:
+    minutes:
+      required: true
+      default: 30
+      selector:
+        number:
+          min: 0
+          max: 180
+          step: 5
+          unit_of_measurement: min
+    request_id:
+      required: false
+      selector:
+        text:
+
 add_group_bonus_time:
   target:
     entity:

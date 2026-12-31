@@ -360,6 +360,7 @@
               "play_stopped": "Game stopped",
               "time_warning": "Play time almost over",
               "play_blocked": "Playing blocked",
+              "time_requested": "Time asked for",
               "time_added": "Time added"
             }
           }
@@ -833,6 +834,23 @@
       },
       "common_extra": {
         "name": "Extra time (household)"
+      },
+      "time_request": {
+        "name": "Time request",
+        "state": {
+          "pending": "Waiting",
+          "granted": "Granted",
+          "declined": "Declined",
+          "expired": "Expired"
+        },
+        "state_attributes": {
+          "request_id": {
+            "name": "Request"
+          },
+          "minutes": {
+            "name": "Minutes asked for"
+          }
+        }
       }
     },
     "switch": {
@@ -1058,6 +1076,9 @@
     "logbook_time_added": {
       "message": "was given {minutes} more minutes of play"
     },
+    "logbook_time_requested": {
+      "message": "was asked for {minutes} more minutes"
+    },
     "logbook_play_blocked_limit": {
       "message": "blocked the games: the day's limit is reached"
     },
@@ -1169,6 +1190,12 @@
     "reason_no_common_limit": {
       "message": "the linked consoles share no time today: there is no limit today, or the rules are off"
     },
+    "reason_requests_off": {
+      "message": "Time requests are off in PlayGuard: turn them on there, behind the PIN"
+    },
+    "reason_no_request": {
+      "message": "this request is no longer waiting"
+    },
     "group_needs_auto": {
       "message": "The console cannot confirm an order for the linked consoles yet. Update PlayGuard and its agent, or make remote orders automatic in PlayGuard."
     },
@@ -1213,6 +1240,12 @@
     },
     "shelf_cause_unsigned": {
       "message": "not signed by Nintendo"
+    },
+    "no_waiting_request": {
+      "message": "No console of the target has a time request waiting."
+    },
+    "order_time_request": {
+      "message": "the answer to the time request"
     }
   },
   "issues": {
@@ -1419,6 +1452,20 @@
         }
       }
     },
+    "answer_time_request": {
+      "name": "Answer a time request",
+      "description": "Gives the extra time a child asked for, or declines. A parent turns Time requests on in PlayGuard first.",
+      "fields": {
+        "minutes": {
+          "name": "Minutes",
+          "description": "5 to 180 to give time, 0 to decline."
+        },
+        "request_id": {
+          "name": "Request",
+          "description": "The request answered; the waiting one by default."
+        }
+      }
+    },
     "apply_profile": {
       "name": "Apply a profile",
       "description": "Applies the limits of a profile saved in PlayGuard.",
@@ -1538,6 +1585,10 @@
     "time_added": {
       "name": "Time added",
       "description": "Triggers when extra time is given for today."
+    },
+    "time_requested": {
+      "name": "Time requested",
+      "description": "Triggers when a child asks for more time."
     },
     "games_blocked": {
       "name": "Games blocked",

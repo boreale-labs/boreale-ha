@@ -360,6 +360,7 @@
               "play_stopped": "Spiel beendet",
               "time_warning": "Spielzeit fast vorbei",
               "play_blocked": "Spielen gesperrt",
+              "time_requested": "Angefragte Zeit",
               "time_added": "Zeit hinzugefügt"
             }
           }
@@ -833,6 +834,23 @@
       },
       "common_extra": {
         "name": "Extrazeit (Haushalt)"
+      },
+      "time_request": {
+        "name": "Zeitanfrage",
+        "state": {
+          "pending": "Wartet",
+          "granted": "Gewährt",
+          "declined": "Abgelehnt",
+          "expired": "Abgelaufen"
+        },
+        "state_attributes": {
+          "request_id": {
+            "name": "Anfrage"
+          },
+          "minutes": {
+            "name": "Angefragte Minuten"
+          }
+        }
       }
     },
     "switch": {
@@ -1058,6 +1076,9 @@
     "logbook_time_added": {
       "message": "hat {minutes} Minuten Spielzeit zusätzlich bekommen"
     },
+    "logbook_time_requested": {
+      "message": "hat eine Anfrage über {minutes} Minuten mehr erhalten"
+    },
     "logbook_play_blocked_limit": {
       "message": "hat die Spiele gesperrt: Das Tageslimit ist erreicht"
     },
@@ -1169,6 +1190,12 @@
     "reason_no_common_limit": {
       "message": "die verknüpften Konsolen teilen heute keine Zeit: Es gibt kein Limit, oder die Regeln sind aus"
     },
+    "reason_requests_off": {
+      "message": "Zeitanfragen sind in PlayGuard ausgeschaltet: aktiviere sie dort, hinter der PIN"
+    },
+    "reason_no_request": {
+      "message": "diese Anfrage wartet nicht mehr"
+    },
     "group_needs_auto": {
       "message": "Die Konsole kann einen Befehl für die verknüpften Konsolen noch nicht bestätigen lassen. Aktualisieren Sie PlayGuard und seinen Agent oder stellen Sie Fernbefehle in PlayGuard auf automatisch."
     },
@@ -1213,6 +1240,12 @@
     },
     "shelf_cause_unsigned": {
       "message": "nicht von Nintendo signiert"
+    },
+    "no_waiting_request": {
+      "message": "Keine der ausgewählten Konsolen hat eine wartende Zeitanfrage."
+    },
+    "order_time_request": {
+      "message": "die Antwort auf die Zeitanfrage"
     }
   },
   "issues": {
@@ -1419,6 +1452,20 @@
         }
       }
     },
+    "answer_time_request": {
+      "name": "Zeitanfrage beantworten",
+      "description": "Gewährt die von einem Kind angefragte Zeit oder lehnt sie ab. Zuerst aktiviert ein Elternteil die Zeitanfragen in PlayGuard.",
+      "fields": {
+        "minutes": {
+          "name": "Minuten",
+          "description": "5 bis 180 zum Gewähren, 0 zum Ablehnen."
+        },
+        "request_id": {
+          "name": "Anfrage",
+          "description": "Die beantwortete Anfrage; standardmäßig die wartende."
+        }
+      }
+    },
     "apply_profile": {
       "name": "Profil anwenden",
       "description": "Wendet die Limits eines in PlayGuard gespeicherten Profils an.",
@@ -1538,6 +1585,10 @@
     "time_added": {
       "name": "Zeit hinzugefügt",
       "description": "Löst aus, wenn für heute zusätzliche Zeit gewährt wird."
+    },
+    "time_requested": {
+      "name": "Zeit angefragt",
+      "description": "Wird ausgelöst, wenn ein Kind mehr Zeit anfragt."
     },
     "games_blocked": {
       "name": "Spiele gesperrt",

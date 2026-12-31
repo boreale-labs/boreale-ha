@@ -95,6 +95,24 @@ Each console has one notification on a phone: a new one replaces the last, and i
 away when it is no longer true (time given from the console, a game back in the morning).
 Nothing is sent when nobody plays. Tapping it opens the Boréale dashboard, if you have one.
 
+## A child asks for more time
+
+*From version 0.11, with a PlayGuard that has time requests (not released yet).*
+
+**First, on the console:** a parent turns *Time requests* on in PlayGuard, behind the PIN.
+It is off by default, and nothing works without it. Extra time also needs *Orders may
+change the play timer*.
+
+The child then asks from PlayGuard's child view. Home Assistant gets the `time_requested`
+event and trigger, and a *Time request* sensor (waiting, granted, declined, expired). Answer
+with the `boreale.answer_time_request` action, or import the
+[blueprint](examples.md#-blueprints) that sends a notification with a button to give the
+time and one to decline. One request waits at a time, for 30 minutes.
+
+The answer applies without a confirmation on the console, even under *Ask on the console*.
+One exception: with a public broker without TLS, the console still asks. Under *Off*, every
+order is refused.
+
 ## The Boréale dashboard
 
 *From version 0.11.* *Settings › Dashboards › Add dashboard › Boréale*: nothing to

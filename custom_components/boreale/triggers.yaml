@@ -11,6 +11,7 @@ game_started: *events
 game_stopped: *events
 time_running_out: *events
 time_added: *events
+time_requested: *events
 order_refused: *events
 download_finished: *events
 download_failed: *events

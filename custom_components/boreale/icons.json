@@ -381,6 +381,9 @@
     "update_daily_restrictions": {
       "service": "mdi:calendar-clock-outline"
     },
+    "answer_time_request": {
+      "service": "mdi:timer-check-outline"
+    },
     "add_bonus_time": {
       "service": "mdi:timer-plus-outline"
     },
@@ -423,6 +426,9 @@
       "trigger": "mdi:gamepad-variant-outline"
     },
     "time_running_out": {
+      "trigger": "mdi:timer-alert-outline"
+    },
+    "time_requested": {
       "trigger": "mdi:timer-alert-outline"
     },
     "time_added": {
