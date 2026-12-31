@@ -691,6 +691,12 @@
       "shelf_progress": {
         "name": "Pulka 다운로드 진행률"
       },
+      "shelf_current": {
+        "name": "Pulka 다운로드 중인 게임"
+      },
+      "shelf_paused": {
+        "name": "Pulka 일시 정지된 다운로드"
+      },
       "shelf_last_installed": {
         "name": "Pulka 마지막 설치"
       },
@@ -985,6 +991,33 @@
     },
     "reason_other": {
       "message": "{reason}"
+    },
+    "intent_downloads_closed": {
+      "message": "{name}에서 Pulka가 열려 있지 않거나 본체에 연결할 수 없습니다."
+    },
+    "intent_downloads_none": {
+      "message": "{name}: 다운로드 중인 항목이 없습니다."
+    },
+    "intent_downloading": {
+      "message": "{name}에서 {game}을(를) 다운로드하고 있습니다."
+    },
+    "intent_downloading_progress": {
+      "message": "{name}에서 {game}을(를) 다운로드하고 있습니다({percent}%)."
+    },
+    "intent_downloads_running": {
+      "message": "{name}: 진행 중인 다운로드: {count}개."
+    },
+    "intent_downloads_waiting": {
+      "message": "대기 중: {count}개."
+    },
+    "intent_downloads_paused": {
+      "message": "일시 정지: {count}개."
+    },
+    "intent_downloads_failed": {
+      "message": "실패: {count}개."
+    },
+    "intent_no_pulka": {
+      "message": "Pulka가 있는 본체가 없습니다."
     },
     "intent_played": {
       "message": "{name}: 오늘 {minutes}분 플레이했습니다."

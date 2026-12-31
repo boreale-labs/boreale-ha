@@ -1,5 +1,6 @@
 """Intents, for Assist and for the assistants that use Home Assistant's LLM
-API: today's play time on a console, extra time, no more play today. Their
+API: today's play time on a console, extra time, no more play today, and what
+Pulka is downloading. Their
 sentences are the user's (custom_sentences); an LLM assistant calls them as
 tools (llm.py)."""
 
@@ -14,13 +15,14 @@ from homeassistant.helpers import config_validation as cv, intent
 from homeassistant.helpers.translation import async_get_translations
 import probatio
 
-from . import play
+from . import play, pulka
 from .const import DOMAIN, WRITE_TIMER
 from .coordinator import PlayGuardConsole
 
 INTENT_PLAY_TIME = "PlayGuardPlayTime"
 INTENT_ADD_TIME = "PlayGuardAddTime"
 INTENT_STOP_TODAY = "PlayGuardStopToday"
+INTENT_DOWNLOADS = "PulkaDownloads"
 
 SLOT_NAME = "name"
 SLOT_MINUTES = "minutes"
@@ -31,6 +33,7 @@ async def async_setup_intents(hass: HomeAssistant) -> None:
     intent.async_register(hass, PlayTimeIntent())
     intent.async_register(hass, AddTimeIntent())
     intent.async_register(hass, StopTodayIntent())
+    intent.async_register(hass, DownloadsIntent())
 
 
 def _consoles(hass: HomeAssistant) -> list[PlayGuardConsole]:
@@ -54,6 +57,11 @@ class PlayGuardIntent(intent.IntentHandler):
     """An intent about one console: by its name, or the only one."""
 
     platforms = None
+    none_covered = "no_console"  # said when no console covers the intent
+
+    def _covers(self, hass: HomeAssistant, console: PlayGuardConsole) -> bool:
+        """Whether the console is one to choose from when none is named."""
+        return True
 
     @property
     def slot_schema(self) -> dict[Any, Any] | None:
@@ -69,10 +77,12 @@ class PlayGuardIntent(intent.IntentHandler):
             consoles = [c for c in consoles if c.name.casefold() == str(wanted).strip().casefold()]
             if not consoles:
                 raise intent.IntentHandleError(_say(texts, "no_console", name=wanted))
-        elif len(consoles) > 1:
+        else:
+            consoles = [c for c in consoles if self._covers(hass, c)]
+        if not wanted and len(consoles) > 1:
             raise intent.IntentHandleError(_say(texts, "which", names=", ".join(c.name for c in consoles)))
         if not consoles:
-            raise intent.IntentHandleError(_say(texts, "no_console", name=""))
+            raise intent.IntentHandleError(_say(texts, self.none_covered, name=""))
         response = intent_obj.create_response()
         try:
             speech, data = await self._async_run(consoles[0], slots, texts)
@@ -141,3 +151,51 @@ class StopTodayIntent(PlayGuardIntent):
     ) -> tuple[str, dict[str, Any]]:
         await console.async_order("stop_today", WRITE_TIMER, "PRESS")
         return _say(texts, "stopped", name=console.name), {"console": console.name}
+
+
+class DownloadsIntent(PlayGuardIntent):
+    intent_type = INTENT_DOWNLOADS
+    description = (
+        "Tells what the Pulka homebrew is downloading on a Nintendo Switch: the game, how far it is, "
+        "and how many downloads are waiting, paused or failed. Only while Pulka is open."
+    )
+    none_covered = "no_pulka"
+
+    def _covers(self, hass: HomeAssistant, console: PlayGuardConsole) -> bool:
+        return pulka.has_had_pulka(hass, console)
+
+    async def _async_run(
+        self, console: PlayGuardConsole, slots: dict[str, Any], texts: dict[str, str]
+    ) -> tuple[str, dict[str, Any]]:
+        # What the entities would show: nothing from a closed Pulka or a console out of reach.
+        is_open = console.pulka_reports and (console.reachable or console.keep_values)
+        downloads = ((console.pulka or {}).get("downloads") or {}) if is_open else {}
+        pending, running, paused, failed = (
+            play.as_minutes(downloads.get(key)) or 0 for key in ("pending", "running", "paused", "failed")
+        )
+        current = downloads.get("current") or None
+        progress = play.as_minutes(downloads.get("progress"))
+        waiting = max(pending - running - paused, 0)
+        data = {
+            "console": console.name,
+            "open": is_open,
+            "downloading": current,
+            "progress": progress,
+            "waiting": waiting,
+            "paused": paused,
+            "failed": failed,
+        }
+        if not is_open:
+            return _say(texts, "downloads_closed", name=console.name), data
+        if current and progress is not None:
+            said = [_say(texts, "downloading_progress", name=console.name, game=current, percent=progress)]
+        elif current:
+            said = [_say(texts, "downloading", name=console.name, game=current)]
+        elif running:  # a Pulka from before it named the game
+            said = [_say(texts, "downloads_running", name=console.name, count=running)]
+        else:
+            said = [_say(texts, "downloads_none", name=console.name)]
+        for key, count in (("waiting", waiting), ("paused", paused), ("failed", failed)):
+            if count:
+                said.append(_say(texts, f"downloads_{key}", count=count))
+        return " ".join(said), data

@@ -5,17 +5,21 @@ from __future__ import annotations
 
 from homeassistant.components.homeassistant.exposed_entities import async_should_expose
 from homeassistant.components.llm import LLMTools
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er, intent
 from homeassistant.helpers.llm import LLM_API_ASSIST, IntentTool, LLMContext, Tool, ToolAnnotations
 
 from .const import DOMAIN
-from .intent import INTENT_ADD_TIME, INTENT_PLAY_TIME, INTENT_STOP_TODAY
+from .coordinator import PlayGuardConsole
+from .intent import INTENT_ADD_TIME, INTENT_DOWNLOADS, INTENT_PLAY_TIME, INTENT_STOP_TODAY
+from .pulka import has_had_pulka
 
 TOOLS = {
     INTENT_PLAY_TIME: ("Switch play time", ToolAnnotations(read_only=True, open_world=False)),
     INTENT_ADD_TIME: ("Give extra play time", ToolAnnotations(destructive=False, open_world=False)),
     INTENT_STOP_TODAY: ("No more play today", ToolAnnotations(destructive=False, idempotent=True, open_world=False)),
+    INTENT_DOWNLOADS: ("Pulka downloads", ToolAnnotations(read_only=True, open_world=False)),
 }
 
 
@@ -31,6 +35,11 @@ def async_get_tools(hass: HomeAssistant, llm_context: LLMContext, api_id: str) -
         if entry.platform == DOMAIN
     ):
         return None
+    shelf = any(
+        has_had_pulka(hass, entry.runtime_data)
+        for entry in hass.config_entries.async_entries(DOMAIN)
+        if entry.state is ConfigEntryState.LOADED and isinstance(entry.runtime_data, PlayGuardConsole)
+    )
     tools: list[Tool] = [
         IntentTool(
             f"{DOMAIN}__{handler.intent_type}",
@@ -40,6 +49,6 @@ def async_get_tools(hass: HomeAssistant, llm_context: LLMContext, api_id: str) -
             annotations=TOOLS[handler.intent_type][1],
         )  # fmt: skip
         for handler in intent.async_get(hass)
-        if handler.intent_type in TOOLS
+        if handler.intent_type in TOOLS and (shelf or handler.intent_type != INTENT_DOWNLOADS)
     ]
     return LLMTools(tools=tools)

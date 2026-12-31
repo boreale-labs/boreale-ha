@@ -221,7 +221,8 @@ longer show them, until Pulka opens again (the device page still lists them,
 marked *Hidden*). They are not removed: their history stays, and a dashboard or an automation that names one
 keeps it. To see one at all times, turn *Visible* on in its settings while it is
 hidden: it is not hidden again. *Pulka downloads left* (the count not
-finished), *Pulka download progress* (the running one, in %), *Pulka last
+finished), *Pulka download progress* (the running one, in %), *Pulka
+downloading now* (its title), *Pulka paused downloads* (their count), *Pulka last
 installed* (the last game finished in its queue), *Pulka SD card free space*
 (off on a new console¹),
 *Pulka downloading* and *Pulka download problem* (on when a download runs,

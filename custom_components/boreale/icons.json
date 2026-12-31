@@ -219,6 +219,12 @@
       "shelf_progress": {
         "default": "mdi:progress-download"
       },
+      "shelf_current": {
+        "default": "mdi:download"
+      },
+      "shelf_paused": {
+        "default": "mdi:pause-circle-outline"
+      },
       "shelf_last_installed": {
         "default": "mdi:check-circle-outline"
       },

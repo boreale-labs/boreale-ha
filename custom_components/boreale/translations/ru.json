@@ -691,6 +691,12 @@
       "shelf_progress": {
         "name": "Ход загрузки Pulka"
       },
+      "shelf_current": {
+        "name": "Pulka: текущая загрузка"
+      },
+      "shelf_paused": {
+        "name": "Pulka: загрузки на паузе"
+      },
       "shelf_last_installed": {
         "name": "Последняя установка Pulka"
       },
@@ -985,6 +991,33 @@
     },
     "reason_other": {
       "message": "{reason}"
+    },
+    "intent_downloads_closed": {
+      "message": "Pulka не открыт на {name}, или консоль недоступна."
+    },
+    "intent_downloads_none": {
+      "message": "{name}: сейчас ничего не загружается."
+    },
+    "intent_downloading": {
+      "message": "{name} загружает {game}."
+    },
+    "intent_downloading_progress": {
+      "message": "{name} загружает {game}, готово {percent}%."
+    },
+    "intent_downloads_running": {
+      "message": "{name}: активных загрузок: {count}."
+    },
+    "intent_downloads_waiting": {
+      "message": "В очереди: {count}."
+    },
+    "intent_downloads_paused": {
+      "message": "На паузе: {count}."
+    },
+    "intent_downloads_failed": {
+      "message": "С ошибкой: {count}."
+    },
+    "intent_no_pulka": {
+      "message": "Нет консолей с Pulka."
     },
     "intent_played": {
       "message": "{name}: сегодня сыграно {minutes} мин."

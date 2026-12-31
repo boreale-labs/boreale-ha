@@ -155,10 +155,12 @@ conditions:
 
 ## 💬 Assist and AI assistants
 
-Three intents: `PlayGuardPlayTime` (today's play time, the game played, what
+Four intents: `PlayGuardPlayTime` (today's play time, the game played, what
 is left of the limit), `PlayGuardAddTime` (`minutes`, 5 to 180: extra time
-today) and `PlayGuardStopToday` (no more play today); each takes the
-console's `name` when there are several. An assistant that uses Home
+today), `PlayGuardStopToday` (no more play today) and `PulkaDownloads` (what
+Pulka is downloading and how far it is, and how many downloads wait, are
+paused or failed; only while Pulka is open); each takes the console's `name`
+when there are several. An assistant that uses Home
 Assistant's LLM API (*Assist* in its settings) gets them as tools as soon as
 one of the console's entities is exposed to it (*Settings › Voice assistants
 › Expose*): "how long did they play today?", "give them 30 more minutes".
@@ -184,6 +186,11 @@ intents:
     data:
       - sentences:
           - "no more [Switch] games today"
+  PulkaDownloads:
+    data:
+      - sentences:
+          - "what is [the Switch] downloading"
+          - "where are the downloads [on the Switch]"
 lists:
   minutes:
     range:

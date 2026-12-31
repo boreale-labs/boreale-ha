@@ -17,6 +17,9 @@ from .bridge import BridgeHub
 # stay), Pulka's last installed game with them.
 TO_REDACT = {"name", "nickname", "profiles", "uid", "serial", "ssid", "ip", "last_installed"}
 
+# In Pulka's state, the game being downloaded and the one that failed.
+TO_REDACT_PULKA = {"current", "title"}
+
 # The open repairs travel with the diagnostics (Home Assistant 2025.8), with
 # their placeholders: the console's name (often a child's), the entities'
 # names, the profile's name, the agent and the reason it gave. Home Assistant
@@ -55,10 +58,13 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: PlayGua
             "state": console.state,
             "system": console.system,
             "capabilities": console.capabilities,
-            # Pulka's state as the agent relays it (its games are named by
-            # `last_installed` only, redacted), and what the integration told the
-            # console and still waits for.
-            "pulka": {"announced": console.has_pulka, "module": console.pulka_module, "state": console.pulka},
+            # Pulka's state as the agent relays it (its games' names redacted),
+            # and what the integration told the console and still waits for.
+            "pulka": {
+                "announced": console.has_pulka,
+                "module": console.pulka_module,
+                "state": async_redact_data(console.pulka, TO_REDACT_PULKA),
+            },
             # The common play time of its group of linked consoles (the consoles by their ids).
             "common": console.common,
             "time_settings_revision": group.time_rev(console),

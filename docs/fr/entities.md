@@ -239,7 +239,8 @@ reste, et un tableau de bord ou une automatisation qui en nomme une la garde. Po
 en voir une tout le temps, activez *Visible* dans ses paramètres pendant qu'elle
 est masquée : elle ne l'est plus ensuite. *Téléchargements Pulka
 restants* (le nombre non terminés), *Progression du téléchargement Pulka*
-(celui en cours, en %), *Dernière installation Pulka* (le dernier jeu terminé
+(celui en cours, en %), *Téléchargement en cours Pulka* (son titre),
+*Téléchargements en pause Pulka* (leur nombre), *Dernière installation Pulka* (le dernier jeu terminé
 de sa file), *Espace libre de la carte SD (Pulka)*
 (désactivé sur une nouvelle console¹), *Pulka télécharge* et
 *Problème de téléchargement Pulka* (actif quand un téléchargement tourne, ou
