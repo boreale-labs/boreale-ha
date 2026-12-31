@@ -4,18 +4,36 @@ Boréale for Home Assistant trusts the broker: whoever can publish on a console'
 send it an order (`<prefix>/<id>/<order>/set`) or make up its `state`. The integration reads only documents whose `schema` it knows, and the console
 checks what it accepts (*Orders received*, *Orders
 may change the play timer*), but it cannot tell a client from another one: that is the broker's job.
-This page gives a Mosquitto set-up where each client can do only what it needs.
+This page gives a Mosquitto set-up where each client can do only what it needs, with **one
+account for each console**, limited to that console's own topics.
 
 **What the broker protects**: it decides who may read a console's state and who may send it
-orders. With the settings below, only Home Assistant sends orders, and only the console writes
-its state. Without them, any client that can log in can do both.
+orders. With the settings below, apart from Home Assistant, a console's account orders and
+describes that console only. Without them, any client that can log in can do both, on every
+console.
+
+## The console's password is on its SD card
+
+PlayGuard, Pulka and their agent share one broker account, written in `config/boreale/link.conf`
+on the SD card. **Any homebrew run on the console can read that file**, and so can whoever holds
+the card or a copy of it. The access list does not keep the password secret: it limits what a
+stolen password is worth.
+
+So:
+
+- Make an account for the console alone, with a password used nowhere else. Not Home
+  Assistant's user, not yours.
+- Never give that account to another app, script or device, not even another homebrew that asks
+  for it.
+- If the card is lost or the password may have leaked, set a new one on the broker and on the
+  console.
 
 ## What each client does
 
 | Client | Reads | Writes |
 |---|---|---|
 | **Home Assistant** (the integration) | everything the console publishes: `state`, `system`, `games`, `availability`, `activity`, `activity/<date>`, `names`, `week`, `event`, `report`, `capabilities`, `icon/+`; also the orders `<id>/<order>/set`, to show which limits still wait | the orders `<id>/<order>/set` (retained), `<id>/pulka/<order>/set` (Pulka, not retained), its version on `<id>/integration` (retained, emptied when the entry is removed), and an empty message on `<id>/playshelf/state` (Pulka's former name) once the console runs Pulka; empty messages under an id the console had before a reset, once it speaks under its new one |
-| **The console** (PlayGuard, Pulka, or their agent) | the orders `<order>/set`, and `integration` | its documents (everything above), its last will on `availability`, the MQTT discovery under `homeassistant/`; it empties each order once handled (an empty retained message on `<order>/set`) |
+| **The console** (PlayGuard, Pulka, or their agent) | its orders `<order>/set`, `integration` and `homeassistant/status`; with linked consoles, their documents (below) | its own documents (everything above), its last will on `availability`, its MQTT discovery message `homeassistant/device/boreale_<id>/config`; it empties each order once handled (an empty retained message on `<order>/set`) |
 | **A Lantern bridge** | `<id>/order/+` (the rescan button) | `<id>/state`, `availability`, `event` (its journal, with the names of accounts and devices, never the text of a message) |
 
 `<prefix>` is `boreale` (Boréale's tree) or `playguard` (the earlier tree, or a prefix of
@@ -41,11 +59,15 @@ acl_file      /etc/mosquitto/acl
 ```
 
 Create the users with `mosquitto_passwd -c /etc/mosquitto/passwd homeassistant`, then
-`mosquitto_passwd /etc/mosquitto/passwd playguard` (and the bridge's, if any). Anonymous access
+`mosquitto_passwd /etc/mosquitto/passwd playguard` for the console (and one for each other console
+and for the bridge, if any). Anonymous access
 is refused: without a user name, a client reads and writes nothing.
 
-`/etc/mosquitto/acl` (the console's user is `playguard`, the bridge's `lantern-bridge`; adapt the
-prefixes to yours):
+`/etc/mosquitto/acl`. The console's user is `playguard`, the bridge's `lantern-bridge`.
+`a1b2c3d4` stands for your console's id (8 characters, in PlayGuard › *Console › Remote access ›
+Console id*): put yours in its place, and your prefix in place of `boreale` if you changed it.
+If the console's id changes (see [troubleshooting](troubleshooting.md) on a reset), change it here too:
+until then the broker refuses what the console publishes, without telling it.
 
 ```
 # Home Assistant: reads every console, sends orders, tells the version.
@@ -63,11 +85,11 @@ topic write lantern-bridge/+/order/+
 # Home Assistant's own MQTT discovery (the MQTT integration), and the console's.
 topic readwrite homeassistant/#
 
-# The console (and its agent): publishes its state, reads orders.
+# One console (PlayGuard, Pulka and their agent): its own topics only.
 user playguard
-topic readwrite boreale/#
-topic readwrite playguard/#
-topic readwrite homeassistant/#
+topic readwrite boreale/a1b2c3d4/#
+topic write homeassistant/device/boreale_a1b2c3d4/config
+topic read homeassistant/status
 
 # A Lantern bridge: publishes its state, reads its orders.
 user lantern-bridge
@@ -80,26 +102,49 @@ topic read  lantern-bridge/+/order/+
 The development environment (`scripts/dev.sh up`, see CONTRIBUTING.md) runs a Mosquitto with exactly
 these rules (`dev/mosquitto/acl`), a quick way to see them at work.
 
-To give each console its own user, named like the console's id (`living-room`), replace the
-`user playguard` block with patterns: `%u` is the user name.
+The two `homeassistant/` lines serve MQTT discovery and Home Assistant's restarts. Through the
+first one, whoever has the password can still declare a device and entities in Home Assistant. If
+the console's *Create the device in Home Assistant (MQTT discovery)* is off and was never on, you
+can leave that line out.
+
+### Several consoles
+
+Give each console its own user (`playguard-bedroom`) and its own block, with its id. A console
+that also starts from an emuMMC has a second id there, with the same account (the card holds one
+`link.conf`): repeat the first two `topic` lines with that id.
+
+Consoles **linked** in PlayGuard read each other. Add to the block of each linked console, here
+for the console `a1b2c3d4`:
 
 ```
-pattern readwrite boreale/%u/#
-pattern readwrite playguard/%u/#
+topic read boreale/+/availability
+topic read boreale/+/playguard/group
+topic read boreale/+/playguard/state
+topic read boreale/+/playguard/activity/#
+topic read boreale/+/playguard/names
+topic read boreale/+/playguard/people
+topic read boreale/+/playguard/a1b2c3d4/+
 ```
+
+They let it read what the others publish there, never write it. Without them the link to the
+broker works, but the console sees no other console.
 
 Notes:
 
 - Mosquitto's rules only add up: a topic not listed is refused. `#` never matches `$SYS`.
 - If Home Assistant's MQTT is used for other things, keep the access they need (often
   `topic readwrite #` for `homeassistant`); the lines above are the minimum for Boréale.
-- The console clears an order by publishing on `<order>/set`, so it needs to write there: it can
-  therefore send itself an order, which is harmless. What the console must not do is lend its
-  user to anything else.
+- The console clears an order by publishing on `<order>/set`, so it needs to write there. Whoever
+  has its password can therefore order that console (give it more time, for one) and make up its
+  state. The access list keeps them off your other consoles' orders and the rest of the broker.
 - After a reset gave a console a new id, Home Assistant empties what the console left under the
   former one. The rules above do not let it: nothing breaks (what is left is no longer proposed), it
   only stays on the broker. To have it emptied, add `topic write boreale/<former id>/#` for `homeassistant`,
   restart Home Assistant with the console on, then remove the line.
+- A console used before the topics moved from `playguard/` to `boreale/` empties its old ones at
+  its next connection, and a refusal goes unnoticed. To have them emptied, add `topic write
+  playguard/<id>/#` and `topic write homeassistant/device/playguard_<id>/config` to its block
+  before that connection, then remove them.
 - With the Mosquitto app of Home Assistant, the app's own settings (users, ACL) replace the files above; the
   rules are the same.
 - With TLS, give the broker's address in the console's link (*Remote access › MQTT / Home
