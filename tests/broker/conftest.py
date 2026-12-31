@@ -199,6 +199,11 @@ class RealAgent:
             "schema=1\nname=PlayGuard\nversion=1.4.0\nnro=switch/PlayGuard.nro\npublish=1\n"
         )
         (sd / "switch/PlayGuard.nro").write_text("")
+        # Pulka installed with its switch on: the agent relays for it without asking a parent.
+        (sd / "config/boreale/apps/pulka.conf").write_text(
+            "schema=1\nname=Pulka\nversion=1.2.0\nnro=switch/Pulka.nro\npublish=1\n"
+        )
+        (sd / "switch/Pulka.nro").write_text("")
         sync = sd / "config/playguard/nand/sysmmc/sync"
         (sync / "nro_state.txt").write_text(
             "schema=1\nread_only=0\nfirmware=22.0.0\n"
