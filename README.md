@@ -53,7 +53,7 @@ PlayGuard also publishes Home Assistant's MQTT discovery by itself, so the conso
 - **Actions**: `set_limits`, `add_bonus_time`, `apply_profile`, `stop_today`, `lock_now`, `get_play_time`… An order the console refuses fails with its reason. [Actions](docs/actions-and-events.md)
 - **Queued orders**: while the console sleeps, the last values stay and an order waits on the broker until it wakes up.
 - **Triggers, conditions and events**: game started or stopped, time running out, limit reached, order refused; Pulka's downloads *(from 0.11)*.
-- **Assist**: intents for today's play time and extra time.
+- **Assist**: intents for today's play time, extra time and Pulka's downloads.
 - **Alerts** *(from 0.11)*: a notification on the phones you choose when time is almost up, when it is up and at bedtime, with a button for extra time. [Alerts](docs/features.md#alerts-on-your-phone)
 - **Blueprints**: extra time when a chore is done, another limit on days off, evening and weekly summaries… [Examples](docs/examples.md)
 - **Repairs, diagnostics and logbook**, with names left out of the diagnostics.

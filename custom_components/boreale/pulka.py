@@ -25,8 +25,8 @@ from homeassistant.components.binary_sensor.const import BinarySensorDeviceClass
 from homeassistant.components.button import ButtonEntity
 from homeassistant.components.event import EventEntity
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
-from homeassistant.const import PERCENTAGE, Platform, UnitOfInformation
-from homeassistant.core import callback
+from homeassistant.const import MAX_LENGTH_STATE_STATE, PERCENTAGE, Platform, UnitOfInformation
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -50,6 +50,7 @@ class ShelfDef:
     suggested_unit: str | None = None
     rare: bool = False  # disabled by default
     order: str | None = None  # a button: what it asks of Pulka
+    text: bool = False  # a sensor whose value is a game's title
 
 
 SHELF_ENTITIES: tuple[ShelfDef, ...] = (
@@ -66,7 +67,14 @@ SHELF_ENTITIES: tuple[ShelfDef, ...] = (
         unit=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
     ),
-    ShelfDef(key="shelf_last_installed", platform=Platform.SENSOR, path=("last_installed",)),
+    ShelfDef(key="shelf_current", platform=Platform.SENSOR, path=("downloads", "current"), text=True),
+    ShelfDef(
+        key="shelf_paused",
+        platform=Platform.SENSOR,
+        path=("downloads", "paused"),
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    ShelfDef(key="shelf_last_installed", platform=Platform.SENSOR, path=("last_installed",), text=True),
     ShelfDef(
         key="shelf_free",
         platform=Platform.SENSOR,
@@ -84,6 +92,16 @@ SHELF_ENTITIES: tuple[ShelfDef, ...] = (
     ShelfDef(key="shelf_events", platform=Platform.EVENT),
     ShelfDef(key="shelf_update", platform=Platform.UPDATE),  # update.ShelfUpdate
 )
+
+
+@callback
+def has_had_pulka(hass: HomeAssistant, console: PlayGuardConsole) -> bool:
+    """Whether Pulka is open on the console, or was: its entities stay in the registry."""
+    prefix = f"{console.console_id}_shelf_"
+    return console.has_pulka or any(
+        e.unique_id.startswith(prefix)
+        for e in er.async_entries_for_config_entry(er.async_get(hass), console.entry.entry_id)
+    )
 
 
 class ShelfEntity(Entity):
@@ -161,10 +179,10 @@ class ShelfSensor(ShelfEntity, SensorEntity):
 
     @property
     def native_value(self) -> Any:
-        """A number for the counts, the percents and the room; text for the last game. Anything else: unknown."""
+        """A number for the counts, the percents and the room; text for a game's title. Anything else: unknown."""
         value = self.read()
-        if self.definition.key == "shelf_last_installed":
-            return value if isinstance(value, str) and value else None
+        if self.definition.text:  # a state holds 255 characters
+            return value[:MAX_LENGTH_STATE_STATE] if isinstance(value, str) and value else None
         return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
 
 

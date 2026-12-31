@@ -691,6 +691,12 @@
       "shelf_progress": {
         "name": "Avanzamento del download Pulka"
       },
+      "shelf_current": {
+        "name": "Download in corso di Pulka"
+      },
+      "shelf_paused": {
+        "name": "Download in pausa di Pulka"
+      },
       "shelf_last_installed": {
         "name": "Ultimo installato con Pulka"
       },
@@ -985,6 +991,33 @@
     },
     "reason_other": {
       "message": "{reason}"
+    },
+    "intent_downloads_closed": {
+      "message": "Pulka non è aperto su {name}, o la console non è raggiungibile."
+    },
+    "intent_downloads_none": {
+      "message": "{name}: nessun download in corso."
+    },
+    "intent_downloading": {
+      "message": "{name} sta scaricando {game}."
+    },
+    "intent_downloading_progress": {
+      "message": "{name} sta scaricando {game}, al {percent}%."
+    },
+    "intent_downloads_running": {
+      "message": "{name}: download in corso: {count}."
+    },
+    "intent_downloads_waiting": {
+      "message": "In attesa: {count}."
+    },
+    "intent_downloads_paused": {
+      "message": "In pausa: {count}."
+    },
+    "intent_downloads_failed": {
+      "message": "Non riusciti: {count}."
+    },
+    "intent_no_pulka": {
+      "message": "Nessuna console con Pulka."
     },
     "intent_played": {
       "message": "{name}: {minutes} minuti di gioco oggi."

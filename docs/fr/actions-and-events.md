@@ -163,10 +163,12 @@ conditions:
 
 ## 💬 Assist et assistants IA
 
-Trois intents : `PlayGuardPlayTime` (le temps de jeu du jour, le jeu en cours,
+Quatre intents : `PlayGuardPlayTime` (le temps de jeu du jour, le jeu en cours,
 ce qu'il reste de la limite), `PlayGuardAddTime` (`minutes`, 5 à 180 : du
-temps en plus aujourd'hui) et `PlayGuardStopToday` (plus de jeu aujourd'hui) ;
-chacun prend le `name` de la console quand il y en a plusieurs. Un assistant
+temps en plus aujourd'hui), `PlayGuardStopToday` (plus de jeu aujourd'hui) et
+`PulkaDownloads` (ce que Pulka télécharge et où il en est, et combien de
+téléchargements attendent, sont en pause ou en échec ; seulement quand Pulka
+est ouvert) ; chacun prend le `name` de la console quand il y en a plusieurs. Un assistant
 qui utilise l'API LLM de Home Assistant (*Assist* dans ses réglages) les
 reçoit comme outils dès qu'une entité de la console lui est exposée
 (*Paramètres › Assistants vocaux › Exposer*) : « combien de temps ont-ils joué
@@ -193,6 +195,11 @@ intents:
     data:
       - sentences:
           - "plus de [jeux|Switch] aujourd'hui"
+  PulkaDownloads:
+    data:
+      - sentences:
+          - "qu'est-ce que [la Switch] télécharge"
+          - "où en sont les téléchargements [sur la Switch]"
 lists:
   minutes:
     range:

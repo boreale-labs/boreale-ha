@@ -9,10 +9,12 @@ from unittest.mock import patch
 from homeassistant.components import automation
 from homeassistant.components.button import SERVICE_PRESS
 from homeassistant.components.diagnostics import REDACTED
+from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
 from homeassistant.const import ATTR_ENTITY_ID, STATE_OFF, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er, intent
+from homeassistant.helpers.llm import LLM_API_ASSIST, LLMContext
 from homeassistant.setup import async_setup_component
 import pytest
 from pytest_homeassistant.common import (
@@ -23,7 +25,7 @@ from pytest_homeassistant.common import (
 )
 from pytest_homeassistant.components.diagnostics import get_diagnostics_for_config_entry
 
-from custom_components.boreale import logbook
+from custom_components.boreale import llm, logbook
 from custom_components.boreale.const import (
     CONF_CONSOLE_ID,
     CONF_KEEP_VALUES,
@@ -33,14 +35,22 @@ from custom_components.boreale.const import (
     DOMAIN,
     EVENT_PULKA,
 )
+from custom_components.boreale.intent import INTENT_DOWNLOADS
 
-from .conftest import CONSOLE_ID
+from .conftest import CONSOLE_ID, fixture
 
 TREE = f"boreale/{CONSOLE_ID}"
 SHELF = f"{TREE}/pulka"
 FORMER = f"{TREE}/playshelf"  # the module's name before the app was renamed
 KEYS = {
-    Platform.SENSOR: ("shelf_pending", "shelf_progress", "shelf_last_installed", "shelf_free"),
+    Platform.SENSOR: (
+        "shelf_pending",
+        "shelf_progress",
+        "shelf_current",
+        "shelf_paused",
+        "shelf_last_installed",
+        "shelf_free",
+    ),
     Platform.BINARY_SENSOR: ("shelf_downloading", "shelf_failed"),
     Platform.BUTTON: ("shelf_pause",),
     Platform.EVENT: ("shelf_events",),
@@ -443,14 +453,16 @@ async def test_diagnostics_carry_pulka_without_the_game_name(
     hass: HomeAssistant, hass_client, mqtt_mock, tree_entry, state: dict
 ) -> None:
     await _start(hass, tree_entry, state)
-    async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps(STATE), retain=True)
+    failure = {"title": "Sky Fort", "cause": "no_space"}
+    named = {**STATE, "downloads": {**STATE["downloads"], "current": "Tiny Farm", "failure": failure}}
+    async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps(named), retain=True)
     async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "pulka"), retain=True)
     await hass.async_block_till_done()
     diag = await get_diagnostics_for_config_entry(hass, hass_client, tree_entry)
     assert diag["pulka"]["announced"] is True
     assert diag["pulka"]["state"]["downloads"]["pending"] == 3
     assert diag["pulka"]["state"]["last_installed"] == REDACTED
-    assert "Pixel Cats" not in json.dumps(diag)
+    assert not any(game in json.dumps(diag) for game in ("Pixel Cats", "Tiny Farm", "Sky Fort"))
     assert diag["orders_waiting"] == 0
     assert diag["integration"]["published_version"]
 
@@ -652,3 +664,61 @@ async def test_triggers(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict,
         async_fire_mqtt_message(hass, f"{SHELF}/event", json.dumps({"event_type": kind, "ts": ts}))
         await hass.async_block_till_done()
     assert [c.data["event"] for c in calls] == [event_type]
+
+
+async def test_current_and_paused(hass: HomeAssistant, tree_entry, mqtt_mock) -> None:
+    state = fixture("state.json")
+    await _start(hass, tree_entry, state)
+    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "pulka"))
+    busy = {**STATE, "downloads": {**STATE["downloads"], "paused": 2, "current": "Tiny Farm" + "!" * 300}}
+    async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps(busy))
+    await hass.async_block_till_done()
+    current, paused = (_id(hass, Platform.SENSOR, k) for k in ("shelf_current", "shelf_paused"))
+    assert hass.states.get(current).state.startswith("Tiny Farm!") and len(hass.states.get(current).state) == 255
+    assert hass.states.get(paused).state == "2"
+    # Nothing running, or a value of the wrong kind: unknown.
+    for downloads in ({"current": None, "paused": "x"}, {"current": 3}):
+        async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps({**STATE, "downloads": downloads}))
+        await hass.async_block_till_done()
+        assert hass.states.get(current).state == STATE_UNKNOWN
+        assert hass.states.get(paused).state == STATE_UNKNOWN
+
+
+async def _ask(hass: HomeAssistant, **slots: str) -> intent.IntentResponse:
+    return await intent.async_handle(hass, "test", INTENT_DOWNLOADS, {k: {"value": v} for k, v in slots.items()})
+
+
+async def test_downloads_intent(hass: HomeAssistant, tree_entry, mqtt_mock) -> None:
+    assert await async_setup_component(hass, "homeassistant", {})
+    assert await async_setup_component(hass, "intent", {})
+    await _start(hass, tree_entry, fixture("state.json"))
+    with pytest.raises(intent.IntentHandleError, match="No console with Pulka"):
+        await _ask(hass)
+    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "pulka"))
+
+    async def told(downloads: dict) -> str:
+        async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps({**STATE, "downloads": downloads}))
+        await hass.async_block_till_done()
+        return (await _ask(hass)).speech["plain"]["speech"]
+
+    busy = {"pending": 4, "running": 1, "paused": 1, "failed": 1, "progress": 42, "current": "Tiny Farm"}
+    assert await told(busy) == "Salon is downloading Tiny Farm, 42% done. Waiting: 2. Paused: 1. Failed: 1."
+    assert await told({**busy, "progress": None, "paused": 0, "failed": 0, "pending": 1}) == (
+        "Salon is downloading Tiny Farm."
+    )
+    assert await told({"pending": 1, "running": 1}) == "Salon: downloads running: 1."
+    assert await told({"pending": 2, "running": 0, "paused": 2}) == "Salon: nothing is downloading. Paused: 2."
+    response = await _ask(hass, name="salon")
+    assert response.speech_slots["open"] is True and response.speech_slots["paused"] == 2
+    # Pulka closed: still the console with Pulka, nothing of its last state told.
+    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard"))
+    await hass.async_block_till_done()
+    response = await _ask(hass)
+    assert response.speech["plain"]["speech"] == "Pulka is not open on Salon, or the console is out of reach."
+    assert response.speech_slots["open"] is False and response.speech_slots["paused"] == 0
+    # An assistant gets it as a tool, on a console that had Pulka.
+    entity_id = _id(hass, Platform.SENSOR, "shelf_current")
+    async_expose_entity(hass, "conversation", entity_id, True)
+    context = LLMContext(platform="test", context=None, language="en", assistant="conversation", device_id=None)
+    tools = llm.async_get_tools(hass, context, LLM_API_ASSIST)
+    assert f"{DOMAIN}__{INTENT_DOWNLOADS}" in [t.name for t in tools.tools]

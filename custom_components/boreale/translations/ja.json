@@ -691,6 +691,12 @@
       "shelf_progress": {
         "name": "Pulka のダウンロード進捗"
       },
+      "shelf_current": {
+        "name": "Pulka ダウンロード中のゲーム"
+      },
+      "shelf_paused": {
+        "name": "Pulka 一時停止中のダウンロード"
+      },
       "shelf_last_installed": {
         "name": "Pulka で最後にインストール"
       },
@@ -985,6 +991,33 @@
     },
     "reason_other": {
       "message": "{reason}"
+    },
+    "intent_downloads_closed": {
+      "message": "{name} で Pulka が開かれていないか、本体に接続できません。"
+    },
+    "intent_downloads_none": {
+      "message": "{name}：ダウンロード中のものはありません。"
+    },
+    "intent_downloading": {
+      "message": "{name} は {game} をダウンロード中です。"
+    },
+    "intent_downloading_progress": {
+      "message": "{name} は {game} をダウンロード中です（{percent}%）。"
+    },
+    "intent_downloads_running": {
+      "message": "{name}：実行中のダウンロード：{count}件。"
+    },
+    "intent_downloads_waiting": {
+      "message": "待機中：{count}件。"
+    },
+    "intent_downloads_paused": {
+      "message": "一時停止中：{count}件。"
+    },
+    "intent_downloads_failed": {
+      "message": "失敗：{count}件。"
+    },
+    "intent_no_pulka": {
+      "message": "Pulka を使っている本体がありません。"
     },
     "intent_played": {
       "message": "{name}：今日は{minutes}分プレイしました。"

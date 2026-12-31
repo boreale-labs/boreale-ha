@@ -3399,6 +3399,21 @@
       'unit_of_measurement': '%',
     }),
     dict({
+      'capabilities': None,
+      'device': True,
+      'disabled_by': None,
+      'entity_category': None,
+      'entity_id': 'sensor.salon_pulka_downloading_now',
+      'has_entity_name': True,
+      'original_device_class': None,
+      'original_icon': None,
+      'original_name': 'Pulka downloading now',
+      'supported_features': 0,
+      'translation_key': 'shelf_current',
+      'unique_id': 'a1b2c3d4_shelf_current',
+      'unit_of_measurement': None,
+    }),
+    dict({
       'capabilities': dict({
         'state_class': 'measurement',
       }),
@@ -3428,6 +3443,23 @@
       'supported_features': 0,
       'translation_key': 'shelf_last_installed',
       'unique_id': 'a1b2c3d4_shelf_last_installed',
+      'unit_of_measurement': None,
+    }),
+    dict({
+      'capabilities': dict({
+        'state_class': 'measurement',
+      }),
+      'device': True,
+      'disabled_by': None,
+      'entity_category': None,
+      'entity_id': 'sensor.salon_pulka_paused_downloads',
+      'has_entity_name': True,
+      'original_device_class': None,
+      'original_icon': None,
+      'original_name': 'Pulka paused downloads',
+      'supported_features': 0,
+      'translation_key': 'shelf_paused',
+      'unique_id': 'a1b2c3d4_shelf_paused',
       'unit_of_measurement': None,
     }),
     dict({
@@ -3513,6 +3545,13 @@
     }),
     dict({
       'attributes': dict({
+        'friendly_name': 'Salon Pulka downloading now',
+      }),
+      'entity_id': 'sensor.salon_pulka_downloading_now',
+      'state': 'unknown',
+    }),
+    dict({
+      'attributes': dict({
         'friendly_name': 'Salon Pulka downloads left',
         'state_class': 'measurement',
       }),
@@ -3525,6 +3564,14 @@
       }),
       'entity_id': 'sensor.salon_pulka_last_installed',
       'state': 'Pixel Cats',
+    }),
+    dict({
+      'attributes': dict({
+        'friendly_name': 'Salon Pulka paused downloads',
+        'state_class': 'measurement',
+      }),
+      'entity_id': 'sensor.salon_pulka_paused_downloads',
+      'state': '0',
     }),
     dict({
       'attributes': dict({

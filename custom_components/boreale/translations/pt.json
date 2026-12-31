@@ -691,6 +691,12 @@
       "shelf_progress": {
         "name": "Progresso da transferência do Pulka"
       },
+      "shelf_current": {
+        "name": "Transferência em curso do Pulka"
+      },
+      "shelf_paused": {
+        "name": "Transferências em pausa do Pulka"
+      },
       "shelf_last_installed": {
         "name": "Última instalação do Pulka"
       },
@@ -985,6 +991,33 @@
     },
     "reason_other": {
       "message": "{reason}"
+    },
+    "intent_downloads_closed": {
+      "message": "O Pulka não está aberto em {name}, ou não é possível aceder à consola."
+    },
+    "intent_downloads_none": {
+      "message": "{name}: não há transferências em curso."
+    },
+    "intent_downloading": {
+      "message": "{name} está a transferir {game}."
+    },
+    "intent_downloading_progress": {
+      "message": "{name} está a transferir {game}, a {percent}%."
+    },
+    "intent_downloads_running": {
+      "message": "{name}: transferências em curso: {count}."
+    },
+    "intent_downloads_waiting": {
+      "message": "Em espera: {count}."
+    },
+    "intent_downloads_paused": {
+      "message": "Em pausa: {count}."
+    },
+    "intent_downloads_failed": {
+      "message": "Falhadas: {count}."
+    },
+    "intent_no_pulka": {
+      "message": "Nenhuma consola com o Pulka."
     },
     "intent_played": {
       "message": "{name}: {minutes} minutos jogados hoje."
