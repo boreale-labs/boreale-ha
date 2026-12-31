@@ -13,7 +13,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
 
-from . import PlayGuardConfigEntry, bridge, group, is_bridge, people, play, pulka
+from . import PlayGuardConfigEntry, bridge, group, is_bridge, people, play, pulka, time_request
 from .accounts import account_ids, async_sync_issue, registered, short_id
 from .bridge import BridgeConfigEntry
 from .const import ACTIVITY_OPTIONS, APPLET_NAME, CLOCK_OPTIONS, EMPTY_OPTIONS, PUBLISH_ACTIVITY
@@ -56,6 +56,7 @@ async def async_setup_entry(
     pulka.async_add(entry, Platform.SENSOR, async_add_entities)
     group.async_add(entry, Platform.SENSOR, async_add_entities)
     people.async_add(entry, async_add_entities)
+    time_request.async_add(entry, async_add_entities)
     if PUBLISH_ACTIVITY in console.unpublished:
         return
 

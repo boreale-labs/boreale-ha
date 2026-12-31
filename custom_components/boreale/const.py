@@ -112,6 +112,8 @@ EVENT_TYPES: Final = (
     "play_stopped",
     "time_warning",
     "play_blocked",
+    # A child asked for more time from PlayGuard's child view (`time_request.py`).
+    "time_requested",
     # Derived here, from the state: the day's extended time went up.
     "time_added",
 )
@@ -151,6 +153,7 @@ ONE_SHOT_ORDERS: Final = frozenset(
         "group_add_bonus_time_30",
         "group_add_bonus_time_60",
         "stop_today",
+        "time_request_answer",
         "sync_now",
         "export_report",
     }
@@ -191,7 +194,19 @@ REFUSAL_REASONS: Final = (
     "clock_behind",
     "no_group",
     "no_common_limit",
+    "requests_off",
+    "no_request",
 )
+
+# The child's request for more time (boreale-link, "Time requests"): the retained document
+# `<prefix>/<id>/playguard/time_request` (schema 1), the event `time_requested` whose payload is
+# "<id>:<minutes>", and the parent's answer, `time_request_answer/set`: "<id>:<minutes>", 0 to decline.
+TOPIC_TIME_REQUEST: Final = "time_request"
+ORDER_TIME_REQUEST: Final = "time_request_answer"
+EVENT_TIME_REQUESTED: Final = "time_requested"
+REQUEST_PENDING: Final = "pending"
+REQUEST_STATUSES: Final = (REQUEST_PENDING, "granted", "declined", "expired")
+REQUEST_ID_RE: Final = re.compile(r"^[0-9A-Za-z]{1,32}$")
 
 # Each of the console's events, also on Home Assistant's event bus (with the
 # console's device), for the logbook.

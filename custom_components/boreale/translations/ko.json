@@ -360,6 +360,7 @@
               "play_stopped": "게임 종료",
               "time_warning": "플레이 시간 곧 종료",
               "play_blocked": "플레이 차단됨",
+              "time_requested": "요청한 시간",
               "time_added": "시간 추가됨"
             }
           }
@@ -833,6 +834,23 @@
       },
       "common_extra": {
         "name": "추가 시간(가족)"
+      },
+      "time_request": {
+        "name": "시간 요청",
+        "state": {
+          "pending": "대기 중",
+          "granted": "승인됨",
+          "declined": "거절됨",
+          "expired": "만료됨"
+        },
+        "state_attributes": {
+          "request_id": {
+            "name": "요청"
+          },
+          "minutes": {
+            "name": "요청한 시간(분)"
+          }
+        }
       }
     },
     "switch": {
@@ -1058,6 +1076,9 @@
     "logbook_time_added": {
       "message": "에 {minutes}분의 추가 플레이 시간이 주어졌습니다"
     },
+    "logbook_time_requested": {
+      "message": "{minutes}분 추가 요청을 받았습니다"
+    },
     "logbook_play_blocked_limit": {
       "message": "게임 차단: 하루 제한에 도달함"
     },
@@ -1169,6 +1190,12 @@
     "reason_no_common_limit": {
       "message": "오늘은 연결된 본체가 공유하는 시간이 없습니다. 제한이 없거나 규칙이 꺼져 있습니다"
     },
+    "reason_requests_off": {
+      "message": "PlayGuard에서 시간 요청이 꺼져 있습니다. 본체에서 PIN을 입력하고 켜세요"
+    },
+    "reason_no_request": {
+      "message": "이 요청은 더 이상 대기 중이 아닙니다"
+    },
     "group_needs_auto": {
       "message": "이 본체는 아직 연결된 본체에 대한 명령을 확인받을 수 없습니다. PlayGuard와 에이전트를 업데이트하거나 PlayGuard에서 원격 명령을 자동으로 설정하세요."
     },
@@ -1213,6 +1240,12 @@
     },
     "shelf_cause_unsigned": {
       "message": "Nintendo의 서명 없음"
+    },
+    "no_waiting_request": {
+      "message": "대상 본체에 대기 중인 시간 요청이 없습니다."
+    },
+    "order_time_request": {
+      "message": "시간 요청에 대한 응답"
     }
   },
   "issues": {
@@ -1419,6 +1452,20 @@
         }
       }
     },
+    "answer_time_request": {
+      "name": "시간 요청에 응답",
+      "description": "아이가 요청한 시간을 주거나 거절합니다. 먼저 보호자가 PlayGuard에서 시간 요청을 켜야 합니다.",
+      "fields": {
+        "minutes": {
+          "name": "분",
+          "description": "시간을 주려면 5~180, 거절하려면 0."
+        },
+        "request_id": {
+          "name": "요청",
+          "description": "응답할 요청. 기본값은 대기 중인 요청입니다."
+        }
+      }
+    },
     "apply_profile": {
       "name": "프로필 적용",
       "description": "PlayGuard에 저장된 프로필의 제한을 적용합니다.",
@@ -1538,6 +1585,10 @@
     "time_added": {
       "name": "시간 추가됨",
       "description": "오늘의 추가 시간이 주어지면 실행됩니다."
+    },
+    "time_requested": {
+      "name": "시간 요청됨",
+      "description": "아이가 시간을 더 요청하면 실행됩니다."
     },
     "games_blocked": {
       "name": "게임 차단됨",

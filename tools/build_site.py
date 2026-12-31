@@ -84,7 +84,7 @@ DAY = [
 ]
 # The release that brings the Lantern bridge, the Boréale dashboard and the guided set-up: until it is the latest, the
 # page says "in the next version". The marks go by themselves at the first build after it.
-BRIDGE_SINCE = DASHBOARD_SINCE = SETUP_SINCE = (0, 11, 0)
+BRIDGE_SINCE = DASHBOARD_SINCE = SETUP_SINCE = TIME_REQUEST_SINCE = (0, 11, 0)
 # The questions (texts q1 to q7): those that decide are answered in plain sight,
 # the others are folded.
 ANSWERS, FOLDED = (7, 2, 4, 6), (1, 3, 5)
@@ -218,6 +218,7 @@ def home_pieces(language: str, catalog: dict, root: str, release: tuple) -> dict
     latest = release[0] if release else None
     soon = f'<span class="next">{catalog["next_version"]}</span>'
     bridge = catalog["m3_text_out"] if published_in(latest, BRIDGE_SINCE) else soon + catalog["m3_text"]
+    asks = ("" if published_in(latest, TIME_REQUEST_SINCE) else soon) + catalog["m4_text"]
     texts = {n: catalog[f"step{n}_text"] for n in range(1, 4)}
     if published_in(latest, SETUP_SINCE):
         texts[3] = catalog["step3_text_out"]
@@ -248,6 +249,7 @@ def home_pieces(language: str, catalog: dict, root: str, release: tuple) -> dict
         "more": landscape.rows(
             [
                 *((catalog[f"m{n}"], catalog[f"m{n}_text"]) for n in (1, 2)),
+                (catalog["m4"], asks),
                 (catalog["m3"], bridge),
             ],
             phone="fold",

@@ -1,0 +1,94 @@
+blueprint:
+  name: PlayGuard — a child asks for more time, answer from the notification
+  description: >-
+    When a child asks for more time from PlayGuard's child view, a notification
+    on a phone with the minutes asked and two buttons, to give them or to
+    decline. Before anything works: a parent turns *Time requests* on in
+    PlayGuard, behind the PIN (off by default). The answer then applies without
+    a confirmation on the console, except with a public broker without TLS,
+    where the console still asks. Needs the Home Assistant app on the phone, a
+    PlayGuard with time requests, and *Orders may change the play timer* on the
+    console.
+  domain: automation
+  author: JigSawFr
+  homeassistant:
+    min_version: 2026.10.0
+  source_url: https://github.com/boreale-labs/boreale-ha/blob/main/blueprints/automation/boreale/time_request.yaml
+  input:
+    events:
+      name: Events
+      description: The console's *Events* entity.
+      selector:
+        entity:
+          filter:
+            - integration: boreale
+              domain: event
+    phone:
+      name: Phone
+      description: The phone told (the Home Assistant app).
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+
+# One run per request: two consoles may wait for an answer at once.
+mode: parallel
+max_exceeded: silent
+
+triggers:
+  - trigger: state
+    entity_id: !input events
+    not_to:
+      - unavailable
+      - unknown
+
+variables:
+  events: !input events
+  console: "{{ device_id(events) }}"
+  request: "{{ trigger.to_state.attributes.request_id }}"
+  minutes: "{{ trigger.to_state.attributes.minutes }}"
+
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.to_state.attributes.event_type == 'time_requested'
+         and trigger.to_state.attributes.request_id is string }}
+
+actions:
+  # The buttons' ids: this run's own, so an older notification's do nothing.
+  - variables:
+      grant: "{{ 'PLAYGUARD_GRANT_' ~ context.id }}"
+      decline: "{{ 'PLAYGUARD_DECLINE_' ~ context.id }}"
+      tag: "{{ 'playguard_time_request_' ~ console }}"
+  - domain: mobile_app
+    type: notify
+    device_id: !input phone
+    title: "{{ device_attr(console, 'name_by_user') or device_attr(console, 'name') }}"
+    message: "{{ minutes }} more minutes asked for."
+    data:
+      tag: "{{ tag }}"
+      actions:
+        - action: "{{ grant }}"
+          title: "Give {{ minutes }} min"
+        - action: "{{ decline }}"
+          title: "Decline"
+  # The console drops a request after 30 minutes.
+  - wait_for_trigger:
+      - trigger: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "{{ grant }}"
+        id: grant
+      - trigger: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "{{ decline }}"
+        id: decline
+    timeout:
+      minutes: 30
+    continue_on_timeout: false
+  - action: boreale.answer_time_request
+    data:
+      device_id: "{{ console }}"
+      request_id: "{{ request }}"
+      minutes: "{{ minutes if wait.trigger.id == 'grant' else 0 }}"

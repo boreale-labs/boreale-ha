@@ -72,6 +72,8 @@
   "m1_text": "Un jeu démarre, le temps s’épuise, un ordre est refusé : choisissez-les comme déclencheurs dans l’éditeur.",
   "m2": "À la voix ou par écrit",
   "m2_text": "Demandez à votre assistant IA combien de temps ils ont joué aujourd’hui, ou faites-lui donner trente minutes de plus.",
+  "m4": "L’enfant demande, vous répondez",
+  "m4_text": "Un enfant demande plus de temps depuis la console : accordez ou refusez depuis votre téléphone. Un parent doit d’abord l’activer dans PlayGuard.",
   "m3": "Votre Lantern Bridge",
   "m3_text": "<a href=\"{{bridge}}\">Lantern Bridge</a> sera aussi un appareil : son état, sa bibliothèque, sa maintenance, sa file d'attente et une alerte quand une source ne répond plus.",
   "m3_text_out": "<a href=\"{{bridge}}\">Lantern Bridge</a> est aussi un appareil : son état, sa bibliothèque, sa maintenance, sa file d'attente et une alerte quand une source ne répond plus.",

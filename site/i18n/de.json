@@ -72,6 +72,8 @@
   "m1_text": "Ein Spiel startet, die Zeit wird knapp, ein Befehl wird abgelehnt: Wählen Sie das im Editor als Auslöser.",
   "m2": "Per Sprache oder Chat",
   "m2_text": "Fragen Sie Ihren KI-Assistenten, wie lange heute gespielt wurde, oder lassen Sie ihn dreißig Minuten mehr geben.",
+  "m4": "Dein Kind fragt, du antwortest",
+  "m4_text": "Ein Kind bittet an der Konsole um mehr Zeit: Gewähre sie oder lehne ab, vom Handy aus. Zuerst aktiviert ein Elternteil das in PlayGuard.",
   "m3": "Ihre Lantern Bridge",
   "m3_text": "Auch die <a href=\"{{bridge}}\">Lantern Bridge</a> wird ein Gerät: ihr Zustand, ihre Bibliothek, ihre Wartung, ihre Warteschlange und eine Warnung, wenn eine Quelle nicht mehr antwortet.",
   "m3_text_out": "Auch die <a href=\"{{bridge}}\">Lantern Bridge</a> ist ein Gerät: ihr Zustand, ihre Bibliothek, ihre Wartung, ihre Warteschlange und eine Warnung, wenn eine Quelle nicht mehr antwortet.",

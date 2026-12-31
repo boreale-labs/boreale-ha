@@ -41,6 +41,7 @@ elle se termine ; un refus qui arrive plus tard crée une notification (option
 | `boreale.add_bonus_time` | `minutes` (5 à 180, 30 par défaut) | Des minutes en plus aujourd'hui ; la limite habituelle revient demain. |
 | `boreale.add_group_bonus_time` | `minutes` (5 à 180, 30 par défaut) | Des minutes en plus aujourd'hui pour toutes les [consoles liées](entities.md), comptées une fois. Un ordre par groupe. |
 | `boreale.set_group_offline_buffer` | `minutes` (0 à 1440, 15 par défaut) | Ce qu'une console liée qui a perdu les autres peut encore jouer. Un ordre par groupe. |
+| `boreale.answer_time_request` | `minutes` (0 refuse, 5 à 180 accorde ce temps en plus), `request_id` (facultatif : la demande en attente par défaut) | Répond à la [demande de temps](features.md#un-enfant-demande-plus-de-temps) d'un enfant. |
 | `boreale.apply_profile` | `profile` (son nom dans PlayGuard) | Applique les limites d'un profil enregistré. |
 | `boreale.stop_today` | | 0 minute aujourd'hui ; la limite habituelle revient demain. |
 | `boreale.lock_now` | | Réactive le contrôle parental après un déverrouillage temporaire. |
@@ -66,7 +67,7 @@ actions:
       message: "{{ week.minutes }} minutes cette semaine, {{ week.games[0].name }} en tête."
 ```
 
-`set_limits`, `update_daily_restrictions`, `add_bonus_time`, `add_group_bonus_time`, `set_group_offline_buffer`, `apply_profile` et `stop_today` demandent
+`set_limits`, `update_daily_restrictions`, `add_bonus_time`, `add_group_bonus_time`, `set_group_offline_buffer`, `apply_profile`, `stop_today` et `answer_time_request` demandent
 *Les ordres peuvent changer le temps de jeu*.
 
 Deux autres sont pour un [pont Lantern](getting-started.md) dont vous avez donné
@@ -93,6 +94,7 @@ dans un PlayGuard qui les a), avec l'un de ces types d'événements :
 | `play_stopped` | Le jeu s'arrête : fermé, suspendu, ou un autre lancé (`play_stopped` vient d'abord). |
 | `time_warning` | 10 minutes ou moins restantes sur la limite du jour pendant une partie (`minutes_left`) ; une fois, puis de nouveau quand du temps en plus la fait repasser au-dessus de 10. |
 | `play_blocked` | Les jeux sont bloqués : `blocked_by` vaut `limit` (la limite du jour, ou *Fin du jeu pour aujourd'hui*) ou `bedtime` (le coucher). |
+| `time_requested` | Un enfant a demandé plus de temps (`request_id`, `minutes`) ; seulement une fois *Demandes de temps* activé dans PlayGuard. Répondez avec `boreale.answer_time_request`. |
 | `time_added` | Du temps en plus a été accordé pour aujourd'hui (`minutes`, les minutes qui viennent d'être ajoutées ; `extended_today_min`, le total du jour). Déduit ici de l'état de la console, qui ne publie pas d'événement pour cela. |
 
 Attributs : `entity` (l'entité de l'ordre), `payload` (sa valeur), `reason`,
@@ -129,6 +131,7 @@ l'appareil de la console (ou sa pièce, ou l'entité elle-même).
 | `boreale.game_stopped` | Le jeu s'arrête : fermé, suspendu, ou un autre lancé. |
 | `boreale.time_running_out` | Il reste 10 minutes ou moins de la limite du jour pendant qu'un jeu est lancé. |
 | `boreale.time_added` | Du temps en plus a été accordé pour aujourd'hui. |
+| `boreale.time_requested` | Un enfant demande plus de temps. |
 | `boreale.games_blocked` | Les jeux sont bloqués ; `blocked_by` : `limit` (la limite du jour, ou *Fin du jeu pour aujourd'hui*), `bedtime`, ou les deux (par défaut). |
 | `boreale.order_refused` | La console refuse un ordre. |
 | `boreale.download_finished` | Pulka termine un téléchargement. |

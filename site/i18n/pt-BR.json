@@ -72,6 +72,8 @@
   "m1_text": "Um jogo começa, o tempo está acabando, uma ordem é recusada: escolha-os como gatilhos no editor.",
   "m2": "Por voz ou por chat",
   "m2_text": "Pergunte ao seu assistente de IA quanto eles jogaram hoje, ou peça que ele dê mais trinta minutos.",
+  "m4": "A criança pede, você responde",
+  "m4_text": "Uma criança pede mais tempo no console: dê o tempo ou recuse pelo celular. Antes, um responsável ativa isso no PlayGuard.",
   "m3": "Seu Lantern Bridge",
   "m3_text": "O <a href=\"{{bridge}}\">Lantern Bridge</a> também será um dispositivo: seu estado, sua biblioteca, sua manutenção, sua fila de espera e um aviso quando uma fonte parar de responder.",
   "m3_text_out": "O <a href=\"{{bridge}}\">Lantern Bridge</a> também é um dispositivo: seu estado, sua biblioteca, sua manutenção, sua fila de espera e um aviso quando uma fonte para de responder.",

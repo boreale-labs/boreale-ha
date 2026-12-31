@@ -360,6 +360,7 @@
               "play_stopped": "游戏结束",
               "time_warning": "游戏时间即将结束",
               "play_blocked": "禁止游玩",
+              "time_requested": "请求的时间",
               "time_added": "已增加时间"
             }
           }
@@ -833,6 +834,23 @@
       },
       "common_extra": {
         "name": "加时（家庭）"
+      },
+      "time_request": {
+        "name": "时间请求",
+        "state": {
+          "pending": "等待中",
+          "granted": "已同意",
+          "declined": "已拒绝",
+          "expired": "已过期"
+        },
+        "state_attributes": {
+          "request_id": {
+            "name": "请求"
+          },
+          "minutes": {
+            "name": "请求的分钟数"
+          }
+        }
       }
     },
     "switch": {
@@ -1058,6 +1076,9 @@
     "logbook_time_added": {
       "message": "获得了额外 {minutes} 分钟游戏时间"
     },
+    "logbook_time_requested": {
+      "message": "收到了增加 {minutes} 分钟的请求"
+    },
     "logbook_play_blocked_limit": {
       "message": "阻止了游戏：已达到当天的限制"
     },
@@ -1169,6 +1190,12 @@
     "reason_no_common_limit": {
       "message": "今天已连结的主机没有共享时间：没有上限，或规则已关闭"
     },
+    "reason_requests_off": {
+      "message": "PlayGuard 中的时间请求已关闭：请在主机上输入 PIN 码后开启"
+    },
+    "reason_no_request": {
+      "message": "此请求已不在等待中"
+    },
     "group_needs_auto": {
       "message": "主机暂时无法确认针对已关联主机的指令。请更新 PlayGuard 及其代理，或在 PlayGuard 中将远程指令设为自动执行。"
     },
@@ -1213,6 +1240,12 @@
     },
     "shelf_cause_unsigned": {
       "message": "未经 Nintendo 签名"
+    },
+    "no_waiting_request": {
+      "message": "目标主机中没有正在等待的时间请求。"
+    },
+    "order_time_request": {
+      "message": "对时间请求的回复"
     }
   },
   "issues": {
@@ -1419,6 +1452,20 @@
         }
       }
     },
+    "answer_time_request": {
+      "name": "回复时间请求",
+      "description": "给予孩子请求的时间，或拒绝。请先由家长在 PlayGuard 中开启时间请求。",
+      "fields": {
+        "minutes": {
+          "name": "分钟",
+          "description": "5 到 180 表示给予时间，0 表示拒绝。"
+        },
+        "request_id": {
+          "name": "请求",
+          "description": "要回复的请求；默认为正在等待的请求。"
+        }
+      }
+    },
     "apply_profile": {
       "name": "应用配置",
       "description": "应用 PlayGuard 中保存的配置的限制。",
@@ -1538,6 +1585,10 @@
     "time_added": {
       "name": "已增加时间",
       "description": "当今天获得额外时间时触发。"
+    },
+    "time_requested": {
+      "name": "收到时间请求",
+      "description": "当孩子请求更多时间时触发。"
     },
     "games_blocked": {
       "name": "游戏被阻止",

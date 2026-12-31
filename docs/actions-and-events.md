@@ -38,6 +38,7 @@ raises a notification (option *Notify an order refused later*).
 | `boreale.add_bonus_time` | `minutes` (5 to 180, default 30) | Extra minutes today; the usual limit comes back tomorrow. |
 | `boreale.add_group_bonus_time` | `minutes` (5 to 180, default 30) | Extra minutes today for all the [linked consoles](entities.md), counted once. One order per group. |
 | `boreale.set_group_offline_buffer` | `minutes` (0 to 1440, default 15) | What a linked console that lost the others may still play. One order per group. |
+| `boreale.answer_time_request` | `minutes` (0 declines, 5 to 180 gives that extra time), `request_id` (optional: the waiting request by default) | Answers a child's [time request](features.md#a-child-asks-for-more-time). |
 | `boreale.apply_profile` | `profile` (its name in PlayGuard) | Applies the limits of a saved profile. |
 | `boreale.stop_today` | | 0 minutes today; the usual limit comes back tomorrow. |
 | `boreale.lock_now` | | Turns parental controls back on after a temporary unlock. |
@@ -63,7 +64,7 @@ actions:
       message: "{{ week.minutes }} minutes this week, {{ week.games[0].name }} first."
 ```
 
-`set_limits`, `update_daily_restrictions`, `add_bonus_time`, `add_group_bonus_time`, `set_group_offline_buffer`, `apply_profile` and `stop_today` need
+`set_limits`, `update_daily_restrictions`, `add_bonus_time`, `add_group_bonus_time`, `set_group_offline_buffer`, `apply_profile`, `stop_today` and `answer_time_request` need
 *Orders may change the play timer*.
 
 Two more are for a [Lantern bridge](getting-started.md) whose address you gave
@@ -90,6 +91,7 @@ them), with one of these event types:
 | `play_stopped` | The game stopped: closed, suspended, or another one started (`play_stopped` comes first). |
 | `time_warning` | 10 minutes or fewer left of today's limit while a game is played (`minutes_left`); once, and again after extra time takes it back above 10. |
 | `play_blocked` | Games are blocked: `blocked_by` is `limit` (the day's limit, or *No more play today*) or `bedtime`. |
+| `time_requested` | A child asked for more time (`request_id`, `minutes`); only once *Time requests* is on in PlayGuard. Answer with `boreale.answer_time_request`. |
 | `time_added` | Extra time was given for today (`minutes`, the minutes just added; `extended_today_min`, the day's total). Worked out here from the console's state, which publishes no event for it. |
 
 Attributes: `entity` (the order's entity), `payload` (its value), `reason`,
@@ -123,6 +125,7 @@ area, or the entity itself).
 | `boreale.game_stopped` | The game stops: closed, suspended, or another one started. |
 | `boreale.time_running_out` | 10 minutes or fewer are left of today's limit while a game is played. |
 | `boreale.time_added` | Extra time was given for today. |
+| `boreale.time_requested` | A child asks for more time. |
 | `boreale.games_blocked` | Games are blocked; `blocked_by`: `limit` (the day's limit, or *No more play today*), `bedtime`, or both (the default). |
 | `boreale.order_refused` | The console refuses an order. |
 | `boreale.download_finished` | Pulka finishes a download. |

@@ -107,6 +107,24 @@ précédente, et elle disparaît quand elle n'est plus vraie (du temps donné de
 le matin venu). Rien n'est envoyé quand personne ne joue. La toucher ouvre le tableau de
 bord Boréale, si vous en avez un.
 
+## Un enfant demande plus de temps
+
+*À partir de la version 0.11, avec un PlayGuard qui a les demandes de temps (pas encore publié).*
+
+**D'abord, sur la console :** un parent active *Demandes de temps* dans PlayGuard, derrière
+le code PIN. C'est éteint par défaut, et rien ne fonctionne sans cela. Le temps en plus
+demande aussi *Les ordres peuvent changer le temps de jeu*.
+
+L'enfant demande ensuite depuis la vue enfant de PlayGuard. Home Assistant reçoit
+l'événement et le déclencheur `time_requested`, et un capteur *Demande de temps* (en attente,
+accordée, refusée, expirée). Répondez avec l'action `boreale.answer_time_request`, ou importez
+le [blueprint](examples.md#-blueprints) qui envoie une notification avec un bouton pour
+accorder le temps et un pour refuser. Une seule demande attend à la fois, pendant 30 minutes.
+
+La réponse s'applique sans confirmation sur la console, même avec *Demander sur la console*.
+Une exception : avec un broker public sans TLS, la console demande quand même. Avec *Désactivé*,
+tout ordre est refusé.
+
 ## Le tableau de bord Boréale
 
 *À partir de la version 0.11.* *Paramètres › Tableaux de bord › Ajouter un tableau de bord ›

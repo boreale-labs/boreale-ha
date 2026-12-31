@@ -319,6 +319,23 @@ async def test_time_warning(hass: HomeAssistant, setup, mqtt_mock, phone, notifi
     assert _orders(mqtt_mock, "add_bonus_time") == [stamped("15")]
 
 
+@pytest.mark.parametrize(("button", "minutes"), [("Give 30 min", "30"), ("Decline", "0")])
+async def test_time_request(hass: HomeAssistant, setup, mqtt_mock, phone, notified, button, minutes) -> None:
+    await _automation(hass, "time_request.yaml", {"events": _id(hass, "event", "events"), "phone": phone})
+    asked = {"schema": 1, "source": "agent", "ts": 1, "event_type": "time_requested", "payload": "1a2b3c4d:30"}
+    publish(hass, "event", asked)
+    await _soon(lambda: notified)
+
+    [sent] = notified
+    assert sent["title"] == "Salon" and sent["message"] == "30 more minutes asked for."
+    actions = {a["title"]: a["action"] for a in sent["data"]["actions"]}
+    assert list(actions) == ["Give 30 min", "Decline"]
+    assert _orders(mqtt_mock, "time_request_answer") == []
+    hass.bus.async_fire("mobile_app_notification_action", {"action": actions[button]})
+    await hass.async_block_till_done()
+    assert _orders(mqtt_mock, "time_request_answer") == [stamped(f"1a2b3c4d:{minutes}")]
+
+
 async def test_time_left(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory, setup, state, mqtt_mock, phone, notified
 ) -> None:

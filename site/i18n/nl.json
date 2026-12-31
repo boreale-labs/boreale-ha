@@ -72,6 +72,8 @@
   "m1_text": "Een spel start, de tijd raakt op, een opdracht wordt geweigerd: kies ze als trigger in de editor.",
   "m2": "Met je stem of via chat",
   "m2_text": "Vraag je AI-assistent hoelang ze vandaag hebben gespeeld, of laat hem dertig minuten extra geven.",
+  "m4": "Je kind vraagt, jij antwoordt",
+  "m4_text": "Een kind vraagt op de console om meer tijd: geef die of weiger, vanaf je telefoon. Eerst zet een ouder dit aan in PlayGuard.",
   "m3": "Je Lantern Bridge",
   "m3_text": "Ook <a href=\"{{bridge}}\">Lantern Bridge</a> wordt een apparaat: de toestand, de bibliotheek, het onderhoud, de wachtrij en een waarschuwing als een bron niet meer antwoordt.",
   "m3_text_out": "Ook <a href=\"{{bridge}}\">Lantern Bridge</a> is een apparaat: de toestand, de bibliotheek, het onderhoud, de wachtrij en een waarschuwing als een bron niet meer antwoordt.",

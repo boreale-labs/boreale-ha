@@ -360,6 +360,7 @@
               "play_stopped": "ソフトを終了",
               "time_warning": "プレイ時間がまもなく終了",
               "play_blocked": "プレイ不可",
+              "time_requested": "リクエストされた時間",
               "time_added": "時間を追加"
             }
           }
@@ -833,6 +834,23 @@
       },
       "common_extra": {
         "name": "追加時間（家族）"
+      },
+      "time_request": {
+        "name": "時間のリクエスト",
+        "state": {
+          "pending": "返答待ち",
+          "granted": "許可",
+          "declined": "却下",
+          "expired": "期限切れ"
+        },
+        "state_attributes": {
+          "request_id": {
+            "name": "リクエスト"
+          },
+          "minutes": {
+            "name": "リクエストされた分数"
+          }
+        }
       }
     },
     "switch": {
@@ -1058,6 +1076,9 @@
     "logbook_time_added": {
       "message": "に{minutes}分の追加プレイ時間が与えられました"
     },
+    "logbook_time_requested": {
+      "message": "に{minutes}分の追加がリクエストされました"
+    },
     "logbook_play_blocked_limit": {
       "message": "ソフトをブロックしました：1日の上限に達しました"
     },
@@ -1169,6 +1190,12 @@
     "reason_no_common_limit": {
       "message": "今日はリンクした本体で共有する時間がありません。上限がないか、ルールがオフです"
     },
+    "reason_requests_off": {
+      "message": "PlayGuardで時間のリクエストがオフです。本体でPINを入力してオンにしてください"
+    },
+    "reason_no_request": {
+      "message": "このリクエストはもう返答を待っていません"
+    },
     "group_needs_auto": {
       "message": "この本体では、リンクした本体向けの操作をまだ確認できません。PlayGuard とエージェントを更新するか、PlayGuard でリモート操作を自動にしてください。"
     },
@@ -1213,6 +1240,12 @@
     },
     "shelf_cause_unsigned": {
       "message": "Nintendo の署名がありません"
+    },
+    "no_waiting_request": {
+      "message": "対象の本体に返答待ちの時間リクエストはありません。"
+    },
+    "order_time_request": {
+      "message": "時間のリクエストへの返答"
     }
   },
   "issues": {
@@ -1419,6 +1452,20 @@
         }
       }
     },
+    "answer_time_request": {
+      "name": "時間のリクエストに返答",
+      "description": "子どもがリクエストした時間を追加するか、却下します。先に保護者がPlayGuardで時間のリクエストをオンにします。",
+      "fields": {
+        "minutes": {
+          "name": "分",
+          "description": "追加する場合は5〜180、却下する場合は0。"
+        },
+        "request_id": {
+          "name": "リクエスト",
+          "description": "返答するリクエスト。指定しない場合は返答待ちのもの。"
+        }
+      }
+    },
     "apply_profile": {
       "name": "プリセットを適用",
       "description": "PlayGuard に保存したプリセットの上限を適用します。",
@@ -1538,6 +1585,10 @@
     "time_added": {
       "name": "時間の追加",
       "description": "今日の追加時間が与えられたときに実行されます。"
+    },
+    "time_requested": {
+      "name": "時間がリクエストされた",
+      "description": "子どもが時間の追加をリクエストすると実行されます。"
     },
     "games_blocked": {
       "name": "ソフトがブロックされた",

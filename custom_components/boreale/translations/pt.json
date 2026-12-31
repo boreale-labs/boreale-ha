@@ -360,6 +360,7 @@
               "play_stopped": "Jogo parado",
               "time_warning": "Tempo de jogo quase esgotado",
               "play_blocked": "Jogo bloqueado",
+              "time_requested": "Tempo pedido",
               "time_added": "Tempo adicionado"
             }
           }
@@ -833,6 +834,23 @@
       },
       "common_extra": {
         "name": "Tempo extra (casa)"
+      },
+      "time_request": {
+        "name": "Pedido de tempo",
+        "state": {
+          "pending": "A aguardar",
+          "granted": "Concedido",
+          "declined": "Recusado",
+          "expired": "Expirado"
+        },
+        "state_attributes": {
+          "request_id": {
+            "name": "Pedido"
+          },
+          "minutes": {
+            "name": "Minutos pedidos"
+          }
+        }
       }
     },
     "switch": {
@@ -1058,6 +1076,9 @@
     "logbook_time_added": {
       "message": "recebeu mais {minutes} minutos de jogo"
     },
+    "logbook_time_requested": {
+      "message": "recebeu um pedido de mais {minutes} minutos"
+    },
     "logbook_play_blocked_limit": {
       "message": "bloqueou os jogos: o limite do dia foi atingido"
     },
@@ -1169,6 +1190,12 @@
     "reason_no_common_limit": {
       "message": "as consolas ligadas não partilham tempo hoje: não há limite ou as regras estão desativadas"
     },
+    "reason_requests_off": {
+      "message": "os pedidos de tempo estão desativados no PlayGuard: ative-os lá, com o PIN"
+    },
+    "reason_no_request": {
+      "message": "este pedido já não está a aguardar"
+    },
     "group_needs_auto": {
       "message": "A consola ainda não consegue pedir a confirmação de uma ordem para as consolas ligadas. Atualize o PlayGuard e o agente, ou torne automáticas as ordens remotas no PlayGuard."
     },
@@ -1213,6 +1240,12 @@
     },
     "shelf_cause_unsigned": {
       "message": "não assinado pela Nintendo"
+    },
+    "no_waiting_request": {
+      "message": "Nenhuma consola selecionada tem um pedido de tempo a aguardar."
+    },
+    "order_time_request": {
+      "message": "a resposta ao pedido de tempo"
     }
   },
   "issues": {
@@ -1419,6 +1452,20 @@
         }
       }
     },
+    "answer_time_request": {
+      "name": "Responder a um pedido de tempo",
+      "description": "Dá o tempo que uma criança pediu, ou recusa. Antes, um dos pais ativa os pedidos de tempo no PlayGuard.",
+      "fields": {
+        "minutes": {
+          "name": "Minutos",
+          "description": "De 5 a 180 para dar tempo, 0 para recusar."
+        },
+        "request_id": {
+          "name": "Pedido",
+          "description": "O pedido respondido; por predefinição, o que está a aguardar."
+        }
+      }
+    },
     "apply_profile": {
       "name": "Aplicar um perfil",
       "description": "Aplica os limites de um perfil guardado no PlayGuard.",
@@ -1538,6 +1585,10 @@
     "time_added": {
       "name": "Tempo adicionado",
       "description": "Dispara quando é concedido tempo extra para hoje."
+    },
+    "time_requested": {
+      "name": "Tempo pedido",
+      "description": "É acionado quando uma criança pede mais tempo."
     },
     "games_blocked": {
       "name": "Jogos bloqueados",

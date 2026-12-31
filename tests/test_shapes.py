@@ -47,6 +47,15 @@ DOCUMENTS: dict[str, dict[str, Any]] = {
         "storage": {"free": 3},
     },
     "playguard/common": fake_agent.common_time(away=True),
+    "playguard/time_request": {
+        "schema": 1,
+        "id": "1a2b3c4d",
+        "ts": 1798000000,
+        "expires_ts": 1798001800,
+        "minutes": 30,
+        "status": "pending",
+        "granted_min": 0,
+    },
     "notices": {"schema": 1, "todo": 1, "error": 0, "homebrews": [{"module": "pulka", "notices": [{"title": "t"}]}]},
     "capabilities": {"schema": 1, "platform": "switch", "modules": {"playguard": {"version": "1.4.0"}, "pulka": {}}},
 }

@@ -360,6 +360,7 @@
               "play_stopped": "遊戲結束",
               "time_warning": "遊玩時間即將結束",
               "play_blocked": "禁止遊玩",
+              "time_requested": "要求的時間",
               "time_added": "已增加時間"
             }
           }
@@ -833,6 +834,23 @@
       },
       "common_extra": {
         "name": "加時（家庭）"
+      },
+      "time_request": {
+        "name": "時間要求",
+        "state": {
+          "pending": "等待中",
+          "granted": "已同意",
+          "declined": "已拒絕",
+          "expired": "已過期"
+        },
+        "state_attributes": {
+          "request_id": {
+            "name": "要求"
+          },
+          "minutes": {
+            "name": "要求的分鐘數"
+          }
+        }
       }
     },
     "switch": {
@@ -1058,6 +1076,9 @@
     "logbook_time_added": {
       "message": "獲得了額外 {minutes} 分鐘遊戲時間"
     },
+    "logbook_time_requested": {
+      "message": "收到了增加 {minutes} 分鐘的要求"
+    },
     "logbook_play_blocked_limit": {
       "message": "封鎖了遊戲：已達當天的上限"
     },
@@ -1169,6 +1190,12 @@
     "reason_no_common_limit": {
       "message": "今天已連結的主機沒有共享時間：沒有上限，或規則已關閉"
     },
+    "reason_requests_off": {
+      "message": "PlayGuard 中的時間要求已關閉：請在主機上輸入 PIN 碼後開啟"
+    },
+    "reason_no_request": {
+      "message": "此要求已不在等待中"
+    },
     "group_needs_auto": {
       "message": "主機暫時無法確認針對已連結主機的指令。請更新 PlayGuard 及其代理程式，或在 PlayGuard 中將遠端指令設為自動執行。"
     },
@@ -1213,6 +1240,12 @@
     },
     "shelf_cause_unsigned": {
       "message": "未經 Nintendo 簽署"
+    },
+    "no_waiting_request": {
+      "message": "目標主機中沒有正在等待的時間要求。"
+    },
+    "order_time_request": {
+      "message": "對時間要求的回覆"
     }
   },
   "issues": {
@@ -1419,6 +1452,20 @@
         }
       }
     },
+    "answer_time_request": {
+      "name": "回覆時間要求",
+      "description": "給予孩子要求的時間，或拒絕。請先由家長在 PlayGuard 中開啟時間要求。",
+      "fields": {
+        "minutes": {
+          "name": "分鐘",
+          "description": "5 到 180 表示給予時間，0 表示拒絕。"
+        },
+        "request_id": {
+          "name": "要求",
+          "description": "要回覆的要求；預設為正在等待的要求。"
+        }
+      }
+    },
     "apply_profile": {
       "name": "套用設定檔",
       "description": "套用 PlayGuard 中儲存的設定檔的上限。",
@@ -1538,6 +1585,10 @@
     "time_added": {
       "name": "已增加時間",
       "description": "當今天獲得額外時間時觸發。"
+    },
+    "time_requested": {
+      "name": "收到時間要求",
+      "description": "當孩子要求更多時間時觸發。"
     },
     "games_blocked": {
       "name": "遊戲遭封鎖",

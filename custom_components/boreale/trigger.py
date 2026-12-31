@@ -86,6 +86,7 @@ TRIGGERS: dict[str, type[Trigger]] = {
     "game_stopped": _event_trigger("play_stopped"),
     "time_running_out": _event_trigger("time_warning"),
     "time_added": _event_trigger("time_added"),
+    "time_requested": _event_trigger("time_requested"),
     "games_blocked": GamesBlockedTrigger,
     "order_refused": _event_trigger("command_rejected"),
     "download_finished": _shelf_trigger("download_finished"),
