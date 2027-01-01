@@ -64,9 +64,9 @@ def shapes(doc: Any, path: str = "") -> dict[str, set[str]]:
     """Every key path of a document with the JSON types seen there (null is no type)."""
     out: dict[str, set[str]] = {}
     if isinstance(doc, dict):
-        for key, value in doc.items():
-            out.setdefault(f"{path}.{key}", set()).add(_type(value))
-            for sub, types in shapes(value, f"{path}.{key}").items():
+        for key, member in doc.items():
+            out.setdefault(f"{path}.{key}", set()).add(_type(member))
+            for sub, types in shapes(member, f"{path}.{key}").items():
                 out.setdefault(sub, set()).update(types)
     elif isinstance(doc, list):
         for item in doc:
