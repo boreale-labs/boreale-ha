@@ -15,6 +15,17 @@ import dashboard_lab  # noqa: E402
 PICTURES = os.environ.get("BROWSER_PICTURES")  # a folder: what each page shows when its test fails
 
 
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    """BROWSER_SHARD=1/2 keeps every other test, so CI runs the halves side by side."""
+    shard = os.environ.get("BROWSER_SHARD")
+    if not shard:
+        return
+    part, parts = (int(number) for number in shard.split("/"))
+    kept = items[part - 1 :: parts]
+    config.hook.pytest_deselected(items=[item for item in items if item not in kept])
+    items[:] = kept
+
+
 @pytest.fixture(scope="session")
 def lab() -> Iterator[dashboard_lab.Lab]:
     with dashboard_lab.Lab(copy_integration=True) as lab:

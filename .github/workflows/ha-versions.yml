@@ -52,4 +52,4 @@ jobs:
           fi
           python -c "import homeassistant.const as c; print('Home Assistant', c.__version__)"
       - run: sudo apt-get install -y --no-install-recommends mosquitto
-      - run: python -m pytest -q -rs
+      - run: python -m pytest -q -rs -n 8 --dist worksteal
