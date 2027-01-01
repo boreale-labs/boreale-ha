@@ -15,12 +15,16 @@ FLOOR = 95.0
 PACKAGE = Path("custom_components/boreale")
 
 
-def main(report: str = "coverage.json") -> int:
+def percentages(report: str = "coverage.json") -> dict[str, float | None]:
+    """Every module of the integration and its coverage; None when the report has none."""
     files = json.loads(Path(report).read_text(encoding="utf-8"))["files"]
     covered = {Path(name).as_posix(): data["summary"]["percent_covered"] for name, data in files.items()}
+    return {module: covered.get(module) for module in sorted(p.as_posix() for p in PACKAGE.glob("*.py"))}
+
+
+def main(report: str = "coverage.json") -> int:
     failed = False
-    for module in sorted(p.as_posix() for p in PACKAGE.glob("*.py")):
-        percent = covered.get(module)
+    for module, percent in percentages(report).items():
         if percent is None:
             print(f"   none  {module}: not in the report")
             failed = True
