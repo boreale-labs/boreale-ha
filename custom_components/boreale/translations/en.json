@@ -193,12 +193,12 @@
         "data": {
           "take_over_discovery": "Replace the console's own Home Assistant device",
           "keep_values_asleep": "Keep the last values while the console sleeps",
-          "notify_refused": "Notify an order refused later"
+          "notify_refused": "Notify what becomes of each order"
         },
         "data_description": {
           "take_over_discovery": "Turns the console's MQTT discovery off, so its entities are not there twice. Off: the console publishes its own device again.",
           "keep_values_asleep": "While the console is off the broker (asleep, off, out of reach), its entities keep showing what it last said, and a change made to a control waits for it on the broker. Off: every entity but Online is unavailable then.",
-          "notify_refused": "An order sent while the console sleeps, or one waiting for PlayGuard's confirmation, gets its answer after its action returned: a refusal then raises a notification, which the next order applied takes away. A refusal while the action waits for the answer (up to 10 seconds) makes the action fail, saying why, whatever this option."
+          "notify_refused": "One notification per console, updated as its orders are sent, waiting, applied, refused or expired. It goes away by itself a few minutes after the last order is applied."
         }
       },
       "maintenance": {
@@ -470,14 +470,16 @@
         "name": "Play time left",
         "state": {
           "not_applicable": "Not applicable",
-          "not_activated": "Not activated"
+          "not_activated": "Not activated",
+          "paused_unlocked": "Paused (unlocked)"
         }
       },
       "extended_screen_time": {
         "name": "Extra time today",
         "state": {
           "not_applicable": "Not applicable",
-          "not_activated": "Not activated"
+          "not_activated": "Not activated",
+          "paused_unlocked": "Paused (unlocked)"
         }
       },
       "now_playing": {
@@ -508,7 +510,8 @@
         "name": "Play ends",
         "state": {
           "not_applicable": "Not applicable",
-          "not_activated": "Not activated"
+          "not_activated": "Not activated",
+          "paused_unlocked": "Paused (unlocked)"
         }
       },
       "account_today": {
@@ -938,12 +941,6 @@
     "refused": {
       "message": "{name} refused this order: {reason}."
     },
-    "refused_title": {
-      "message": "{name} refused an order"
-    },
-    "refused_later": {
-      "message": "{order}: {reason}."
-    },
     "reason_unknown_entity": {
       "message": "unknown order"
     },
@@ -1246,6 +1243,54 @@
     },
     "order_time_request": {
       "message": "the answer to the time request"
+    },
+    "orders_title": {
+      "message": "{name}: orders"
+    },
+    "order_applied": {
+      "message": "✅ applied."
+    },
+    "order_refused": {
+      "message": "❌ refused: {reason}."
+    },
+    "order_expired": {
+      "message": "⌛ expired without reaching the console in time. Send it again if you still want it."
+    },
+    "order_confirm": {
+      "message": "⏳ waiting to be accepted on the console."
+    },
+    "order_no_answer": {
+      "message": "⏳ sent, no answer yet."
+    },
+    "order_away": {
+      "message": "⏳ waiting for the console (asleep, off or out of reach)."
+    },
+    "order_kept": {
+      "message": "Kept until the console takes it."
+    },
+    "order_until": {
+      "message": "Expires at {time}."
+    },
+    "order_once": {
+      "message": "Sent {times} times: it still counts once."
+    },
+    "order_extra_total": {
+      "message": "**Extra time waiting: {minutes} min in all.**"
+    },
+    "order_already_waiting": {
+      "message": "Already sent: the console has not answered yet. Pressing again would add the time twice."
+    },
+    "order_extra": {
+      "message": "Extra time +{minutes} min"
+    },
+    "order_group_extra": {
+      "message": "Extra time for everyone +{minutes} min"
+    },
+    "order_limits_week": {
+      "message": "The week's limits"
+    },
+    "reason_no_limit_unlocked": {
+      "message": "parental controls are temporarily unlocked, so the console counts no limit: lock them again, or update its agent"
     }
   },
   "issues": {
@@ -1348,6 +1393,18 @@
     "common_out_of_step": {
       "title": "{behind} has not taken the play-time settings of {name}",
       "description": "Linked consoles keep the same play-time settings, but {behind} still holds older ones than {name}. If PlayGuard is open there, close it: the console takes them within a minute."
+    },
+    "orders_pending_confirm": {
+      "title": "{name} waits for your answer",
+      "description": "PlayGuard asks before carrying out an order. Open PlayGuard on the console and accept or refuse:\n\n{orders}\n\nThis goes away once the console has answered, or the order has expired."
+    },
+    "orders_pending_away": {
+      "title": "{name} has not taken an order yet",
+      "description": "The console is asleep, off or out of reach. Wake it and check its Wi-Fi:\n\n{orders}\n\nNo need to send it again. This goes away once the console has answered, or the order has expired."
+    },
+    "orders_pending_no_answer": {
+      "title": "{name} has not answered an order",
+      "description": "The order was sent but no answer came back. Check that PlayGuard or its agent runs on the console:\n\n{orders}\n\nThis goes away once the console has answered, or the order has expired."
     }
   },
   "selector": {

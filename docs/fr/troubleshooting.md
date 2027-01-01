@@ -95,7 +95,7 @@ charge : mettez PlayGuard à jour.
 Avec *Demander sur la console*, PlayGuard demande sur la console avant de
 l'exécuter (événement `command_waiting` quand l'agent le garde). Une console en
 veille l'exécute quand elle sort de veille. *Dernier ordre* et l'entité
-*Événements* disent ce qu'il est devenu ; un refus crée alors une notification.
+*Événements* disent ce qu'il est devenu, comme la [notification et la réparation](actions-and-events.md#ce-que-devient-un-ordre) de la console.
 </details>
 
 <details>

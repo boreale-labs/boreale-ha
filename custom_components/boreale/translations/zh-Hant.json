@@ -193,12 +193,12 @@
         "data": {
           "take_over_discovery": "取代主機本身的 Home Assistant 裝置",
           "keep_values_asleep": "主機休眠時保留最後的值",
-          "notify_refused": "通知稍後遭拒絕的指令"
+          "notify_refused": "通知每則指令的結果"
         },
         "data_description": {
           "take_over_discovery": "關閉主機的 MQTT 探索，避免實體出現兩次。關閉時：主機會重新發布自己的裝置。",
           "keep_values_asleep": "主機不在 Broker 上時（休眠、關機、不在範圍內），其實體仍顯示主機最後回報的值，對控制項所做的變更會在 Broker 上等待主機。關閉時：此期間除「線上」外的所有實體皆無法使用。",
-          "notify_refused": "主機休眠時傳送的指令，或正在等待 PlayGuard 確認的指令，會在其動作結束後才收到回覆：此時若遭拒絕，會發出一則通知，下一條被執行的指令會將其清除。若在動作等待回覆期間（最多 10 秒）遭拒絕，無論此選項為何，動作都會失敗並說明原因。"
+          "notify_refused": "每台主機一則通知，在指令傳送、等待、執行、遭拒或過期時更新。最後一則指令執行幾分鐘後自動消失。"
         }
       },
       "maintenance": {
@@ -470,14 +470,16 @@
         "name": "剩餘遊玩時間",
         "state": {
           "not_applicable": "不適用",
-          "not_activated": "未啟用"
+          "not_activated": "未啟用",
+          "paused_unlocked": "已暫停（已解鎖）"
         }
       },
       "extended_screen_time": {
         "name": "今天的延長時間",
         "state": {
           "not_applicable": "不適用",
-          "not_activated": "未啟用"
+          "not_activated": "未啟用",
+          "paused_unlocked": "已暫停（已解鎖）"
         }
       },
       "now_playing": {
@@ -508,7 +510,8 @@
         "name": "遊玩結束時間",
         "state": {
           "not_applicable": "不適用",
-          "not_activated": "未啟用"
+          "not_activated": "未啟用",
+          "paused_unlocked": "已暫停（已解鎖）"
         }
       },
       "account_today": {
@@ -938,12 +941,6 @@
     "refused": {
       "message": "{name} 拒絕了此指令：{reason}。"
     },
-    "refused_title": {
-      "message": "{name} 拒絕了一條指令"
-    },
-    "refused_later": {
-      "message": "{order}：{reason}。"
-    },
     "reason_unknown_entity": {
       "message": "未知指令"
     },
@@ -1246,6 +1243,54 @@
     },
     "order_time_request": {
       "message": "對時間要求的回覆"
+    },
+    "orders_title": {
+      "message": "{name}：指令"
+    },
+    "order_applied": {
+      "message": "✅ 已執行。"
+    },
+    "order_refused": {
+      "message": "❌ 遭拒絕：{reason}。"
+    },
+    "order_expired": {
+      "message": "⌛ 未能及時送達主機，已過期。如仍需要，請重新傳送。"
+    },
+    "order_confirm": {
+      "message": "⏳ 等待在主機上確認。"
+    },
+    "order_no_answer": {
+      "message": "⏳ 已傳送，尚無回應。"
+    },
+    "order_away": {
+      "message": "⏳ 等待主機（睡眠、關機或無法連線）。"
+    },
+    "order_kept": {
+      "message": "會一直保留，直到主機接收。"
+    },
+    "order_until": {
+      "message": "{time} 過期。"
+    },
+    "order_once": {
+      "message": "已傳送 {times} 次，仍只算一次。"
+    },
+    "order_extra_total": {
+      "message": "**等待中的額外時間：共 {minutes} 分鐘**"
+    },
+    "order_already_waiting": {
+      "message": "已傳送：主機尚未回應。再次點按會重複增加時間。"
+    },
+    "order_extra": {
+      "message": "額外時間 +{minutes} 分鐘"
+    },
+    "order_group_extra": {
+      "message": "全員額外時間 +{minutes} 分鐘"
+    },
+    "order_limits_week": {
+      "message": "每週限額"
+    },
+    "reason_no_limit_unlocked": {
+      "message": "家長控制已暫時解除，主機因此不計算任何限額：請重新鎖定，或更新其代理程式"
     }
   },
   "issues": {
@@ -1348,6 +1393,18 @@
     "common_out_of_step": {
       "title": "{behind} 尚未採用 {name} 的遊玩時間設定",
       "description": "已連結的主機使用相同的遊玩時間設定，但 {behind} 的設定仍比 {name} 舊。如果那裡的 PlayGuard 正在開啟，請關閉：主機會在一分鐘內採用。"
+    },
+    "orders_pending_confirm": {
+      "title": "{name} 正在等待你的回應",
+      "description": "PlayGuard 執行指令前會先詢問。請在主機上開啟 PlayGuard，接受或拒絕：\n\n{orders}\n\n主機回應或指令過期後，此提示會消失。"
+    },
+    "orders_pending_away": {
+      "title": "{name} 尚未接收指令",
+      "description": "主機正在睡眠、已關機或無法連線。請喚醒主機並檢查 Wi-Fi：\n\n{orders}\n\n無須重新傳送。主機回應或指令過期後，此提示會消失。"
+    },
+    "orders_pending_no_answer": {
+      "title": "{name} 未回應指令",
+      "description": "指令已傳送但沒有收到回應。請確認主機上的 PlayGuard 或其代理程式正在執行：\n\n{orders}\n\n主機回應或指令過期後，此提示會消失。"
     }
   },
   "selector": {

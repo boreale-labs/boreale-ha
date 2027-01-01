@@ -46,8 +46,8 @@ the play timer*); lock it to turn them back on, always allowed.
 |---|---|---|
 | Play time today | Today's play time from the play log (every game, with or without a limit), with each game's minutes (`games`) and each account's (`accounts`). | daily total, back to 0 at midnight; `accounts` is none until PlayGuard or its agent has read the time per account |
 | Play time today (play timer) | Today's play time, as the play timer counts it (only while a limit is set); the play log's while the timer is off. | daily total, disabled by default |
-| Play time left | What is left of today's limit. | *Not applicable* with no limit today, *Not activated* with the play timer off |
-| Extra time today | Extra time granted today. | *Not applicable* with no limit today, *Not activated* with the play timer off, off on a new console¹ |
+| Play time left | What is left of today's limit. | *Not applicable* with no limit today, *Not activated* with the play timer off (*Paused (unlocked)* during a temporary unlock) |
+| Extra time today | Extra time granted today. | *Not applicable* with no limit today, *Not activated* with the play timer off (*Paused (unlocked)* during a temporary unlock), off on a new console¹ |
 | Play time last 7 days | The last 7 days, with each day's (`days`), each game's (`games`) and each account's (`accounts`) minutes. | this integration's; once PlayGuard or its agent has published play time |
 | Play ends | While a game is played, when play has to stop: the end of today's limit or bedtime, whichever comes first (attribute `ends_by`: `limit` or `bedtime`). For a countdown on a dashboard, a watch or a Live Activity. | this integration's; *Not activated* with the play timer off, *Not applicable* when no game is played, when games are already blocked, or with neither a limit nor bedtime |
 | Time request | A child's request for more time: waiting, granted, declined or expired (attributes `request_id`, `minutes`, `granted_minutes`, `expires`). Created at the first request; see [A child asks for more time](features.md#a-child-asks-for-more-time). | this integration's |

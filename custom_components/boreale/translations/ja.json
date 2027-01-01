@@ -193,12 +193,12 @@
         "data": {
           "take_over_discovery": "本体自身の Home Assistant デバイスを置き換える",
           "keep_values_asleep": "本体のスリープ中も最後の値を保持する",
-          "notify_refused": "後から拒否された指示を通知する"
+          "notify_refused": "命令ごとの結果を通知"
         },
         "data_description": {
           "take_over_discovery": "本体の MQTT 自動検出をオフにして、エンティティが二重にならないようにします。オフ：本体が再び自身のデバイスを送信します。",
           "keep_values_asleep": "本体がブローカーにいない間（スリープ中、電源オフ、圏外）も、エンティティは本体が最後に送った値を表示し、コントロールで行った変更はブローカー上で本体を待ちます。オフ：その間、オンライン以外のエンティティはすべて利用不可になります。",
-          "notify_refused": "本体のスリープ中に送った指示や、PlayGuard の確認待ちの指示は、アクションが終わった後に結果が届きます。そのとき拒否されると通知が表示され、次に指示が実行されると消えます。アクションが結果を待っている間（最大10秒）に拒否された場合は、このオプションに関係なく、理由を示してアクションが失敗します。"
+          "notify_refused": "本体ごとに 1 つの通知を、命令の送信、待機、反映、拒否、期限切れに合わせて更新します。最後の命令が反映されて数分後に自動で消えます。"
         }
       },
       "maintenance": {
@@ -470,14 +470,16 @@
         "name": "残りのプレイ時間",
         "state": {
           "not_applicable": "該当なし",
-          "not_activated": "未設定"
+          "not_activated": "未設定",
+          "paused_unlocked": "一時停止（ロック解除中）"
         }
       },
       "extended_screen_time": {
         "name": "今日の延長時間",
         "state": {
           "not_applicable": "該当なし",
-          "not_activated": "未設定"
+          "not_activated": "未設定",
+          "paused_unlocked": "一時停止（ロック解除中）"
         }
       },
       "now_playing": {
@@ -508,7 +510,8 @@
         "name": "プレイ終了時刻",
         "state": {
           "not_applicable": "該当なし",
-          "not_activated": "未設定"
+          "not_activated": "未設定",
+          "paused_unlocked": "一時停止（ロック解除中）"
         }
       },
       "account_today": {
@@ -938,12 +941,6 @@
     "refused": {
       "message": "{name} がこの指示を拒否しました：{reason}。"
     },
-    "refused_title": {
-      "message": "{name} が指示を拒否しました"
-    },
-    "refused_later": {
-      "message": "{order}：{reason}。"
-    },
     "reason_unknown_entity": {
       "message": "不明な指示"
     },
@@ -1246,6 +1243,54 @@
     },
     "order_time_request": {
       "message": "時間のリクエストへの返答"
+    },
+    "orders_title": {
+      "message": "{name}：命令"
+    },
+    "order_applied": {
+      "message": "✅ 反映されました。"
+    },
+    "order_refused": {
+      "message": "❌ 拒否されました：{reason}。"
+    },
+    "order_expired": {
+      "message": "⌛ 時間内に本体へ届かず期限切れになりました。必要ならもう一度送ってください。"
+    },
+    "order_confirm": {
+      "message": "⏳ 本体での承認待ちです。"
+    },
+    "order_no_answer": {
+      "message": "⏳ 送信しました。まだ応答がありません。"
+    },
+    "order_away": {
+      "message": "⏳ 本体を待っています（スリープ中、電源オフ、または圏外）。"
+    },
+    "order_kept": {
+      "message": "本体が受け取るまで保持されます。"
+    },
+    "order_until": {
+      "message": "{time} に期限切れになります。"
+    },
+    "order_once": {
+      "message": "{times} 回送信しましたが、1 回分として扱われます。"
+    },
+    "order_extra_total": {
+      "message": "**待機中の追加時間：合計 {minutes} 分**"
+    },
+    "order_already_waiting": {
+      "message": "送信済みです。本体からまだ応答がありません。もう一度押すと時間が二重に追加されます。"
+    },
+    "order_extra": {
+      "message": "追加時間 +{minutes} 分"
+    },
+    "order_group_extra": {
+      "message": "全員の追加時間 +{minutes} 分"
+    },
+    "order_limits_week": {
+      "message": "1 週間の制限"
+    },
+    "reason_no_limit_unlocked": {
+      "message": "保護者による使用制限が一時解除されているため、本体は制限を数えていません。再度ロックするか、エージェントを更新してください"
     }
   },
   "issues": {
@@ -1348,6 +1393,18 @@
     "common_out_of_step": {
       "title": "{behind} が {name} のプレイ時間設定をまだ反映していません",
       "description": "リンクした本体はプレイ時間の設定が共通ですが、{behind} には {name} より古い設定が残っています。そちらで PlayGuard を開いている場合は閉じてください。1分以内に反映されます。"
+    },
+    "orders_pending_confirm": {
+      "title": "{name} があなたの回答を待っています",
+      "description": "PlayGuard は命令を実行する前に確認します。本体で PlayGuard を開き、承認か拒否をしてください：\n\n{orders}\n\n本体が応答するか命令が期限切れになると、この表示は消えます。"
+    },
+    "orders_pending_away": {
+      "title": "{name} はまだ命令を受け取っていません",
+      "description": "本体はスリープ中、電源オフ、または圏外です。本体を起こして Wi-Fi を確認してください：\n\n{orders}\n\n再送は不要です。本体が応答するか命令が期限切れになると、この表示は消えます。"
+    },
+    "orders_pending_no_answer": {
+      "title": "{name} が命令に応答していません",
+      "description": "命令は送信されましたが応答がありません。本体で PlayGuard またはそのエージェントが動いているか確認してください：\n\n{orders}\n\n本体が応答するか命令が期限切れになると、この表示は消えます。"
     }
   },
   "selector": {

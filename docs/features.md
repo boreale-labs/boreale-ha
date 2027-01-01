@@ -51,8 +51,9 @@ publishes Home Assistant's MQTT discovery itself. The integration adds:
 - An order the console would refuse (read-only mode, orders off, timer writes
   not allowed) is refused here, with the reason.
 - **The console's answer**: an order the console refuses makes its action
-  fail, with the console's reason; one refused later (sent while it slept, or
-  waiting for PlayGuard) raises a notification.
+  fail, with the console's reason. A notification and a repair follow an order
+  from the moment it is sent: waiting, applied, refused or expired
+  ([details](actions-and-events.md#what-becomes-of-an-order)).
 - **In 14 languages**: English, French, German, Spanish (Spain and Latin
   America), Italian, Japanese, Korean, Dutch, Portuguese (Portugal and Brazil),
   Russian, Chinese (Simplified and Traditional), with the console's own labels.

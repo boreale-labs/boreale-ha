@@ -293,7 +293,7 @@ async def async_merge_console(
     for domain, issue_id in list(ir.async_get(hass).issues):
         if domain == DOMAIN and issue_id.endswith(f"_{old_id}"):
             ir.async_delete_issue(hass, DOMAIN, issue_id)
-    persistent_notification.async_dismiss(hass, f"{DOMAIN}_{old_id}_refused")
+    persistent_notification.async_dismiss(hass, f"{DOMAIN}_{old_id}_orders")
     await async_move_statistics(hass, old_id, console_id)
     hass.config_entries.async_update_entry(
         entry,

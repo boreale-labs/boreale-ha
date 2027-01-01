@@ -86,7 +86,7 @@ PlayGuard.
 Under *Ask on the console*, PlayGuard asks on the console before carrying it
 out (event `command_waiting` when the agent keeps it). A sleeping console
 carries it out when it wakes up. *Last order* and the *Events* entity say
-what became of it; a refusal then raises a notification.
+what became of it. The console's [order notification and repair](actions-and-events.md#what-becomes-of-an-order) say it too.
 </details>
 
 <details>

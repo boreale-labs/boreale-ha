@@ -46,6 +46,7 @@ from . import play
 from .arrivals import arrivals, async_told, missed
 from .const import CONF_CONSOLE_ID, DAYS, DOMAIN, SHELF_RESUME
 from .coordinator import SETTINGS_REFUSING, PlayGuardConsole
+from .orders import extra_minutes
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -200,6 +201,11 @@ async def _async_day(hass: HomeAssistant, console: PlayGuardConsole, now: dateti
         "locked": timer.get("console_locked") is True,
         "unlocked": unlocked,
         "refused": refused,
+        # What was sent and has no answer yet, oldest first (orders.py).
+        "pending": [
+            {"entity": o.key, "minutes": extra_minutes(o.key, o.value), "status": o.status}
+            for o in console.tracked.waiting()
+        ],
         "asks": console.asks,
         "confirms": console.confirms_group,
         "day_start": _timestamp(midnight),

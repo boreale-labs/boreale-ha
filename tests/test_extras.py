@@ -81,7 +81,7 @@ async def test_bus_and_logbook(hass: HomeAssistant, setup) -> None:
         {"name": "Salon", "message": "started Moonhop Odyssey"},
         {"name": "Salon", "message": "has 10 minutes of play left"},
         {"name": "Salon", "message": "blocked the games: bedtime"},
-        {"name": "Salon", "message": "refused add_bonus_time: 30: there is no limit today"},
+        {"name": "Salon", "message": "refused Extra time +30 min: there is no limit today"},
         {"name": "Salon", "message": f"carried out {hass.states.get('button.salon_sync_now').name}"},
     ]
 

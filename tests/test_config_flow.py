@@ -591,7 +591,7 @@ async def test_merge_moves_the_entities_and_the_device(hass: HomeAssistant, setu
     publish(hass, "availability", "offline")  # its console no longer speaks under the former id
     await hass.async_block_till_done(wait_background_tasks=True)
     told = persistent_notification._async_get_or_create_notifications(hass)
-    assert f"{DOMAIN}_{CONSOLE_ID}_refused" in told
+    assert f"{DOMAIN}_{CONSOLE_ID}_orders" in told
 
     result = await _discover_new(hass)
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "merge"})

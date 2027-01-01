@@ -193,12 +193,12 @@
         "data": {
           "take_over_discovery": "Remplacer l'appareil Home Assistant d'origine de la console",
           "keep_values_asleep": "Garder les dernières valeurs pendant la veille",
-          "notify_refused": "Notifier un ordre refusé plus tard"
+          "notify_refused": "Notifier le sort de chaque ordre"
         },
         "data_description": {
           "take_over_discovery": "Désactive la découverte MQTT de la console, pour que ses entités n'apparaissent pas deux fois. Désactivé : la console publie de nouveau son propre appareil.",
           "keep_values_asleep": "Tant que la console n'est pas sur le broker (en veille, éteinte, hors de portée), ses entités gardent ce qu'elle a dit en dernier, et un changement fait sur un contrôle l'attend sur le broker. Désactivé : toutes les entités sauf En ligne sont alors indisponibles.",
-          "notify_refused": "Un ordre envoyé pendant la veille de la console, ou qui attend la confirmation de PlayGuard, reçoit sa réponse après la fin de son action : un refus crée alors une notification, que le prochain ordre appliqué retire. Un refus pendant que l'action attend la réponse (jusqu'à 10 secondes) fait échouer l'action, en disant pourquoi, quelle que soit cette option."
+          "notify_refused": "Une notification par console, mise à jour quand ses ordres sont envoyés, en attente, appliqués, refusés ou expirés. Elle disparaît seule quelques minutes après l'application du dernier ordre."
         }
       },
       "maintenance": {
@@ -470,14 +470,16 @@
         "name": "Temps de jeu restant",
         "state": {
           "not_applicable": "Sans objet",
-          "not_activated": "Non activé"
+          "not_activated": "Non activé",
+          "paused_unlocked": "En pause (déverrouillé)"
         }
       },
       "extended_screen_time": {
         "name": "Temps en plus aujourd'hui",
         "state": {
           "not_applicable": "Sans objet",
-          "not_activated": "Non activé"
+          "not_activated": "Non activé",
+          "paused_unlocked": "En pause (déverrouillé)"
         }
       },
       "now_playing": {
@@ -508,7 +510,8 @@
         "name": "Fin de partie prévue",
         "state": {
           "not_applicable": "Sans objet",
-          "not_activated": "Non activé"
+          "not_activated": "Non activé",
+          "paused_unlocked": "En pause (déverrouillé)"
         }
       },
       "account_today": {
@@ -938,12 +941,6 @@
     "refused": {
       "message": "{name} a refusé cet ordre : {reason}."
     },
-    "refused_title": {
-      "message": "{name} a refusé un ordre"
-    },
-    "refused_later": {
-      "message": "{order} : {reason}."
-    },
     "reason_unknown_entity": {
       "message": "ordre inconnu"
     },
@@ -1246,6 +1243,54 @@
     },
     "order_time_request": {
       "message": "la réponse à la demande de temps"
+    },
+    "orders_title": {
+      "message": "{name} : ordres"
+    },
+    "order_applied": {
+      "message": "✅ appliqué."
+    },
+    "order_refused": {
+      "message": "❌ refusé : {reason}."
+    },
+    "order_expired": {
+      "message": "⌛ expiré sans avoir atteint la console à temps. Renvoyez-le si vous le voulez toujours."
+    },
+    "order_confirm": {
+      "message": "⏳ en attente d'acceptation sur la console."
+    },
+    "order_no_answer": {
+      "message": "⏳ envoyé, pas encore de réponse."
+    },
+    "order_away": {
+      "message": "⏳ en attente de la console (en veille, éteinte ou hors de portée)."
+    },
+    "order_kept": {
+      "message": "Gardé jusqu'à ce que la console le prenne."
+    },
+    "order_until": {
+      "message": "Expire à {time}."
+    },
+    "order_once": {
+      "message": "Envoyé {times} fois : il ne compte qu'une fois."
+    },
+    "order_extra_total": {
+      "message": "**Temps en plus en attente : {minutes} min au total.**"
+    },
+    "order_already_waiting": {
+      "message": "Déjà envoyé : la console n'a pas encore répondu. Appuyer de nouveau ajouterait le temps deux fois."
+    },
+    "order_extra": {
+      "message": "Temps en plus +{minutes} min"
+    },
+    "order_group_extra": {
+      "message": "Temps en plus pour tous +{minutes} min"
+    },
+    "order_limits_week": {
+      "message": "Limites de la semaine"
+    },
+    "reason_no_limit_unlocked": {
+      "message": "le contrôle parental est déverrouillé temporairement, la console ne compte donc aucune limite : reverrouillez-le, ou mettez son agent à jour"
     }
   },
   "issues": {
@@ -1348,6 +1393,18 @@
     "common_out_of_step": {
       "title": "{behind} n'a pas repris les réglages de temps de {name}",
       "description": "Les consoles liées gardent les mêmes réglages de temps, mais {behind} en a encore de plus anciens que {name}. Si PlayGuard y est ouvert, fermez-le : la console les reprend en moins d'une minute."
+    },
+    "orders_pending_confirm": {
+      "title": "{name} attend votre réponse",
+      "description": "PlayGuard demande avant d'exécuter un ordre. Ouvrez PlayGuard sur la console et acceptez ou refusez :\n\n{orders}\n\nCeci disparaît dès que la console a répondu, ou que l'ordre a expiré."
+    },
+    "orders_pending_away": {
+      "title": "{name} n'a pas encore pris un ordre",
+      "description": "La console est en veille, éteinte ou hors de portée. Réveillez-la et vérifiez son Wi-Fi :\n\n{orders}\n\nInutile de le renvoyer. Ceci disparaît dès que la console a répondu, ou que l'ordre a expiré."
+    },
+    "orders_pending_no_answer": {
+      "title": "{name} n'a pas répondu à un ordre",
+      "description": "L'ordre est parti mais aucune réponse n'est revenue. Vérifiez que PlayGuard ou son agent tourne sur la console :\n\n{orders}\n\nCeci disparaît dès que la console a répondu, ou que l'ordre a expiré."
     }
   },
   "selector": {

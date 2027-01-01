@@ -1,5 +1,5 @@
 """The console's answer to an order: the action waits for it, a refusal that
-comes later is a notification."""
+comes later is in the orders' notification."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from custom_components.boreale.const import CONF_NOTIFY_REFUSED, CONF_TAKE_OVER,
 
 from .conftest import CONSOLE_ID, publish, stamped
 
-NOTIFICATION = f"{DOMAIN}_{CONSOLE_ID}_refused"
+NOTIFICATION = f"{DOMAIN}_{CONSOLE_ID}_orders"
 
 
 @pytest.fixture
@@ -75,9 +75,7 @@ async def test_applied(hass: HomeAssistant, setup, wait) -> None:
         _event("command_applied", "add_bonus_time", "15"),
     )
     await hass.async_block_till_done()
-    # The refusal of the other value, which no action waited for, was a
-    # notification; its own order applied took it away.
-    assert _notification(hass) is None
+    assert "✅ applied." in _notification(hass)["message"]
 
 
 async def test_refused(hass: HomeAssistant, setup, wait) -> None:
@@ -92,32 +90,29 @@ async def test_refused(hass: HomeAssistant, setup, wait) -> None:
         "reason": "the console refused (result code 0x1188E)",
     }
     await hass.async_block_till_done()
-    assert _notification(hass) is None  # said by the action
+    assert "❌ refused: the console refused (result code 0x1188E)." in _notification(hass)["message"]
 
 
 async def test_refused_later(hass: HomeAssistant, setup, wait) -> None:
-    """Waiting for PlayGuard: the action returns; refused then, a notification,
-    which an order applied takes away."""
+    """Waiting for PlayGuard: the action returns; refused then, the notification says why."""
     call = hass.services.async_call("button", "press", {"entity_id": _id(hass, "button", "sync_now")}, blocking=True)
     await _answered(hass, call, _event("command_waiting", "sync_now", "PRESS", "waiting_for_confirmation"))
     publish(hass, "event", _event("command_rejected", "sync_now", "PRESS", "not_confirmed"))
     await hass.async_block_till_done()
     notification = _notification(hass)
-    assert notification["title"] == "Salon refused an order"
+    assert notification["title"] == "Salon: orders"
     name = hass.states.get(_id(hass, "button", "sync_now")).name
-    assert notification["message"] == f"{name}: not confirmed on the console, or the PIN was not entered."
+    assert f"- **{name}**: ❌ refused: not confirmed on the console" in notification["message"]
 
     publish(hass, "event", _event("command_rejected", "lock_now", "PRESS", "something_new"))
     await hass.async_block_till_done()
-    assert _notification(hass)["message"].endswith(": something_new.")  # a reason it does not know, as is
+    assert "refused: something_new." in _notification(hass)["message"]  # a reason it does not know, as is
 
-    # The integration's own order is not the user's.
+    # The integration's own order is not the user's, and one nobody saw wait says nothing when applied.
     publish(hass, "event", _event("command_applied", "discovery", "OFF"))
-    await hass.async_block_till_done()
-    assert _notification(hass) is not None
     publish(hass, "event", _event("command_applied", "vr_restricted", "ON"))
     await hass.async_block_till_done()
-    assert _notification(hass) is None
+    assert "✅" not in _notification(hass)["message"]
 
 
 async def test_no_answer(hass: HomeAssistant, setup, mqtt_mock) -> None:
@@ -167,7 +162,7 @@ async def test_expired_order_is_a_notification(hass: HomeAssistant, setup, wait)
     await hass.async_block_till_done()
     notification = _notification(hass)
     assert notification is not None
-    assert notification["message"].endswith(": the order waited too long and was dropped, send it again.")
+    assert "⌛ expired" in notification["message"]
 
 
 async def test_expired_order_fails_the_waiting_action(hass: HomeAssistant, setup, wait) -> None:

@@ -407,7 +407,7 @@ async def test_a_one_shot_order_says_when_it_was_sent_and_an_expired_one_comes_b
     notifications = persistent_notification._async_get_or_create_notifications
     await until(
         hass,
-        lambda: any("waited too long" in n["message"] for n in notifications(hass).values()),
+        lambda: any("⌛ expired" in n["message"] for n in notifications(hass).values()),
         "the expired order told",
     )
 

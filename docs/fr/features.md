@@ -57,8 +57,9 @@ publie elle-même la découverte MQTT de Home Assistant. L'intégration ajoute :
 - Un ordre que la console refuserait (mode lecture seule, ordres refusés,
   écriture du minuteur non autorisée) est refusé ici, avec la raison.
 - **La réponse de la console** : un ordre que la console refuse fait échouer
-  son action, avec la raison de la console ; un ordre refusé plus tard (envoyé
-  pendant sa veille, ou en attente de PlayGuard) crée une notification.
+  son action, avec la raison de la console. Une notification et une réparation
+  suivent un ordre dès son envoi : en attente, appliqué, refusé ou expiré
+  ([détails](actions-and-events.md#ce-que-devient-un-ordre)).
 - **En 14 langues** : français, anglais, allemand, espagnol (Espagne et
   Amérique latine), italien, japonais, coréen, néerlandais, portugais (Portugal
   et Brésil), russe, chinois (simplifié et traditionnel), avec les libellés de
