@@ -6,7 +6,7 @@
 # the suite on that release and on Home Assistant's `dev` branch.
 pytest-homeassistant==2026.12.4
 # What the mqtt integration (our dependency) imports and the harness leaves to its consumers.
-aiohasupervisor==0.11.0
+aiohasupervisor==0.12.0
 pytest-cov==7.1.0
 # Home Assistant's pages, which the integration's dashboard is loaded into (frontend is one of its dependencies).
 home-assistant-frontend==20261125.7
