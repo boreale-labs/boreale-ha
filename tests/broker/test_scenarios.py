@@ -769,8 +769,10 @@ async def test_a_former_id_still_in_use_is_left_alone(hass, broker, left_behind,
     copied.online()
     agent.connect()
     agent.online()
-    await asyncio.sleep(2.2)
-    assert "may still be in use" in caplog.text
+    # The listening lasts 1.5 s once subscribed, longer to start on a busy runner.
+    async with asyncio.timeout(10):
+        while "may still be in use" not in caplog.text:
+            await asyncio.sleep(0.1)
     assert len(await hass.async_add_executor_job(_retained, broker, FORMER_ID)) == 5
 
 

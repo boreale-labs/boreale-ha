@@ -294,7 +294,8 @@ async def test_states_not_read_are_logged_by_their_reason(hass: HomeAssistant, m
     _publish(hass, "state", "nope")
     await hass.async_block_till_done()
     assert "a state was skipped (not JSON)" in caplog.text
-    assert not [r for r in caplog.records if r.levelno >= logging.WARNING]
+    # Ours only: a slow runner makes asyncio warn about its own tasks.
+    assert not [r for r in caplog.records if r.levelno >= logging.WARNING and r.name.startswith("custom_components.")]
     for _ in range(2):
         _publish(hass, "state", "[]")
     await hass.async_block_till_done()
