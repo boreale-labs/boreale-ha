@@ -188,7 +188,7 @@ class RealAgent:
 
     def prepare(self, console_commands: str = "") -> None:
         sd = self.work / "console" / "sdmc:"
-        for d in ("config/boreale/apps", "switch", "config/playguard/nand/sysmmc/sync"):
+        for d in ("config/boreale/apps", "switch", "config/boreale/playguard/nand/sysmmc/sync"):
             (sd / d).mkdir(parents=True)
         (sd / "config/boreale/link.conf").write_text(
             f"schema=1\nenabled=1\nhost=127.0.0.1\nport={self.broker.port}\ntls=0\nallow_anonymous=1\n"
@@ -204,11 +204,11 @@ class RealAgent:
             "schema=1\nname=Pulka\nversion=1.2.0\nnro=switch/Pulka.nro\npublish=1\n"
         )
         (sd / "switch/Pulka.nro").write_text("")
-        sync = sd / "config/playguard/nand/sysmmc/sync"
+        sync = sd / "config/boreale/playguard/nand/sysmmc/sync"
         (sync / "nro_state.txt").write_text(
             "schema=1\nread_only=0\nfirmware=22.0.0\n"
         )  # PlayGuard lets the agent write
-        (sd / "config/playguard/sync.conf").write_text("schema=1\npolicy=auto\n")
+        (sd / "config/boreale/playguard/sync.conf").write_text("schema=1\npolicy=auto\n")
         (self.work / "console.init").write_text(console_commands)
 
     def start(self) -> None:

@@ -65,6 +65,8 @@ jobs:
           git -c init.defaultBranch=main init -q boreale-kit
           git -C boreale-kit fetch -q --depth 1 https://github.com/boreale-labs/boreale-kit "$(tr -d '[:space:]' < boreale-link/agent/KIT_REF)"
           git -C boreale-kit checkout -q FETCH_HEAD
+      # What the agent links against (boreale-link's agent/host/README.md).
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends libmbedtls-dev mosquitto
       - run: make -C boreale-link/agent/host
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
@@ -76,7 +78,6 @@ jobs:
           cache-suffix: tests
           save-cache: false
       - run: uv pip install -r boreale-ha/requirements_test.txt
-      - run: sudo apt-get install -y --no-install-recommends mosquitto
       - name: Scenarios with the real agent
         working-directory: boreale-ha
         env:
