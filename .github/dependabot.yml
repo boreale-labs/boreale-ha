@@ -37,6 +37,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # habluetooth 10 broke the harness (requirements_test.txt says how): raised
+    # by hand, when the harness follows.
+    ignore:
+      - dependency-name: habluetooth
+        versions: [ ">=10" ]
     commit-message:
       prefix: ci
       include: scope
