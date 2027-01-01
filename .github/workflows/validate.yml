@@ -143,7 +143,8 @@ jobs:
           enable-cache: true
           cache-dependency-glob: "**/requirements_*.txt"
           cache-suffix: dashboard
-          save-cache: ${{ github.ref == 'refs/heads/main' }}
+          # One of the two halves: they share the key, and the second save is refused.
+          save-cache: ${{ github.ref == 'refs/heads/main' && matrix.shard == 1 }}
       - run: node --test tests/js/*.test.mjs
         if: matrix.shard == 1
       - run: uv pip install -r requirements_test.txt -r requirements_browser.txt
