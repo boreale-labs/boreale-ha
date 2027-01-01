@@ -12,7 +12,7 @@ import pytest
 
 from custom_components.boreale.const import ORDER_BURST, ORDER_DUPLICATE_WINDOW, ORDER_WINDOW, WRITE_TIMER
 
-from .conftest import BASE
+from .conftest import BASE, publish
 
 TOPIC = f"{BASE}/limit_mon/set"
 
@@ -53,6 +53,7 @@ async def test_one_shot_not_dropped(hass: HomeAssistant, setup, mqtt_mock, clock
     """Bonus time adds up: two orders of the same value are two orders."""
     console = setup.runtime_data
     await console.async_order("add_bonus_time", WRITE_TIMER, "15")
+    publish(hass, "event", {"schema": 1, "event_type": "command_applied", "entity": "add_bonus_time", "payload": "15"})
     await console.async_order("add_bonus_time", WRITE_TIMER, "15")
     assert len(_sent(mqtt_mock, f"{BASE}/add_bonus_time/set")) == 2
 

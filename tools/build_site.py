@@ -298,6 +298,7 @@ EXAMPLES = {
     "schema": "2",
     "known": "1",
     "legacy": "playguard",
+    "orders": "…",
     "entities": "…",
     "ids": "sensor.salon_…_a1b2c3d4 → sensor.salon_…_lea",
 }

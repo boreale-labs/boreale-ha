@@ -16,9 +16,19 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-from .const import FAILED, NOT_ACTIVATED, NOT_APPLICABLE
+from .const import FAILED, NOT_ACTIVATED, NOT_APPLICABLE, PAUSED_UNLOCKED
 
 Reason = Callable[[dict[str, Any]], str | None]
+
+
+def unlocked(state: dict[str, Any] | None) -> bool:
+    """Whether parental controls are unlocked for a while."""
+    controls = state.get("controls") if isinstance(state, dict) else None
+    return isinstance(controls, dict) and controls.get("temp_unlocked") is True
+
+
+def _timer_off(state: dict[str, Any]) -> str:
+    return PAUSED_UNLOCKED if unlocked(state) else NOT_ACTIVATED
 
 
 def _timer(state: dict[str, Any]) -> str | None:
@@ -28,7 +38,7 @@ def _timer(state: dict[str, Any]) -> str | None:
     if not isinstance(timer, dict):
         return None
     if timer.get("enabled") is False:
-        return NOT_ACTIVATED
+        return _timer_off(state)
     return NOT_APPLICABLE
 
 
@@ -59,7 +69,7 @@ def _play_ends(state: dict[str, Any]) -> str | None:
     timer = state.get("timer")
     if not isinstance(timer, dict) or not timer.get("supported"):
         return None
-    return NOT_ACTIVATED if timer.get("enabled") is False else NOT_APPLICABLE
+    return _timer_off(state) if timer.get("enabled") is False else NOT_APPLICABLE
 
 
 # What a sensor shows in place of unknown without that function being on or

@@ -221,6 +221,7 @@ export class TodayCard extends BorealeCard {
     const note = this.#note(c, day);
     if (this.note.textContent !== note) this.note.textContent = note;
     this.note.classList.toggle("strong", !!this.#add || !!this.#answer?.strong);
+    this.note.classList.toggle("pending", !!note && !this.#add && !this.#answer && note === this.#pending(c));
     this.under.hidden = this.row.hidden && !note;
     this.card.classList.toggle("bare", this.under.hidden);
   }
@@ -234,7 +235,21 @@ export class TodayCard extends BorealeCard {
       if (day.more != null) return format.t("with", { a, t: format.clock(day.more) });
       return format.t(c.online ? "with_left" : "waits", { a, b: format.duration(day.left + this.#add) });
     }
+    const pending = this.#pending(c);
+    if (pending) return pending;
     return day.refused && day.limit != null ? format.t("refused") : "";
+  }
+
+  /** What was sent and the console has not taken yet: extra time in all, else the stop. */
+  #pending(c) {
+    const { format } = this;
+    const waiting = c.playguard.pending ?? [];
+    const adds = waiting.filter((o) => o.minutes > 0 && !o.entity.startsWith("group_"));
+    if (adds.length) {
+      const a = `+${format.duration(adds.reduce((sum, o) => sum + o.minutes, 0))}`;
+      return format.t(adds.some((o) => o.status === "confirm") ? "pending_asks" : "pending_give", { a });
+    }
+    return waiting.some((o) => o.entity === "stop_today") ? format.t("pending_stop") : "";
   }
 
   #clear() {

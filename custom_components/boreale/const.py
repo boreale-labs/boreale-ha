@@ -64,6 +64,7 @@ CONF_TAKE_OVER: Final = "take_over_discovery"
 CONF_KEEP_VALUES: Final = "keep_values_asleep"
 # A refusal that comes after the order's action returned (the console was
 # asleep, or the order waited for PlayGuard) raises a notification.
+# The notification that follows each order (orders.py). Its stored name is from when it told refusals only.
 CONF_NOTIFY_REFUSED: Final = "notify_refused"
 # What PlayGuard last said it does not publish (in the entry's data, kept
 # across restarts): those entities are not created.
@@ -232,7 +233,9 @@ SHELF_CAUSES: Final = (
 # value (reasons.py).
 NOT_APPLICABLE: Final = "not_applicable"
 NOT_ACTIVATED: Final = "not_activated"
-EMPTY_OPTIONS: Final = (NOT_APPLICABLE, NOT_ACTIVATED)
+# The play timer reads as off while parental controls are unlocked for a while: its limits are still set.
+PAUSED_UNLOCKED: Final = "paused_unlocked"
+EMPTY_OPTIONS: Final = (NOT_APPLICABLE, NOT_ACTIVATED, PAUSED_UNLOCKED)
 # A check that ran and could not read what it measures (the clocks): its own state.
 FAILED: Final = "failed"
 CLOCK_OPTIONS: Final = (NOT_ACTIVATED, FAILED)

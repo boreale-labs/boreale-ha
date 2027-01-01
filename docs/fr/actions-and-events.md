@@ -31,8 +31,29 @@ entité) attend sa réponse jusqu'à 10 secondes. Refusé, elle échoue avec la
 raison de la console (*Salon a refusé cet ordre : l'alarme du coucher est
 désactivée.*), affichée sous le contrôle, et une automatisation voit l'erreur.
 Exécuté, en attente de la confirmation de PlayGuard, ou sans réponse à temps :
-elle se termine ; un refus qui arrive plus tard crée une notification (option
-*Notifier un ordre refusé plus tard*).
+elle se termine.
+
+### Ce que devient un ordre
+
+* **Une notification** par console suit ses ordres dès leur envoi : en attente
+  de la console, à accepter sur la console, appliqué, refusé (avec la raison) ou
+  expiré. Elle disparaît cinq minutes après l'application d'un ordre, une heure
+  après un refus ou une expiration (option *Notifier le sort de chaque ordre*,
+  activée par défaut).
+* **Une réparation** reste dans *Paramètres › Réparations* tant qu'un ordre est
+  sans réponse depuis 15 secondes, et dit pourquoi : console absente, PlayGuard
+  qui demande sur la console, ou aucune réponse. Elle disparaît seule.
+* **Le tableau de bord** dit sous la carte du jour ce qui est envoyé et pas
+  encore pris.
+* **Expiration** : le temps en plus, *Fin du jeu pour aujourd'hui* et
+  *Verrouiller maintenant* sont refusés par une console qui les reçoit plus de
+  30 minutes après (son délai par défaut, plus 5 minutes d'écart entre les
+  horloges). Home Assistant ne connaît pas le délai réglé sur la console. Les
+  réglages n'expirent pas.
+* **Appuyer deux fois** : console absente, le broker garde un ordre par
+  commande, le renvoyer ne l'additionne donc pas. Console présente, le même
+  temps en plus renvoyé dans la minute, avant toute réponse, est refusé : *Déjà
+  envoyé*.
 
 | Action | Champs | Ce qu'elle fait |
 |---|---|---|

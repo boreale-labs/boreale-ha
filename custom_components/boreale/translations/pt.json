@@ -193,12 +193,12 @@
         "data": {
           "take_over_discovery": "Substituir o dispositivo do Home Assistant próprio da consola",
           "keep_values_asleep": "Manter os últimos valores enquanto a consola está em suspensão",
-          "notify_refused": "Notificar uma ordem recusada mais tarde"
+          "notify_refused": "Notificar o destino de cada ordem"
         },
         "data_description": {
           "take_over_discovery": "Desativa a descoberta MQTT da consola, para que as suas entidades não apareçam duas vezes. Desativado: a consola volta a publicar o seu próprio dispositivo.",
           "keep_values_asleep": "Enquanto a consola não está no broker (em suspensão, desligada, fora de alcance), as suas entidades continuam a mostrar o que ela disse por último, e uma alteração feita num controlo espera por ela no broker. Desativado: todas as entidades exceto Ligado ficam então indisponíveis.",
-          "notify_refused": "Uma ordem enviada enquanto a consola está em suspensão, ou que aguarda a confirmação do PlayGuard, recebe a resposta depois de a sua ação terminar: uma recusa cria então uma notificação, que a próxima ordem aplicada remove. Uma recusa enquanto a ação aguarda a resposta (até 10 segundos) faz a ação falhar, indicando o motivo, qualquer que seja esta opção."
+          "notify_refused": "Uma notificação por consola, atualizada quando as ordens são enviadas, esperam, são aplicadas, recusadas ou expiram. Desaparece sozinha alguns minutos depois da última ordem aplicada."
         }
       },
       "maintenance": {
@@ -470,14 +470,16 @@
         "name": "Tempo de jogo restante",
         "state": {
           "not_applicable": "Não aplicável",
-          "not_activated": "Não ativado"
+          "not_activated": "Não ativado",
+          "paused_unlocked": "Em pausa (desbloqueado)"
         }
       },
       "extended_screen_time": {
         "name": "Tempo extra hoje",
         "state": {
           "not_applicable": "Não aplicável",
-          "not_activated": "Não ativado"
+          "not_activated": "Não ativado",
+          "paused_unlocked": "Em pausa (desbloqueado)"
         }
       },
       "now_playing": {
@@ -508,7 +510,8 @@
         "name": "Fim do tempo de jogo",
         "state": {
           "not_applicable": "Não aplicável",
-          "not_activated": "Não ativado"
+          "not_activated": "Não ativado",
+          "paused_unlocked": "Em pausa (desbloqueado)"
         }
       },
       "account_today": {
@@ -938,12 +941,6 @@
     "refused": {
       "message": "{name} recusou esta ordem: {reason}."
     },
-    "refused_title": {
-      "message": "{name} recusou uma ordem"
-    },
-    "refused_later": {
-      "message": "{order}: {reason}."
-    },
     "reason_unknown_entity": {
       "message": "ordem desconhecida"
     },
@@ -1246,6 +1243,54 @@
     },
     "order_time_request": {
       "message": "a resposta ao pedido de tempo"
+    },
+    "orders_title": {
+      "message": "{name}: ordens"
+    },
+    "order_applied": {
+      "message": "✅ aplicada."
+    },
+    "order_refused": {
+      "message": "❌ recusada: {reason}."
+    },
+    "order_expired": {
+      "message": "⌛ expirou sem chegar a tempo à consola. Envie-a de novo se ainda a quiser."
+    },
+    "order_confirm": {
+      "message": "⏳ à espera de ser aceite na consola."
+    },
+    "order_no_answer": {
+      "message": "⏳ enviada, ainda sem resposta."
+    },
+    "order_away": {
+      "message": "⏳ à espera da consola (em repouso, desligada ou fora de alcance)."
+    },
+    "order_kept": {
+      "message": "Fica guardada até a consola a receber."
+    },
+    "order_until": {
+      "message": "Expira às {time}."
+    },
+    "order_once": {
+      "message": "Enviada {times} vezes: conta só uma."
+    },
+    "order_extra_total": {
+      "message": "**Tempo extra em espera: {minutes} min no total.**"
+    },
+    "order_already_waiting": {
+      "message": "Já enviada: a consola ainda não respondeu. Premir de novo somaria o tempo duas vezes."
+    },
+    "order_extra": {
+      "message": "Tempo extra +{minutes} min"
+    },
+    "order_group_extra": {
+      "message": "Tempo extra para todos +{minutes} min"
+    },
+    "order_limits_week": {
+      "message": "Limites da semana"
+    },
+    "reason_no_limit_unlocked": {
+      "message": "o controlo parental está temporariamente desbloqueado, por isso a consola não conta qualquer limite: volte a bloqueá-lo ou atualize o agente"
     }
   },
   "issues": {
@@ -1348,6 +1393,18 @@
     "common_out_of_step": {
       "title": "{behind} não adotou as definições de tempo de {name}",
       "description": "As consolas ligadas têm as mesmas definições de tempo, mas {behind} ainda tem umas mais antigas do que {name}. Se o PlayGuard estiver aberto lá, feche-o: a consola adota-as em menos de um minuto."
+    },
+    "orders_pending_confirm": {
+      "title": "{name} espera a sua resposta",
+      "description": "O PlayGuard pergunta antes de executar uma ordem. Abra o PlayGuard na consola e aceite ou recuse:\n\n{orders}\n\nIsto desaparece quando a consola responder ou a ordem expirar."
+    },
+    "orders_pending_away": {
+      "title": "{name} ainda não recebeu uma ordem",
+      "description": "A consola está em repouso, desligada ou fora de alcance. Acorde-a e verifique o Wi-Fi:\n\n{orders}\n\nNão é preciso reenviar. Isto desaparece quando a consola responder ou a ordem expirar."
+    },
+    "orders_pending_no_answer": {
+      "title": "{name} não respondeu a uma ordem",
+      "description": "A ordem foi enviada mas não chegou resposta. Verifique se o PlayGuard ou o seu agente está a correr na consola:\n\n{orders}\n\nIsto desaparece quando a consola responder ou a ordem expirar."
     }
   },
   "selector": {

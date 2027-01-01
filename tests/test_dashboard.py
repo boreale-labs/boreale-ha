@@ -102,6 +102,7 @@ async def test_what_a_card_reads(hass: HomeAssistant, setup, hass_ws_client) -> 
         "locked": False,
         "unlocked": False,
         "refused": None,
+        "pending": [],
         "asks": True,
         "confirms": False,
         "day_start": midnight,

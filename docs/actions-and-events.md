@@ -28,8 +28,27 @@ While the console is online, the action (and a change made to an entity)
 waits up to 10 seconds for its answer. Refused, it fails with the console's
 reason (*Salon refused this order: the bedtime alarm is off.*), shown under the
 control, and an automation sees the error. Applied, waiting for PlayGuard's
-confirmation, or no answer in time: it returns; a refusal that comes later
-raises a notification (option *Notify an order refused later*).
+confirmation, or no answer in time: it returns.
+
+### What becomes of an order
+
+* **A notification** per console follows its orders from the moment they are
+  sent: waiting for the console, waiting to be accepted on it, applied,
+  refused (with the reason) or expired. It goes away five minutes after an
+  order is applied, an hour after a refusal or an expiry (option *Notify what
+  becomes of each order*, on by default).
+* **A repair** stays in *Settings › Repairs* while an order has had no answer
+  for 15 seconds, saying why: console away, PlayGuard asking on it, or no
+  answer. It goes away by itself.
+* **The dashboard** says under today's card what was sent and not taken yet.
+* **Expiry**: extra time, *No more play today* and *Lock now* are refused by a
+  console that gets them more than 30 minutes later (its default delay, plus
+  5 minutes of difference between the clocks). Home Assistant does not know a
+  console's own delay. Settings never expire.
+* **Pressing twice**: while the console is away, the broker keeps one order per
+  control, so sending it again does not add it up. While the console is there,
+  the same extra time sent again within a minute, before any answer, is
+  refused: *Already sent*.
 
 | Action | Fields | What it does |
 |---|---|---|

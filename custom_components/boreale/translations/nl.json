@@ -193,12 +193,12 @@
         "data": {
           "take_over_discovery": "Het eigen Home Assistant-apparaat van de console vervangen",
           "keep_values_asleep": "De laatste waarden bewaren terwijl de console in de slaapstand staat",
-          "notify_refused": "Een later geweigerde opdracht melden"
+          "notify_refused": "Melden wat er met elke opdracht gebeurt"
         },
         "data_description": {
           "take_over_discovery": "Zet de MQTT-discovery van de console uit, zodat de entiteiten er niet dubbel zijn. Uit: de console publiceert weer zijn eigen apparaat.",
           "keep_values_asleep": "Zolang de console niet op de broker is (slaapstand, uit, buiten bereik), blijven de entiteiten tonen wat de console het laatst meldde, en een wijziging aan een bediening wacht op de broker op de console. Uit: alle entiteiten behalve Online zijn dan niet beschikbaar.",
-          "notify_refused": "Een opdracht die wordt verstuurd terwijl de console in de slaapstand staat, of die wacht op de bevestiging van PlayGuard, krijgt pas antwoord nadat de actie is afgelopen: een weigering geeft dan een melding, die de volgende uitgevoerde opdracht weghaalt. Een weigering terwijl de actie op het antwoord wacht (maximaal 10 seconden) laat de actie mislukken, met de reden, ongeacht deze optie."
+          "notify_refused": "Eén melding per console, bijgewerkt als opdrachten worden verzonden, wachten, uitgevoerd, geweigerd of verlopen zijn. Ze verdwijnt vanzelf enkele minuten nadat de laatste opdracht is uitgevoerd."
         }
       },
       "maintenance": {
@@ -470,14 +470,16 @@
         "name": "Resterende speeltijd",
         "state": {
           "not_applicable": "Niet van toepassing",
-          "not_activated": "Niet geactiveerd"
+          "not_activated": "Niet geactiveerd",
+          "paused_unlocked": "Gepauzeerd (ontgrendeld)"
         }
       },
       "extended_screen_time": {
         "name": "Extra tijd vandaag",
         "state": {
           "not_applicable": "Niet van toepassing",
-          "not_activated": "Niet geactiveerd"
+          "not_activated": "Niet geactiveerd",
+          "paused_unlocked": "Gepauzeerd (ontgrendeld)"
         }
       },
       "now_playing": {
@@ -508,7 +510,8 @@
         "name": "Einde speeltijd",
         "state": {
           "not_applicable": "Niet van toepassing",
-          "not_activated": "Niet geactiveerd"
+          "not_activated": "Niet geactiveerd",
+          "paused_unlocked": "Gepauzeerd (ontgrendeld)"
         }
       },
       "account_today": {
@@ -938,12 +941,6 @@
     "refused": {
       "message": "{name} heeft deze opdracht geweigerd: {reason}."
     },
-    "refused_title": {
-      "message": "{name} heeft een opdracht geweigerd"
-    },
-    "refused_later": {
-      "message": "{order}: {reason}."
-    },
     "reason_unknown_entity": {
       "message": "onbekende opdracht"
     },
@@ -1246,6 +1243,54 @@
     },
     "order_time_request": {
       "message": "het antwoord op het tijdverzoek"
+    },
+    "orders_title": {
+      "message": "{name}: opdrachten"
+    },
+    "order_applied": {
+      "message": "✅ uitgevoerd."
+    },
+    "order_refused": {
+      "message": "❌ geweigerd: {reason}."
+    },
+    "order_expired": {
+      "message": "⌛ verlopen zonder de console op tijd te bereiken. Stuur hem opnieuw als je hem nog wilt."
+    },
+    "order_confirm": {
+      "message": "⏳ wacht op acceptatie op de console."
+    },
+    "order_no_answer": {
+      "message": "⏳ verzonden, nog geen antwoord."
+    },
+    "order_away": {
+      "message": "⏳ wacht op de console (in slaapstand, uit of buiten bereik)."
+    },
+    "order_kept": {
+      "message": "Blijft staan tot de console hem ontvangt."
+    },
+    "order_until": {
+      "message": "Verloopt om {time}."
+    },
+    "order_once": {
+      "message": "{times} keer verzonden: telt maar één keer."
+    },
+    "order_extra_total": {
+      "message": "**Wachtende extra tijd: in totaal {minutes} min.**"
+    },
+    "order_already_waiting": {
+      "message": "Al verzonden: de console heeft nog niet geantwoord. Nog eens drukken zou de tijd twee keer toevoegen."
+    },
+    "order_extra": {
+      "message": "Extra tijd +{minutes} min"
+    },
+    "order_group_extra": {
+      "message": "Extra tijd voor iedereen +{minutes} min"
+    },
+    "order_limits_week": {
+      "message": "Limieten van de week"
+    },
+    "reason_no_limit_unlocked": {
+      "message": "ouderlijk toezicht is tijdelijk ontgrendeld, dus telt de console geen limiet: vergrendel het weer of werk de agent bij"
     }
   },
   "issues": {
@@ -1348,6 +1393,18 @@
     "common_out_of_step": {
       "title": "{behind} heeft de speeltijdinstellingen van {name} niet overgenomen",
       "description": "Gekoppelde consoles hebben dezelfde speeltijdinstellingen, maar {behind} heeft nog oudere dan {name}. Staat PlayGuard daar open, sluit het dan: de console neemt ze binnen een minuut over."
+    },
+    "orders_pending_confirm": {
+      "title": "{name} wacht op je antwoord",
+      "description": "PlayGuard vraagt het voordat het een opdracht uitvoert. Open PlayGuard op de console en accepteer of weiger:\n\n{orders}\n\nDit verdwijnt zodra de console heeft geantwoord of de opdracht is verlopen."
+    },
+    "orders_pending_away": {
+      "title": "{name} heeft een opdracht nog niet ontvangen",
+      "description": "De console is in slaapstand, uit of buiten bereik. Maak hem wakker en controleer zijn wifi:\n\n{orders}\n\nOpnieuw verzenden is niet nodig. Dit verdwijnt zodra de console heeft geantwoord of de opdracht is verlopen."
+    },
+    "orders_pending_no_answer": {
+      "title": "{name} heeft niet op een opdracht geantwoord",
+      "description": "De opdracht is verzonden, maar er kwam geen antwoord. Controleer of PlayGuard of zijn agent op de console draait:\n\n{orders}\n\nDit verdwijnt zodra de console heeft geantwoord of de opdracht is verlopen."
     }
   },
   "selector": {

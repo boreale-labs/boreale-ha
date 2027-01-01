@@ -193,12 +193,12 @@
         "data": {
           "take_over_discovery": "Das eigene Home-Assistant-Gerät der Konsole ersetzen",
           "keep_values_asleep": "Letzte Werte im Standby-Modus der Konsole behalten",
-          "notify_refused": "Einen später abgelehnten Befehl melden"
+          "notify_refused": "Über den Stand jedes Befehls benachrichtigen"
         },
         "data_description": {
           "take_over_discovery": "Schaltet die MQTT-Discovery der Konsole aus, damit ihre Entitäten nicht doppelt vorhanden sind. Aus: Die Konsole veröffentlicht wieder ihr eigenes Gerät.",
           "keep_values_asleep": "Solange die Konsole nicht mit dem Broker verbunden ist (Standby-Modus, ausgeschaltet, außer Reichweite), zeigen ihre Entitäten weiter ihre letzten Angaben, und eine Änderung an einem Steuerelement wartet auf dem Broker auf sie. Aus: Alle Entitäten außer Online sind dann nicht verfügbar.",
-          "notify_refused": "Ein Befehl, der im Standby-Modus der Konsole gesendet wird oder auf die Bestätigung von PlayGuard wartet, erhält seine Antwort erst nach dem Ende seiner Aktion: Eine Ablehnung erzeugt dann eine Benachrichtigung, die der nächste ausgeführte Befehl entfernt. Eine Ablehnung, während die Aktion auf die Antwort wartet (bis zu 10 Sekunden), lässt die Aktion mit Angabe des Grunds fehlschlagen, unabhängig von dieser Option."
+          "notify_refused": "Eine Benachrichtigung pro Konsole, aktualisiert, wenn Befehle gesendet, wartend, ausgeführt, abgelehnt oder abgelaufen sind. Sie verschwindet von selbst einige Minuten nach dem letzten ausgeführten Befehl."
         }
       },
       "maintenance": {
@@ -470,14 +470,16 @@
         "name": "Verbleibende Spielzeit",
         "state": {
           "not_applicable": "Nicht zutreffend",
-          "not_activated": "Nicht aktiviert"
+          "not_activated": "Nicht aktiviert",
+          "paused_unlocked": "Pausiert (entsperrt)"
         }
       },
       "extended_screen_time": {
         "name": "Zusatzzeit heute",
         "state": {
           "not_applicable": "Nicht zutreffend",
-          "not_activated": "Nicht aktiviert"
+          "not_activated": "Nicht aktiviert",
+          "paused_unlocked": "Pausiert (entsperrt)"
         }
       },
       "now_playing": {
@@ -508,7 +510,8 @@
         "name": "Spielende",
         "state": {
           "not_applicable": "Nicht zutreffend",
-          "not_activated": "Nicht aktiviert"
+          "not_activated": "Nicht aktiviert",
+          "paused_unlocked": "Pausiert (entsperrt)"
         }
       },
       "account_today": {
@@ -938,12 +941,6 @@
     "refused": {
       "message": "{name} hat diesen Befehl abgelehnt: {reason}."
     },
-    "refused_title": {
-      "message": "{name} hat einen Befehl abgelehnt"
-    },
-    "refused_later": {
-      "message": "{order}: {reason}."
-    },
     "reason_unknown_entity": {
       "message": "unbekannter Befehl"
     },
@@ -1246,6 +1243,54 @@
     },
     "order_time_request": {
       "message": "die Antwort auf die Zeitanfrage"
+    },
+    "orders_title": {
+      "message": "{name}: Befehle"
+    },
+    "order_applied": {
+      "message": "✅ ausgeführt."
+    },
+    "order_refused": {
+      "message": "❌ abgelehnt: {reason}."
+    },
+    "order_expired": {
+      "message": "⌛ abgelaufen, ohne die Konsole rechtzeitig zu erreichen. Sende ihn erneut, wenn du ihn noch möchtest."
+    },
+    "order_confirm": {
+      "message": "⏳ wartet auf Bestätigung auf der Konsole."
+    },
+    "order_no_answer": {
+      "message": "⏳ gesendet, noch keine Antwort."
+    },
+    "order_away": {
+      "message": "⏳ wartet auf die Konsole (im Ruhemodus, aus oder nicht erreichbar)."
+    },
+    "order_kept": {
+      "message": "Bleibt erhalten, bis die Konsole ihn annimmt."
+    },
+    "order_until": {
+      "message": "Läuft um {time} ab."
+    },
+    "order_once": {
+      "message": "{times}-mal gesendet: zählt nur einmal."
+    },
+    "order_extra_total": {
+      "message": "**Wartende Extrazeit: insgesamt {minutes} Min.**"
+    },
+    "order_already_waiting": {
+      "message": "Schon gesendet: Die Konsole hat noch nicht geantwortet. Erneutes Drücken würde die Zeit doppelt hinzufügen."
+    },
+    "order_extra": {
+      "message": "Extrazeit +{minutes} Min."
+    },
+    "order_group_extra": {
+      "message": "Extrazeit für alle +{minutes} Min."
+    },
+    "order_limits_week": {
+      "message": "Limits der Woche"
+    },
+    "reason_no_limit_unlocked": {
+      "message": "die Altersbeschränkungen sind vorübergehend aufgehoben, die Konsole zählt daher kein Limit: sperre sie wieder oder aktualisiere ihren Agenten"
     }
   },
   "issues": {
@@ -1348,6 +1393,18 @@
     "common_out_of_step": {
       "title": "{behind} hat die Spielzeit-Einstellungen von {name} nicht übernommen",
       "description": "Verknüpfte Konsolen haben dieselben Spielzeit-Einstellungen, aber {behind} hat noch ältere als {name}. Ist PlayGuard dort geöffnet, schließen Sie es: Die Konsole übernimmt sie innerhalb einer Minute."
+    },
+    "orders_pending_confirm": {
+      "title": "{name} wartet auf deine Antwort",
+      "description": "PlayGuard fragt, bevor es einen Befehl ausführt. Öffne PlayGuard auf der Konsole und nimm an oder lehne ab:\n\n{orders}\n\nDies verschwindet, sobald die Konsole geantwortet hat oder der Befehl abgelaufen ist."
+    },
+    "orders_pending_away": {
+      "title": "{name} hat einen Befehl noch nicht angenommen",
+      "description": "Die Konsole ist im Ruhemodus, aus oder nicht erreichbar. Wecke sie und prüfe ihr WLAN:\n\n{orders}\n\nErneutes Senden ist nicht nötig. Dies verschwindet, sobald die Konsole geantwortet hat oder der Befehl abgelaufen ist."
+    },
+    "orders_pending_no_answer": {
+      "title": "{name} hat auf einen Befehl nicht geantwortet",
+      "description": "Der Befehl wurde gesendet, aber es kam keine Antwort. Prüfe, ob PlayGuard oder sein Agent auf der Konsole läuft:\n\n{orders}\n\nDies verschwindet, sobald die Konsole geantwortet hat oder der Befehl abgelaufen ist."
     }
   },
   "selector": {

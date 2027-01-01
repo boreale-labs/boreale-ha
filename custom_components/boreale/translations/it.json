@@ -193,12 +193,12 @@
         "data": {
           "take_over_discovery": "Sostituisci il dispositivo Home Assistant della console",
           "keep_values_asleep": "Mantieni gli ultimi valori mentre la console è in modalità riposo",
-          "notify_refused": "Notifica un comando rifiutato in seguito"
+          "notify_refused": "Notifica l'esito di ogni comando"
         },
         "data_description": {
           "take_over_discovery": "Disattiva il rilevamento MQTT della console, così le sue entità non compaiono due volte. Disattivata: la console pubblica di nuovo il proprio dispositivo.",
           "keep_values_asleep": "Mentre la console non è sul broker (in modalità riposo, spenta, fuori portata), le sue entità continuano a mostrare gli ultimi valori inviati, e una modifica fatta a un controllo la attende sul broker. Disattivata: tutte le entità tranne Online sono allora non disponibili.",
-          "notify_refused": "Un comando inviato mentre la console è in modalità riposo, o in attesa della conferma di PlayGuard, riceve la risposta dopo la fine della sua azione: un rifiuto crea allora una notifica, che il comando eseguito successivo rimuove. Un rifiuto mentre l'azione attende la risposta (fino a 10 secondi) fa fallire l'azione, indicandone il motivo, qualunque sia questa opzione."
+          "notify_refused": "Una notifica per console, aggiornata quando i comandi sono inviati, in attesa, applicati, rifiutati o scaduti. Sparisce da sola qualche minuto dopo l'ultimo comando applicato."
         }
       },
       "maintenance": {
@@ -470,14 +470,16 @@
         "name": "Tempo di gioco rimasto",
         "state": {
           "not_applicable": "Non applicabile",
-          "not_activated": "Non attivato"
+          "not_activated": "Non attivato",
+          "paused_unlocked": "In pausa (sbloccato)"
         }
       },
       "extended_screen_time": {
         "name": "Tempo extra oggi",
         "state": {
           "not_applicable": "Non applicabile",
-          "not_activated": "Non attivato"
+          "not_activated": "Non attivato",
+          "paused_unlocked": "In pausa (sbloccato)"
         }
       },
       "now_playing": {
@@ -508,7 +510,8 @@
         "name": "Fine del gioco",
         "state": {
           "not_applicable": "Non applicabile",
-          "not_activated": "Non attivato"
+          "not_activated": "Non attivato",
+          "paused_unlocked": "In pausa (sbloccato)"
         }
       },
       "account_today": {
@@ -938,12 +941,6 @@
     "refused": {
       "message": "{name} ha rifiutato questo comando: {reason}."
     },
-    "refused_title": {
-      "message": "{name} ha rifiutato un comando"
-    },
-    "refused_later": {
-      "message": "{order}: {reason}."
-    },
     "reason_unknown_entity": {
       "message": "comando sconosciuto"
     },
@@ -1246,6 +1243,54 @@
     },
     "order_time_request": {
       "message": "la risposta alla richiesta di tempo"
+    },
+    "orders_title": {
+      "message": "{name}: comandi"
+    },
+    "order_applied": {
+      "message": "✅ applicato."
+    },
+    "order_refused": {
+      "message": "❌ rifiutato: {reason}."
+    },
+    "order_expired": {
+      "message": "⌛ scaduto senza raggiungere in tempo la console. Invialo di nuovo se lo vuoi ancora."
+    },
+    "order_confirm": {
+      "message": "⏳ in attesa di conferma sulla console."
+    },
+    "order_no_answer": {
+      "message": "⏳ inviato, ancora nessuna risposta."
+    },
+    "order_away": {
+      "message": "⏳ in attesa della console (in riposo, spenta o fuori portata)."
+    },
+    "order_kept": {
+      "message": "Conservato finché la console non lo riceve."
+    },
+    "order_until": {
+      "message": "Scade alle {time}."
+    },
+    "order_once": {
+      "message": "Inviato {times} volte: conta una volta sola."
+    },
+    "order_extra_total": {
+      "message": "**Tempo extra in attesa: {minutes} min in tutto.**"
+    },
+    "order_already_waiting": {
+      "message": "Già inviato: la console non ha ancora risposto. Premere di nuovo aggiungerebbe il tempo due volte."
+    },
+    "order_extra": {
+      "message": "Tempo extra +{minutes} min"
+    },
+    "order_group_extra": {
+      "message": "Tempo extra per tutti +{minutes} min"
+    },
+    "order_limits_week": {
+      "message": "Limiti della settimana"
+    },
+    "reason_no_limit_unlocked": {
+      "message": "il filtro famiglia è sbloccato temporaneamente, quindi la console non conta alcun limite: riattivalo o aggiorna il suo agente"
     }
   },
   "issues": {
@@ -1348,6 +1393,18 @@
     "common_out_of_step": {
       "title": "{behind} non ha ripreso le impostazioni del tempo di {name}",
       "description": "Le console collegate hanno le stesse impostazioni del tempo, ma {behind} ne ha ancora di più vecchie rispetto a {name}. Se lì PlayGuard è aperto, chiudilo: la console le riprende entro un minuto."
+    },
+    "orders_pending_confirm": {
+      "title": "{name} aspetta la tua risposta",
+      "description": "PlayGuard chiede prima di eseguire un comando. Apri PlayGuard sulla console e accetta o rifiuta:\n\n{orders}\n\nQuesto avviso sparisce quando la console ha risposto o il comando è scaduto."
+    },
+    "orders_pending_away": {
+      "title": "{name} non ha ancora ricevuto un comando",
+      "description": "La console è in riposo, spenta o fuori portata. Riattivala e controlla il Wi-Fi:\n\n{orders}\n\nNon serve inviarlo di nuovo. Questo avviso sparisce quando la console ha risposto o il comando è scaduto."
+    },
+    "orders_pending_no_answer": {
+      "title": "{name} non ha risposto a un comando",
+      "description": "Il comando è stato inviato ma non è arrivata risposta. Controlla che PlayGuard o il suo agente sia in esecuzione sulla console:\n\n{orders}\n\nQuesto avviso sparisce quando la console ha risposto o il comando è scaduto."
     }
   },
   "selector": {

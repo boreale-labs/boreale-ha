@@ -193,12 +193,12 @@
         "data": {
           "take_over_discovery": "取代主机自身的 Home Assistant 设备",
           "keep_values_asleep": "主机休眠时保留最后的值",
-          "notify_refused": "通知稍后被拒绝的指令"
+          "notify_refused": "通知每条指令的结果"
         },
         "data_description": {
           "take_over_discovery": "关闭主机的 MQTT 发现，避免实体出现两次。关闭时：主机会重新发布自己的设备。",
           "keep_values_asleep": "主机不在代理服务器上时（休眠、关机、不在范围内），其实体仍显示主机最后报告的值，对控件所做的更改会在代理服务器上等待主机。关闭时：此期间除“在线”外的所有实体均不可用。",
-          "notify_refused": "主机休眠时发送的指令，或正在等待 PlayGuard 确认的指令，会在其动作结束后才收到答复：此时若被拒绝，会发出一条通知，下一条被执行的指令会将其清除。若在动作等待答复期间（最多 10 秒）被拒绝，无论此选项如何，动作都会失败并说明原因。"
+          "notify_refused": "每台主机一条通知，在指令发送、等待、执行、被拒绝或过期时更新。最后一条指令执行几分钟后自动消失。"
         }
       },
       "maintenance": {
@@ -470,14 +470,16 @@
         "name": "剩余游戏时间",
         "state": {
           "not_applicable": "不适用",
-          "not_activated": "未启用"
+          "not_activated": "未启用",
+          "paused_unlocked": "已暂停（已解锁）"
         }
       },
       "extended_screen_time": {
         "name": "今天的加时",
         "state": {
           "not_applicable": "不适用",
-          "not_activated": "未启用"
+          "not_activated": "未启用",
+          "paused_unlocked": "已暂停（已解锁）"
         }
       },
       "now_playing": {
@@ -508,7 +510,8 @@
         "name": "游玩结束时间",
         "state": {
           "not_applicable": "不适用",
-          "not_activated": "未启用"
+          "not_activated": "未启用",
+          "paused_unlocked": "已暂停（已解锁）"
         }
       },
       "account_today": {
@@ -938,12 +941,6 @@
     "refused": {
       "message": "{name} 拒绝了此指令：{reason}。"
     },
-    "refused_title": {
-      "message": "{name} 拒绝了一条指令"
-    },
-    "refused_later": {
-      "message": "{order}：{reason}。"
-    },
     "reason_unknown_entity": {
       "message": "未知指令"
     },
@@ -1246,6 +1243,54 @@
     },
     "order_time_request": {
       "message": "对时间请求的回复"
+    },
+    "orders_title": {
+      "message": "{name}：指令"
+    },
+    "order_applied": {
+      "message": "✅ 已执行。"
+    },
+    "order_refused": {
+      "message": "❌ 被拒绝：{reason}。"
+    },
+    "order_expired": {
+      "message": "⌛ 未能及时送达主机，已过期。如仍需要，请重新发送。"
+    },
+    "order_confirm": {
+      "message": "⏳ 等待在主机上确认。"
+    },
+    "order_no_answer": {
+      "message": "⏳ 已发送，尚无回应。"
+    },
+    "order_away": {
+      "message": "⏳ 等待主机（休眠、关机或无法连接）。"
+    },
+    "order_kept": {
+      "message": "会一直保留，直到主机接收。"
+    },
+    "order_until": {
+      "message": "{time} 过期。"
+    },
+    "order_once": {
+      "message": "已发送 {times} 次，仍只算一次。"
+    },
+    "order_extra_total": {
+      "message": "**等待中的额外时间：共 {minutes} 分钟**"
+    },
+    "order_already_waiting": {
+      "message": "已发送：主机尚未回应。再次点按会重复增加时间。"
+    },
+    "order_extra": {
+      "message": "额外时间 +{minutes} 分钟"
+    },
+    "order_group_extra": {
+      "message": "全员额外时间 +{minutes} 分钟"
+    },
+    "order_limits_week": {
+      "message": "每周限额"
+    },
+    "reason_no_limit_unlocked": {
+      "message": "家长控制已临时解除，主机因此不计算任何限额：请重新锁定，或更新其代理程序"
     }
   },
   "issues": {
@@ -1348,6 +1393,18 @@
     "common_out_of_step": {
       "title": "{behind} 尚未采用 {name} 的游戏时间设置",
       "description": "已连结的主机使用相同的游戏时间设置，但 {behind} 的设置仍比 {name} 旧。如果那里的 PlayGuard 处于打开状态，请关闭：主机会在一分钟内采用。"
+    },
+    "orders_pending_confirm": {
+      "title": "{name} 正在等待你的回应",
+      "description": "PlayGuard 执行指令前会先询问。请在主机上打开 PlayGuard，接受或拒绝：\n\n{orders}\n\n主机回应或指令过期后，此提示会消失。"
+    },
+    "orders_pending_away": {
+      "title": "{name} 尚未接收指令",
+      "description": "主机正在休眠、已关机或无法连接。请唤醒主机并检查 Wi-Fi：\n\n{orders}\n\n无需重新发送。主机回应或指令过期后，此提示会消失。"
+    },
+    "orders_pending_no_answer": {
+      "title": "{name} 未回应指令",
+      "description": "指令已发送但没有收到回应。请确认主机上的 PlayGuard 或其代理程序正在运行：\n\n{orders}\n\n主机回应或指令过期后，此提示会消失。"
     }
   },
   "selector": {

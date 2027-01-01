@@ -223,6 +223,8 @@ button:disabled { opacity: .6; cursor: default; }
 .note { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
 .note:empty { display: none; }
 .note.strong { color: var(--warn); font-weight: 600; }
+.note.pending { padding: 10px 12px; border: 1px solid var(--warn); border-radius: 12px; color: var(--warn); font-weight: 600; }
+.note.pending::before { content: "⏳ "; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* The feasts, in the sites' colours (landscape.css). */
 .card { --f-fir: #2c6b57; --f-needle-1: #1f5548; --f-needle-3: #4b9a7e; --f-far: #6275ab; --f-roof: #f4f3fb; --f-warm: #fff0c4; --f-gold: #e6a63f; }

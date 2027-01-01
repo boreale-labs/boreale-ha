@@ -8,7 +8,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
 from custom_components.boreale.const import CONF_AUTO_HANDLED, DOMAIN
-from custom_components.boreale.reasons import REASONS, empty_reason
+from custom_components.boreale.reasons import REASONS, empty_reason, inactive_keys
 
 from .conftest import CONSOLE_ID, _async_setup, fixture, publish
 
@@ -132,3 +132,12 @@ def test_inactive_keys() -> None:
     assert "screen_time_remaining" in inactive_keys(no_limit)[1]
     assert inactive_keys({"timer": {}}) == (set(), set())
     assert inactive_keys(None) == (set(), set())
+
+
+def test_paused_while_unlocked() -> None:
+    """The console reads its timer as off during a temporary unlock: not "not activated"."""
+    state = {"timer": {"enabled": False, "supported": True}, "controls": {"temp_unlocked": True}}
+    for key in ("screen_time_remaining", "extended_screen_time", "play_ends"):
+        assert empty_reason(key, state) == "paused_unlocked"
+    inactive, _ = inactive_keys(state)
+    assert "screen_time_remaining" not in inactive  # its limits are still set: the sensor stays

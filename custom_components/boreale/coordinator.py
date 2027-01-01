@@ -19,7 +19,7 @@ import logging
 import time
 from typing import TYPE_CHECKING, Any
 
-from homeassistant.components import mqtt, persistent_notification
+from homeassistant.components import mqtt
 from homeassistant.components.mqtt import ReceiveMessage
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform, __version__ as HA_VERSION
@@ -32,13 +32,13 @@ from homeassistant.helpers.translation import async_get_translations
 from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
+from . import orders
 from .const import (
     CONF_AUTO_DISABLED,
     CONF_AUTO_HANDLED,
     CONF_CONSOLE_ID,
     CONF_FORMER_IDS,
     CONF_KEEP_VALUES,
-    CONF_NOTIFY_REFUSED,
     CONF_PREFIX,
     CONF_TAKE_OVER,
     CONF_TREE,
@@ -91,7 +91,8 @@ from .const import (
 from .docs import learn_more
 from .entities import ENTITIES, dig, is_older, is_playguard_agent, is_published, release_of
 from .leftovers import async_clear_leftovers
-from .reasons import inactive_keys
+from .orders import OrderTracker, is_extra_time
+from .reasons import inactive_keys, unlocked
 from .shapes import shaped
 
 if TYPE_CHECKING:
@@ -265,7 +266,7 @@ class PlayGuardConsole:
         self._issue_agent = f"agent_version_{self.console_id}"
         self._issue_functions = f"functions_back_{self.console_id}"
         self._issue_conflict = f"common_conflict_{self.console_id}"
-        self._notification = f"{DOMAIN}_{self.console_id}_refused"
+        self.tracked = OrderTracker(self)
 
     # ---- topics ----
 
@@ -286,6 +287,8 @@ class PlayGuardConsole:
             if self.tree == 1:
                 group.create_task(self._async_subscribe(2, tree_prefix(self.prefix)))
             group.create_task(self.async_texts())  # loaded for the logbook, which reads them from the cache
+        if self.tracked.orders:
+            self.tracked.render()  # orders the broker gave back before the words were loaded
         # The version is told in the background: the broker's acknowledgement is no reason to hold the set-up.
         self.entry.async_create_background_task(
             self.hass, self.async_publish_version(), f"{DOMAIN} {self.console_id} version"
@@ -378,6 +381,7 @@ class PlayGuardConsole:
         _LOGGER.info("%s moved to Boréale's topic tree (%s/%s/)", self.name, prefix, self.console_id)
         self.tree, self.prefix = tree, prefix
         self.limits_waiting.clear()  # the console clears the older tree's orders
+        self.tracked.lost_broker()
         self.base = f"{prefix}/{self.console_id}"
         self.hass.config_entries.async_update_entry(
             self.entry, data={**self.entry.data, CONF_PREFIX: prefix, CONF_TREE: tree}
@@ -420,6 +424,7 @@ class PlayGuardConsole:
         self._unsubscribe.clear()
         for key in list(self._group_timers):
             self._drop_group_order(key)
+        self.tracked.stop()
         if self._statistics_timer:
             self._statistics_timer()
             self._statistics_timer = None
@@ -838,6 +843,7 @@ class PlayGuardConsole:
                 )
             self._clear_leftovers()
         self.online = online
+        self.tracked.render()  # why an order waits depends on it
         self._changed()
 
     @callback
@@ -889,7 +895,14 @@ class PlayGuardConsole:
         once the console has handled it. Says nothing of the console itself:
         not a sign of life, and no reason to move to a newer tree."""
         key, value = msg.topic.split("/")[-2], str(msg.payload)
-        if tree != self.tree or key not in LIMIT_ORDERS or value == self.limits_waiting.get(key, ""):
+        if tree != self.tree or key == "discovery":
+            return
+        if value:
+            self.tracked.seen(key, value)
+        else:
+            self.tracked.cleared(key)
+        self._changed()
+        if key not in LIMIT_ORDERS or value == self.limits_waiting.get(key, ""):
             return
         self.limits_waiting.pop(key, None)  # the last one sent comes last
         if value:
@@ -904,6 +917,7 @@ class PlayGuardConsole:
         self.broker_away = not connected
         if not connected:
             self.limits_waiting.clear()
+            self.tracked.lost_broker()
         self._changed()
 
     @callback
@@ -1467,14 +1481,22 @@ class PlayGuardConsole:
         one_shot = wire != payload
         _LOGGER.debug("%s: order %s sent, retained%s", self.base, key, ", stamped, expiring" if one_shot else "")
         _LOGGER.debug("%s: order %s payload %s", self.base, key, wire)
-        await mqtt.async_publish(
-            self.hass,
-            self.topic(f"{key}/set"),
-            wire,
-            qos=1,
-            retain=True,
-            message_expiry_interval=ORDER_EXPIRY_S if one_shot else None,
-        )
+        if key != "discovery":
+            # Before publishing: the console's answer can come before the publication returns.
+            self.tracked.seen(key, wire, sent=True)
+            self._changed()
+        try:
+            await mqtt.async_publish(
+                self.hass,
+                self.topic(f"{key}/set"),
+                wire,
+                qos=1,
+                retain=True,
+                message_expiry_interval=ORDER_EXPIRY_S if one_shot else None,
+            )
+        except HomeAssistantError:
+            self.tracked.cleared(key)  # it never left
+            raise
 
     async def async_order(self, key: str, write: str, payload: str) -> str | None:
         """Checks, then sends an order. While the console is on the broker, waits
@@ -1483,6 +1505,16 @@ class PlayGuardConsole:
         waits on the broker; a later refusal raises a notification). Returns the
         answer (APPLIED or WAITING), None without one."""
         self.check_order(key, write, payload)
+        # Extra time sent again before the first has an answer would add twice on a console that is there.
+        # Away, the broker keeps one order per topic: sending again only renews it.
+        if (
+            self.online is True
+            and is_extra_time(key)
+            and (waiting := self.tracked.pending(key)) is not None
+            and waiting.value.casefold() == payload.casefold()
+            and dt_util.utcnow().timestamp() - waiting.since < orders.REPEAT_GUARD_S
+        ):
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="order_already_waiting")
         now = order_clock()
         sent = [(p, t) for p, t in self._order_log.get(key, []) if now - t < ORDER_WINDOW]
         if (
@@ -1550,14 +1582,14 @@ class PlayGuardConsole:
     @callback
     def _answer(self, doc: dict[str, Any]) -> None:
         """The console's answer to an order: to the action waiting for it, else
-        a refusal in a notification (one per console, which an order applied
-        takes away). Not for the integration's own order (its discovery)."""
+        and to the orders' notification (orders.py). Not for the integration's own order (its discovery)."""
         event_type, key, payload = doc.get("event_type"), doc.get("entity"), doc.get("payload")
         if event_type not in (APPLIED, REFUSED, WAITING) or key == "discovery":
             return
-        if event_type == APPLIED:
-            persistent_notification.async_dismiss(self.hass, self._notification)
         sent = payload.casefold() if isinstance(payload, str) else None
+        if isinstance(key, str):
+            status = {APPLIED: orders.APPLIED, REFUSED: orders.REFUSED, WAITING: orders.CONFIRM}[event_type]
+            self.tracked.answer(status, key, doc)
         if isinstance(key, str) and key.startswith("group_") and isinstance(payload, str):
             self._follow_group_order(event_type, key, payload, doc.get("reason"))
         for order, value, answer in self._waiters:
@@ -1566,10 +1598,6 @@ class PlayGuardConsole:
                 return
         if event_type == REFUSED and doc.get("reason") in SETTINGS_REFUSING:
             self._refusal_issue(str(doc["reason"]))
-        if event_type == REFUSED and self.entry.options.get(CONF_NOTIFY_REFUSED, True):
-            self.entry.async_create_background_task(
-                self.hass, self._async_notify(doc), f"{DOMAIN} {self.console_id} refusal"
-            )
 
     def _issue_refused(self, reason: str) -> str:
         return f"refused_{reason}_{self.console_id}"
@@ -1607,6 +1635,8 @@ class PlayGuardConsole:
         """Why the console refused, in words."""
         reason, rc = doc.get("reason"), doc.get("rc")
         key = f"reason_{reason}" if reason in REFUSAL_REASONS else "reason_other"
+        if reason == "no_limit_today" and unlocked(self.state):
+            key = "reason_no_limit_unlocked"  # an agent that reads the unlock as "no limit"
         text = texts.get(f"component.{DOMAIN}.exceptions.{key}.message")
         return text.format(reason=reason, rc=rc or "-") if text else str(reason)
 
@@ -1615,7 +1645,14 @@ class PlayGuardConsole:
         payload = doc.get("payload")
         if doc.get("entity") == ORDER_TIME_REQUEST:  # no entity of its own, and an id nobody wants to read
             return texts.get(f"component.{DOMAIN}.exceptions.order_time_request.message") or ORDER_TIME_REQUEST
-        order = self._order_name(str(doc.get("entity")))
+        key = str(doc.get("entity"))
+        # Orders of actions, without an entity to name them.
+        said = {"add_bonus_time": "order_extra", "group_add_bonus_time": "order_group_extra"}.get(key)
+        if key == "limits_week":
+            said, payload = "order_limits_week", None
+        if said and (text := texts.get(f"component.{DOMAIN}.exceptions.{said}.message")):
+            return text.format(minutes=payload)
+        order = self._order_name(key)
         if isinstance(payload, str) and payload and payload.upper() != "PRESS":
             order = f"{order}: {payload}"
         return order
@@ -1633,15 +1670,6 @@ class PlayGuardConsole:
             if state is not None:
                 return state.name
         return key
-
-    async def _async_notify(self, doc: dict[str, Any]) -> None:
-        """A refusal no action waited for, as a notification."""
-        texts = await self.async_texts()
-        prefix = f"component.{DOMAIN}.exceptions"
-        values = {"name": self.name, "order": self.order_text(doc, texts), "reason": self.reason_text(doc, texts)}
-        title = texts.get(f"{prefix}.refused_title.message", "{name}").format(**values)
-        message = texts.get(f"{prefix}.refused_later.message", "{order}: {reason}").format(**values)
-        persistent_notification.async_create(self.hass, message, title, self._notification)
 
     # ---- statistics ----
 

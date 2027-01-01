@@ -193,12 +193,12 @@
         "data": {
           "take_over_discovery": "본체 자체의 Home Assistant 기기 대체",
           "keep_values_asleep": "본체가 절전 중일 때 마지막 값 유지",
-          "notify_refused": "나중에 거부된 명령 알림"
+          "notify_refused": "명령마다 결과 알림"
         },
         "data_description": {
           "take_over_discovery": "본체의 MQTT 자동 검색을 꺼서 엔티티가 두 번 나타나지 않게 합니다. 끄면: 본체가 다시 자체 기기를 게시합니다.",
           "keep_values_asleep": "본체가 브로커에 없는 동안(절전 모드, 전원 꺼짐, 연결 범위 밖) 엔티티는 본체가 마지막으로 보낸 값을 표시하고, 컨트롤에서 한 변경은 브로커에서 본체를 기다립니다. 끄면: 그동안 온라인을 제외한 모든 엔티티를 사용할 수 없습니다.",
-          "notify_refused": "본체가 절전 중일 때 보낸 명령이나 PlayGuard의 확인을 기다리는 명령은 작업이 끝난 뒤에 응답을 받습니다. 이때 거부되면 알림이 표시되며, 다음 명령이 적용되면 사라집니다. 작업이 응답을 기다리는 동안(최대 10초) 거부되면 이 옵션과 관계없이 이유와 함께 작업이 실패합니다."
+          "notify_refused": "본체마다 알림 하나를 두고, 명령이 전송, 대기, 적용, 거부, 만료될 때 갱신합니다. 마지막 명령이 적용되고 몇 분 뒤 자동으로 사라집니다."
         }
       },
       "maintenance": {
@@ -470,14 +470,16 @@
         "name": "남은 플레이 시간",
         "state": {
           "not_applicable": "해당 없음",
-          "not_activated": "사용 안 함"
+          "not_activated": "사용 안 함",
+          "paused_unlocked": "일시 중지(잠금 해제됨)"
         }
       },
       "extended_screen_time": {
         "name": "오늘 추가 시간",
         "state": {
           "not_applicable": "해당 없음",
-          "not_activated": "사용 안 함"
+          "not_activated": "사용 안 함",
+          "paused_unlocked": "일시 중지(잠금 해제됨)"
         }
       },
       "now_playing": {
@@ -508,7 +510,8 @@
         "name": "플레이 종료 시각",
         "state": {
           "not_applicable": "해당 없음",
-          "not_activated": "사용 안 함"
+          "not_activated": "사용 안 함",
+          "paused_unlocked": "일시 중지(잠금 해제됨)"
         }
       },
       "account_today": {
@@ -938,12 +941,6 @@
     "refused": {
       "message": "{name}이(가) 이 명령을 거부했습니다: {reason}."
     },
-    "refused_title": {
-      "message": "{name}이(가) 명령을 거부했습니다"
-    },
-    "refused_later": {
-      "message": "{order}: {reason}."
-    },
     "reason_unknown_entity": {
       "message": "알 수 없는 명령"
     },
@@ -1246,6 +1243,54 @@
     },
     "order_time_request": {
       "message": "시간 요청에 대한 응답"
+    },
+    "orders_title": {
+      "message": "{name}: 명령"
+    },
+    "order_applied": {
+      "message": "✅ 적용되었습니다."
+    },
+    "order_refused": {
+      "message": "❌ 거부되었습니다: {reason}."
+    },
+    "order_expired": {
+      "message": "⌛ 제때 본체에 도달하지 못해 만료되었습니다. 여전히 필요하면 다시 보내세요."
+    },
+    "order_confirm": {
+      "message": "⏳ 본체에서 승인을 기다리는 중입니다."
+    },
+    "order_no_answer": {
+      "message": "⏳ 보냈지만 아직 응답이 없습니다."
+    },
+    "order_away": {
+      "message": "⏳ 본체를 기다리는 중입니다(절전, 전원 꺼짐 또는 연결 불가)."
+    },
+    "order_kept": {
+      "message": "본체가 받을 때까지 보관됩니다."
+    },
+    "order_until": {
+      "message": "{time}에 만료됩니다."
+    },
+    "order_once": {
+      "message": "{times}번 보냈지만 한 번으로 처리됩니다."
+    },
+    "order_extra_total": {
+      "message": "**대기 중인 추가 시간: 총 {minutes}분**"
+    },
+    "order_already_waiting": {
+      "message": "이미 보냈습니다. 본체가 아직 응답하지 않았습니다. 다시 누르면 시간이 두 번 추가됩니다."
+    },
+    "order_extra": {
+      "message": "추가 시간 +{minutes}분"
+    },
+    "order_group_extra": {
+      "message": "모두의 추가 시간 +{minutes}분"
+    },
+    "order_limits_week": {
+      "message": "주간 제한"
+    },
+    "reason_no_limit_unlocked": {
+      "message": "자녀 보호 기능이 일시 해제되어 본체가 제한을 계산하지 않습니다. 다시 잠그거나 에이전트를 업데이트하세요"
     }
   },
   "issues": {
@@ -1348,6 +1393,18 @@
     "common_out_of_step": {
       "title": "{behind}이(가) {name}의 플레이 시간 설정을 아직 적용하지 않았습니다",
       "description": "연결된 본체는 같은 플레이 시간 설정을 사용하지만 {behind}에는 {name}보다 오래된 설정이 있습니다. 그곳에서 PlayGuard가 열려 있으면 닫으세요. 1분 안에 적용됩니다."
+    },
+    "orders_pending_confirm": {
+      "title": "{name}에서 답을 기다립니다",
+      "description": "PlayGuard는 명령을 실행하기 전에 묻습니다. 본체에서 PlayGuard를 열고 승인하거나 거부하세요:\n\n{orders}\n\n본체가 응답하거나 명령이 만료되면 사라집니다."
+    },
+    "orders_pending_away": {
+      "title": "{name}이(가) 아직 명령을 받지 않았습니다",
+      "description": "본체가 절전 상태이거나 꺼져 있거나 연결할 수 없습니다. 본체를 깨우고 Wi-Fi를 확인하세요:\n\n{orders}\n\n다시 보낼 필요는 없습니다. 본체가 응답하거나 명령이 만료되면 사라집니다."
+    },
+    "orders_pending_no_answer": {
+      "title": "{name}이(가) 명령에 응답하지 않았습니다",
+      "description": "명령을 보냈지만 응답이 없습니다. 본체에서 PlayGuard나 에이전트가 실행 중인지 확인하세요:\n\n{orders}\n\n본체가 응답하거나 명령이 만료되면 사라집니다."
     }
   },
   "selector": {
