@@ -98,6 +98,8 @@ VIEWS = ("today", "week", "rules", "household")
 
 # The pages other than 404.html, by their path under each language's folder.
 PAGES = {"": "home.html", "repairs/": "repairs.html", "legal/": "legal.html"}
+# The catalog's key of each page's description, the home page's elsewhere.
+DESCRIPTIONS = {"repairs/": "repairs_description", "legal/": "legal_description"}
 
 
 def fetch(url: str) -> object:
@@ -427,7 +429,7 @@ def page(
     lost: bool = False,
 ) -> str:
     values = dict(catalog)
-    values["description"] = attribute(catalog["description"])
+    values["description"] = attribute(catalog[DESCRIPTIONS.get(path, "description")])
     title = attribute(title)
     french = language.startswith("fr")
     values["guide"] = GUIDE["fr" if french else "en"]
