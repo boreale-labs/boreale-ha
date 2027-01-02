@@ -589,7 +589,9 @@ def main() -> None:
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n", encoding="utf-8")
     (out / ".well-known").mkdir()
     (out / ".well-known" / "security.txt").write_text(security(datetime.now(UTC)), encoding="utf-8")
-    (out / "sitemap.xml").write_text(HA.sitemap(PAGES), encoding="utf-8")
+    # Each page dated by the last commit that touched the site's sources (a shallow clone dates none).
+    when = boreale.changed(ROOT, "site", "tools/build_site.py")
+    (out / "sitemap.xml").write_text(HA.sitemap(PAGES, lastmod=dict.fromkeys(PAGES, when)), encoding="utf-8")
     (out / ".nojekyll").touch()
     (out / "build.sha256").write_text(boreale.digest(out) + "\n", encoding="utf-8")
     print(f"build_site: {len(CODES)} languages in {out} for {SITE_URL}")
