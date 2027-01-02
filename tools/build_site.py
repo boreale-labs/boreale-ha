@@ -98,6 +98,8 @@ VIEWS = ("today", "week", "rules", "household")
 
 # The pages other than 404.html, by their path under each language's folder.
 PAGES = {"": "home.html", "repairs/": "repairs.html", "legal/": "legal.html"}
+# The catalog's key of each page's description, the home page's elsewhere.
+DESCRIPTIONS = {"repairs/": "repairs_description", "legal/": "legal_description"}
 
 
 def fetch(url: str) -> object:
@@ -352,7 +354,7 @@ def header(language: str, catalog: dict, root: str, path: str, latest: dict) -> 
     """The header: Boréale for HA with its mark, opening the menu of Boréale's
     sites; the home page's sections; GitHub; the install as its call to action."""
     home = root + folder(language)
-    return landscape.header(
+    page = landscape.header(
         HA,
         language,
         catalog,
@@ -370,6 +372,8 @@ def header(language: str, catalog: dict, root: str, path: str, latest: dict) -> 
         latest=latest,
         brand=f'<img src="{root}assets/marks/{HA.key}.svg" alt="" width="30" height="30"><span>Boréale for HA</span>',
     )
+    # The button's accessible name starts with the text it shows (WCAG 2.5.3, Label in Name).
+    return page.replace(f'aria-label="{HA.name} · ', 'aria-label="Boréale for HA · ')
 
 
 def footer(language: str, catalog: dict, root: str) -> str:
@@ -427,7 +431,7 @@ def page(
     lost: bool = False,
 ) -> str:
     values = dict(catalog)
-    values["description"] = attribute(catalog["description"])
+    values["description"] = attribute(catalog[DESCRIPTIONS.get(path, "description")])
     title = attribute(title)
     french = language.startswith("fr")
     values["guide"] = GUIDE["fr" if french else "en"]
