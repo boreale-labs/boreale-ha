@@ -35,6 +35,7 @@ jobs:
       layout_timeout_minutes: 20   # both themes, in three browsers
       browsers: '["chromium", "firefox", "webkit"]'
       github_token: true   # the latest release, without the API's anonymous limit
+      fetch_depth: 0   # the history dates the sitemap
       build: python3 tools/build_site.py build
       check: python3 tools/check_site.py build
       # main's site is published, unless a scheduled or dispatched build made
